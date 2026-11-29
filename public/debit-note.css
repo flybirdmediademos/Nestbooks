@@ -1,0 +1,558 @@
+@media (min-width: 981px) {
+  html body.invoice-route.debit-note-page {
+    background: #f1f3f7 !important;
+    display: grid !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    grid-template-columns: 264px minmax(0, 1fr) !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    width: 100vw !important;
+  }
+
+  html body.invoice-route.debit-note-page .topbar {
+    display: none !important;
+  }
+
+  html body.invoice-route.debit-note-page .shell,
+  html body.invoice-route.debit-note-page #view {
+    height: 100vh !important;
+    margin: 0 !important;
+    max-height: 100vh !important;
+    max-width: none !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+
+  /* Header */
+  html body.invoice-route.debit-note-page .debit-note-head {
+    align-items: center !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    height: 64px !important;
+    justify-content: space-between !important;
+    padding: 0 24px !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-head h1 {
+    align-items: center !important;
+    color: #1e293b !important;
+    display: flex !important;
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    gap: 8px !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-head .version {
+    background: #f1f5f9 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 9999px !important;
+    color: #64748b !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    padding: 2px 7px !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-head .app-company {
+    align-items: center !important;
+    cursor: pointer !important;
+    display: flex !important;
+    gap: 10px !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-head .app-company-avatar {
+    background: #eab308 !important;
+    border-radius: 8px !important;
+    display: grid !important;
+    flex: 0 0 36px !important;
+    height: 36px !important;
+    place-items: center !important;
+    width: 36px !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-head .app-company span {
+    color: #1e293b !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-head .app-company .chevron {
+    color: #64748b !important;
+    font-size: 13px !important;
+    margin-left: 2px !important;
+  }
+
+  /* Workspace */
+  html body.invoice-route.debit-note-page .debit-note-workspace {
+    background: #f1f3f7 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    height: calc(100vh - 64px) !important;
+    overflow-y: auto !important;
+    padding: 18px 24px 24px !important;
+  }
+
+  /* Top Row (Tabs + Actions) */
+  html body.invoice-route.debit-note-page .debit-note-top-row {
+    align-items: flex-end !important;
+    display: flex !important;
+    gap: 16px !important;
+    justify-content: space-between !important;
+    margin-bottom: 0 !important;
+    width: 100% !important;
+  }
+
+  /* Tabs */
+  html body.invoice-route.debit-note-page .debit-note-tabs {
+    align-items: stretch !important;
+    background: #e2e8f0 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-bottom: none !important;
+    border-radius: 8px 8px 0 0 !important;
+    display: inline-flex !important;
+    gap: 1px !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-tab {
+    background: #f8fafc !important;
+    box-sizing: border-box !important;
+    cursor: pointer !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 62px !important;
+    justify-content: center !important;
+    padding: 8px 18px !important;
+    position: relative !important;
+    transition: all 0.15s ease !important;
+    width: 148px !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-tab span {
+    color: #64748b !important;
+    display: block !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    margin-bottom: 4px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-tab strong {
+    color: #1e293b !important;
+    display: block !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-tab.active {
+    background: #ffffff !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-tab.active span {
+    color: #4f46e5 !important;
+    font-weight: 600 !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-tab.active strong {
+    color: #0f172a !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-tab.active::after {
+    background: #4f46e5 !important;
+    border-radius: 3px 3px 0 0 !important;
+    bottom: 0 !important;
+    content: "" !important;
+    height: 3px !important;
+    left: 0 !important;
+    position: absolute !important;
+    right: 0 !important;
+  }
+
+  /* Actions (Date picker + Create button) */
+  html body.invoice-route.debit-note-page .debit-note-actions {
+    align-items: center !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    gap: 12px !important;
+    justify-content: flex-end !important;
+    margin-bottom: 10px !important;
+    padding: 0 !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-date,
+  html body.invoice-route.debit-note-page .debit-note-create {
+    align-items: center !important;
+    border-radius: 6px !important;
+    display: inline-flex !important;
+    font-size: 13px !important;
+    height: 38px !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-date {
+    background: #ffffff !important;
+    border: 1px solid #d1d5db !important;
+    color: #374151 !important;
+    cursor: pointer !important;
+    font-weight: 500 !important;
+    gap: 8px !important;
+    padding: 0 14px !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-date .date-arrow {
+    color: #9ca3af !important;
+    margin: 0 4px !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-create {
+    background: #f5c518 !important;
+    border: 0 !important;
+    color: #111827 !important;
+    cursor: pointer !important;
+    font-weight: 700 !important;
+    padding: 0 18px !important;
+    transition: background 0.15s !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-create:hover {
+    background: #eab308 !important;
+  }
+
+  /* List Card */
+  html body.invoice-route.debit-note-page .debit-note-list {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 0 8px 8px 8px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03) !important;
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    margin-top: 0 !important;
+    min-height: 480px !important;
+    overflow: hidden !important;
+    position: relative !important;
+  }
+
+  /* Toolbar (Search + Filters + Sort) */
+  html body.invoice-route.debit-note-page .debit-note-toolbar {
+    align-items: center !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    height: 60px !important;
+    justify-content: space-between !important;
+    padding: 10px 20px !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-search-wrap {
+    align-items: center !important;
+    display: flex !important;
+    position: relative !important;
+    width: 320px !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-search-wrap svg {
+    left: 12px !important;
+    pointer-events: none !important;
+    position: absolute !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-search-wrap input {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 6px !important;
+    box-sizing: border-box !important;
+    color: #1e293b !important;
+    font-size: 13px !important;
+    height: 38px !important;
+    outline: none !important;
+    padding: 0 12px 0 36px !important;
+    transition: border-color 0.15s !important;
+    width: 100% !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-search-wrap input:focus {
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.1) !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-toolbar-actions {
+    align-items: center !important;
+    display: flex !important;
+    gap: 10px !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-toolbar-actions button.btn-toolbar {
+    align-items: center !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 6px !important;
+    color: #475569 !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    gap: 8px !important;
+    height: 38px !important;
+    padding: 0 14px !important;
+    transition: all 0.15s !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-toolbar-actions button.btn-toolbar:hover {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  /* Table Area */
+  html body.invoice-route.debit-note-page .debit-note-table-area {
+    flex: 1 1 auto !important;
+    overflow-x: auto !important;
+    position: relative !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-table {
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+    width: 100% !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-table th,
+  html body.invoice-route.debit-note-page .debit-note-table td {
+    border-bottom: 1px solid #f1f5f9 !important;
+    font-size: 13px !important;
+    padding: 11px 18px !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-table th {
+    background: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    color: #64748b !important;
+    font-weight: 500 !important;
+    height: 42px !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-table td {
+    background: #ffffff !important;
+    color: #1e293b !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-table th:nth-child(1) { width: 22% !important; }
+  html body.invoice-route.debit-note-page .debit-note-table th:nth-child(2) { width: 12% !important; }
+  html body.invoice-route.debit-note-page .debit-note-table th:nth-child(3) { width: 20% !important; }
+  html body.invoice-route.debit-note-page .debit-note-table th:nth-child(4) { width: 14% !important; }
+  html body.invoice-route.debit-note-page .debit-note-table th:nth-child(5) { width: 14% !important; }
+  html body.invoice-route.debit-note-page .debit-note-table th:nth-child(6) { width: 10% !important; }
+  html body.invoice-route.debit-note-page .debit-note-table th:nth-child(7) {
+    text-align: right !important;
+    width: 8% !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-table td:nth-child(7) {
+    text-align: right !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-status {
+    background: #fef3c7 !important;
+    border-radius: 6px !important;
+    color: #92400e !important;
+    display: inline-flex !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    padding: 4px 10px !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-row-action {
+    background: #eef2ff !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    color: #4f46e5 !important;
+    cursor: pointer !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    height: 28px !important;
+    padding: 0 14px !important;
+    transition: background 0.15s !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-row-action:hover {
+    background: #e0e7ff !important;
+  }
+
+  /* Empty State */
+  html body.invoice-route.debit-note-page .debit-note-empty {
+    align-items: center !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    left: 50% !important;
+    position: absolute !important;
+    text-align: center !important;
+    top: 40% !important;
+    transform: translate(-50%, -50%) !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-empty.hidden {
+    display: none !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-empty-icon {
+    align-items: center !important;
+    display: flex !important;
+    justify-content: center !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-empty p {
+    color: #64748b !important;
+    font-size: 13px !important;
+    margin: 0 !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-empty button.debit-note-empty-btn {
+    background: #f5c518 !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    color: #111827 !important;
+    cursor: pointer !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    height: 40px !important;
+    min-width: 190px !important;
+    padding: 0 24px !important;
+    transition: background 0.15s !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-empty button.debit-note-empty-btn:hover {
+    background: #eab308 !important;
+  }
+
+  /* Modal & Form */
+  html body.invoice-route.debit-note-page .debit-note-modal {
+    align-items: center !important;
+    background: rgba(15, 23, 42, 0.45) !important;
+    backdrop-filter: blur(2px) !important;
+    display: none !important;
+    inset: 0 !important;
+    justify-content: center !important;
+    position: fixed !important;
+    z-index: 50 !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-modal.show {
+    display: flex !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-form {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.22) !important;
+    display: grid !important;
+    gap: 14px !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    padding: 22px !important;
+    width: min(720px, calc(100vw - 48px)) !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-form-head,
+  html body.invoice-route.debit-note-page .debit-note-form .full,
+  html body.invoice-route.debit-note-page .debit-note-form-actions {
+    grid-column: 1 / -1 !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-form-head,
+  html body.invoice-route.debit-note-page .debit-note-form-actions {
+    align-items: center !important;
+    display: flex !important;
+    justify-content: space-between !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-form h2 {
+    color: #1e293b !important;
+    font-size: 18px !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-form label {
+    color: #475569 !important;
+    display: grid !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    gap: 6px !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-form input,
+  html body.invoice-route.debit-note-page .debit-note-form select,
+  html body.invoice-route.debit-note-page .debit-note-form textarea {
+    border: 1px solid #d1d5db !important;
+    border-radius: 6px !important;
+    font-size: 13px !important;
+    min-height: 38px !important;
+    outline: none !important;
+    padding: 0 12px !important;
+    transition: border-color 0.15s !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-form input:focus,
+  html body.invoice-route.debit-note-page .debit-note-form select:focus,
+  html body.invoice-route.debit-note-page .debit-note-form textarea:focus {
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.1) !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-form textarea {
+    min-height: 76px !important;
+    padding: 10px !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-form-head button {
+    background: transparent !important;
+    border: 0 !important;
+    color: #64748b !important;
+    cursor: pointer !important;
+    font-size: 18px !important;
+    padding: 4px 8px !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-form-actions {
+    gap: 10px !important;
+    justify-content: flex-end !important;
+    margin-top: 6px !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-form-actions button {
+    border-radius: 6px !important;
+    cursor: pointer !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    height: 38px !important;
+    padding: 0 16px !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-form-actions button:first-child {
+    background: #f1f5f9 !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #475569 !important;
+  }
+
+  html body.invoice-route.debit-note-page .debit-note-form-actions button:last-child {
+    background: #f5c518 !important;
+    border: 0 !important;
+    color: #111827 !important;
+    font-weight: 700 !important;
+  }
+}

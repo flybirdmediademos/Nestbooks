@@ -1,0 +1,300 @@
+@media (min-width: 981px) {
+  html body.invoice-route.eway-bill-page {
+    background: #f1f3f7 !important;
+    display: grid !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    grid-template-columns: 264px minmax(0, 1fr) !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    width: 100vw !important;
+  }
+
+  html body.invoice-route.eway-bill-page .topbar {
+    display: none !important;
+  }
+
+  html body.invoice-route.eway-bill-page .shell,
+  html body.invoice-route.eway-bill-page #view {
+    height: 100vh !important;
+    margin: 0 !important;
+    max-height: 100vh !important;
+    max-width: none !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+
+  /* Header */
+  html body.invoice-route.eway-bill-page .eway-head {
+    align-items: center !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    height: 64px !important;
+    justify-content: space-between !important;
+    padding: 0 24px !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-head h1 {
+    align-items: center !important;
+    color: #1e293b !important;
+    display: flex !important;
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    gap: 8px !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-head .version {
+    background: #f1f5f9 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 9999px !important;
+    color: #64748b !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    padding: 2px 7px !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-head .app-company {
+    align-items: center !important;
+    cursor: pointer !important;
+    display: flex !important;
+    gap: 10px !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-head .app-company-avatar {
+    background: #eab308 !important;
+    border-radius: 8px !important;
+    display: grid !important;
+    flex: 0 0 36px !important;
+    height: 36px !important;
+    place-items: center !important;
+    width: 36px !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-head .app-company span {
+    color: #1e293b !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-head .app-company .chevron {
+    color: #64748b !important;
+    font-size: 13px !important;
+    margin-left: 2px !important;
+  }
+
+  /* Stage & Curved Waves */
+  html body.invoice-route.eway-bill-page .eway-workspace {
+    background: #393478 !important;
+    box-sizing: border-box !important;
+    height: calc(100vh - 64px) !important;
+    overflow: hidden !important;
+    position: relative !important;
+    width: 100% !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-stage {
+    align-items: center !important;
+    background: radial-gradient(circle at 70% 30%, #433d8b 0%, #353073 100%) !important;
+    display: flex !important;
+    height: 100% !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    position: relative !important;
+    width: 100% !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-wave {
+    pointer-events: none !important;
+    position: absolute !important;
+    z-index: 1 !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-wave-left {
+    background: linear-gradient(135deg, #6c66bd 0%, #544ea6 100%) !important;
+    border-radius: 50% 60% 40% 50% / 50% 50% 50% 50% !important;
+    bottom: -90px !important;
+    height: 640px !important;
+    left: -190px !important;
+    opacity: 0.88 !important;
+    width: 880px !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-wave-right {
+    background: linear-gradient(135deg, #2a255e 0%, #201c4a 100%) !important;
+    border-radius: 50% !important;
+    bottom: -130px !important;
+    height: 560px !important;
+    opacity: 0.95 !important;
+    right: -160px !important;
+    width: 780px !important;
+  }
+
+  /* Card */
+  html body.invoice-route.eway-bill-page .eway-login-card {
+    align-items: center !important;
+    background: #ffffff !important;
+    border-radius: 12px !important;
+    box-shadow: 0 25px 60px -10px rgba(15, 12, 50, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.1) !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    max-width: 90vw !important;
+    padding: 38px 36px 30px !important;
+    position: relative !important;
+    width: 440px !important;
+    z-index: 10 !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-emblem-wrap {
+    align-items: center !important;
+    display: flex !important;
+    height: 80px !important;
+    justify-content: center !important;
+    margin: 0 auto 14px !important;
+    width: 80px !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-emblem-img {
+    height: 78px !important;
+    object-fit: contain !important;
+    width: 78px !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-title {
+    color: #111827 !important;
+    font-size: 22px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.2px !important;
+    line-height: 1.2 !important;
+    margin: 0 0 24px !important;
+    text-align: center !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-form {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    width: 100% !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-form-group {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 7px !important;
+    text-align: left !important;
+    width: 100% !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-form-group label {
+    color: #1e293b !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.1px !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-form-group input {
+    background: #f1f3f6 !important;
+    border: 1px solid transparent !important;
+    border-radius: 6px !important;
+    box-sizing: border-box !important;
+    color: #1e293b !important;
+    font-size: 14px !important;
+    height: 44px !important;
+    outline: none !important;
+    padding: 0 14px !important;
+    transition: all 0.15s ease !important;
+    width: 100% !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-form-group input::placeholder {
+    color: #9ca3af !important;
+    font-size: 13.5px !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-form-group input:focus {
+    background: #ffffff !important;
+    border-color: #4f46e5 !important;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-password-wrap {
+    align-items: center !important;
+    display: flex !important;
+    position: relative !important;
+    width: 100% !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-password-wrap input {
+    padding-right: 44px !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-pwd-toggle {
+    align-items: center !important;
+    background: transparent !important;
+    border: none !important;
+    color: #64748b !important;
+    cursor: pointer !important;
+    display: flex !important;
+    height: 36px !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    position: absolute !important;
+    right: 8px !important;
+    width: 36px !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-pwd-toggle:hover svg {
+    stroke: #1e293b !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-login-btn {
+    align-items: center !important;
+    background: #3b36cc !important;
+    border: none !important;
+    border-radius: 6px !important;
+    box-shadow: 0 2px 6px rgba(59, 54, 204, 0.25) !important;
+    box-sizing: border-box !important;
+    color: #ffffff !important;
+    cursor: pointer !important;
+    display: flex !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    height: 44px !important;
+    justify-content: center !important;
+    margin-top: 6px !important;
+    transition: background 0.15s ease, transform 0.05s !important;
+    width: 100% !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-login-btn:hover {
+    background: #312cb6 !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-login-btn:active {
+    transform: scale(0.99) !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-contact-footer {
+    align-items: center !important;
+    color: #1e293b !important;
+    display: flex !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    gap: 6px !important;
+    justify-content: center !important;
+    margin-top: 14px !important;
+    text-align: center !important;
+  }
+
+  html body.invoice-route.eway-bill-page .eway-contact-footer svg {
+    display: inline-block !important;
+    vertical-align: middle !important;
+  }
+}

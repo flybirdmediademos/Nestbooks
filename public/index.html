@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nest Books</title>
+    <link rel="stylesheet" href="/styles.css?v=20260904-1">
+    <link rel="stylesheet" href="/menu.css?v=20260831-63">
+    <link rel="stylesheet" href="/purchase.css?v=20260911-3">
+    <link rel="stylesheet" href="/payment-made.css?v=20260831-63">
+    <link rel="stylesheet" href="/debit-note.css?v=20260912-1">
+    <link rel="stylesheet" href="/eway-bill.css?v=20260912-1">
+    <link rel="stylesheet" href="/digital-signature.css?v=20260912-1">
+    <link rel="stylesheet" href="/inventory.css?v=20260912-4">
+    <link rel="stylesheet" href="/ledger.css?v=20260912-2">
+    <link rel="stylesheet" href="/expense.css?v=20260912-1">
+    <link rel="stylesheet" href="/chart-of-accounts.css?v=20260912-1">
+    <link rel="stylesheet" href="/manual-journal.css?v=20260912-1">
+    <link rel="stylesheet" href="/balance-sheet.css?v=20260912-2">
+    <link rel="stylesheet" href="/profit-loss.css?v=20260912-1">
+    <link rel="stylesheet" href="/accounting-reports.css?v=20260912-3">
+    <link rel="stylesheet" href="/customer.css?v=20260912-2">
+    <link rel="stylesheet" href="/vendor.css?v=20260912-1">
+    <link rel="stylesheet" href="/product.css?v=20260913-1">
+    <link rel="stylesheet" href="/reports.css?v=20260913-1">
+    <link rel="stylesheet" href="/gimbooks-global.css?v=20260912-1">
+  </head>
+  <body>
+    <aside class="sidebar">
+      <button id="invoiceSidebarToggle" class="sidebar-toggle" type="button" title="Expand sidebar" aria-label="Expand sidebar">›</button>
+      <div class="brand">
+        <div class="brand-main">
+          <div class="logo">
+            <svg class="brand-doc-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15111b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            <span class="default-logo-text">NB</span>
+          </div>
+          <div class="brand-text"><strong>Nest Books</strong><span>GST Invoice Manager</span></div>
+        </div>
+        <button id="brandCollapseBtn" class="brand-collapse" type="button" title="Collapse sidebar">«</button>
+      </div>
+      <nav id="nav"></nav>
+    </aside>
+    <main class="shell">
+      <header class="topbar">
+        <button id="menuToggle" class="iconbtn" title="Toggle sidebar">☰</button>
+        <input id="globalSearch" placeholder="Search invoices, parties, products">
+        <select id="businessSelect"><option>Nest Books Demo Business</option></select>
+        <button class="iconbtn" title="Notifications">◐</button>
+      </header>
+      <section id="view"></section>
+    </main>
+    <div id="toast"></div>
+    <script src="/app.js?v=20260913-3"></script>
+  </body>
+</html>

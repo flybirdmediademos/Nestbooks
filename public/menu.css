@@ -1,0 +1,261 @@
+@media (min-width: 981px) {
+  html body.standard-menu,
+  html body.standard-menu.invoice-route,
+  html body.standard-menu.invoice-page,
+  html body.standard-menu.quote-page,
+  html body.standard-menu.payment-page,
+  html body.standard-menu.refund-page,
+  html body.standard-menu.proforma-page,
+  html body.standard-menu.export-invoice-page,
+  html body.standard-menu.export-proforma-page,
+  html body.standard-menu.delivery-page,
+  html body.standard-menu.job-page,
+  html body.standard-menu.recurring-page,
+  html body.standard-menu.credit-page,
+  html body.standard-menu.sales-debit-page,
+  html body.standard-menu.einvoice-page {
+    grid-template-columns: 264px minmax(0, 1fr) !important;
+  }
+
+  html body.standard-menu .sidebar,
+  html body.standard-menu.invoice-route .sidebar,
+  html body.standard-menu.invoice-page .sidebar,
+  html body.standard-menu.quote-page .sidebar,
+  html body.standard-menu.payment-page .sidebar,
+  html body.standard-menu.refund-page .sidebar,
+  html body.standard-menu.proforma-page .sidebar,
+  html body.standard-menu.export-invoice-page .sidebar,
+  html body.standard-menu.export-proforma-page .sidebar,
+  html body.standard-menu.delivery-page .sidebar,
+  html body.standard-menu.job-page .sidebar,
+  html body.standard-menu.recurring-page .sidebar,
+  html body.standard-menu.credit-page .sidebar,
+  html body.standard-menu.sales-debit-page .sidebar,
+  html body.standard-menu.einvoice-page .sidebar {
+    background: #0f1019 !important;
+    box-sizing: border-box !important;
+    color: #f4f6fb !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    max-width: 264px !important;
+    min-width: 264px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 18px 24px 12px !important;
+    position: sticky !important;
+    top: 0 !important;
+    width: 264px !important;
+  }
+
+  html body.standard-menu .sidebar-toggle {
+    display: none !important;
+  }
+
+  .brand .brand-doc-icon,
+  .brand .brand-collapse {
+    display: none;
+  }
+
+  html body.standard-menu .brand-main {
+    align-items: center !important;
+    display: flex !important;
+    gap: 10px !important;
+  }
+
+  html body.standard-menu .brand {
+    align-items: center !important;
+    display: flex !important;
+    gap: 10px !important;
+    justify-content: flex-start !important;
+    margin: 0 0 22px !important;
+    width: 216px !important;
+  }
+
+  html body.standard-menu .brand div:last-child {
+    display: block !important;
+    min-width: 0 !important;
+  }
+
+  html body.standard-menu .logo {
+    border-radius: 50% !important;
+    flex: 0 0 42px !important;
+    font-size: 13px !important;
+    height: 42px !important;
+    width: 42px !important;
+  }
+
+  html body.standard-menu .brand strong {
+    color: #ffffff !important;
+    display: block !important;
+    font-size: 23px !important;
+    font-weight: 800 !important;
+    line-height: 1.05 !important;
+    white-space: nowrap !important;
+  }
+
+  html body.standard-menu .brand span {
+    color: #ffffff !important;
+    display: block !important;
+    font-size: 11px !important;
+    font-weight: 750 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+
+  html body.standard-menu nav {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 216px !important;
+  }
+
+  html body.standard-menu nav details {
+    margin: 0 !important;
+  }
+
+  html body.standard-menu .createbtn,
+  html body.standard-menu.invoice-route .createbtn,
+  html body.standard-menu.invoice-page .createbtn,
+  html body.standard-menu.quote-page .createbtn,
+  html body.standard-menu.payment-page .createbtn,
+  html body.standard-menu.sales-debit-page .createbtn {
+    align-items: center !important;
+    background: #ffd12e !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    box-sizing: border-box !important;
+    color: #15111b !important;
+    display: flex !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    gap: 10px !important;
+    height: 45px !important;
+    justify-content: center !important;
+    margin: 0 0 18px !important;
+    padding: 0 18px !important;
+    width: 216px !important;
+  }
+
+  html body.standard-menu .createbtn::before {
+    content: "" !important;
+    display: none !important;
+  }
+
+  html body.standard-menu nav .navicon {
+    color: #c8ced6 !important;
+    display: inline-grid !important;
+    flex: 0 0 22px !important;
+    font-size: 15px !important;
+    min-width: 22px !important;
+    place-items: center !important;
+  }
+
+  html body.standard-menu nav summary,
+  html body.standard-menu nav button.topitem,
+  html body.standard-menu.invoice-route nav summary,
+  html body.standard-menu.invoice-route nav button.topitem,
+  html body.standard-menu.invoice-page nav summary,
+  html body.standard-menu.invoice-page nav button.topitem,
+  html body.standard-menu.quote-page nav summary,
+  html body.standard-menu.quote-page nav button.topitem,
+  html body.standard-menu.payment-page nav summary,
+  html body.standard-menu.payment-page nav button.topitem,
+  html body.standard-menu.sales-debit-page nav summary,
+  html body.standard-menu.sales-debit-page nav button.topitem {
+    align-items: center !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+    color: #f4f6fb !important;
+    display: flex !important;
+    font-size: 13px !important;
+    font-weight: 750 !important;
+    gap: 18px !important;
+    height: 39px !important;
+    justify-content: flex-start !important;
+    line-height: 1 !important;
+    margin: 0 -24px !important;
+    padding: 0 39px !important;
+    width: 264px !important;
+  }
+
+  html body.standard-menu nav summary span:not(.navicon),
+  html body.standard-menu nav button.topitem span:not(.navicon) {
+    display: block !important;
+  }
+
+  html body.standard-menu nav summary::after {
+    color: #c8ced6 !important;
+    display: block !important;
+    margin-left: auto !important;
+  }
+
+  html body.standard-menu nav details[open] summary,
+  html body.standard-menu nav button.topitem.active {
+    background: #272131 !important;
+    border-right: 4px solid #ffd12e !important;
+    color: #ffffff !important;
+  }
+
+  html body.standard-menu nav button.topitem:hover {
+    background: #272131 !important;
+    color: #ffffff !important;
+  }
+
+  html body.standard-menu nav details .flyout {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    display: block !important;
+    left: auto !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    position: static !important;
+  }
+
+  html body.standard-menu nav details .flyout-title {
+    display: none !important;
+  }
+
+  html body.standard-menu nav button.childitem,
+  html body.standard-menu nav details .flyout button.childitem,
+  html body.standard-menu.invoice-route nav button.childitem,
+  html body.standard-menu.invoice-route nav details .flyout button.childitem,
+  html body.standard-menu.invoice-page nav button.childitem,
+  html body.standard-menu.invoice-page nav details .flyout button.childitem,
+  html body.standard-menu.quote-page nav button.childitem,
+  html body.standard-menu.quote-page nav details .flyout button.childitem,
+  html body.standard-menu.payment-page nav button.childitem,
+  html body.standard-menu.payment-page nav details .flyout button.childitem,
+  html body.standard-menu.sales-debit-page nav button.childitem,
+  html body.standard-menu.sales-debit-page nav details .flyout button.childitem {
+    align-items: center !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+    color: #e9edf4 !important;
+    display: flex !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    height: 32px !important;
+    line-height: 1 !important;
+    margin: 0 -24px !important;
+    overflow: hidden !important;
+    padding: 0 18px 0 72px !important;
+    text-align: left !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    width: 264px !important;
+  }
+
+  html body.standard-menu nav button.childitem:hover,
+  html body.standard-menu nav button.childitem.active,
+  html body.standard-menu nav details .flyout button.childitem:hover,
+  html body.standard-menu nav details .flyout button.childitem.active {
+    background: #393443 !important;
+    color: #ffffff !important;
+    font-weight: 750 !important;
+  }
+}

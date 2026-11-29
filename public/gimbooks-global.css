@@ -1,0 +1,452 @@
+/* GimBooks Global Unified Layout & Styling */
+/* Applies to ALL pages across Nest Books for exact GimBooks look & feel */
+
+@media (min-width: 981px) {
+  html, body {
+    background: #f1f3f7 !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    width: 100vw !important;
+  }
+
+  body {
+    display: grid !important;
+    grid-template-columns: 264px minmax(0, 1fr) !important;
+  }
+
+  /* Fixed compact sidebar */
+  .sidebar {
+    background: #0f1019 !important;
+    box-sizing: border-box !important;
+    color: #f4f6fb !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    max-width: 264px !important;
+    min-width: 264px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 18px 24px 12px !important;
+    position: sticky !important;
+    top: 0 !important;
+    width: 264px !important;
+  }
+
+  .sidebar-toggle,
+  #brandCollapseBtn,
+  #menuToggle {
+    display: none !important;
+  }
+
+  /* Permanently suppress the old topbar globally */
+  .topbar {
+    display: none !important;
+  }
+
+  /* Main shell */
+  .shell {
+    background: #f1f3f7 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    max-height: 100vh !important;
+    max-width: none !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  /* View container */
+  #view {
+    background: #f1f3f7 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    max-height: 100vh !important;
+    max-width: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+}
+
+/* ==========================================================================
+   Header Normalization across ALL views
+   ========================================================================== */
+.titlebar,
+.page-head,
+.invoice-head,
+.quote-head,
+.purchase-head,
+.inv-head,
+.ledger-head,
+.expense-head,
+.export-head,
+.export-proforma-head,
+.delivery-head,
+.job-head,
+.recurring-head,
+.credit-head,
+.sales-debit-head,
+.einvoice-head {
+  align-items: center !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  height: 64px !important;
+  justify-content: space-between !important;
+  margin: 0 !important;
+  max-height: 64px !important;
+  min-height: 64px !important;
+  padding: 0 24px !important;
+  width: 100% !important;
+}
+
+.titlebar h1,
+.page-head h1,
+.invoice-head h1,
+.quote-head h1,
+.purchase-head h1,
+.inv-head h1,
+.ledger-head h1,
+.expense-head h1,
+.export-head h1,
+.export-proforma-head h1,
+.delivery-head h1,
+.job-head h1,
+.recurring-head h1,
+.credit-head h1,
+.sales-debit-head h1,
+.einvoice-head h1 {
+  align-items: center !important;
+  color: #1e293b !important;
+  display: flex !important;
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  gap: 8px !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+}
+
+.titlebar .sub,
+.page-head .sub {
+  display: none !important;
+}
+
+.version {
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 9999px !important;
+  color: #64748b !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  padding: 2px 7px !important;
+  margin-left: 6px !important;
+}
+
+.app-company {
+  align-items: center !important;
+  cursor: pointer !important;
+  display: flex !important;
+  gap: 10px !important;
+  margin-left: auto !important;
+}
+
+.app-company-avatar {
+  align-items: center !important;
+  background: #eab308 !important;
+  border-radius: 8px !important;
+  color: #ffffff !important;
+  display: grid !important;
+  flex: 0 0 36px !important;
+  font-size: 16px !important;
+  height: 36px !important;
+  justify-content: center !important;
+  place-items: center !important;
+  width: 36px !important;
+}
+
+.app-company span {
+  color: #1e293b !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+}
+
+.app-company .chevron {
+  color: #64748b !important;
+  font-size: 13px !important;
+  margin-left: 2px !important;
+}
+
+/* ==========================================================================
+   Workspace Normalization: Full Height, Consistent Padding
+   ========================================================================== */
+.expense-workspace,
+.ledger-workspace,
+.inv-workspace,
+.purchase-workspace,
+.invoice-workspace,
+.export-workspace,
+.export-proforma-workspace,
+.delivery-workspace,
+.job-workspace,
+.recurring-workspace,
+.credit-workspace,
+.sales-debit-workspace,
+.einvoice-workspace,
+.workspace,
+.shell-workspace {
+  background: #f1f3f7 !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  min-height: calc(100vh - 64px) !important;
+  overflow-y: auto !important;
+  padding: 16px 24px 24px !important;
+  width: 100% !important;
+}
+
+body.invoice-page .invoice-tabs,
+.invoice-tabs {
+  align-items: stretch !important;
+  background: #f1f3f7 !important;
+  box-sizing: border-box !important;
+  display: grid !important;
+  flex: 0 0 auto !important;
+  gap: 0 !important;
+  grid-template-columns: repeat(4, 180px) minmax(0, 1fr) !important;
+  height: auto !important;
+  margin: 0 !important;
+  min-height: auto !important;
+  padding: 16px 24px 0 24px !important;
+  width: 100% !important;
+}
+
+body.invoice-page .invoice-list.panel {
+  box-sizing: border-box !important;
+  margin: 0 24px 24px 24px !important;
+  width: calc(100% - 48px) !important;
+}
+
+/* ==========================================================================
+   Main Content Cards: Stretch to Fill Full Height ("full ochela")
+   ========================================================================== */
+.expense-card,
+.ledger-card,
+.inv-card,
+.purchase-list,
+.invoice-list,
+.invoice-list.panel,
+.quote-list,
+.export-list,
+.export-proforma-list,
+.delivery-list,
+.job-list,
+.recurring-list,
+.credit-list,
+.sales-debit-list,
+.payment-list,
+.einvoice-panel,
+#view > .panel,
+section.panel {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03) !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  margin-bottom: 0 !important;
+  min-height: calc(100vh - 175px) !important;
+  padding: 20px 24px 0 24px !important;
+  position: relative !important;
+}
+
+/* Inner Table Wrappers fill remaining height inside card */
+.expense-table-area,
+.ledger-table-wrap,
+.inv-table-area,
+.purchase-table-area,
+.invoice-tablewrap,
+.tablewrap {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  min-height: 280px !important;
+  overflow-x: auto !important;
+  width: 100% !important;
+}
+
+/* Empty states vertically & horizontally centered inside the card */
+.expense-empty,
+.ledger-empty,
+.inv-empty,
+.purchase-empty,
+.export-empty,
+.export-proforma-empty {
+  align-items: center !important;
+  box-sizing: border-box !important;
+  color: #64748b !important;
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  font-size: 14px !important;
+  justify-content: center !important;
+  min-height: 280px !important;
+  padding: 40px 20px !important;
+  text-align: center !important;
+}
+
+.empty-expense-cell,
+.empty-ledger-cell,
+.empty-inv-cell,
+.empty-cell,
+td.empty-cell,
+.tablewrap table tbody tr td[colspan] {
+  color: #64748b !important;
+  font-size: 14px !important;
+  height: 280px !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+/* ==========================================================================
+   GimBooks Standard Pagination Component (Bottom of every Card)
+   ========================================================================== */
+.gim-pagination {
+  align-items: center !important;
+  background: #ffffff !important;
+  border-radius: 0 0 8px 8px !important;
+  border-top: 1px solid #f1f5f9 !important;
+  box-sizing: border-box !important;
+  color: #64748b !important;
+  display: flex !important;
+  font-size: 13px !important;
+  justify-content: space-between !important;
+  margin-left: -24px !important;
+  margin-right: -24px !important;
+  margin-top: auto !important;
+  padding: 14px 24px !important;
+  width: calc(100% + 48px) !important;
+}
+
+.gim-pagination-left {
+  align-items: center !important;
+  display: flex !important;
+  gap: 12px !important;
+}
+
+.gim-pagination-left span {
+  color: #64748b !important;
+  font-size: 13px !important;
+}
+
+.gim-select-wrap {
+  align-items: center !important;
+  display: inline-flex !important;
+  position: relative !important;
+}
+
+.gim-page-select {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 6px !important;
+  color: #1e293b !important;
+  cursor: pointer !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  height: 32px !important;
+  outline: none !important;
+  padding: 0 26px 0 10px !important;
+}
+
+.gim-select-arrow {
+  color: #64748b !important;
+  font-size: 12px !important;
+  pointer-events: none !important;
+  position: absolute !important;
+  right: 8px !important;
+}
+
+.gim-page-info {
+  color: #64748b !important;
+  font-size: 13px !important;
+}
+
+.gim-pagination-right {
+  align-items: center !important;
+  display: flex !important;
+  gap: 6px !important;
+}
+
+.gim-nav-btn {
+  align-items: center !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 6px !important;
+  color: #1e293b !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  height: 32px !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  outline: none !important;
+  padding: 0 !important;
+  transition: all 0.15s !important;
+  width: 32px !important;
+}
+
+.gim-nav-btn:hover:not(:disabled) {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+.gim-nav-btn:disabled {
+  background: #f8fafc !important;
+  border-color: #f1f5f9 !important;
+  color: #cbd5e1 !important;
+  cursor: not-allowed !important;
+  opacity: 0.6 !important;
+}
+
+.gim-page-num {
+  align-items: center !important;
+  background: #ffffff !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  color: #1e293b !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  height: 32px !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  outline: none !important;
+  padding: 0 !important;
+  width: 32px !important;
+}
+
+.gim-page-num.active {
+  background: #fef08a !important; /* GimBooks soft yellow */
+  border-color: #fef08a !important;
+  color: #713f12 !important;
+}

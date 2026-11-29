@@ -1,0 +1,307 @@
+/* Reports Hub Page Styling - Exact GimBooks Match */
+
+@media (min-width: 981px) {
+  html body.invoice-route.reports-hub-page {
+    background: #f1f3f7 !important;
+    display: grid !important;
+    grid-template-columns: 264px minmax(0, 1fr) !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    width: 100vw !important;
+  }
+
+  html body.invoice-route.reports-hub-page .topbar {
+    display: none !important;
+  }
+
+  html body.invoice-route.reports-hub-page .shell,
+  html body.invoice-route.reports-hub-page #view {
+    height: 100vh !important;
+    margin: 0 !important;
+    max-height: 100vh !important;
+    max-width: none !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+
+  /* Header */
+  html body.invoice-route.reports-hub-page .rep-head {
+    align-items: center !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    height: 64px !important;
+    justify-content: space-between !important;
+    padding: 0 28px !important;
+  }
+
+  html body.invoice-route.reports-hub-page .rep-head-left {
+    align-items: center !important;
+    display: flex !important;
+  }
+
+  html body.invoice-route.reports-hub-page .rep-head h1 {
+    align-items: center !important;
+    color: #1e293b !important;
+    display: flex !important;
+    font-size: 19px !important;
+    font-weight: 600 !important;
+    gap: 8px !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+  }
+
+  html body.invoice-route.reports-hub-page .rep-head .version {
+    background: #f1f3f7 !important;
+    border: none !important;
+    border-radius: 9999px !important;
+    color: #94a3b8 !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    padding: 3px 8px !important;
+  }
+
+  html body.invoice-route.reports-hub-page .rep-head .app-company {
+    align-items: center !important;
+    cursor: pointer !important;
+    display: flex !important;
+    gap: 10px !important;
+  }
+
+  html body.invoice-route.reports-hub-page .rep-head .app-company-avatar {
+    background: #eab308 !important;
+    border-radius: 8px !important;
+    display: grid !important;
+    flex: 0 0 36px !important;
+    height: 36px !important;
+    place-items: center !important;
+    width: 36px !important;
+  }
+
+  html body.invoice-route.reports-hub-page .rep-head .app-company span {
+    color: #1e293b !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+  }
+
+  html body.invoice-route.reports-hub-page .rep-head .app-company .chevron {
+    color: #64748b !important;
+    font-size: 13px !important;
+    margin-left: 2px !important;
+  }
+
+  /* Workspace */
+  html body.invoice-route.reports-hub-page .rep-workspace {
+    background: #f1f3f7 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    height: calc(100vh - 64px) !important;
+    overflow-y: auto !important;
+    padding: 24px 32px 64px 32px !important;
+  }
+
+  /* Banner Badge */
+  html body.invoice-route.reports-hub-page .rep-title-pill {
+    background: #ffd12e !important;
+    border-radius: 8px !important;
+    color: #15111b !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.6px !important;
+    margin-bottom: 28px !important;
+    padding: 10px 36px !important;
+    text-transform: uppercase !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.04) !important;
+  }
+
+  /* Grid */
+  html body.invoice-route.reports-hub-page .rep-grid {
+    display: grid !important;
+    gap: 22px !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    max-width: 1220px !important;
+    width: 100% !important;
+  }
+
+  /* Card */
+  html body.invoice-route.reports-hub-page .rep-card {
+    align-items: center !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02) !important;
+    box-sizing: border-box !important;
+    cursor: pointer !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    min-height: 195px !important;
+    padding: 28px 20px !important;
+    position: relative !important;
+    text-align: center !important;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+  }
+
+  html body.invoice-route.reports-hub-page .rep-card:hover {
+    border-color: #ffd12e !important;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.07) !important;
+    transform: translateY(-3px) !important;
+  }
+
+  /* Beta badge */
+  html body.invoice-route.reports-hub-page .rep-card .rep-badge-beta {
+    background: #e11d48 !important;
+    border-radius: 6px !important;
+    color: #ffffff !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    left: 14px !important;
+    padding: 3px 8px !important;
+    position: absolute !important;
+    top: 14px !important;
+  }
+
+  /* Illustration Circle */
+  html body.invoice-route.reports-hub-page .rep-icon-circle {
+    align-items: center !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    height: 84px !important;
+    justify-content: center !important;
+    margin-bottom: 16px !important;
+    width: 84px !important;
+    flex-shrink: 0 !important;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.06) !important;
+  }
+
+  /* Card Title */
+  html body.invoice-route.reports-hub-page .rep-card-title {
+    color: #1e293b !important;
+    font-size: 14.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.35 !important;
+    margin: 0 !important;
+  }
+}
+
+/* Modal styles for Report detail viewers */
+.rep-modal {
+  align-items: center;
+  background: rgba(15, 23, 42, 0.45);
+  bottom: 0;
+  display: none;
+  justify-content: center;
+  left: 0;
+  position: fixed;
+  right: 0;
+  top: 0;
+  z-index: 9999;
+}
+
+.rep-modal.open {
+  display: flex;
+}
+
+.rep-modal-dialog {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  box-sizing: border-box;
+  max-height: 90vh;
+  max-width: 960px;
+  overflow-y: auto;
+  width: 100%;
+}
+
+.rep-modal-head {
+  align-items: center;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 24px;
+}
+
+.rep-modal-head h2 {
+  color: #1e293b;
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.rep-modal-head button {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 18px;
+  padding: 4px 8px;
+}
+
+.rep-modal-body {
+  box-sizing: border-box;
+  padding: 24px;
+}
+
+.rep-filter-bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.rep-filter-bar input,
+.rep-filter-bar select {
+  height: 38px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0 12px;
+  font-size: 13.5px;
+}
+
+.rep-filter-btn {
+  background: #ffd12e;
+  border: none;
+  border-radius: 6px;
+  color: #15111b;
+  font-weight: 600;
+  font-size: 13px;
+  height: 38px;
+  padding: 0 16px;
+  cursor: pointer;
+}
+
+.rep-export-btn {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 500;
+  height: 38px;
+  padding: 0 16px;
+  cursor: pointer;
+  margin-left: auto;
+}
+
+@media (max-width: 980px) {
+  body.invoice-route.reports-hub-page .rep-workspace {
+    padding: 16px !important;
+  }
+  body.invoice-route.reports-hub-page .rep-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 16px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  body.invoice-route.reports-hub-page .rep-grid {
+    grid-template-columns: 1fr !important;
+  }
+}

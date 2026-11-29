@@ -1,0 +1,419 @@
+/* Balance Sheet Styling - Exact GimBooks match */
+
+@media (min-width: 981px) {
+  html body.invoice-route.balance-sheet-page {
+    background: #f1f3f7 !important;
+    display: grid !important;
+    grid-template-columns: 264px minmax(0, 1fr) !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    width: 100vw !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .topbar {
+    display: none !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .shell,
+  html body.invoice-route.balance-sheet-page #view {
+    height: 100vh !important;
+    margin: 0 !important;
+    max-height: 100vh !important;
+    max-width: none !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+
+  /* Header */
+  html body.invoice-route.balance-sheet-page .bs-head {
+    align-items: center !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    height: 64px !important;
+    justify-content: space-between !important;
+    padding: 0 24px !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-head-left {
+    align-items: center !important;
+    display: flex !important;
+    gap: 12px !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-collapse-btn {
+    align-items: center !important;
+    background: #0f1019 !important;
+    border: none !important;
+    border-radius: 4px !important;
+    color: #ffffff !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    font-size: 13px !important;
+    height: 24px !important;
+    justify-content: center !important;
+    width: 24px !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-head h1 {
+    align-items: center !important;
+    color: #1e293b !important;
+    display: flex !important;
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    gap: 8px !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-head .version {
+    background: #f1f5f9 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 9999px !important;
+    color: #64748b !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    padding: 2px 7px !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-head .app-company {
+    align-items: center !important;
+    cursor: pointer !important;
+    display: flex !important;
+    gap: 10px !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-head .app-company-avatar {
+    background: #eab308 !important;
+    border-radius: 8px !important;
+    display: grid !important;
+    flex: 0 0 36px !important;
+    height: 36px !important;
+    place-items: center !important;
+    width: 36px !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-head .app-company span {
+    color: #1e293b !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-head .app-company .chevron {
+    color: #64748b !important;
+    font-size: 13px !important;
+    margin-left: 2px !important;
+  }
+
+  /* Workspace */
+  html body.invoice-route.balance-sheet-page .bs-workspace {
+    background: #f1f3f7 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    height: calc(100vh - 64px) !important;
+    overflow-y: auto !important;
+    padding: 16px 24px 40px !important;
+  }
+
+  /* Card */
+  html body.invoice-route.balance-sheet-page .bs-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03) !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    margin-bottom: 24px !important;
+    min-height: calc(100vh - 120px) !important;
+    padding: 24px 28px 40px 28px !important;
+  }
+
+  /* Card Header Toolbar */
+  html body.invoice-route.balance-sheet-page .bs-toolbar {
+    align-items: flex-start !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    margin-bottom: 24px !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-title-block h2 {
+    color: #1e293b !important;
+    font-size: 19px !important;
+    font-weight: 600 !important;
+    margin: 0 0 4px 0 !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-title-block p {
+    color: #64748b !important;
+    font-size: 13px !important;
+    margin: 0 !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-btn-generate {
+    align-items: center !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    color: #334155 !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    gap: 8px !important;
+    height: 38px !important;
+    padding: 0 16px !important;
+    transition: all 0.15s ease !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-btn-generate:hover {
+    background: #f8fafc !important;
+    border-color: #94a3b8 !important;
+  }
+
+  /* 2-Column Grid for Liabilities & Assets */
+  html body.invoice-route.balance-sheet-page .bs-grid {
+    display: grid !important;
+    gap: 24px !important;
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-column {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+
+  /* Blue / Lavender Column Title Header */
+  html body.invoice-route.balance-sheet-page .bs-col-header {
+    align-items: center !important;
+    background: #eef2ff !important;
+    border: 1px solid #e0e7ff !important;
+    border-radius: 6px !important;
+    color: #312e81 !important;
+    display: flex !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    justify-content: center !important;
+    letter-spacing: 0.8px !important;
+    padding: 10px 16px !important;
+    text-transform: uppercase !important;
+  }
+
+  /* Account Group Blocks */
+  html body.invoice-route.balance-sheet-page .bs-group {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 6px !important;
+    overflow: hidden !important;
+  }
+
+  /* Soft Yellow Banner for Category Header */
+  html body.invoice-route.balance-sheet-page .bs-group-head {
+    align-items: center !important;
+    background: #fef9c3 !important;
+    border-bottom: 1px solid #fef08a !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    justify-content: space-between !important;
+    padding: 10px 16px !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-group-head span.bs-group-title {
+    color: #1e293b !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-group-head span.bs-group-amount {
+    color: #0f172a !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+  }
+
+  /* Sub items list */
+  html body.invoice-route.balance-sheet-page .bs-row {
+    align-items: center !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    font-size: 13px !important;
+    justify-content: space-between !important;
+    padding: 10px 16px !important;
+    transition: background 0.1s ease !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-row:last-child {
+    border-bottom: none !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-row:hover {
+    background: #f8fafc !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-row-name {
+    color: #334155 !important;
+    font-weight: 400 !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-row-amount {
+    color: #1e293b !important;
+    font-weight: 500 !important;
+    white-space: nowrap !important;
+  }
+
+  /* Total Footer Bar */
+  html body.invoice-route.balance-sheet-page .bs-total-row {
+    align-items: center !important;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 6px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    justify-content: space-between !important;
+    margin-top: 8px !important;
+    padding: 12px 16px !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-total-label {
+    color: #1e293b !important;
+  }
+
+  html body.invoice-route.balance-sheet-page .bs-total-amount {
+    color: #0f172a !important;
+    font-size: 14.5px !important;
+  }
+
+  /* Modal */
+  .bs-modal {
+    align-items: center !important;
+    background: rgba(15, 23, 42, 0.45) !important;
+    bottom: 0 !important;
+    display: none !important;
+    justify-content: center !important;
+    left: 0 !important;
+    position: fixed !important;
+    right: 0 !important;
+    top: 0 !important;
+    z-index: 9999 !important;
+  }
+
+  .bs-modal.open {
+    display: flex !important;
+  }
+
+  .bs-modal-dialog {
+    background: #ffffff !important;
+    border-radius: 12px !important;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1) !important;
+    box-sizing: border-box !important;
+    max-width: 480px !important;
+    overflow: hidden !important;
+    width: 100% !important;
+  }
+
+  .bs-modal-head {
+    align-items: center !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    padding: 18px 24px !important;
+  }
+
+  .bs-modal-head h2 {
+    color: #1e293b !important;
+    font-size: 17px !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+  }
+
+  .bs-modal-head button {
+    background: transparent !important;
+    border: none !important;
+    color: #94a3b8 !important;
+    cursor: pointer !important;
+    font-size: 18px !important;
+    padding: 4px 8px !important;
+  }
+
+  .bs-modal-head button:hover {
+    color: #1e293b !important;
+  }
+
+  .bs-modal-body {
+    box-sizing: border-box !important;
+    padding: 24px !important;
+  }
+
+  .bs-form-grid {
+    display: grid !important;
+    gap: 16px !important;
+  }
+
+  .bs-form-grid label {
+    color: #475569 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    gap: 6px !important;
+  }
+
+  .bs-form-grid input,
+  .bs-form-grid select {
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    box-sizing: border-box !important;
+    color: #1e293b !important;
+    font-size: 13.5px !important;
+    height: 40px !important;
+    outline: none !important;
+    padding: 0 12px !important;
+  }
+
+  .bs-form-grid input:focus,
+  .bs-form-grid select:focus {
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1) !important;
+  }
+
+  .bs-modal-actions {
+    display: flex !important;
+    gap: 12px !important;
+    justify-content: flex-end !important;
+    margin-top: 20px !important;
+  }
+
+  .bs-modal-actions button.btn-generate {
+    background: #ffd12e !important;
+    border: none !important;
+    border-radius: 6px !important;
+    color: #15111b !important;
+    cursor: pointer !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    height: 40px !important;
+    padding: 0 20px !important;
+  }
+
+  .bs-modal-actions button.btn-cancel {
+    background: #f1f5f9 !important;
+    border: none !important;
+    border-radius: 6px !important;
+    color: #475569 !important;
+    cursor: pointer !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    height: 40px !important;
+    padding: 0 16px !important;
+  }
+}

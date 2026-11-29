@@ -1,0 +1,559 @@
+@media (min-width: 981px) {
+  html body.invoice-route.inventory-page {
+    background: #f1f3f7 !important;
+    display: grid !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    grid-template-columns: 264px minmax(0, 1fr) !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    width: 100vw !important;
+  }
+
+  html body.invoice-route.inventory-page .topbar {
+    display: none !important;
+  }
+
+  html body.invoice-route.inventory-page .shell,
+  html body.invoice-route.inventory-page #view {
+    height: 100vh !important;
+    margin: 0 !important;
+    max-height: 100vh !important;
+    max-width: none !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+
+  /* Header */
+  html body.invoice-route.inventory-page .inv-head {
+    align-items: center !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    height: 64px !important;
+    justify-content: space-between !important;
+    padding: 0 24px !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-head h1 {
+    align-items: center !important;
+    color: #1e293b !important;
+    display: flex !important;
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    gap: 8px !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-head .version {
+    background: #f1f5f9 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 9999px !important;
+    color: #64748b !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    padding: 2px 7px !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-head .app-company {
+    align-items: center !important;
+    cursor: pointer !important;
+    display: flex !important;
+    gap: 10px !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-head .app-company-avatar {
+    background: #eab308 !important;
+    border-radius: 8px !important;
+    display: grid !important;
+    flex: 0 0 36px !important;
+    height: 36px !important;
+    place-items: center !important;
+    width: 36px !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-head .app-company span {
+    color: #1e293b !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-head .app-company .chevron {
+    color: #64748b !important;
+    font-size: 13px !important;
+    margin-left: 2px !important;
+  }
+
+  /* Workspace */
+  html body.invoice-route.inventory-page .inv-workspace {
+    background: #f1f3f7 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    height: calc(100vh - 64px) !important;
+    overflow-y: auto !important;
+    padding: 18px 24px 24px !important;
+  }
+
+  /* Top Row (Tabs + Settings) */
+  html body.invoice-route.inventory-page .inv-top-row {
+    align-items: flex-end !important;
+    display: flex !important;
+    gap: 16px !important;
+    justify-content: space-between !important;
+    margin-bottom: 0 !important;
+    width: 100% !important;
+  }
+
+  /* Tabs */
+  html body.invoice-route.inventory-page .inv-tabs {
+    align-items: stretch !important;
+    background: #e2e8f0 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-bottom: none !important;
+    border-radius: 8px 8px 0 0 !important;
+    display: inline-flex !important;
+    gap: 1px !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-tab {
+    align-items: center !important;
+    background: #f8fafc !important;
+    box-sizing: border-box !important;
+    cursor: pointer !important;
+    display: flex !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    height: 48px !important;
+    justify-content: center !important;
+    padding: 0 28px !important;
+    position: relative !important;
+    transition: all 0.15s ease !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-tab span {
+    color: #64748b !important;
+    white-space: nowrap !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-tab.active {
+    background: #ffffff !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-tab.active span {
+    color: #4f46e5 !important;
+    font-weight: 600 !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-tab.active::after {
+    background: #4f46e5 !important;
+    border-radius: 3px 3px 0 0 !important;
+    bottom: 0 !important;
+    content: "" !important;
+    height: 3px !important;
+    left: 0 !important;
+    position: absolute !important;
+    right: 0 !important;
+  }
+
+  /* Settings Button */
+  html body.invoice-route.inventory-page .inv-settings-btn {
+    align-items: center !important;
+    background: #ffffff !important;
+    border: 1px solid #d1d5db !important;
+    border-radius: 6px !important;
+    color: #374151 !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    gap: 8px !important;
+    height: 38px !important;
+    margin-bottom: 8px !important;
+    padding: 0 16px !important;
+    transition: background 0.15s !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-settings-btn:hover {
+    background: #f9fafb !important;
+  }
+
+  /* Card */
+  html body.invoice-route.inventory-page .inv-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 0 8px 8px 8px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03) !important;
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    margin-top: 0 !important;
+    min-height: 480px !important;
+    overflow: hidden !important;
+    position: relative !important;
+  }
+
+  /* Toolbar */
+  html body.invoice-route.inventory-page .inv-toolbar {
+    align-items: center !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    height: 62px !important;
+    justify-content: space-between !important;
+    padding: 12px 20px !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-search-wrap {
+    align-items: center !important;
+    display: flex !important;
+    position: relative !important;
+    width: 280px !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-search-wrap svg {
+    left: 14px !important;
+    pointer-events: none !important;
+    position: absolute !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-search-wrap input {
+    background: #f1f3f6 !important;
+    border: 1px solid transparent !important;
+    border-radius: 9999px !important;
+    box-sizing: border-box !important;
+    color: #1e293b !important;
+    font-size: 13.5px !important;
+    height: 38px !important;
+    outline: none !important;
+    padding: 0 16px 0 40px !important;
+    transition: all 0.15s !important;
+    width: 100% !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-search-wrap input:focus {
+    background: #ffffff !important;
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.1) !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-toolbar-actions {
+    align-items: center !important;
+    display: flex !important;
+    gap: 10px !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-btn-secondary {
+    align-items: center !important;
+    background: #ffffff !important;
+    border: 1px solid #d1d5db !important;
+    border-radius: 6px !important;
+    color: #374151 !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    gap: 6px !important;
+    height: 38px !important;
+    padding: 0 14px !important;
+    transition: all 0.15s !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-btn-secondary:hover {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-btn-add {
+    align-items: center !important;
+    background: #252b36 !important;
+    border: none !important;
+    border-radius: 6px !important;
+    color: #ffffff !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    gap: 6px !important;
+    height: 38px !important;
+    padding: 0 18px !important;
+    transition: background 0.15s !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-btn-add:hover {
+    background: #171c24 !important;
+  }
+
+  /* Table Area */
+  html body.invoice-route.inventory-page .inv-table-area {
+    box-sizing: border-box !important;
+    flex: 1 1 auto !important;
+    overflow-x: hidden !important;
+    padding: 0 20px 20px !important;
+    position: relative !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-table {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    table-layout: fixed !important;
+    width: 100% !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-table thead tr {
+    background: #eef1f6 !important;
+    border: none !important;
+    height: 42px !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-table th {
+    border: none !important;
+    color: #64748b !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    padding: 10px 12px !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-table thead th:first-child {
+    border-bottom-left-radius: 8px !important;
+    border-top-left-radius: 8px !important;
+    padding-left: 18px !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-table thead th:last-child {
+    border-bottom-right-radius: 8px !important;
+    border-top-right-radius: 8px !important;
+    padding-right: 18px !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-table th.th-center,
+  html body.invoice-route.inventory-page .inv-table td.td-center {
+    text-align: center !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-table th.th-right,
+  html body.invoice-route.inventory-page .inv-table td.td-right {
+    text-align: right !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-table th:nth-child(1) { width: 12% !important; }
+  html body.invoice-route.inventory-page .inv-table th:nth-child(2) { width: 25% !important; }
+  html body.invoice-route.inventory-page .inv-table th:nth-child(3) { width: 11% !important; }
+  html body.invoice-route.inventory-page .inv-table th:nth-child(4) { width: 12% !important; }
+  html body.invoice-route.inventory-page .inv-table th:nth-child(5) { width: 12% !important; }
+  html body.invoice-route.inventory-page .inv-table th:nth-child(6) { width: 12% !important; }
+  html body.invoice-route.inventory-page .inv-table th:nth-child(7) { width: 16% !important; }
+
+  html body.invoice-route.inventory-page .inv-table tbody tr {
+    border-bottom: 1px solid #f1f5f9 !important;
+    height: 52px !important;
+    transition: background 0.1s ease !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-table tbody tr:hover {
+    background: #fafbfc !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-table td {
+    border-bottom: 1px solid #f1f5f9 !important;
+    color: #1e293b !important;
+    font-size: 13.5px !important;
+    padding: 10px 12px !important;
+    white-space: nowrap !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-table tbody td:first-child {
+    padding-left: 18px !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-table tbody td:last-child {
+    padding-right: 18px !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-table td.td-item-name {
+    color: #111827 !important;
+    font-weight: 600 !important;
+    max-width: 250px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-table td.td-hsn {
+    color: #64748b !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-table td.td-actions-cell {
+    align-items: center !important;
+    display: flex !important;
+    gap: 5px !important;
+    height: 52px !important;
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+
+  /* Action Circular Dark Buttons */
+  html body.invoice-route.inventory-page .inv-action-circle {
+    align-items: center !important;
+    background: #2b3341 !important;
+    border: none !important;
+    border-radius: 50% !important;
+    color: #ffffff !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    flex-shrink: 0 !important;
+    height: 28px !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transition: background 0.15s !important;
+    width: 28px !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-action-circle:hover {
+    background: #111827 !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-action-circle.inv-action-delete:hover {
+    background: #ef4444 !important;
+  }
+
+  /* Empty State */
+  html body.invoice-route.inventory-page .inv-empty {
+    align-items: center !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 280px !important;
+    justify-content: center !important;
+    text-align: center !important;
+    width: 100% !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-empty p {
+    color: #64748b !important;
+    font-size: 14px !important;
+    margin: 0 0 14px !important;
+  }
+
+  /* Modal */
+  html body.invoice-route.inventory-page .inv-modal {
+    align-items: center !important;
+    background: rgba(15, 23, 42, 0.45) !important;
+    backdrop-filter: blur(2px) !important;
+    display: none !important;
+    inset: 0 !important;
+    justify-content: center !important;
+    position: fixed !important;
+    z-index: 50 !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-modal.show {
+    display: flex !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-modal-form {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.22) !important;
+    box-sizing: border-box !important;
+    display: grid !important;
+    gap: 14px !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    padding: 24px !important;
+    width: min(680px, calc(100vw - 48px)) !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-modal-head,
+  html body.invoice-route.inventory-page .inv-modal-form .full,
+  html body.invoice-route.inventory-page .inv-modal-actions {
+    grid-column: 1 / -1 !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-modal-head,
+  html body.invoice-route.inventory-page .inv-modal-actions {
+    align-items: center !important;
+    display: flex !important;
+    justify-content: space-between !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-modal-head h2 {
+    color: #1e293b !important;
+    font-size: 18px !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-modal-head button {
+    background: transparent !important;
+    border: none !important;
+    color: #64748b !important;
+    cursor: pointer !important;
+    font-size: 18px !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-modal-form label {
+    color: #475569 !important;
+    display: grid !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    gap: 6px !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-modal-form input,
+  html body.invoice-route.inventory-page .inv-modal-form select,
+  html body.invoice-route.inventory-page .inv-modal-form textarea {
+    border: 1px solid #d1d5db !important;
+    border-radius: 6px !important;
+    box-sizing: border-box !important;
+    font-size: 13px !important;
+    height: 38px !important;
+    outline: none !important;
+    padding: 0 12px !important;
+    transition: border-color 0.15s !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-modal-form input:focus,
+  html body.invoice-route.inventory-page .inv-modal-form select:focus,
+  html body.invoice-route.inventory-page .inv-modal-form textarea:focus {
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.1) !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-modal-actions {
+    gap: 10px !important;
+    justify-content: flex-end !important;
+    margin-top: 8px !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-modal-actions button {
+    border-radius: 6px !important;
+    cursor: pointer !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    height: 38px !important;
+    padding: 0 18px !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-modal-actions button:first-child {
+    background: #f1f5f9 !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #475569 !important;
+  }
+
+  html body.invoice-route.inventory-page .inv-modal-actions button:last-child {
+    background: #f5c518 !important;
+    border: none !important;
+    color: #111827 !important;
+    font-weight: 700 !important;
+  }
+}

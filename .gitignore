@@ -1,0 +1,32 @@
+# Environment and secrets
+.env
+config.php
+
+# Databases and data dumps
+*.db
+*.sqlite*
+*.sql
+!database/migrations/*.sql
+!database/seed.sql
+data/
+
+# Uploads & User generated content
+uploads/
+
+# Dependencies
+node_modules/
+vendor/
+.shopify/
+
+# Archives & logs
+*.zip
+*.tar.gz
+*.log
+
+# Editor & OS files
+.vscode/sftp.json
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

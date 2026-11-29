@@ -1,0 +1,381 @@
+@media (min-width: 981px) {
+  html body.standard-menu.invoice-route.payment-made-page {
+    background: #e9e9e9 !important;
+    grid-template-columns: 264px minmax(0, 1fr) !important;
+    overflow: hidden !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .topbar {
+    display: none !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .shell,
+  html body.standard-menu.invoice-route.payment-made-page #view {
+    height: 100vh !important;
+    margin: 0 !important;
+    max-height: 100vh !important;
+    max-width: none !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-head {
+    align-items: center !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #d8e0e5 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    height: 66px !important;
+    justify-content: space-between !important;
+    padding: 0 22px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-head h1 {
+    align-items: center !important;
+    color: #172026 !important;
+    display: flex !important;
+    font-size: 22px !important;
+    font-weight: 500 !important;
+    gap: 12px !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-head .app-company {
+    align-items: center !important;
+    display: flex !important;
+    gap: 14px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-head .app-company-avatar {
+    background: #f5c52b !important;
+    border-radius: 50% !important;
+    display: grid !important;
+    flex: 0 0 48px !important;
+    height: 48px !important;
+    place-items: center !important;
+    width: 48px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-head .app-company span {
+    color: #111827 !important;
+    font-size: 18px !important;
+    font-weight: 500 !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-workspace {
+    background: #e9e9e9 !important;
+    box-sizing: border-box !important;
+    display: grid !important;
+    grid-template-rows: 58px 62px minmax(0, 1fr) !important;
+    height: calc(100vh - 66px) !important;
+    padding: 14px 20px 0 !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-actions {
+    align-items: center !important;
+    display: flex !important;
+    gap: 14px !important;
+    justify-content: flex-start !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-date,
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-create {
+    align-items: center !important;
+    border-radius: 8px !important;
+    display: inline-flex !important;
+    font-size: 14px !important;
+    height: 44px !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-date {
+    background: #ffffff !important;
+    border: 1px solid #cfd5da !important;
+    color: #172026 !important;
+    gap: 16px !important;
+    width: 300px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-date span {
+    color: #6f747c !important;
+    font-size: 18px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-create {
+    background: #ffd12e !important;
+    border: 0 !important;
+    color: #111827 !important;
+    font-weight: 800 !important;
+    min-width: 184px !important;
+    padding: 0 22px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-tabs {
+    align-items: stretch !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, 1fr) !important;
+    max-width: 1062px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-tab {
+    background: #f7f7fb !important;
+    border: 1px solid #d4dae5 !important;
+    border-bottom: 0 !important;
+    border-radius: 8px 8px 0 0 !important;
+    box-sizing: border-box !important;
+    color: #51428b !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 62px !important;
+    justify-content: center !important;
+    padding: 8px 30px 10px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-tab.active {
+    border-bottom: 4px solid #766ab5 !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-tab span {
+    display: block !important;
+    font-size: 13px !important;
+    margin-bottom: 6px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-tab strong {
+    color: #0f172a !important;
+    display: block !important;
+    font-size: 20px !important;
+    font-weight: 800 !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-list {
+    background: #ffffff !important;
+    border-radius: 0 8px 0 0 !important;
+    margin-top: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-toolbar {
+    align-items: center !important;
+    display: flex !important;
+    box-sizing: border-box !important;
+    height: 58px !important;
+    justify-content: space-between !important;
+    padding: 9px 20px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-toolbar input {
+    background: #ffffff !important;
+    border: 1px solid #b7bfc7 !important;
+    border-radius: 8px !important;
+    color: #536173 !important;
+    font-size: 14px !important;
+    height: 40px !important;
+    padding: 0 17px !important;
+    width: 350px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-toolbar button,
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-empty button {
+    background: #ececf4 !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    color: #111827 !important;
+    font-size: 14px !important;
+    height: 40px !important;
+    min-width: 116px !important;
+    padding: 0 18px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-table-area {
+    height: calc(100% - 58px) !important;
+    position: relative !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-table {
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+    width: 100% !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-table th {
+    background: #f2f2f0 !important;
+    border-bottom: 1px solid #d8e0e5 !important;
+    color: #59646f !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    height: 44px !important;
+    padding: 0 20px !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-table th:nth-child(1) { width: 21% !important; }
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-table th:nth-child(2) { width: 13% !important; }
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-table th:nth-child(3) { width: 15% !important; }
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-table th:nth-child(4) { width: 14% !important; }
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-table th:nth-child(5) { width: 14% !important; }
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-table th:nth-child(6) { width: 15% !important; }
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-table th:nth-child(7) {
+    text-align: right !important;
+    width: 8% !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-table td {
+    border-bottom: 1px solid #eef1f4 !important;
+    color: #293241 !important;
+    font-size: 13px !important;
+    height: 38px !important;
+    padding: 0 20px !important;
+    white-space: nowrap !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-table td:nth-child(7) {
+    text-align: right !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-row-action {
+    background: #ececf4 !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    color: #5149bd !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    height: 28px !important;
+    padding: 0 12px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-empty {
+    align-items: center !important;
+    color: #38465a !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    left: 50% !important;
+    position: absolute !important;
+    text-align: center !important;
+    top: 39% !important;
+    transform: translate(-50%, -50%) !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-empty-icon {
+    border: 6px solid #d9d9d9 !important;
+    height: 40px !important;
+    position: relative !important;
+    width: 40px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-empty-icon::before {
+    background: repeating-linear-gradient(180deg, #d9d9d9 0 5px, transparent 5px 13px) !important;
+    content: "" !important;
+    height: 28px !important;
+    left: 8px !important;
+    position: absolute !important;
+    top: 8px !important;
+    width: 28px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-empty p {
+    color: #38465a !important;
+    font-size: 14px !important;
+    margin: 0 0 4px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-empty button {
+    background: #ffd12e !important;
+    font-weight: 800 !important;
+    min-width: 184px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-empty.hidden {
+    display: none !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-modal {
+    align-items: center !important;
+    background: rgba(15, 23, 42, 0.35) !important;
+    display: none !important;
+    inset: 0 !important;
+    justify-content: center !important;
+    position: fixed !important;
+    z-index: 50 !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-modal.show {
+    display: flex !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-form {
+    background: #ffffff !important;
+    border: 1px solid #d8e0e5 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.22) !important;
+    display: grid !important;
+    gap: 12px !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    padding: 18px !important;
+    width: min(720px, calc(100vw - 48px)) !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-form-head,
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-form .full,
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-form-actions {
+    grid-column: 1 / -1 !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-form-head {
+    align-items: center !important;
+    display: flex !important;
+    justify-content: space-between !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-form h2 {
+    font-size: 20px !important;
+    margin: 0 !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-form label {
+    color: #334155 !important;
+    display: grid !important;
+    font-size: 13px !important;
+    gap: 6px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-form input,
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-form select,
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-form textarea {
+    border: 1px solid #cfd8e3 !important;
+    border-radius: 7px !important;
+    font-size: 14px !important;
+    min-height: 38px !important;
+    padding: 0 10px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-form textarea {
+    min-height: 76px !important;
+    padding: 10px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-form-head button,
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-form-actions button {
+    border: 0 !important;
+    border-radius: 7px !important;
+    height: 38px !important;
+    padding: 0 16px !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-form-actions {
+    display: flex !important;
+    gap: 10px !important;
+    justify-content: flex-end !important;
+  }
+
+  html body.standard-menu.invoice-route.payment-made-page .payment-made-form-actions button:last-child {
+    background: #ffd12e !important;
+    font-weight: 800 !important;
+  }
+}

@@ -1,0 +1,544 @@
+@media (min-width: 981px) {
+  html body.invoice-route.ledger-page {
+    background: #f1f3f7 !important;
+    display: grid !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    grid-template-columns: 264px minmax(0, 1fr) !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    width: 100vw !important;
+  }
+
+  html body.invoice-route.ledger-page .topbar {
+    display: none !important;
+  }
+
+  html body.invoice-route.ledger-page .shell,
+  html body.invoice-route.ledger-page #view {
+    height: 100vh !important;
+    margin: 0 !important;
+    max-height: 100vh !important;
+    max-width: none !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+
+  /* Header */
+  html body.invoice-route.ledger-page .ledger-head {
+    align-items: center !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    height: 64px !important;
+    justify-content: space-between !important;
+    padding: 0 24px !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-head h1 {
+    align-items: center !important;
+    color: #1e293b !important;
+    display: flex !important;
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    gap: 8px !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-head .version {
+    background: #f1f5f9 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 9999px !important;
+    color: #64748b !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    padding: 2px 7px !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-head .app-company {
+    align-items: center !important;
+    cursor: pointer !important;
+    display: flex !important;
+    gap: 10px !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-head .app-company-avatar {
+    background: #eab308 !important;
+    border-radius: 8px !important;
+    display: grid !important;
+    flex: 0 0 36px !important;
+    height: 36px !important;
+    place-items: center !important;
+    width: 36px !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-head .app-company span {
+    color: #1e293b !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-head .app-company .chevron {
+    color: #64748b !important;
+    font-size: 13px !important;
+    margin-left: 2px !important;
+  }
+
+  /* Workspace */
+  html body.invoice-route.ledger-page .ledger-workspace {
+    background: #f1f3f7 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    height: calc(100vh - 64px) !important;
+    overflow-y: auto !important;
+    padding: 16px 24px 24px !important;
+  }
+
+  /* Promo Banner */
+  html body.invoice-route.ledger-page .ledger-banner {
+    align-items: center !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03) !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    justify-content: space-between !important;
+    padding: 12px 20px !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-banner-left {
+    align-items: center !important;
+    color: #1e293b !important;
+    display: flex !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    gap: 8px !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-banner-actions {
+    align-items: center !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  html body.invoice-route.ledger-page .btn-subscribe {
+    align-items: center !important;
+    background: #111827 !important;
+    border: none !important;
+    border-radius: 8px !important;
+    color: #ffffff !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    gap: 6px !important;
+    padding: 8px 16px !important;
+    transition: background 0.15s !important;
+  }
+  html body.invoice-route.ledger-page .btn-subscribe:hover {
+    background: #000000 !important;
+  }
+
+  html body.invoice-route.ledger-page .btn-call {
+    align-items: center !important;
+    background: #eef2ff !important;
+    border: 1px solid #c7d2fe !important;
+    border-radius: 8px !important;
+    color: #4338ca !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    gap: 6px !important;
+    padding: 8px 14px !important;
+    transition: background 0.15s !important;
+  }
+  html body.invoice-route.ledger-page .btn-call:hover {
+    background: #e0e7ff !important;
+  }
+
+  html body.invoice-route.ledger-page .btn-whatsapp {
+    align-items: center !important;
+    background: #dcfce7 !important;
+    border: 1px solid #bbf7d0 !important;
+    border-radius: 8px !important;
+    color: #15803d !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    gap: 6px !important;
+    padding: 8px 14px !important;
+    transition: background 0.15s !important;
+  }
+  html body.invoice-route.ledger-page .btn-whatsapp:hover {
+    background: #bbf7d0 !important;
+  }
+
+  /* Tabs Section */
+  html body.invoice-route.ledger-page .ledger-tabs-row {
+    display: flex !important;
+    margin-bottom: -1px !important;
+    position: relative !important;
+    z-index: 1 !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-tabs {
+    align-items: stretch !important;
+    background: #e2e8f0 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-bottom: none !important;
+    border-radius: 8px 8px 0 0 !important;
+    display: inline-flex !important;
+    gap: 1px !important;
+    overflow: hidden !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-tab {
+    align-items: center !important;
+    background: #f8fafc !important;
+    box-sizing: border-box !important;
+    cursor: pointer !important;
+    display: flex !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    height: 48px !important;
+    justify-content: center !important;
+    padding: 0 24px !important;
+    position: relative !important;
+    transition: all 0.15s ease !important;
+    user-select: none !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-tab span {
+    color: #64748b !important;
+    white-space: nowrap !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-tab.active {
+    background: #ffffff !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-tab.active span {
+    color: #2563eb !important;
+    font-weight: 600 !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-tab.active::after {
+    background: #2563eb !important;
+    border-radius: 3px 3px 0 0 !important;
+    bottom: 0 !important;
+    content: "" !important;
+    height: 3px !important;
+    left: 0 !important;
+    position: absolute !important;
+    right: 0 !important;
+  }
+
+  /* Main Card */
+  html body.invoice-route.ledger-page .ledger-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 0 10px 10px 10px !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: calc(100vh - 175px) !important;
+    padding: 22px 24px 0 24px !important;
+    position: relative !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-card-title {
+    color: #1e293b !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    margin: 0 0 18px 0 !important;
+  }
+
+  /* Toolbar */
+  html body.invoice-route.ledger-page .ledger-toolbar {
+    align-items: center !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 16px !important;
+    justify-content: space-between !important;
+    margin-bottom: 20px !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-search-wrap {
+    align-items: center !important;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    height: 40px !important;
+    padding: 0 14px !important;
+    width: 320px !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-search-wrap svg {
+    flex-shrink: 0 !important;
+    margin-right: 10px !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-search-wrap input {
+    background: transparent !important;
+    border: none !important;
+    color: #1e293b !important;
+    font-size: 13.5px !important;
+    outline: none !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-toolbar-actions {
+    align-items: center !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-btn-dark {
+    align-items: center !important;
+    background: #1e293b !important;
+    border: none !important;
+    border-radius: 6px !important;
+    color: #ffffff !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    gap: 7px !important;
+    height: 38px !important;
+    padding: 0 16px !important;
+    transition: background 0.15s !important;
+  }
+  html body.invoice-route.ledger-page .ledger-btn-dark:hover {
+    background: #0f172a !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-btn-outline {
+    align-items: center !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    color: #334155 !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    gap: 7px !important;
+    height: 38px !important;
+    padding: 0 16px !important;
+    transition: all 0.15s !important;
+  }
+  html body.invoice-route.ledger-page .ledger-btn-outline:hover {
+    background: #f8fafc !important;
+    border-color: #94a3b8 !important;
+  }
+
+  /* Table Container */
+  html body.invoice-route.ledger-page .ledger-table-area {
+    border: 1px solid #f1f5f9 !important;
+    border-radius: 8px !important;
+    overflow-x: auto !important;
+    width: 100% !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-table {
+    border-collapse: collapse !important;
+    margin: 0 !important;
+    min-width: 850px !important;
+    width: 100% !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-table thead tr {
+    background: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-table th {
+    color: #64748b !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.3px !important;
+    padding: 13px 18px !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-table th:first-child {
+    padding-left: 24px !important;
+    text-align: left !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-table tbody tr {
+    border-bottom: 1px solid #f1f5f9 !important;
+    transition: background 0.15s ease !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-table tbody tr:hover {
+    background: #f8fafc !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-table td {
+    color: #334155 !important;
+    font-size: 13px !important;
+    padding: 14px 18px !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-table td:first-child {
+    color: #1e293b !important;
+    font-weight: 500 !important;
+    padding-left: 24px !important;
+    text-align: left !important;
+  }
+
+  /* Balance Cell */
+  html body.invoice-route.ledger-page .ledger-balance-cell {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    text-align: center !important;
+  }
+
+  html body.invoice-route.ledger-page .balance-badge-receivable {
+    color: #16a34a !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+  }
+
+  html body.invoice-route.ledger-page .balance-badge-payable {
+    color: #dc2626 !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+  }
+
+  html body.invoice-route.ledger-page .balance-amount {
+    color: #1e293b !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+  }
+
+  /* Circular Actions */
+  html body.invoice-route.ledger-page .ledger-actions-cell {
+    align-items: center !important;
+    display: flex !important;
+    gap: 6px !important;
+    justify-content: center !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-action-circle {
+    align-items: center !important;
+    background: #2b3341 !important;
+    border: none !important;
+    border-radius: 50% !important;
+    color: #ffffff !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    flex-shrink: 0 !important;
+    height: 28px !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    transition: background 0.15s !important;
+    width: 28px !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-action-circle:hover {
+    background: #111827 !important;
+  }
+
+  /* Empty State */
+  html body.invoice-route.ledger-page .ledger-empty {
+    align-items: center !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    padding: 60px 20px !important;
+    text-align: center !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-empty p {
+    color: #64748b !important;
+    font-size: 14.5px !important;
+    margin: 0 !important;
+  }
+
+  /* Statement Modal */
+  html body.invoice-route.ledger-page .ledger-modal {
+    align-items: center !important;
+    background: rgba(0, 0, 0, 0.45) !important;
+    bottom: 0 !important;
+    display: none !important;
+    justify-content: center !important;
+    left: 0 !important;
+    padding: 20px !important;
+    position: fixed !important;
+    right: 0 !important;
+    top: 0 !important;
+    z-index: 999 !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-modal.open {
+    display: flex !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-modal-dialog {
+    background: #ffffff !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    max-height: 85vh !important;
+    max-width: 800px !important;
+    overflow: hidden !important;
+    width: 100% !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-modal-head {
+    align-items: center !important;
+    background: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    padding: 16px 20px !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-modal-head h2 {
+    color: #1e293b !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-modal-head button {
+    background: transparent !important;
+    border: none !important;
+    color: #64748b !important;
+    cursor: pointer !important;
+    font-size: 18px !important;
+    padding: 4px !important;
+  }
+
+  html body.invoice-route.ledger-page .ledger-modal-body {
+    box-sizing: border-box !important;
+    overflow-y: auto !important;
+    padding: 20px !important;
+  }
+}
