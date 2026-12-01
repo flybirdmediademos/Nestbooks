@@ -123,36 +123,40 @@
 
   /* Top row with Tabs and Create Account button */
   html body.invoice-route.coa-page .coa-top-row {
-    align-items: center !important;
+    align-items: flex-end !important;
     display: flex !important;
     justify-content: space-between !important;
     margin-bottom: 0 !important;
   }
 
   html body.invoice-route.coa-page .coa-tabs {
-    align-items: center !important;
-    background: #e9edf4 !important;
-    border-radius: 8px !important;
+    align-items: stretch !important;
+    background: #e2e8f0 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-bottom: none !important;
+    border-radius: 8px 8px 0 0 !important;
     display: inline-flex !important;
-    gap: 2px !important;
-    padding: 3px !important;
+    gap: 1px !important;
+    overflow: hidden !important;
+    padding: 0 !important;
   }
 
   html body.invoice-route.coa-page .coa-tab {
     align-items: center !important;
-    background: transparent !important;
+    background: #f8fafc !important;
     border: none !important;
-    border-radius: 6px !important;
-    color: #64748b !important;
+    border-radius: 0 !important;
+    color: #475569 !important;
     cursor: pointer !important;
     display: inline-flex !important;
     font-size: 13.5px !important;
     font-weight: 500 !important;
-    height: 36px !important;
+    height: 46px !important;
     justify-content: center !important;
-    padding: 0 16px !important;
+    min-width: 96px !important;
+    padding: 0 22px !important;
     position: relative !important;
-    transition: all 0.15s ease !important;
+    transition: background 0.15s ease !important;
   }
 
   html body.invoice-route.coa-page .coa-tab:hover {
@@ -161,20 +165,20 @@
 
   html body.invoice-route.coa-page .coa-tab.active {
     background: #ffffff !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
-    color: #2563eb !important;
+    box-shadow: none !important;
+    color: #1e293b !important;
     font-weight: 600 !important;
   }
 
   html body.invoice-route.coa-page .coa-tab.active::after {
-    background: #2563eb !important;
-    border-radius: 2px 2px 0 0 !important;
+    background: #4f46e5 !important;
+    border-radius: 0 !important;
     bottom: 0 !important;
     content: "" !important;
-    height: 3px !important;
-    left: 12px !important;
+    height: 2.5px !important;
+    left: 0 !important;
     position: absolute !important;
-    right: 12px !important;
+    right: 0 !important;
   }
 
   html body.invoice-route.coa-page .coa-create-btn {
@@ -190,6 +194,7 @@
     font-weight: 600 !important;
     gap: 8px !important;
     height: 40px !important;
+    margin-bottom: 8px !important;
     padding: 0 18px !important;
     transition: background 0.15s ease !important;
   }
@@ -202,14 +207,15 @@
   html body.invoice-route.coa-page .coa-card {
     background: #ffffff !important;
     border: 1px solid #e2e8f0 !important;
-    border-radius: 8px !important;
+    border-radius: 0 8px 8px 8px !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03) !important;
     box-sizing: border-box !important;
     display: flex !important;
     flex: 1 1 auto !important;
     flex-direction: column !important;
+    margin-top: -16px !important;
     min-height: calc(100vh - 180px) !important;
-    padding: 20px 24px 0 24px !important;
+    padding: 20px 24px 24px 24px !important;
     position: relative !important;
   }
 
@@ -388,6 +394,168 @@
 
   html body.invoice-route.coa-page .coa-action-dot-btn:hover {
     background: #e0e7ff !important;
+  }
+
+  /* GimBooks v2 Tree View Styles */
+  html body.invoice-route.coa-page .coa-tree-group {
+    margin-top: 4px !important;
+  }
+
+  html body.invoice-route.coa-page .coa-tree-header {
+    align-items: center !important;
+    background: transparent !important;
+    border: 0 !important;
+    color: #1e293b !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    gap: 8px !important;
+    padding: 8px 4px !important;
+  }
+
+  html body.invoice-route.coa-page .coa-tree-rows {
+    display: flex !important;
+    flex-direction: column !important;
+    padding-left: 10px !important;
+  }
+
+  html body.invoice-route.coa-page .coa-tree-row {
+    align-items: center !important;
+    border-radius: 6px !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    min-height: 44px !important;
+    padding: 4px 8px !important;
+    position: relative !important;
+    transition: background 0.12s ease !important;
+  }
+
+  html body.invoice-route.coa-page .coa-tree-row:hover {
+    background: #f8fafc !important;
+  }
+
+  html body.invoice-route.coa-page .coa-tree-main {
+    align-items: center !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    min-width: 0 !important;
+  }
+
+  html body.invoice-route.coa-page .coa-expand-btn {
+    align-items: center !important;
+    background: transparent !important;
+    border: 0 !important;
+    color: #64748b !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    font-size: 13px !important;
+    height: 22px !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    width: 20px !important;
+  }
+
+  html body.invoice-route.coa-page .coa-expand-spacer {
+    display: inline-block !important;
+    width: 20px !important;
+  }
+
+  html body.invoice-route.coa-page .coa-tree-group-tag {
+    color: #0284c7 !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+  }
+
+  html body.invoice-route.coa-page .coa-tree-dash {
+    color: #64748b !important;
+  }
+
+  html body.invoice-route.coa-page .coa-tree-name {
+    color: #0f172a !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+  }
+
+  html body.invoice-route.coa-page .coa-tree-bal {
+    color: #64748b !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    margin-left: 10px !important;
+  }
+
+  html body.invoice-route.coa-page .coa-menu-wrap {
+    position: relative !important;
+  }
+
+  html body.invoice-route.coa-page .coa-dot-pill {
+    align-items: center !important;
+    background: #f1f5f9 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 6px !important;
+    color: #334155 !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    height: 30px !important;
+    justify-content: center !important;
+    width: 28px !important;
+  }
+
+  html body.invoice-route.coa-page .coa-dot-pill:hover {
+    background: #e2e8f0 !important;
+  }
+
+  html body.invoice-route.coa-page .coa-dot-menu {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12) !important;
+    display: none !important;
+    min-width: 150px !important;
+    padding: 6px !important;
+    position: absolute !important;
+    right: 0 !important;
+    top: calc(100% + 4px) !important;
+    z-index: 30 !important;
+  }
+
+  html body.invoice-route.coa-page .coa-dot-menu.open {
+    display: grid !important;
+    gap: 2px !important;
+  }
+
+  html body.invoice-route.coa-page .coa-dot-menu button {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    color: #1e293b !important;
+    cursor: pointer !important;
+    font-size: 13px !important;
+    padding: 7px 10px !important;
+    text-align: left !important;
+  }
+
+  html body.invoice-route.coa-page .coa-dot-menu button:hover {
+    background: #f1f5f9 !important;
+  }
+
+  html body.invoice-route.coa-page .coa-sub-list {
+    border-left: 2px solid #e2e8f0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    margin: 2px 0 8px 34px !important;
+    padding: 4px 0 4px 14px !important;
+  }
+
+  html body.invoice-route.coa-page .coa-sub-item {
+    color: #475569 !important;
+    display: flex !important;
+    font-size: 12.5px !important;
+    justify-content: space-between !important;
+    max-width: 480px !important;
+    padding: 3px 6px !important;
   }
 
   /* Modal */

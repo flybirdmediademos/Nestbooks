@@ -1,0 +1,273 @@
+import "./styles/app.css";
+import { App } from "@capacitor/app";
+import { SplashScreen } from "@capacitor/splash-screen";
+import { StatusBar, Style } from "@capacitor/status-bar";
+import { api, apiState, initApiClient } from "./core/api.js";
+import { store } from "./core/storage.js";
+import { esc, closeSheet, toast } from "./core/utils.js";
+import { SVG } from "./core/svgIcons.js";
+import { renderAuthScreen } from "./screens/auth.js";
+import { renderHomeScreen, renderAllModulesScreen, openCompanySwitcherSheet } from "./screens/home.js";
+import { renderDashboardScreen } from "./screens/dashboard.js";
+import { renderPayScreen } from "./screens/pay.js";
+import { renderSettingsScreen } from "./screens/settings.js";
+import { openTalkToExpertDialog, renderHelpCenterScreen } from "./screens/support.js";
+import { renderInvoiceFormScreen } from "./screens/invoiceForm.js";
+import { renderInvoicesListScreen, renderQuotationsScreen, renderModuleRecordScreen, renderPaymentsListScreen, renderSalesOrdersScreen } from "./screens/sales.js";
+import { renderPurchasesScreen, renderPurchaseOrdersScreen, renderVendorRefundsScreen, renderExpensesScreen } from "./screens/purchases.js";
+import { renderInventoryScreen, renderLedgersScreen, renderMastersScreen, renderReportsScreen, renderBankingScreen, renderAccountingScreen, renderDigitalSignatureScreen, renderStaffScreen, renderGstFilingScreen, renderTaxSettingsScreen, renderRestoreDeletedScreen } from "./screens/operations.js";
+
+const root = document.getElementById("app");
+const tabMemory = {
+  home: { screen: "home", params: {} },
+  pay: { screen: "pay", params: {} },
+  settings: { screen: "settings", params: {} }
+};
+
+const appState = {
+  boot: null,
+  activeTab: "home",
+  screen: "home",
+  params: {},
+  history: []
+};
+
+const ctx = {
+  get boot() { return appState.boot; },
+  navigate(screen, params = {}) {
+    if (["home", "pay", "settings"].includes(screen)) {
+      appState.activeTab = screen;
+    }
+    appState.history.push({ tab: appState.activeTab, screen: appState.screen, params: appState.params });
+    appState.screen = screen;
+    appState.params = params;
+    tabMemory[appState.activeTab] = { screen, params };
+    renderScreen();
+  },
+  switchTab(tab) {
+    if (tab === "contact") {
+      openTalkToExpertDialog(ctx);
+      return;
+    }
+    appState.activeTab = tab;
+    const saved = tabMemory[tab] || { screen: tab, params: {} };
+    appState.screen = saved.screen;
+    appState.params = saved.params;
+    renderScreen();
+  },
+  back() {
+    const prev = appState.history.pop();
+    if (prev) {
+      appState.activeTab = prev.tab;
+      appState.screen = prev.screen;
+      appState.params = prev.params;
+    } else {
+      appState.activeTab = "home";
+      appState.screen = "home";
+      appState.params = {};
+    }
+    renderScreen();
+  },
+  rerender() { renderScreen(); },
+  async reloadBoot() {
+    appState.boot = await api("/api/bootstrap");
+  },
+  openDrawer() { openDrawerMenu(); },
+  async logout() {
+    await api("/api/auth/logout", { method: "POST", body: "{}" }).catch(() => {});
+    apiState.token = "";
+    await store.clearToken();
+    appState.boot = null;
+    appState.history = [];
+    renderAuth();
+  }
+};
+
+function renderAuth() {
+  closeDrawerMenu();
+  closeSheet();
+  renderAuthScreen(root, {
+    onLoginSuccess: async () => {
+      await ctx.reloadBoot();
+      appState.activeTab = "home";
+      appState.screen = "home";
+      appState.history = [];
+      renderScreen();
+    }
+  });
+}
+
+let drawerEl = null;
+function closeDrawerMenu() {
+  if (drawerEl) { drawerEl.remove(); drawerEl = null; }
+}
+
+function openDrawerMenu() {
+  closeDrawerMenu();
+  const biz = appState.boot?.business || {};
+  const user = appState.boot?.current_user || {};
+  drawerEl = document.createElement("div");
+  drawerEl.className = "drawer-backdrop";
+  drawerEl.innerHTML = `
+    <aside class="drawer-panel">
+      <div style="padding:18px 16px;border-bottom:1px solid rgba(255,255,255,0.12)">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:40px;height:40px;border-radius:12px;background:#f5c518;color:#171022;display:grid;place-items:center;font-weight:900">NB</div>
+          <div>
+            <div style="font-weight:800;font-size:15px">Nest Books</div>
+            <div class="text-xs" style="color:#f5c518">${esc(biz.name || "GST Invoice Manager")}</div>
+          </div>
+        </div>
+        <div class="text-xs" style="color:#cbd5e1;margin-top:8px">${esc(user.name || "")} (${esc(user.role || "Owner")})</div>
+      </div>
+      <button class="drawer-item" data-dn="home"><span>Home</span><span>›</span></button>
+      <button class="drawer-item" data-dn="dashboard"><span>Business Overview Dashboard</span><span>›</span></button>
+      <button class="drawer-item" data-dn="invoices"><span>Tax &amp; Retail Invoices</span><span>›</span></button>
+      <button class="drawer-item" data-dn="quotations"><span>Quotations</span><span>›</span></button>
+      <button class="drawer-item" data-dn="purchases"><span>Purchases &amp; Expenses</span><span>›</span></button>
+      <button class="drawer-item" data-dn="inventory"><span>Inventory &amp; Stock</span><span>›</span></button>
+      <button class="drawer-item" data-dn="ledgers"><span>Party Ledgers</span><span>›</span></button>
+      <button class="drawer-item" data-dn="banking"><span>Banking &amp; Accounting</span><span>›</span></button>
+      <button class="drawer-item" data-dn="gst-filing"><span>GST Filing</span><span>›</span></button>
+      <button class="drawer-item" data-dn="restore-deleted"><span>Restore Deleted Docs</span><span>›</span></button>
+      <button class="drawer-item" id="drawerSwitchBiz"><span>Switch Company</span><span>▾</span></button>
+      <button class="drawer-item" id="drawerSupport"><span>Talk To Our Expert</span><span>›</span></button>
+      <button class="drawer-item" style="color:#fca5a5" id="drawerLogout"><span>Logout</span><span>⇥</span></button>
+    </aside>`;
+  drawerEl.onclick = (e) => { if (e.target === drawerEl) closeDrawerMenu(); };
+  document.body.appendChild(drawerEl);
+  drawerEl.querySelectorAll("[data-dn]").forEach(b => {
+    b.onclick = () => { closeDrawerMenu(); ctx.navigate(b.dataset.dn); };
+  });
+  drawerEl.querySelector("#drawerSwitchBiz").onclick = () => { closeDrawerMenu(); openCompanySwitcherSheet(ctx); };
+  drawerEl.querySelector("#drawerSupport").onclick = () => { closeDrawerMenu(); openTalkToExpertDialog(ctx); };
+  drawerEl.querySelector("#drawerLogout").onclick = () => { closeDrawerMenu(); ctx.logout(); };
+}
+
+function navIconSvg(d) {
+  return `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+}
+
+const MODULE_MAP = {
+  "module-einvoice": { moduleKey: "einvoice", title: "e-Invoices" },
+  "module-eway-bill": { moduleKey: "eway-bill", title: "e-Way Bills" },
+  "module-proforma": { moduleKey: "proforma", title: "Proforma Invoices" },
+  "module-debit-notes": { moduleKey: "debit-notes", title: "Debit Notes" },
+  "module-credit-notes": { moduleKey: "credit-notes", title: "Credit Notes" },
+  "module-delivery-challans": { moduleKey: "delivery-challans", title: "Delivery Challans" },
+  "module-job-work": { moduleKey: "job-work", title: "Job Work" },
+  "module-sales-debit-note": { moduleKey: "sales-debit-note", title: "Sales Debit Notes" },
+  "module-export-invoice": { moduleKey: "export-invoice", title: "Export Invoices" },
+  "module-recurring-invoices": { moduleKey: "recurring-invoices", title: "Recurring Invoices" },
+  "module-refund-vouchers": { moduleKey: "refund-vouchers", title: "Refund Vouchers" }
+};
+
+function renderScreen() {
+  const hideBottomNav = appState.screen === "invoice-create";
+  root.innerHTML = `
+    <div class="app-shell ${hideBottomNav ? "no-nav" : ""}">
+      ${!apiState.online ? `<div class="offline-banner"><span>Offline — Cannot reach Nest Books server</span><button type="button" id="retryNetBtn" style="text-decoration:underline;font-weight:800">Retry</button></div>` : ""}
+      <main id="screenContent"></main>
+      ${hideBottomNav ? "" : `
+        <nav class="bottom-nav" aria-label="Primary navigation">
+          <button type="button" class="nav-item ${appState.activeTab === "home" ? "active" : ""}" data-tab="home">${navIconSvg(SVG.home)}<span>Home</span></button>
+          <button type="button" class="nav-item ${appState.activeTab === "pay" ? "active" : ""}" data-tab="pay">${navIconSvg(SVG.wallet)}<span>Nest Books Pay</span></button>
+          <button type="button" class="nav-item ${appState.activeTab === "settings" ? "active" : ""}" data-tab="settings">${navIconSvg(SVG.settings)}<span>Settings</span></button>
+          <button type="button" class="nav-item" data-tab="contact">${navIconSvg(SVG.headset)}<span>Contact Us</span></button>
+        </nav>
+      `}
+    </div>`;
+
+  const retryBtn = document.getElementById("retryNetBtn");
+  if (retryBtn) retryBtn.onclick = () => ctx.rerender();
+
+  document.querySelectorAll(".bottom-nav [data-tab]").forEach(btn => {
+    btn.onclick = () => ctx.switchTab(btn.dataset.tab);
+  });
+
+  const view = document.getElementById("screenContent");
+  const s = appState.screen;
+  if (s === "home") return renderHomeScreen(view, ctx);
+  if (s === "all-modules") return renderAllModulesScreen(view, ctx);
+  if (s === "dashboard") return renderDashboardScreen(view, ctx);
+  if (s === "pay") return renderPayScreen(view, ctx);
+  if (s === "settings") return renderSettingsScreen(view, ctx);
+  if (s === "help-center") return renderHelpCenterScreen(view, ctx);
+  if (s === "invoice-create") return renderInvoiceFormScreen(view, ctx, appState.params);
+  if (s === "invoices") return renderInvoicesListScreen(view, ctx, "all");
+  if (s === "retail") return renderInvoicesListScreen(view, ctx, "retail");
+  if (s === "quotations") return renderQuotationsScreen(view, ctx);
+  if (s === "payment-receipts") return renderPaymentsListScreen(view, ctx, "customer", "Payment Receipts");
+  if (s === "payments-made") return renderPaymentsListScreen(view, ctx, "supplier", "Payments Made");
+  if (s === "sales-orders") return renderSalesOrdersScreen(view, ctx);
+  if (s === "purchases") return renderPurchasesScreen(view, ctx);
+  if (s === "purchase-orders") return renderPurchaseOrdersScreen(view, ctx);
+  if (s === "vendor-refund-vouchers") return renderVendorRefundsScreen(view, ctx);
+  if (s === "expenses") return renderExpensesScreen(view, ctx);
+  if (s === "inventory") return renderInventoryScreen(view, ctx);
+  if (s === "ledgers") return renderLedgersScreen(view, ctx);
+  if (s === "masters") return renderMastersScreen(view, ctx);
+  if (s === "reports") return renderReportsScreen(view, ctx);
+  if (s === "banking") return renderBankingScreen(view, ctx);
+  if (s === "accounting") return renderAccountingScreen(view, ctx);
+  if (s === "digital-signature") return renderDigitalSignatureScreen(view, ctx);
+  if (s === "staff") return renderStaffScreen(view, ctx);
+  if (s === "gst-filing") return renderGstFilingScreen(view, ctx);
+  if (s === "tax-settings") return renderTaxSettingsScreen(view, ctx);
+  if (s === "restore-deleted") return renderRestoreDeletedScreen(view, ctx);
+  if (MODULE_MAP[s]) return renderModuleRecordScreen(view, ctx, MODULE_MAP[s]);
+  return renderHomeScreen(view, ctx);
+}
+
+async function ensureToastHost() {
+  if (!document.getElementById("nbToast")) {
+    const t = document.createElement("div");
+    t.id = "nbToast";
+    t.className = "toast";
+    document.body.appendChild(t);
+  }
+}
+
+async function bootstrapMobileApp() {
+  await ensureToastHost();
+  await initApiClient();
+  apiState.onUnauthorized = () => {
+    toast("Session expired — sign in again");
+    renderAuth();
+  };
+  apiState.onNetworkChange = () => {
+    if (appState.boot) renderScreen();
+  };
+
+  try {
+    await StatusBar.setStyle({ style: Style.Light });
+    await StatusBar.setBackgroundColor({ color: "#F5C518" });
+  } catch { /* ignore on web preview */ }
+
+  try {
+    App.addListener("backButton", () => {
+      if (drawerEl) { closeDrawerMenu(); return; }
+      if (document.getElementById("nbSheetBackdrop")) { closeSheet(); return; }
+      if (appState.history.length > 0) { ctx.back(); return; }
+      if (appState.screen !== "home") { ctx.switchTab("home"); return; }
+      App.exitApp();
+    });
+  } catch { /* ignore on web preview */ }
+
+  if (apiState.token) {
+    try {
+      await ctx.reloadBoot();
+      renderScreen();
+    } catch {
+      renderAuth();
+    }
+  } else {
+    renderAuth();
+  }
+
+  try {
+    await SplashScreen.hide();
+  } catch { /* ignore */ }
+}
+
+bootstrapMobileApp();
