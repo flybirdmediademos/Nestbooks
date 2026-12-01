@@ -1,20 +1,128 @@
 import { resolveServerAsset } from "../core/api.js";
 import { esc, rupee, formatDate } from "../core/utils.js";
 
+const STATE_CODES = {
+  "Jammu and Kashmir": "01", "Himachal Pradesh": "02", "Punjab": "03", "Chandigarh": "04",
+  "Uttarakhand": "05", "Haryana": "06", "Delhi": "07", "Rajasthan": "08",
+  "Uttar Pradesh": "09", "Bihar": "10", "Sikkim": "11", "Arunachal Pradesh": "12",
+  "Nagaland": "13", "Manipur": "14", "Mizoram": "15", "Tripura": "16",
+  "Meghalaya": "17", "Assam": "18", "West Bengal": "19", "Jharkhand": "20",
+  "Odisha": "21", "Chhattisgarh": "22", "Madhya Pradesh": "23", "Gujarat": "24",
+  "Maharashtra": "27", "Karnataka": "29", "Goa": "30", "Kerala": "32",
+  "Tamil Nadu": "33", "Puducherry": "34", "Telangana": "36", "Andhra Pradesh": "37"
+};
+
+function getStateCode(stateName = "", gstin = "") {
+  if (gstin && /^\d{2}/.test(gstin)) return gstin.slice(0, 2);
+  const clean = String(stateName || "").replace(/\s*\(New\)$/i, "").trim();
+  return STATE_CODES[clean] || STATE_CODES[Object.keys(STATE_CODES).find(k => k.toLowerCase() === clean.toLowerCase())] || "-";
+}
+
+function numberToIndianWords(num) {
+  const n = Math.round(Math.abs(Number(num || 0)));
+  if (n === 0) return "Zero Rupees Only";
+  const a = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+  const b = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+  const twoDigits = (x) => x < 20 ? a[x] : `${b[Math.floor(x / 10)]}${x % 10 ? " " + a[x % 10] : ""}`;
+  const threeDigits = (x) => {
+    const h = Math.floor(x / 100);
+    const rem = x % 100;
+    return `${h ? a[h] + " Hundred" : ""}${h && rem ? " " : ""}${rem ? twoDigits(rem) : ""}`.trim();
+  };
+  let parts = [];
+  const crore = Math.floor(n / 10000000);
+  const lakh = Math.floor((n % 10000000) / 100000);
+  const thousand = Math.floor((n % 100000) / 1000);
+  const rest = n % 1000;
+  if (crore) parts.push(`${twoDigits(crore)} Crore`);
+  if (lakh) parts.push(`${twoDigits(lakh)} Lakh`);
+  if (thousand) parts.push(`${twoDigits(thousand)} Thousand`);
+  if (rest) parts.push(threeDigits(rest));
+  return `${parts.join(" ")} Rupees Only`;
+}
+
+function fmtNum(v) {
+  return new Intl.NumberFormat("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(Number(v || 0));
+}
+
+function parseBankLines(raw = "", businessName = "") {
+  if (!raw) return { holder: businessName || "-", acc: "-", ifsc: "-", bank: "-", branch: "-" };
+  if (typeof raw === "object") {
+    return {
+      holder: raw.holder || businessName || "-",
+      acc: raw.account_no || raw.acc || "-",
+      ifsc: raw.ifsc || "-",
+      bank: raw.bank_name || raw.bank || "-",
+      branch: raw.branch || "-"
+    };
+  }
+  const str = String(raw);
+  const accM = str.match(/(?:A\/C|Account(?:\s*No\.?)?|Acc)[:\s-]*([A-Z0-9]+)/i);
+  const ifscM = str.match(/IFSC[:\s-]*([A-Z0-9]{11})/i);
+  const bankM = str.match(/Bank(?:\s*Name)?[:\s-]*([^\n,|]+)/i);
+  const brM = str.match(/Branch[:\s-]*([^\n,|]+)/i);
+  const holM = str.match(/Holder(?:\s*Name)?[:\s-]*([^\n,|]+)/i);
+  return {
+    holder: holM ? holM[1].trim() : (businessName || "-"),
+    acc: accM ? accM[1].trim() : str.trim(),
+    ifsc: ifscM ? ifscM[1].trim() : "-",
+    bank: bankM ? bankM[1].trim() : "-",
+    branch: brM ? brM[1].trim() : "-"
+  };
+}
+
 export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice") {
   const logo = resolveServerAsset(business.logo_url);
+  const sigImg = resolveServerAsset(doc.signature_url || "");
   const items = doc.items || [];
   const interState = Number(doc.igst_total || 0) > 0;
-  const rowsHtml = items.map((it, idx) => `
-    <tr>
-      <td>${idx + 1}</td>
-      <td><strong>${esc(it.product_name || it.description || "Item")}</strong>${it.hsn_sac ? `<br><small style="color:#64748b">HSN: ${esc(it.hsn_sac)}</small>` : ""}</td>
-      <td style="text-align:right">${Number(it.quantity || 0)} ${esc(it.unit || "")}</td>
-      <td style="text-align:right">${rupee(it.rate)}</td>
-      <td style="text-align:right">${Number(it.gst_rate || 0)}%</td>
-      <td style="text-align:right"><strong>${rupee(it.total)}</strong></td>
-    </tr>
-  `).join("");
+  const totalQty = items.reduce((s, it) => s + Number(it.quantity || 0), 0);
+  const totalTax = Number(doc.cgst_total || 0) + Number(doc.sgst_total || 0) + Number(doc.igst_total || 0);
+  const extra = typeof doc.extra_details === "object" && doc.extra_details ? doc.extra_details : {};
+  const bank = parseBankLines(extra.bank || business.bank_details, business.name);
+  const bizState = business.state || "";
+  const custState = doc.place_of_supply || doc.customer_state || bizState;
+  const bizCode = getStateCode(bizState, business.gstin);
+  const custCode = getStateCode(custState, doc.customer_gstin);
+  const termsText = doc.terms_conditions || business.terms_conditions || "1. This is an electronically generated document.\n2. All disputes are subject to seller city jurisdiction.";
+  const termsLines = String(termsText).split(/\r?\n/).filter(Boolean).map(t => `<div>${esc(t)}</div>`).join("");
+  const minRows = Math.max(0, 6 - items.length);
+
+  const itemRowsHtml = items.map((it, idx) => {
+    const qty = Number(it.quantity || 0);
+    const rate = Number(it.rate || 0);
+    const gstPct = Number(it.gst_rate || 0);
+    const taxable = Number(it.taxable_amount ?? (qty * rate));
+    const cgstAmt = Number(it.cgst ?? (interState ? 0 : (taxable * gstPct / 200)));
+    const sgstAmt = Number(it.sgst ?? (interState ? 0 : (taxable * gstPct / 200)));
+    const igstAmt = Number(it.igst ?? (interState ? (taxable * gstPct / 100) : 0));
+    const lineTotal = Number(it.total ?? (taxable + cgstAmt + sgstAmt + igstAmt));
+    return `
+      <tr>
+        <td class="c">${idx + 1}</td>
+        <td><strong>${esc(it.product_name || it.description || "Item")}</strong>${it.description && it.product_name ? `<br><span class="muted">${esc(it.description)}</span>` : ""}</td>
+        <td class="c">${esc(it.hsn_sac || "-")}</td>
+        <td class="r">${fmtNum(qty)}</td>
+        <td class="c">${esc(it.unit || "PCS")}</td>
+        <td class="r">${fmtNum(rate)}</td>
+        <td class="r">${rupee(taxable)}</td>
+        ${interState ? `
+          <td class="r">${(gstPct).toFixed(2)}%</td>
+          <td class="r">${rupee(igstAmt)}</td>
+        ` : `
+          <td class="r">${(gstPct / 2).toFixed(2)}%</td>
+          <td class="r">${rupee(cgstAmt)}</td>
+          <td class="r">${(gstPct / 2).toFixed(2)}%</td>
+          <td class="r">${rupee(sgstAmt)}</td>
+        `}
+        <td class="r"><strong>${rupee(lineTotal)}</strong></td>
+      </tr>`;
+  }).join("") + Array.from({ length: minRows }).map(() => `
+    <tr class="blank-row">
+      <td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td>
+      ${interState ? `<td></td><td></td>` : `<td></td><td></td><td></td><td></td>`}
+      <td></td>
+    </tr>`).join("");
 
   return `<!doctype html>
 <html>
@@ -22,90 +130,182 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice") {
 <meta charset="utf-8">
 <title>${esc(kind)} - ${esc(doc.number || "")}</title>
 <style>
-  body { font-family: Arial, sans-serif; color: #111827; margin: 0; padding: 18px; font-size: 12px; }
-  .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #f5c518; padding-bottom: 12px; margin-bottom: 14px; }
-  .brand { display: flex; gap: 10px; align-items: center; }
-  .brand img { width: 52px; height: 52px; object-fit: contain; border-radius: 8px; }
-  .title { font-size: 20px; font-weight: 800; color: #171022; text-align: right; }
-  .box-grid { display: flex; gap: 12px; margin-bottom: 14px; }
-  .box { flex: 1; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; }
-  table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
-  th { background: #171022; color: #fff; text-align: left; padding: 7px; font-size: 11px; }
-  td { border-bottom: 1px solid #e5e7eb; padding: 7px; vertical-align: top; }
-  .totals { width: 260px; margin-left: auto; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; }
-  .t-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
-  .t-grand { font-size: 15px; font-weight: 800; border-top: 2px solid #171022; padding-top: 6px; margin-top: 6px; }
-  .foot { margin-top: 16px; display: flex; justify-content: space-between; gap: 16px; font-size: 11px; color: #475569; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 14px; font-size: 11px; line-height: 1.35; }
+  .sheet { border: 1.5px solid #1e293b; width: 100%; }
+  .top-banner { display: flex; align-items: center; padding: 10px 12px; border-bottom: 1.5px solid #1e293b; gap: 12px; }
+  .logo-wrap { width: 72px; height: 72px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .logo-wrap img { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; border: 1px solid #cbd5e1; }
+  .biz-center { flex: 1; text-align: center; }
+  .biz-name { font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 2px; }
+  .title-strip { display: flex; align-items: stretch; border-bottom: 1.5px solid #1e293b; background: #dbeafe; }
+  .title-main { flex: 1; text-align: center; font-size: 15px; font-weight: 800; letter-spacing: 0.5px; padding: 5px 8px; }
+  .copy-box { width: 170px; border-left: 1px solid #1e293b; background: #eff6ff; font-size: 9.5px; }
+  .copy-row { display: flex; align-items: center; border-bottom: 1px solid #94a3b8; }
+  .copy-row:last-child { border-bottom: none; }
+  .copy-chk { width: 22px; text-align: center; font-weight: 700; border-right: 1px solid #94a3b8; padding: 2px 0; }
+  .copy-lbl { padding: 2px 6px; }
+  .grid-2 { display: table; width: 100%; border-collapse: collapse; border-bottom: 1.5px solid #1e293b; }
+  .col-2 { display: table-cell; width: 50%; vertical-align: top; padding: 6px 8px; }
+  .col-2 + .col-2 { border-left: 1.5px solid #1e293b; }
+  .kv-row { display: flex; margin-bottom: 2px; }
+  .kv-k { width: 112px; color: #1e293b; }
+  .kv-v { flex: 1; font-weight: 600; }
+  .subhead { background: #dbeafe; font-weight: 800; text-align: center; padding: 4px 6px; border-bottom: 1px solid #1e293b; font-size: 11px; }
+  table.items { width: 100%; border-collapse: collapse; }
+  table.items th { background: #dbeafe; border: 1px solid #1e293b; padding: 4px 5px; font-size: 10px; text-align: center; }
+  table.items td { border-left: 1px solid #1e293b; border-right: 1px solid #1e293b; padding: 4px 5px; vertical-align: top; }
+  table.items tr.blank-row td { height: 18px; }
+  table.items tfoot td { border-top: 1.5px solid #1e293b; border-bottom: 1.5px solid #1e293b; background: #dbeafe; font-weight: 800; padding: 5px; }
+  .c { text-align: center; }
+  .r { text-align: right; }
+  .muted { color: #475569; font-size: 10px; }
+  .bottom-grid { display: table; width: 100%; border-collapse: collapse; }
+  .b-left { display: table-cell; width: 58%; vertical-align: top; border-right: 1.5px solid #1e293b; }
+  .b-right { display: table-cell; width: 42%; vertical-align: top; }
+  .b-block { padding: 6px 8px; border-bottom: 1px solid #1e293b; }
+  .b-block:last-child { border-bottom: none; }
+  .tot-line { display: flex; justify-content: space-between; padding: 3px 8px; border-bottom: 1px solid #cbd5e1; }
+  .tot-line.hi { background: #dbeafe; font-weight: 800; font-size: 12px; border-top: 1px solid #1e293b; border-bottom: 1.5px solid #1e293b; }
+  .sign-box { padding: 8px; text-align: center; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; }
 </style>
 </head>
 <body>
-  <div class="head">
-    <div class="brand">
-      ${logo ? `<img src="${esc(logo)}" alt="Logo">` : ""}
-      <div>
-        <div style="font-size:17px;font-weight:800;color:#171022">${esc(business.name || "Nest Books Business")}</div>
-        ${business.gstin ? `<div>GSTIN: <strong>${esc(business.gstin)}</strong></div>` : ""}
-        <div>${esc(business.address || "")}</div>
-        <div>${esc(business.phone || "")} ${business.email ? `· ${esc(business.email)}` : ""}</div>
+  <div class="sheet">
+    <div class="top-banner">
+      ${logo ? `<div class="logo-wrap"><img src="${esc(logo)}" alt="Logo"></div>` : ""}
+      <div class="biz-center">
+        <div class="biz-name">${esc(business.name || "Nest Books Business")}</div>
+        <div><strong>${esc(business.address || "")}</strong></div>
+        <div><strong>${esc(business.phone || "")}</strong></div>
+        ${business.email ? `<div><strong>${esc(business.email)}</strong></div>` : ""}
+        ${business.gstin ? `<div><strong>GSTIN : ${esc(business.gstin)}</strong></div>` : ""}
       </div>
     </div>
-    <div>
-      <div class="title">${esc(kind.toUpperCase())}</div>
-      <div><strong>No:</strong> ${esc(doc.number || "-")}</div>
-      <div><strong>Date:</strong> ${formatDate(doc.invoice_date || doc.quotation_date)}</div>
-      ${doc.due_date ? `<div><strong>Due Date:</strong> ${formatDate(doc.due_date)}</div>` : ""}
-    </div>
-  </div>
 
-  <div class="box-grid">
-    <div class="box">
-      <div style="font-weight:700;color:#64748b;font-size:10px">BILLED TO</div>
-      <div style="font-weight:800;font-size:13px">${esc(doc.customer_name || "-")}</div>
-      ${doc.customer_gstin ? `<div>GSTIN: ${esc(doc.customer_gstin)}</div>` : ""}
-      <div>${esc(doc.billing_address || doc.customer_address || "")}</div>
-      ${doc.customer_phone ? `<div>Ph: ${esc(doc.customer_phone)}</div>` : ""}
-    </div>
-    <div class="box">
-      <div style="font-weight:700;color:#64748b;font-size:10px">SUPPLY &amp; STATUS</div>
-      <div>Place of Supply: <strong>${esc(doc.place_of_supply || business.state || "-")}</strong></div>
-      <div>Status: <strong>${esc(doc.status || "Unpaid")}</strong></div>
-      ${doc.shipping_address ? `<div>Ship To: ${esc(doc.shipping_address)}</div>` : ""}
-    </div>
-  </div>
-
-  <table>
-    <thead>
-      <tr>
-        <th>#</th><th>Item &amp; HSN</th><th style="text-align:right">Qty</th><th style="text-align:right">Rate</th><th style="text-align:right">GST</th><th style="text-align:right">Amount</th>
-      </tr>
-    </thead>
-    <tbody>${rowsHtml}</tbody>
-  </table>
-
-  <div class="totals">
-    <div class="t-row"><span>Taxable Value</span><span>${rupee(doc.taxable_total)}</span></div>
-    ${interState
-      ? `<div class="t-row"><span>IGST</span><span>${rupee(doc.igst_total)}</span></div>`
-      : `<div class="t-row"><span>CGST</span><span>${rupee(doc.cgst_total)}</span></div>
-         <div class="t-row"><span>SGST</span><span>${rupee(doc.sgst_total)}</span></div>`}
-    ${Number(doc.cash_discount || 0) ? `<div class="t-row"><span>Cash Discount</span><span>-${rupee(doc.cash_discount)}</span></div>` : ""}
-    ${Number(doc.additional_charges || 0) ? `<div class="t-row"><span>Additional Charges</span><span>+${rupee(doc.additional_charges)}</span></div>` : ""}
-    ${Number(doc.round_off || 0) ? `<div class="t-row"><span>Round Off</span><span>${rupee(doc.round_off)}</span></div>` : ""}
-    <div class="t-row t-grand"><span>Grand Total</span><span>${rupee(doc.grand_total)}</span></div>
-  </div>
-
-  <div class="foot">
-    <div style="flex:1">
-      ${business.bank_details ? `<div><strong>Bank Details:</strong><br>${esc(business.bank_details)}</div>` : ""}
-      ${(doc.terms_conditions || business.terms_conditions) ? `<div style="margin-top:8px"><strong>Terms &amp; Conditions:</strong><br>${esc(doc.terms_conditions || business.terms_conditions)}</div>` : ""}
-      ${doc.notes ? `<div style="margin-top:6px"><strong>Notes:</strong> ${esc(doc.notes)}</div>` : ""}
-    </div>
-    ${doc.include_signature !== 0 ? `
-      <div style="text-align:right;min-width:150px">
-        <div style="margin-bottom:34px">For <strong>${esc(business.name || "Nest Books")}</strong></div>
-        <div style="border-top:1px solid #94a3b8;padding-top:4px">Authorised Signatory</div>
+    <div class="title-strip">
+      <div class="title-main">${esc(kind.toUpperCase())}</div>
+      <div class="copy-box">
+        <div class="copy-row"><div class="copy-chk">✓</div><div class="copy-lbl">Original for Recipient</div></div>
+        <div class="copy-row"><div class="copy-chk"></div><div class="copy-lbl">Duplicate for Transporter</div></div>
+        <div class="copy-row"><div class="copy-chk"></div><div class="copy-lbl">Triplicate for Supplier</div></div>
       </div>
-    ` : ""}
+    </div>
+
+    <div class="grid-2">
+      <div class="col-2">
+        <div class="kv-row"><span class="kv-k">Reverse Charge</span><span class="kv-v">: ${esc(extra.reverse_charge || "No")}</span></div>
+        <div class="kv-row"><span class="kv-k">Invoice No.</span><span class="kv-v">: ${esc(doc.number || "-")}</span></div>
+        <div class="kv-row"><span class="kv-k">Invoice Date</span><span class="kv-v">: ${formatDate(doc.invoice_date || doc.quotation_date)}</span></div>
+        <div class="kv-row"><span class="kv-k">State</span><span class="kv-v">: ${esc(bizState || "-")} &nbsp; State Code : ${esc(bizCode)}</span></div>
+      </div>
+      <div class="col-2">
+        <div class="kv-row"><span class="kv-k">Challan No.</span><span class="kv-v">: ${esc(extra.challan_no || "-")}</span></div>
+        <div class="kv-row"><span class="kv-k">Vehicle No.</span><span class="kv-v">: ${esc(extra.vehicle_no || "-")}</span></div>
+        <div class="kv-row"><span class="kv-k">Date of Supply</span><span class="kv-v">: ${formatDate(extra.supply_date || doc.invoice_date || doc.quotation_date)}</span></div>
+        <div class="kv-row"><span class="kv-k">Place of Supply</span><span class="kv-v">: ${esc(custState || "-")}</span></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="col-2" style="padding:0">
+        <div class="subhead">Details of Receiver | Billed to:</div>
+        <div style="padding:6px 8px">
+          <div class="kv-row"><span class="kv-k" style="width:65px">Name</span><span class="kv-v">: ${esc(doc.customer_name || "-")}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:65px">Address</span><span class="kv-v">: ${esc(doc.billing_address || doc.customer_address || "-")}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:65px">GSTIN</span><span class="kv-v">: ${esc(doc.customer_gstin || "-")}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:65px">MOBILE</span><span class="kv-v">: ${esc(doc.customer_phone || "-")}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:65px">State</span><span class="kv-v">: ${esc(custState || "-")} &nbsp; State Code : ${esc(custCode)}</span></div>
+        </div>
+      </div>
+      <div class="col-2" style="padding:0">
+        <div class="subhead">Details of Consignee | Shipped to:</div>
+        <div style="padding:6px 8px">
+          <div class="kv-row"><span class="kv-k" style="width:65px">Name</span><span class="kv-v">: ${esc(doc.customer_name || "-")}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:65px">Address</span><span class="kv-v">: ${esc(doc.shipping_address || doc.billing_address || doc.customer_address || "-")}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:65px">GSTIN</span><span class="kv-v">: ${esc(doc.customer_gstin || "-")}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:65px">MOBILE</span><span class="kv-v">: ${esc(doc.customer_phone || "-")}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:65px">State</span><span class="kv-v">: ${esc(custState || "-")} &nbsp; State Code : ${esc(custCode)}</span></div>
+        </div>
+      </div>
+    </div>
+
+    <table class="items">
+      <thead>
+        <tr>
+          <th rowspan="2">Sr.<br>No.</th>
+          <th rowspan="2" style="width:28%">Name of product</th>
+          <th rowspan="2">HSN/SAC</th>
+          <th rowspan="2">QTY</th>
+          <th rowspan="2">Unit</th>
+          <th rowspan="2">Rate</th>
+          <th rowspan="2">Taxable<br>Value</th>
+          ${interState ? `<th colspan="2">IGST</th>` : `<th colspan="2">CGST</th><th colspan="2">SGST</th>`}
+          <th rowspan="2">Total</th>
+        </tr>
+        <tr>
+          ${interState ? `<th>Rate</th><th>Amount</th>` : `<th>Rate</th><th>Amount</th><th>Rate</th><th>Amount</th>`}
+        </tr>
+      </thead>
+      <tbody>${itemRowsHtml}</tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" class="c">Total Quantity</td>
+          <td class="r">${fmtNum(totalQty)}</td>
+          <td colspan="2"></td>
+          <td class="r">${rupee(doc.taxable_total)}</td>
+          ${interState ? `
+            <td></td><td class="r">${rupee(doc.igst_total)}</td>
+          ` : `
+            <td></td><td class="r">${rupee(doc.cgst_total)}</td>
+            <td></td><td class="r">${rupee(doc.sgst_total)}</td>
+          `}
+          <td class="r">${rupee(doc.grand_total)}</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="bottom-grid">
+      <div class="b-left">
+        <div class="b-block" style="text-align:center">
+          <div style="font-weight:800;margin-bottom:4px">Total Invoice Amount in words</div>
+          <div style="font-size:11.5px;font-weight:600">${esc(numberToIndianWords(doc.grand_total))}</div>
+        </div>
+        <div class="b-block">
+          <div style="font-weight:800;text-align:center;margin-bottom:4px">Bank Details</div>
+          <div class="kv-row"><span class="kv-k" style="width:130px">Account Holder Name</span><span class="kv-v">: ${esc(bank.holder)}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:130px">Bank Account Number</span><span class="kv-v">: ${esc(bank.acc)}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:130px">Bank IFSC Code</span><span class="kv-v">: ${esc(bank.ifsc)}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:130px">Bank Name</span><span class="kv-v">: ${esc(bank.bank)}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:130px">Bank Branch Name</span><span class="kv-v">: ${esc(bank.branch)}</span></div>
+        </div>
+        <div class="b-block">
+          <div style="font-weight:800;margin-bottom:3px">Terms And Conditions</div>
+          ${termsLines}
+          ${doc.notes ? `<div style="margin-top:4px"><strong>Note:</strong> ${esc(doc.notes)}</div>` : ""}
+        </div>
+      </div>
+
+      <div class="b-right">
+        <div class="tot-line hi" style="border-top:none"><span>Total Amount Before Tax</span><span>${rupee(doc.taxable_total)}</span></div>
+        ${interState ? `
+          <div class="tot-line"><span>Add : IGST</span><span>${rupee(doc.igst_total)}</span></div>
+        ` : `
+          <div class="tot-line"><span>Add : CGST</span><span>${rupee(doc.cgst_total)}</span></div>
+          <div class="tot-line"><span>Add : SGST</span><span>${rupee(doc.sgst_total)}</span></div>
+        `}
+        ${Number(doc.cash_discount || 0) ? `<div class="tot-line"><span>Less : Cash Discount</span><span>-${rupee(doc.cash_discount)}</span></div>` : ""}
+        ${Number(doc.additional_charges || 0) ? `<div class="tot-line"><span>Add : Other Charges</span><span>${rupee(doc.additional_charges)}</span></div>` : ""}
+        <div class="tot-line hi"><span>Tax Amount : GST</span><span>${rupee(totalTax)}</span></div>
+        <div class="tot-line"><span>Round Off Value</span><span>${rupee(doc.round_off || 0)}</span></div>
+        <div class="tot-line hi"><span>Amount With Tax</span><span>${rupee(doc.grand_total)}</span></div>
+        <div class="sign-box">
+          <div style="font-size:10px">Certified that the particular given above are true and correct<br><strong>For, ${esc(business.name || "Nest Books")}</strong></div>
+          <div>${sigImg ? `<img src="${esc(sigImg)}" alt="Sign" style="max-height:42px;object-fit:contain">` : `<div style="height:28px"></div>`}</div>
+          <div style="font-size:10px">Authorised Signatory</div>
+        </div>
+      </div>
+    </div>
   </div>
 </body>
 </html>`;

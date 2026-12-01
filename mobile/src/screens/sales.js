@@ -16,7 +16,7 @@ const DATE_RANGES = [
 ];
 
 export async function renderInvoicesListScreen(container, ctx, mode = "all") {
-  let filterStatus = "All";
+  let activeChip = "All";
   let dateRange = "all";
   let searchQ = "";
   let pageLimit = 25;
@@ -26,9 +26,9 @@ export async function renderInvoicesListScreen(container, ctx, mode = "all") {
       <div class="sub-header yellow-top">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="invListBackBtn">←</button>
-          <h1>${mode === "retail" ? "Retail POS Bills" : "Tax Invoices"}</h1>
+          <h1>${mode === "retail" ? "Retail Invoices" : "Invoices"}</h1>
         </div>
-        <button type="button" class="btn btn-sm btn-dark" id="invListCreateBtn">+ New</button>
+        <button type="button" class="ref-rec-pay-btn" style="color:#111827;font-size:15px" id="invListCreateBtn">📝 Create New</button>
       </div>
       <div class="page-body">${skeletonCards(4)}</div>`;
 
@@ -42,9 +42,19 @@ export async function renderInvoicesListScreen(container, ctx, mode = "all") {
     }
   }
 
+  function badgeClass(status) {
+    const s = String(status || "").toLowerCase();
+    if (s === "paid") return "ref-badge-status paid";
+    if (s === "partial") return "ref-badge-status partial";
+    if (s === "draft" || s === "cancelled") return "ref-badge-status draft";
+    return "ref-badge-status";
+  }
+
   function draw(allRows) {
     const filtered = allRows.filter(r => {
-      if (filterStatus !== "All" && String(r.status) !== filterStatus) return false;
+      if (activeChip === "E-Invoices" && !String(r.invoice_type || "").toLowerCase().includes("e-invoice") && !r.irn) return false;
+      if (activeChip === "Export Invoices" && !String(r.invoice_type || "").toLowerCase().includes("export")) return false;
+      if (["Unpaid", "Partial", "Paid", "Draft", "Cancelled"].includes(activeChip) && String(r.status) !== activeChip) return false;
       if (!matchesDateFilter(r.invoice_date, dateRange)) return false;
       if (searchQ.trim()) {
         const q = searchQ.toLowerCase();
@@ -53,58 +63,53 @@ export async function renderInvoicesListScreen(container, ctx, mode = "all") {
       return true;
     });
     const visible = filtered.slice(0, pageLimit);
-    const totalVal = filtered.reduce((s, r) => s + Number(r.grand_total || 0), 0);
-    const totalPaid = filtered.reduce((s, r) => s + Number(r.paid_amount || 0), 0);
 
     container.innerHTML = `
       <div class="sub-header yellow-top">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="invListBackBtn">←</button>
-          <h1>${mode === "retail" ? "Retail POS Bills" : "Tax Invoices"} (${filtered.length})</h1>
+          <h1>${mode === "retail" ? "Retail Invoices" : "Invoices"}</h1>
         </div>
-        <button type="button" class="btn btn-sm btn-dark" id="invListCreateBtn">+ ${mode === "retail" ? "POS Bill" : "New"}</button>
+        <button type="button" class="ref-rec-pay-btn" style="color:#111827;font-size:14px;font-weight:700" id="invListCreateBtn">📝 Create New</button>
       </div>
 
       <div class="page-body">
-        <section class="section-card" style="background:#171022;color:#fff;padding:12px 14px">
-          <div class="flex-between text-xs" style="color:#cbd5e1">
-            <span>${mode === "retail" ? "Retail Counter Total" : "Filtered Billed"}</span>
-            <span>Collected</span>
+        <div class="ref-search-row">
+          <div class="ref-search-box">
+            <span style="color:#94a3b8;font-size:16px">🔍</span>
+            <input id="invSearchInput" value="${esc(searchQ)}" placeholder="Search">
           </div>
-          <div class="flex-between" style="margin-top:4px">
-            <strong style="font-size:17px;color:#f5c518">${rupee(totalVal)}</strong>
-            <strong style="font-size:15px;color:#4ade80">${rupee(totalPaid)}</strong>
-          </div>
-        </section>
-
-        <div class="search-bar">
-          <input class="input" id="invSearchInput" value="${esc(searchQ)}" placeholder="Search invoice no. or customer...">
-        </div>
-        <div class="filter-chips">
-          ${DATE_RANGES.map(d => `<button type="button" class="filter-chip ${dateRange === d.id ? "active" : ""}" data-dr="${d.id}">${d.label}</button>`).join("")}
-        </div>
-        <div class="filter-chips">
-          ${["All", "Unpaid", "Partial", "Paid", "Draft", "Cancelled"].map(s => `<button type="button" class="filter-chip ${filterStatus === s ? "active" : ""}" data-fst="${s}">${s}</button>`).join("")}
+          <button type="button" class="ref-filter-icon-btn" id="invFilterSlidersBtn" aria-label="Filters">🎛</button>
         </div>
 
-        ${visible.length ? visible.map(r => `
-          <div class="doc-card inv-row-card" data-id="${r.id}">
-            <div class="doc-card-top">
+        <div class="ref-chip-row">
+          ${["All", "E-Invoices", "Export Invoices", "Unpaid", "Paid", "Partial", "Draft"].map(s => `<button type="button" class="ref-chip ${activeChip === s ? "active" : ""}" data-ichip="${s}">${s}</button>`).join("")}
+        </div>
+
+        ${visible.length ? visible.map(r => {
+          const bal = Math.max(0, Number(r.grand_total) - Number(r.paid_amount || 0));
+          return `
+          <div class="ref-inv-card" data-id="${r.id}">
+            <div class="flex-between" style="align-items:flex-start">
+              <div style="font-size:16px;font-weight:600;color:#111827;flex:1;line-height:1.3">${esc(r.customer_name || "Customer")}</div>
+              <div style="font-size:16px;font-weight:700;color:#111827;white-space:nowrap">₹ ${new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(r.grand_total || 0))}</div>
+            </div>
+            <div class="flex-between" style="align-items:center">
               <div>
-                <div class="fw-700">${esc(r.customer_name || "Customer")}</div>
-                <div class="text-xs muted">${esc(r.number)} · ${formatDate(r.invoice_date)} · ${esc(r.invoice_type || "Tax")}</div>
+                <div style="font-size:14px;font-weight:700;color:#111827">${esc(r.number)}</div>
+                <div class="text-xs muted" style="margin-top:2px">${formatDate(r.invoice_date)}</div>
               </div>
-              <div style="text-align:right">
-                <div style="font-size:15px;font-weight:800">${rupee(r.grand_total)}</div>
-                <span class="${statusChipClass(r.status)}">${esc(r.status)}</span>
-              </div>
+              <span class="${badgeClass(r.status)}">${esc(r.status || "Unpaid")}</span>
             </div>
-            <div class="flex-between text-xs muted">
-              <span>Paid: ${rupee(r.paid_amount || 0)}</span>
-              <span>Balance: ${rupee(Math.max(0, Number(r.grand_total) - Number(r.paid_amount || 0)))}</span>
+            <div class="ref-inv-card-foot">
+              <button type="button" class="ref-rec-pay-btn inv-card-pay" data-id="${r.id}" data-cid="${r.customer_id}" data-bal="${bal}">
+                <span>🧾</span>
+                <span>${bal <= 0 && r.status === "Paid" ? "View Receipt / PDF" : "Record Payment"}</span>
+              </button>
+              <button type="button" class="inv-card-more" data-id="${r.id}" style="font-size:20px;padding:2px 8px;color:#334155">⋮</button>
             </div>
-          </div>
-        `).join("") : `<div class="section-card muted" style="text-align:center;padding:24px">No invoices match the current filter.</div>`}
+          </div>`;
+        }).join("") : `<div class="section-card muted" style="text-align:center;padding:28px">No invoices yet. Tap <strong>Create New</strong> above.</div>`}
 
         ${filtered.length > visible.length ? `<button type="button" class="btn btn-outline" id="loadMoreInvBtn">Load More (${filtered.length - visible.length} remaining)</button>` : ""}
       </div>`;
@@ -112,17 +117,121 @@ export async function renderInvoicesListScreen(container, ctx, mode = "all") {
     document.getElementById("invListBackBtn").onclick = () => ctx.back();
     document.getElementById("invListCreateBtn").onclick = () => ctx.navigate("invoice-create", { invoiceType: mode === "retail" ? "Retail" : "Tax" });
     document.getElementById("invSearchInput").oninput = (e) => { searchQ = e.target.value; draw(allRows); };
-    document.querySelectorAll("[data-dr]").forEach(b => { b.onclick = () => { dateRange = b.dataset.dr; draw(allRows); }; });
-    document.querySelectorAll("[data-fst]").forEach(b => { b.onclick = () => { filterStatus = b.dataset.fst; draw(allRows); }; });
+    document.querySelectorAll("[data-ichip]").forEach(b => { b.onclick = () => { activeChip = b.dataset.ichip; draw(allRows); }; });
     const lm = document.getElementById("loadMoreInvBtn");
     if (lm) lm.onclick = () => { pageLimit += 25; draw(allRows); };
 
-    document.querySelectorAll(".inv-row-card").forEach(card => {
-      card.onclick = () => openInvoiceDetailSheet(Number(card.dataset.id), load, ctx);
+    document.getElementById("invFilterSlidersBtn").onclick = () => {
+      openSheet({
+        title: "Filter Invoices",
+        html: `
+          <div class="field"><label>Date Range</label>
+            <div class="filter-chips">
+              ${DATE_RANGES.map(d => `<button type="button" class="filter-chip ${dateRange === d.id ? "active" : ""}" data-fdr="${d.id}">${d.label}</button>`).join("")}
+            </div>
+          </div>
+          <div class="field"><label>Status</label>
+            <div class="filter-chips">
+              ${["All", "Unpaid", "Partial", "Paid", "Draft", "Cancelled"].map(s => `<button type="button" class="filter-chip ${activeChip === s ? "active" : ""}" data-fst="${s}">${s}</button>`).join("")}
+            </div>
+          </div>`,
+        onOpen: () => {
+          document.querySelectorAll("[data-fdr]").forEach(b => { b.onclick = () => { dateRange = b.dataset.fdr; closeSheet(); draw(allRows); }; });
+          document.querySelectorAll("[data-fst]").forEach(b => { b.onclick = () => { activeChip = b.dataset.fst; closeSheet(); draw(allRows); }; });
+        }
+      });
+    };
+
+    document.querySelectorAll(".ref-inv-card").forEach(card => {
+      card.onclick = (e) => {
+        if (e.target.closest(".inv-card-pay") || e.target.closest(".inv-card-more")) return;
+        openInvoiceDraftOverlay(Number(card.dataset.id), ctx, { onDone: load });
+      };
+    });
+    document.querySelectorAll(".inv-card-pay").forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const bal = Number(btn.dataset.bal || 0);
+        if (bal <= 0) {
+          openInvoiceDraftOverlay(Number(btn.dataset.id), ctx, { onDone: load });
+          return;
+        }
+        openRecordPaymentSheet("customer", { party_id: Number(btn.dataset.cid), document_id: Number(btn.dataset.id), amount: bal }, load, ctx);
+      };
+    });
+    document.querySelectorAll(".inv-card-more").forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        openInvoiceDetailSheet(Number(btn.dataset.id), load, ctx);
+      };
     });
   }
 
   load();
+}
+
+export async function openInvoiceDraftOverlay(id, ctx, { onDone } = {}) {
+  const existingOv = document.getElementById("nbDraftOverlay");
+  if (existingOv) existingOv.remove();
+
+  const doc = await api(`/api/invoices/${id}`);
+  const biz = ctx.boot?.business || {};
+  const kind = doc.invoice_type === "Retail" ? "Retail Invoice" : "Tax Invoice";
+  const html = buildDocumentHtml(doc, biz, kind);
+  const bal = Math.max(0, Number(doc.grand_total) - Number(doc.paid_amount || 0));
+
+  const ov = document.createElement("div");
+  ov.id = "nbDraftOverlay";
+  ov.className = "ref-overlay-page";
+  ov.innerHTML = `
+    <div class="sub-header yellow-top">
+      <div class="sub-header-left">
+        <button type="button" class="icon-btn-circle" id="draftCloseBtn">←</button>
+        <h1>${esc(doc.number)} (${esc(doc.status || "Draft")})</h1>
+      </div>
+      <button type="button" class="btn btn-sm btn-dark" id="draftEditTopBtn">Edit</button>
+    </div>
+    <div class="ref-overlay-body" style="background:#e2e8f0;padding:10px">
+      <iframe id="draftPdfFrame" title="Invoice PDF Preview" style="width:100%;height:calc(100vh - 210px);border:1px solid #cbd5e1;border-radius:10px;background:#fff"></iframe>
+    </div>
+    <div class="ref-sticky-footer">
+      <div class="row-2" style="margin-bottom:8px">
+        <button type="button" class="btn btn-outline btn-sm" id="draftPrintBtn">Download / Print PDF</button>
+        <button type="button" class="btn btn-dark btn-sm" id="draftWaBtn">WhatsApp</button>
+      </div>
+      <div class="row-2">
+        <button type="button" class="btn btn-primary" id="draftSharePdfBtn">Send PDF</button>
+        <button type="button" class="btn btn-outline" id="draftDoneBtn">Done</button>
+      </div>
+    </div>`;
+  document.body.appendChild(ov);
+
+  const frame = document.getElementById("draftPdfFrame");
+  frame.srcdoc = html;
+
+  const closeOverlay = () => {
+    ov.remove();
+    if (onDone) onDone();
+  };
+  document.getElementById("draftCloseBtn").onclick = closeOverlay;
+  document.getElementById("draftDoneBtn").onclick = closeOverlay;
+  document.getElementById("draftEditTopBtn").onclick = () => {
+    ov.remove();
+    ctx.navigate("invoice-create", { editId: doc.id });
+  };
+  document.getElementById("draftPrintBtn").onclick = () => printHtmlDocument(html, doc.number);
+  document.getElementById("draftSharePdfBtn").onclick = () => shareDocumentHtml({
+    html,
+    filename: `${doc.number}.html`,
+    title: `${kind} ${doc.number}`,
+    text: `${kind} ${doc.number} for ${rupee(doc.grand_total)} from ${biz.name || "Nest Books"}`
+  });
+  document.getElementById("draftWaBtn").onclick = () => {
+    shareTextWhatsApp(
+      `Hello ${doc.customer_name},\nHere are details for ${kind} ${doc.number} dated ${formatDate(doc.invoice_date)}.\nTotal: ${rupee(doc.grand_total)}\nBalance Due: ${rupee(bal)}\nThank you,\n${biz.name || "Nest Books"}`,
+      doc.customer_phone
+    );
+  };
 }
 
 async function openInvoiceDetailSheet(id, onChanged, ctx) {
