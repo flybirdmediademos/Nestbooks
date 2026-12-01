@@ -1,6 +1,7 @@
 # Environment and secrets
 .env
-config.php
+/config.php
+!includes/config.php
 
 # Databases and data dumps
 *.db

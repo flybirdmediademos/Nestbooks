@@ -3,34 +3,52 @@ Options -Indexes
 ServerSignature Off
 
 # 1. Protect Sensitive Files & Directories
-<FilesMatch "^\.env|\.git|\.sqlite|\.sql|config\.php$">
+<FilesMatch "^\.env|\.git|\.sqlite|\.sql|package(-lock)?\.json|server\.js|AGENTS\.md|README\.md">
     Order allow,deny
     Deny from all
 </FilesMatch>
 
-# Prevent directory browsing in includes and database
-RedirectMatch 403 ^/includes/
-RedirectMatch 403 ^/database/
+<Files "config.php">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Prevent directory browsing in includes, database, scripts, and mobile source
+RedirectMatch 403 ^/(includes|database|scripts|mobile)/
 
 # 2. Custom 404 Error Page
 ErrorDocument 404 /404.php
 
-# 3. Security Headers
+# 3. Security Headers & Staging Crawler Protection
+<IfModule mod_setenvif.c>
+    SetEnvIf Host "(localhost|127\.0\.0\.1|staging\.|dev\.|hostingersite\.com)" NB_NOINDEX=1
+</IfModule>
 <IfModule mod_headers.c>
     Header set X-Content-Type-Options "nosniff"
     Header set X-Frame-Options "SAMEORIGIN"
     Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set X-Robots-Tag "noindex, nofollow" env=NB_NOINDEX
 </IfModule>
 
-# 4. URL Rewriting
+# 4. URL Rewriting (Hostinger PHP + MySQL & Web/Android API)
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteBase /
 
+    # Preserve Authorization header across Apache/LiteSpeed FastCGI
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # API requests -> PHP unified router
+    RewriteRule ^api(/.*)?$ api/index.php [QSA,L]
+
+    # Convenient app shortcut -> /public/
+    RewriteRule ^(app|dashboard)/?$ /public/ [R=302,L]
+
     # Rewrite /sitemap.xml to dynamic sitemap.php
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
 
-    # Optional clean URLs (hide .php extensions for clean public URLs)
+    # Clean PHP URLs
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME}\.php -f
     RewriteRule ^([^\.]+)$ $1.php [NC,L]
