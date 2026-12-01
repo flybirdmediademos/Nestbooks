@@ -1,41 +1,81 @@
 import { api } from "../core/api.js";
 import { INDIAN_STATES, GST_RATES, UNITS } from "../core/config.js";
-import { esc, rupee, formatDate, today, statusChipClass, skeletonCards, openSheet, closeSheet, confirmDialog, toast } from "../core/utils.js";
+import { esc, rupee, formatDate, today, statusChipClass, skeletonCards, openSheet, closeSheet, confirmDialog, printHtmlDocument, toast } from "../core/utils.js";
+import { buildDocumentHtml } from "./invoicePrint.js";
 import { openQuickCustomerSheet, openQuickProductSheet } from "./invoiceForm.js";
 
 export async function renderInventoryScreen(container, ctx) {
   let q = "";
+  let tab = "items";
   async function load() {
     container.innerHTML = `<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="invtBackBtn">←</button><h1>Inventory &amp; Stock</h1></div></div><div class="page-body">${skeletonCards(3)}</div>`;
     document.getElementById("invtBackBtn").onclick = () => ctx.back();
-    const res = await api("/api/inventory");
-    const items = Array.isArray(res) ? res : (res.products || []);
-    draw(items);
+    const [products, moves] = await Promise.all([
+      api("/api/products").catch(() => ctx.boot?.products || []),
+      api("/api/inventory").catch(() => [])
+    ]);
+    draw(Array.isArray(products) ? products : [], Array.isArray(moves) ? moves : []);
   }
 
-  function draw(items) {
-    const filtered = items.filter(p => !q || String(p.name + p.sku + p.hsn_sac).toLowerCase().includes(q.toLowerCase()));
+  function draw(products, moves) {
+    const lowCount = products.filter(p => Number(p.current_stock || 0) <= Number(p.minimum_stock || 0)).length;
+    const stockVal = products.reduce((s, p) => s + Math.max(0, Number(p.current_stock || 0)) * Number(p.purchase_price || p.sale_price || 0), 0);
+
+    const list = products.filter(p => {
+      if (tab === "low" && Number(p.current_stock || 0) > Number(p.minimum_stock || 0)) return false;
+      if (q && !String((p.name || "") + (p.sku || "") + (p.hsn_sac || "")).toLowerCase().includes(q.toLowerCase())) return false;
+      return true;
+    });
+
     container.innerHTML = `
       <div class="sub-header yellow-top">
-        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="invtBackBtn">←</button><h1>Inventory (${filtered.length})</h1></div>
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="invtBackBtn">←</button><h1>Inventory (${products.length})</h1></div>
         <button type="button" class="btn btn-sm btn-dark" id="invtAddProdBtn">+ Item</button>
       </div>
       <div class="page-body">
-        <input class="input" id="invtSearch" value="${esc(q)}" placeholder="Search item, SKU or HSN...">
-        ${filtered.map(p => `
-          <div class="doc-card">
-            <div class="doc-card-top">
-              <div><div class="fw-700">${esc(p.name)}</div><div class="text-xs muted">HSN: ${esc(p.hsn_sac || "-")} · GST ${Number(p.gst_rate || 0)}%</div></div>
-              <div style="text-align:right">
-                <div class="fw-700" style="color:${Number(p.current_stock) <= Number(p.minimum_stock || 0) ? "#dc2626" : "#16a34a"}">${Number(p.current_stock || 0)} ${esc(p.primary_unit || "PCS")}</div>
-                <button type="button" class="text-xs fw-700 adj-stock-btn" style="color:#2563eb" data-id="${p.id}" data-name="${esc(p.name)}">Adjust Stock</button>
+        <section class="section-card" style="background:#171022;color:#fff;padding:12px 14px">
+          <div class="flex-between text-xs" style="color:#cbd5e1"><span>Stock Value</span><span>Low Stock Alerts</span></div>
+          <div class="flex-between" style="margin-top:4px">
+            <strong style="font-size:17px;color:#f5c518">${rupee(stockVal)}</strong>
+            <strong style="font-size:15px;color:${lowCount ? "#f87171" : "#4ade80"}">${lowCount} items</strong>
+          </div>
+        </section>
+
+        <div class="filter-chips">
+          <button type="button" class="filter-chip ${tab === "items" ? "active" : ""}" data-itab="items">All Items (${products.length})</button>
+          <button type="button" class="filter-chip ${tab === "low" ? "active" : ""}" data-itab="low">Low Stock (${lowCount})</button>
+          <button type="button" class="filter-chip ${tab === "moves" ? "active" : ""}" data-itab="moves">Movements (${moves.length})</button>
+        </div>
+
+        ${tab !== "moves" ? `
+          <input class="input" id="invtSearch" value="${esc(q)}" placeholder="Search item, SKU or HSN...">
+          ${list.length ? list.map(p => `
+            <div class="doc-card">
+              <div class="doc-card-top">
+                <div><div class="fw-700">${esc(p.name)}</div><div class="text-xs muted">HSN: ${esc(p.hsn_sac || "-")} · GST ${Number(p.gst_rate || 0)}% · Sale ${rupee(p.sale_price || 0)}</div></div>
+                <div style="text-align:right">
+                  <div class="fw-700" style="color:${Number(p.current_stock || 0) <= Number(p.minimum_stock || 0) ? "#dc2626" : "#16a34a"}">${Number(p.current_stock || 0)} ${esc(p.primary_unit || "PCS")}</div>
+                  <button type="button" class="text-xs fw-700 adj-stock-btn" style="color:#2563eb" data-id="${p.id}" data-name="${esc(p.name)}">Adjust Stock</button>
+                </div>
               </div>
             </div>
-          </div>
-        `).join("")}
+          `).join("") : `<div class="section-card muted" style="text-align:center">No items match filter.</div>`}
+        ` : `
+          ${moves.length ? moves.slice(0, 40).map(m => `
+            <div class="doc-card">
+              <div class="doc-card-top">
+                <div><div class="fw-700">${esc(m.product_name || "Item")}</div><div class="text-xs muted">${esc(m.transaction_type || "Adjustment")} · ${formatDate(m.transaction_date)} ${m.reference_number ? `· ${esc(m.reference_number)}` : ""}</div></div>
+                <strong style="color:${Number(m.quantity_change) >= 0 ? "#16a34a" : "#dc2626"}">${Number(m.quantity_change) >= 0 ? "+" : ""}${Number(m.quantity_change || 0)}</strong>
+              </div>
+            </div>
+          `).join("") : `<div class="section-card muted" style="text-align:center">No stock movements recorded yet.</div>`}
+        `}
       </div>`;
+
     document.getElementById("invtBackBtn").onclick = () => ctx.back();
-    document.getElementById("invtSearch").oninput = (e) => { q = e.target.value; draw(items); };
+    container.querySelectorAll("[data-itab]").forEach(b => { b.onclick = () => { tab = b.dataset.itab; draw(products, moves); }; });
+    const searchEl = document.getElementById("invtSearch");
+    if (searchEl) searchEl.oninput = (e) => { q = e.target.value; draw(products, moves); };
     document.getElementById("invtAddProdBtn").onclick = () => openQuickProductSheet(ctx, load);
     container.querySelectorAll(".adj-stock-btn").forEach(b => {
       b.onclick = () => {
@@ -43,7 +83,7 @@ export async function renderInventoryScreen(container, ctx) {
           title: `Adjust Stock — ${b.dataset.name}`,
           html: `<form id="adjForm">
             <div class="field"><label>Quantity (+ Add / - Reduce)</label><input class="input" type="number" step="0.01" name="qty" required placeholder="e.g. 10 or -2"></div>
-            <div class="field"><label>Reason</label><input class="input" name="reason" value="Manual stock count"></div>
+            <div class="field"><label>Reason</label><input class="input" name="reason" value="Manual Stock Adjustment"></div>
             <button type="submit" class="btn btn-primary" style="width:100%">Apply Adjustment</button>
           </form>`,
           onOpen: () => {
@@ -75,43 +115,85 @@ export async function renderLedgersScreen(container, ctx) {
     const res = selectedId ? await api(`/api/ledger?party_type=${partyType}&party_id=${selectedId}`).catch(() => ({ entries: [] })) : { entries: [] };
     const entries = res.entries || res.rows || (Array.isArray(res) ? res : []);
     const parties = listFor();
+    const partyObj = parties.find(p => String(p.id) === String(selectedId));
+    const totalDr = entries.reduce((s, e) => s + Number(e.debit_amount ?? e.debit ?? 0), 0);
+    const totalCr = entries.reduce((s, e) => s + Number(e.credit_amount ?? e.credit ?? 0), 0);
+    const closingBal = res.closing_balance ?? (entries.length ? entries[entries.length - 1].balance : 0);
 
     container.innerHTML = `
-      <div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="ledBackBtn">←</button><h1>Party Ledgers</h1></div></div>
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="ledBackBtn">←</button><h1>Party Ledgers</h1></div>
+        ${entries.length ? `<button type="button" class="btn btn-sm btn-dark" id="ledPrintBtn">Print</button>` : ""}
+      </div>
       <div class="page-body">
         <div class="filter-chips">
           <button type="button" class="filter-chip ${partyType === "customer" ? "active" : ""}" data-pt="customer">Customers</button>
           <button type="button" class="filter-chip ${partyType === "supplier" ? "active" : ""}" data-pt="supplier">Suppliers</button>
         </div>
         <select class="select" id="ledPartySel">
-          ${parties.map(p => `<option value="${p.id}" ${String(p.id) === String(selectedId) ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
+          ${parties.length ? parties.map(p => `<option value="${p.id}" ${String(p.id) === String(selectedId) ? "selected" : ""}>${esc(p.name)}</option>`).join("") : `<option value="">No ${partyType}s found</option>`}
         </select>
-        ${entries.length ? entries.map(e => `
+
+        ${entries.length ? `
+          <section class="section-card" style="background:#171022;color:#fff;padding:12px 14px">
+            <div class="flex-between text-xs" style="color:#cbd5e1"><span>Total Debit</span><span>Total Credit</span><span>Closing Bal</span></div>
+            <div class="flex-between" style="margin-top:4px">
+              <strong>${rupee(totalDr)}</strong>
+              <strong>${rupee(totalCr)}</strong>
+              <strong style="color:#f5c518">${rupee(closingBal || 0)}</strong>
+            </div>
+          </section>` : ""}
+
+        ${entries.length ? entries.map(e => {
+          const dr = Number(e.debit_amount ?? e.debit ?? 0);
+          const cr = Number(e.credit_amount ?? e.credit ?? 0);
+          const lbl = e.transaction_type || e.particulars || e.description || e.type || "Entry";
+          const dt = e.entry_date || e.date;
+          const ref = e.voucher_no || e.ref || "";
+          return `
           <div class="doc-card">
             <div class="doc-card-top">
-              <div><div class="fw-700">${esc(e.particulars || e.description || e.type || "Entry")}</div><div class="text-xs muted">${formatDate(e.date)} ${e.ref ? `· ${esc(e.ref)}` : ""}</div></div>
+              <div><div class="fw-700">${esc(lbl)}</div><div class="text-xs muted">${formatDate(dt)} ${ref ? `· ${esc(ref)}` : ""}</div></div>
               <div style="text-align:right">
-                ${Number(e.debit || 0) ? `<div class="text-xs" style="color:#16a34a">Dr ${rupee(e.debit)}</div>` : ""}
-                ${Number(e.credit || 0) ? `<div class="text-xs" style="color:#dc2626">Cr ${rupee(e.credit)}</div>` : ""}
+                ${dr ? `<div class="text-xs" style="color:#16a34a">Dr ${rupee(dr)}</div>` : ""}
+                ${cr ? `<div class="text-xs" style="color:#dc2626">Cr ${rupee(cr)}</div>` : ""}
                 ${e.balance !== undefined ? `<div class="fw-700 text-xs">Bal ${rupee(e.balance)}</div>` : ""}
               </div>
             </div>
-          </div>
-        `).join("") : `<div class="section-card muted" style="text-align:center">No ledger entries for selected party.</div>`}
+          </div>`;
+        }).join("") : `<div class="section-card muted" style="text-align:center">No ledger entries for selected party.</div>`}
       </div>`;
     document.getElementById("ledBackBtn").onclick = () => ctx.back();
     container.querySelectorAll("[data-pt]").forEach(b => {
       b.onclick = () => { partyType = b.dataset.pt; selectedId = listFor()[0]?.id || ""; load(); };
     });
     document.getElementById("ledPartySel").onchange = (e) => { selectedId = e.target.value; load(); };
+    const pBtn = document.getElementById("ledPrintBtn");
+    if (pBtn) {
+      pBtn.onclick = () => {
+        const doc = {
+          number: `LEDGER-${selectedId}`, invoice_date: today(), customer_name: partyObj?.name || "Party Ledger",
+          taxable_total: closingBal || 0, grand_total: closingBal || 0,
+          items: entries.map(e => ({
+            product_name: `${formatDate(e.entry_date || e.date)} · ${e.transaction_type || e.particulars || "Entry"} (${e.voucher_no || e.ref || ""})`,
+            quantity: 1, unit: "-",
+            rate: Number(e.debit_amount ?? e.debit ?? 0) || Number(e.credit_amount ?? e.credit ?? 0),
+            total: Number(e.balance ?? 0)
+          }))
+        };
+        printHtmlDocument(buildDocumentHtml(doc, ctx.boot?.business, "Party Ledger Statement"), `Ledger-${partyObj?.name || ""}`);
+      };
+    }
   }
   load();
 }
 
 export async function renderMastersScreen(container, ctx) {
   let tab = "customers";
+  let q = "";
   async function draw() {
-    const rows = tab === "customers" ? (ctx.boot?.customers || []) : tab === "suppliers" ? (ctx.boot?.suppliers || []) : (ctx.boot?.products || []);
+    const raw = tab === "customers" ? (ctx.boot?.customers || []) : tab === "suppliers" ? (ctx.boot?.suppliers || []) : (ctx.boot?.products || []);
+    const rows = raw.filter(r => !q || String((r.name || "") + (r.phone || "") + (r.gstin || "") + (r.hsn_sac || "")).toLowerCase().includes(q.toLowerCase()));
     container.innerHTML = `
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="masBackBtn">←</button><h1>Masters</h1></div>
@@ -119,46 +201,95 @@ export async function renderMastersScreen(container, ctx) {
       </div>
       <div class="page-body">
         <div class="filter-chips">
-          <button type="button" class="filter-chip ${tab === "customers" ? "active" : ""}" data-mtab="customers">Customers</button>
-          <button type="button" class="filter-chip ${tab === "suppliers" ? "active" : ""}" data-mtab="suppliers">Vendors</button>
-          <button type="button" class="filter-chip ${tab === "products" ? "active" : ""}" data-mtab="products">Products</button>
+          <button type="button" class="filter-chip ${tab === "customers" ? "active" : ""}" data-mtab="customers">Customers (${(ctx.boot?.customers || []).length})</button>
+          <button type="button" class="filter-chip ${tab === "suppliers" ? "active" : ""}" data-mtab="suppliers">Vendors (${(ctx.boot?.suppliers || []).length})</button>
+          <button type="button" class="filter-chip ${tab === "products" ? "active" : ""}" data-mtab="products">Products (${(ctx.boot?.products || []).length})</button>
         </div>
+        <input class="input" id="masSearchInp" value="${esc(q)}" placeholder="Search ${tab}...">
         ${rows.length ? rows.map(r => `
-          <div class="doc-card">
+          <div class="doc-card mas-row-card" data-id="${r.id}">
             <div class="doc-card-top">
               <div><div class="fw-700">${esc(r.name)}</div><div class="text-xs muted">${esc(r.gstin || r.hsn_sac || r.state || "-")}</div></div>
-              ${tab === "products" ? `<strong>${rupee(r.sale_price)}</strong>` : `<span class="text-xs muted">${esc(r.phone || "")}</span>`}
+              ${tab === "products" ? `<div style="text-align:right"><strong>${rupee(r.sale_price)}</strong><div class="text-xs muted">Stock ${Number(r.current_stock ?? 0)}</div></div>` : `<span class="text-xs muted">${esc(r.phone || "")}</span>`}
             </div>
           </div>
-        `).join("") : `<div class="section-card muted">No ${tab} yet.</div>`}
+        `).join("") : `<div class="section-card muted" style="text-align:center">No ${tab} match search.</div>`}
       </div>`;
     document.getElementById("masBackBtn").onclick = () => ctx.back();
-    container.querySelectorAll("[data-mtab]").forEach(b => { b.onclick = () => { tab = b.dataset.mtab; draw(); }; });
+    document.getElementById("masSearchInp").oninput = (e) => { q = e.target.value; draw(); };
+    container.querySelectorAll("[data-mtab]").forEach(b => { b.onclick = () => { tab = b.dataset.mtab; q = ""; draw(); }; });
+    container.querySelectorAll(".mas-row-card").forEach(el => {
+      el.onclick = () => {
+        const rec = raw.find(x => String(x.id) === el.dataset.id);
+        if (rec) openMasterEditSheet(tab, rec, ctx, draw);
+      };
+    });
     document.getElementById("masAddBtn").onclick = () => {
       if (tab === "customers") return openQuickCustomerSheet(ctx, draw);
       if (tab === "products") return openQuickProductSheet(ctx, draw);
-      openSheet({
-        title: "Add New Vendor",
-        html: `<form id="supQuickForm">
-          <div class="field"><label>Vendor Name</label><input class="input" name="name" required></div>
-          <div class="row-2"><div class="field"><label>Phone</label><input class="input" name="phone"></div><div class="field"><label>GSTIN</label><input class="input" name="gstin"></div></div>
-          <div class="field"><label>State</label><select class="select" name="state">${INDIAN_STATES.map(s => `<option>${esc(s)}</option>`).join("")}</select></div>
-          <button type="submit" class="btn btn-primary" style="width:100%">Save Vendor</button>
-        </form>`,
-        onOpen: () => {
-          document.getElementById("supQuickForm").onsubmit = async (e) => {
-            e.preventDefault();
-            await api("/api/suppliers", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
-            await ctx.reloadBoot();
-            closeSheet();
-            toast("Vendor added");
-            draw();
-          };
-        }
-      });
+      openMasterEditSheet("suppliers", null, ctx, draw);
     };
   }
   draw();
+}
+
+function openMasterEditSheet(tab, existing, ctx, onDone) {
+  if (tab === "products") {
+    openSheet({
+      title: existing ? `Edit ${existing.name}` : "Add Product",
+      html: `<form id="masProdForm">
+        <div class="field"><label>Name</label><input class="input" name="name" value="${esc(existing?.name || "")}" required></div>
+        <div class="row-2"><div class="field"><label>Sale Price</label><input class="input" type="number" step="0.01" name="sale_price" value="${Number(existing?.sale_price || 0)}" required></div><div class="field"><label>Purchase Price</label><input class="input" type="number" step="0.01" name="purchase_price" value="${Number(existing?.purchase_price || 0)}"></div></div>
+        <div class="row-2"><div class="field"><label>GST %</label><select class="select" name="gst_rate">${GST_RATES.map(r => `<option value="${r}" ${Number(existing?.gst_rate ?? 18) === r ? "selected" : ""}>${r}%</option>`).join("")}</select></div><div class="field"><label>Unit</label><select class="select" name="primary_unit">${UNITS.map(u => `<option ${existing?.primary_unit === u ? "selected" : ""}>${u}</option>`).join("")}</select></div></div>
+        <div class="field"><label>HSN / SAC</label><input class="input" name="hsn_sac" value="${esc(existing?.hsn_sac || "")}"></div>
+        <div class="row-2">
+          ${existing ? `<button type="button" class="btn btn-danger" id="masDelBtn">Delete</button>` : `<button type="button" class="btn btn-outline" id="masCanBtn">Cancel</button>`}
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>`,
+      onOpen: () => {
+        const cb = document.getElementById("masCanBtn"); if (cb) cb.onclick = closeSheet;
+        const db = document.getElementById("masDelBtn");
+        if (db) db.onclick = async () => { await api(`/api/products/${existing.id}`, { method: "DELETE" }); await ctx.reloadBoot(); closeSheet(); toast("Product deleted"); onDone(); };
+        document.getElementById("masProdForm").onsubmit = async (e) => {
+          e.preventDefault();
+          const body = JSON.stringify(Object.fromEntries(new FormData(e.target).entries()));
+          if (existing) await api(`/api/products/${existing.id}`, { method: "PUT", body });
+          else await api("/api/products", { method: "POST", body });
+          await ctx.reloadBoot(); closeSheet(); toast("Product saved"); onDone();
+        };
+      }
+    });
+    return;
+  }
+  const ep = tab === "customers" ? "/api/customers" : "/api/suppliers";
+  const label = tab === "customers" ? "Customer" : "Vendor";
+  openSheet({
+    title: existing ? `Edit ${label}` : `Add New ${label}`,
+    html: `<form id="masPartyForm">
+      <div class="field"><label>Name</label><input class="input" name="name" value="${esc(existing?.name || "")}" required></div>
+      <div class="row-2"><div class="field"><label>Phone</label><input class="input" name="phone" value="${esc(existing?.phone || "")}"></div><div class="field"><label>GSTIN</label><input class="input" name="gstin" value="${esc(existing?.gstin || "")}"></div></div>
+      <div class="field"><label>Email</label><input class="input" type="email" name="email" value="${esc(existing?.email || "")}"></div>
+      <div class="field"><label>State</label><select class="select" name="state">${INDIAN_STATES.map(s => `<option ${s === (existing?.state || ctx.boot?.business?.state || "Maharashtra") ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></div>
+      <div class="field"><label>Billing Address</label><input class="input" name="billing_address" value="${esc(existing?.billing_address || "")}"></div>
+      <div class="row-2">
+        ${existing ? `<button type="button" class="btn btn-danger" id="masDelBtn">Delete</button>` : `<button type="button" class="btn btn-outline" id="masCanBtn">Cancel</button>`}
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>`,
+    onOpen: () => {
+      const cb = document.getElementById("masCanBtn"); if (cb) cb.onclick = closeSheet;
+      const db = document.getElementById("masDelBtn");
+      if (db) db.onclick = async () => { await api(`${ep}/${existing.id}`, { method: "DELETE" }); await ctx.reloadBoot(); closeSheet(); toast(`${label} deleted`); onDone(); };
+      document.getElementById("masPartyForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const body = JSON.stringify(Object.fromEntries(new FormData(e.target).entries()));
+        if (existing) await api(`${ep}/${existing.id}`, { method: "PUT", body });
+        else await api(ep, { method: "POST", body });
+        await ctx.reloadBoot(); closeSheet(); toast(`${label} saved`); onDone();
+      };
+    }
+  });
 }
 
 export async function renderReportsScreen(container, ctx) {
@@ -167,7 +298,27 @@ export async function renderReportsScreen(container, ctx) {
     container.innerHTML = `<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="repBackBtn">←</button><h1>Reports</h1></div></div><div class="page-body">${skeletonCards(3)}</div>`;
     document.getElementById("repBackBtn").onclick = () => ctx.back();
     const rows = await api(`/api/reports/${type}`);
-    const list = Array.isArray(rows) ? rows : (rows.rows || []);
+    let list = [];
+    if (type === "gst" && rows && !Array.isArray(rows) && (rows.outward || rows.inward)) {
+      const o = rows.outward || {};
+      const i = rows.inward || {};
+      const outTot = Number(o.cgst || 0) + Number(o.sgst || 0) + Number(o.igst || 0) + Number(o.cess || 0);
+      const inTot = Number(i.cgst || 0) + Number(i.sgst || 0) + Number(i.igst || 0) + Number(i.cess || 0);
+      list = [
+        { label: "Outward CGST (Sales)", status: "GSTR-1", amount: Number(o.cgst || 0) },
+        { label: "Outward SGST (Sales)", status: "GSTR-1", amount: Number(o.sgst || 0) },
+        { label: "Outward IGST (Sales)", status: "GSTR-1", amount: Number(o.igst || 0) },
+        { label: "Inward CGST (Purchases)", status: "GSTR-2B ITC", amount: Number(i.cgst || 0) },
+        { label: "Inward SGST (Purchases)", status: "GSTR-2B ITC", amount: Number(i.sgst || 0) },
+        { label: "Inward IGST (Purchases)", status: "GSTR-2B ITC", amount: Number(i.igst || 0) },
+        { label: "Net GST Payable (Outward - Input)", status: "GSTR-3B", amount: Number((outTot - inTot).toFixed(2)) }
+      ];
+    } else {
+      list = Array.isArray(rows) ? rows : (rows.rows || []);
+    }
+    const grand = type === "gst" && list.length
+      ? Number(list[list.length - 1].amount || 0)
+      : list.reduce((s, r) => s + Number(r.grand_total ?? r.amount ?? r.balance ?? r.stock_value ?? r.profit ?? 0), 0);
     container.innerHTML = `
       <div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="repBackBtn">←</button><h1>Reports</h1></div></div>
       <div class="page-body">
@@ -176,7 +327,10 @@ export async function renderReportsScreen(container, ctx) {
             <button type="button" class="filter-chip ${type === k ? "active" : ""}" data-rtype="${k}">${lbl}</button>
           `).join("")}
         </div>
-        ${list.length ? list.slice(0, 40).map(r => `
+        <section class="section-card" style="background:#171022;color:#fff;padding:12px 14px">
+          <div class="flex-between"><span class="text-xs" style="color:#cbd5e1">${type.toUpperCase()} (${list.length} rows)</span><strong style="color:#f5c518">${rupee(grand)}</strong></div>
+        </section>
+        ${list.length ? list.slice(0, 50).map(r => `
           <div class="doc-card">
             <div class="doc-card-top">
               <div><div class="fw-700">${esc(r.name || r.number || r.customer_name || r.supplier_name || r.month || r.label || "Record")}</div><div class="text-xs muted">${esc(r.invoice_date || r.purchase_date || r.status || r.hsn_sac || "")}</div></div>
@@ -237,9 +391,7 @@ export async function renderBankingScreen(container, ctx) {
           document.getElementById("bnkAccForm").onsubmit = async (e) => {
             e.preventDefault();
             await api("/api/banking/accounts", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
-            closeSheet();
-            toast("Account saved");
-            load();
+            closeSheet(); toast("Account saved"); load();
           };
         }
       });
@@ -258,9 +410,7 @@ export async function renderBankingScreen(container, ctx) {
           document.getElementById("bnkTxnForm").onsubmit = async (e) => {
             e.preventDefault();
             await api("/api/banking/transactions", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
-            closeSheet();
-            toast("Transaction saved");
-            load();
+            closeSheet(); toast("Transaction saved"); load();
           };
         }
       });
@@ -274,40 +424,125 @@ export async function renderAccountingScreen(container, ctx) {
   async function load() {
     container.innerHTML = `<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="accBackBtn">←</button><h1>Accounting</h1></div></div><div class="page-body">${skeletonCards(3)}</div>`;
     document.getElementById("accBackBtn").onclick = () => ctx.back();
-    const [coa, journals, reports] = await Promise.all([
+    const [coa, journals, savedReports, profitRows] = await Promise.all([
       api("/api/chart-of-accounts").catch(() => []),
       api("/api/journal-entries").catch(() => []),
-      api("/api/accounting-reports").catch(() => ({}))
+      api("/api/accounting-reports").catch(() => []),
+      api("/api/reports/profit").catch(() => [])
     ]);
-    draw(Array.isArray(coa) ? coa : (coa.rows || []), Array.isArray(journals) ? journals : (journals.rows || []), reports);
+    draw(
+      Array.isArray(coa) ? coa : (coa.rows || []),
+      Array.isArray(journals) ? journals : (journals.rows || []),
+      Array.isArray(savedReports) ? savedReports : [],
+      Array.isArray(profitRows) ? profitRows : []
+    );
   }
 
-  function draw(coa, journals, reports) {
+  function draw(coa, journals, savedReports, profitRows) {
+    const sumByType = (t) => coa.filter(a => String(a.account_type || a.type || "").toLowerCase() === t).reduce((s, a) => s + Number(a.closing_balance ?? a.balance ?? 0), 0);
+    const assets = sumByType("asset");
+    const liabilities = sumByType("liability") + sumByType("equity");
+    const income = sumByType("income");
+    const expense = sumByType("expense");
+    const profitNet = profitRows.reduce((s, r) => s + Number(r.profit || 0), 0) || (income - expense);
+
     container.innerHTML = `
-      <div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="accBackBtn">←</button><h1>Accounting</h1></div></div>
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="accBackBtn">←</button><h1>Accounting</h1></div>
+        <button type="button" class="btn btn-sm btn-dark" id="accTopAddBtn">${tab === "journal" ? "+ Journal" : tab === "coa" ? "+ Account" : "+ Snapshot"}</button>
+      </div>
       <div class="page-body">
         <div class="filter-chips">
           <button type="button" class="filter-chip ${tab === "coa" ? "active" : ""}" data-at="coa">Chart of Accounts (${coa.length})</button>
-          <button type="button" class="filter-chip ${tab === "journal" ? "active" : ""}" data-at="journal">Journal Entries (${journals.length})</button>
-          <button type="button" class="filter-chip ${tab === "summary" ? "active" : ""}" data-at="summary">Statements</button>
+          <button type="button" class="filter-chip ${tab === "journal" ? "active" : ""}" data-at="journal">Journal (${journals.length})</button>
+          <button type="button" class="filter-chip ${tab === "summary" ? "active" : ""}" data-at="summary">P&amp;L / Balance Sheet</button>
         </div>
-        ${tab === "coa" ? coa.slice(0, 50).map(a => `
-          <div class="doc-card"><div class="flex-between"><div><div class="fw-700">${esc(a.name || a.account_name)}</div><div class="text-xs muted">${esc(a.type || a.account_type || "")} · ${esc(a.code || "")}</div></div><strong>${rupee(a.balance || 0)}</strong></div></div>
-        `).join("") : ""}
-        ${tab === "journal" ? journals.slice(0, 40).map(j => `
-          <div class="doc-card"><div class="flex-between"><div><div class="fw-700">${esc(j.entry_number || j.narration || "Journal")}</div><div class="text-xs muted">${formatDate(j.entry_date)} · ${esc(j.status || "Posted")}</div></div><strong>${rupee(j.total_debit || j.amount || 0)}</strong></div></div>
-        `).join("") : ""}
+        ${tab === "coa" ? (coa.length ? coa.slice(0, 60).map(a => `
+          <div class="doc-card"><div class="flex-between"><div><div class="fw-700">${esc(a.account_name || a.name)}</div><div class="text-xs muted">${esc(a.account_group || a.type || "")} · ${esc(a.account_type || "")}</div></div><strong>${rupee(a.closing_balance ?? a.balance ?? 0)}</strong></div></div>
+        `).join("") : `<div class="section-card muted" style="text-align:center">No ledger accounts yet. Tap + Account to create one.</div>`) : ""}
+        ${tab === "journal" ? (journals.length ? journals.slice(0, 50).map(j => `
+          <div class="doc-card"><div class="flex-between"><div><div class="fw-700">${esc(j.entry_name || j.journal_no || j.narration || "Journal")}</div><div class="text-xs muted">${esc(j.journal_no || "")} · ${formatDate(j.entry_date)}${j.debit_account_name ? ` · ${esc(j.debit_account_name)} → ${esc(j.credit_account_name || "")}` : ""}</div></div><strong>${rupee(j.amount || j.total_debit || 0)}</strong></div></div>
+        `).join("") : `<div class="section-card muted" style="text-align:center">No journal entries yet. Tap + Journal to post one.</div>`) : ""}
         ${tab === "summary" ? `
           <section class="section-card">
-            <h2 class="section-title" style="margin-bottom:8px">Accounting Overview</h2>
-            <div class="list-row"><span>Total Assets</span><strong>${rupee(reports.total_assets || 0)}</strong></div>
-            <div class="list-row"><span>Total Liabilities</span><strong>${rupee(reports.total_liabilities || 0)}</strong></div>
-            <div class="list-row"><span>Net Profit</span><strong>${rupee(reports.net_profit || 0)}</strong></div>
+            <h2 class="section-title" style="margin-bottom:8px">Balance Sheet &amp; P&amp;L Overview</h2>
+            <div class="list-row"><span>Total Assets</span><strong>${rupee(assets)}</strong></div>
+            <div class="list-row"><span>Liabilities &amp; Capital</span><strong>${rupee(liabilities)}</strong></div>
+            <div class="list-row"><span>Total Income</span><strong style="color:#16a34a">${rupee(income)}</strong></div>
+            <div class="list-row"><span>Total Expenses</span><strong style="color:#dc2626">${rupee(expense)}</strong></div>
+            <div class="list-row"><span>Net Profit (Invoices - Expenses)</span><strong style="color:${profitNet >= 0 ? "#16a34a" : "#dc2626"}">${rupee(profitNet)}</strong></div>
+          </section>
+          <section class="section-card">
+            <h2 class="section-title" style="margin-bottom:8px">Saved Report Snapshots (${savedReports.length})</h2>
+            ${savedReports.length ? savedReports.map(r => `
+              <div class="list-row">
+                <div><div class="fw-700">${esc(r.report_name)}</div><div class="text-xs muted">${esc(r.reference_no)} · ${esc(r.date_range)}</div></div>
+                <span class="chip chip-paid">${esc(r.status || "Generated")}</span>
+              </div>
+            `).join("") : `<div class="muted text-sm">No snapshots generated yet. Tap + Snapshot above.</div>`}
           </section>
         ` : ""}
       </div>`;
     document.getElementById("accBackBtn").onclick = () => ctx.back();
-    container.querySelectorAll("[data-at]").forEach(b => { b.onclick = () => { tab = b.dataset.at; draw(coa, journals, reports); }; });
+    container.querySelectorAll("[data-at]").forEach(b => { b.onclick = () => { tab = b.dataset.at; draw(coa, journals, savedReports, profitRows); }; });
+    document.getElementById("accTopAddBtn").onclick = async () => {
+      if (tab === "coa") {
+        openSheet({
+          title: "New Ledger Account",
+          html: `<form id="coaAddForm">
+            <div class="field"><label>Account Name</label><input class="input" name="account_name" required></div>
+            <div class="row-2">
+              <div class="field"><label>Type</label><select class="select" name="account_type"><option>Asset</option><option>Liability</option><option>Equity</option><option>Income</option><option>Expense</option></select></div>
+              <div class="field"><label>Group</label><input class="input" name="account_group" value="General"></div>
+            </div>
+            <div class="field"><label>Opening Balance (₹)</label><input class="input" type="number" step="0.01" name="opening_balance" value="0"></div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Create Account</button>
+          </form>`,
+          onOpen: () => {
+            document.getElementById("coaAddForm").onsubmit = async (e) => {
+              e.preventDefault();
+              await api("/api/chart-of-accounts", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
+              closeSheet(); toast("Account added"); load();
+            };
+          }
+        });
+      } else if (tab === "journal") {
+        openSheet({
+          title: "Post Journal Entry",
+          html: `<form id="jvAddForm">
+            <div class="field"><label>Entry Title</label><input class="input" name="entry_name" value="Adjustment Entry" required></div>
+            <div class="row-2">
+              <div class="field"><label>Debit Account</label><select class="select" name="debit_account_id">${coa.map(a => `<option value="${a.id}">${esc(a.account_name || a.name)}</option>`).join("")}</select></div>
+              <div class="field"><label>Credit Account</label><select class="select" name="credit_account_id">${coa.map(a => `<option value="${a.id}">${esc(a.account_name || a.name)}</option>`).join("")}</select></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Amount (₹)</label><input class="input" type="number" step="0.01" min="0.01" name="amount" required></div>
+              <div class="field"><label>Date</label><input class="input" type="date" name="entry_date" value="${today()}"></div>
+            </div>
+            <div class="field"><label>Narration</label><input class="input" name="narration"></div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Post Journal Entry</button>
+          </form>`,
+          onOpen: () => {
+            document.getElementById("jvAddForm").onsubmit = async (e) => {
+              e.preventDefault();
+              await api("/api/journal-entries", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
+              closeSheet(); toast("Journal posted"); load();
+            };
+          }
+        });
+      } else {
+        await api("/api/accounting-reports", {
+          method: "POST",
+          body: JSON.stringify({
+            report_name: `Financial Statement (${today()})`,
+            date_range: `${today()} to ${today()}`,
+            data: { assets, liabilities, income, expense, profitNet }
+          })
+        });
+        toast("Accounting snapshot saved");
+        load();
+      }
+    };
   }
   load();
 }
@@ -319,14 +554,25 @@ export async function renderDigitalSignatureScreen(container, ctx) {
     <div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="dsBackBtn">←</button><h1>Digital Signature</h1></div></div>
     <div class="page-body">
       <section class="section-card">
-        <h2 class="section-title" style="margin-bottom:8px">Business Signatory Profile</h2>
-        <div class="list-row"><span>Company Name</span><strong>${esc(b.name || "-")}</strong></div>
-        <div class="list-row"><span>GSTIN</span><strong>${esc(b.gstin || "Unregistered")}</strong></div>
-        <div class="list-row"><span>DSC Token Status</span><span class="setup-chip">${prof.dsc_configured ? "Configured" : "USB DSC Token Required on Desktop"}</span></div>
-        <p class="text-xs muted" style="margin:10px 0 0;line-height:1.5">Standard authorised signatory stamp prints automatically on PDF invoices. Hardware USB Class-3 DSC signing requires a connected desktop utility token.</p>
+        <h2 class="section-title" style="margin-bottom:8px">Authorised Signatory Profile</h2>
+        <form id="dsForm">
+          <div class="field"><label>Authorised Signatory Name</label><input class="input" name="signer_name" value="${esc(prof.signer_name || b.name || "")}" required></div>
+          <div class="row-2">
+            <div class="field"><label>Designation</label><input class="input" name="designation" value="${esc(prof.designation || "Proprietor / Director")}"></div>
+            <div class="field"><label>Verification Type</label><select class="select" name="id_type"><option ${prof.id_type === "Aadhaar eSign" ? "selected" : ""}>Aadhaar eSign</option><option ${prof.id_type === "Class-3 USB DSC" ? "selected" : ""}>Class-3 USB DSC</option><option ${prof.id_type === "Authorised Stamp" ? "selected" : ""}>Authorised Stamp</option></select></div>
+          </div>
+          <div class="field"><label>Certificate / Reference ID (Masked)</label><input class="input" name="masked_id" value="${esc(prof.masked_id || "")}" placeholder="e.g. XXXX-1234"></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Save Signatory Profile</button>
+        </form>
+        <p class="text-xs muted" style="margin:10px 0 0;line-height:1.5">Authorised signatory details appear automatically in PDF invoice footers when signature is enabled.</p>
       </section>
     </div>`;
   document.getElementById("dsBackBtn").onclick = () => ctx.back();
+  document.getElementById("dsForm").onsubmit = async (e) => {
+    e.preventDefault();
+    await api("/api/digital-signature/profile", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
+    toast("Signatory profile saved");
+  };
 }
 
 export async function renderStaffScreen(container, ctx) {
@@ -348,39 +594,44 @@ export async function renderStaffScreen(container, ctx) {
               <div style="text-align:right"><span class="chip chip-paid">${esc(s.role)}</span></div>
             </div>
             <div class="doc-actions-row">
+              <button type="button" class="btn btn-outline btn-sm stf-edit-btn" data-id="${s.id}">Edit / Role</button>
               <button type="button" class="btn btn-danger btn-sm stf-del-btn" data-id="${s.id}">Remove</button>
             </div>
           </div>
         `).join("") : `<div class="section-card muted" style="text-align:center">No staff members added yet.</div>`}
       </div>`;
     document.getElementById("stfBackBtn").onclick = () => ctx.back();
-    document.getElementById("stfAddBtn").onclick = () => {
+    const openStaffForm = (existing = null) => {
       openSheet({
-        title: "Add Staff & Login Access",
+        title: existing ? `Edit ${existing.name}` : "Add Staff & Login Access",
         html: `<form id="stfForm">
-          <div class="field"><label>Name</label><input class="input" name="name" required></div>
-          <div class="row-2"><div class="field"><label>Mobile</label><input class="input" name="mobile" required></div><div class="field"><label>Email</label><input class="input" name="email" type="email"></div></div>
-          <div class="field"><label>Role</label><select class="select" name="role"><option>Staff</option><option>Accountant</option><option>Manager</option><option>Viewer</option><option>Owner</option></select></div>
-          <div class="field"><label>App Login Password (Optional, min 6 chars)</label><input class="input" name="password" type="password" minlength="6" placeholder="Leave blank for record-only"></div>
+          <div class="field"><label>Name</label><input class="input" name="name" value="${esc(existing?.name || "")}" required></div>
+          <div class="row-2"><div class="field"><label>Mobile</label><input class="input" name="mobile" value="${esc(existing?.mobile || "")}" required></div><div class="field"><label>Email</label><input class="input" name="email" type="email" value="${esc(existing?.email || "")}"></div></div>
+          <div class="field"><label>Role</label><select class="select" name="role">${["Staff", "Accountant", "Manager", "Viewer", "Owner"].map(r => `<option ${(existing?.role || "Staff") === r ? "selected" : ""}>${r}</option>`).join("")}</select></div>
+          <div class="field"><label>${existing ? "New Password (Optional)" : "App Login Password (Optional, min 6 chars)"}</label><input class="input" name="password" type="password" minlength="6" placeholder="Leave blank to keep unchanged"></div>
           <button type="submit" class="btn btn-primary" style="width:100%">Save Staff Member</button>
         </form>`,
         onOpen: () => {
           document.getElementById("stfForm").onsubmit = async (e) => {
             e.preventDefault();
-            await api("/api/staff", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
-            closeSheet();
-            toast("Staff saved");
-            load();
+            const body = Object.fromEntries(new FormData(e.target).entries());
+            if (!body.password) delete body.password;
+            if (existing) await api(`/api/staff/${existing.id}`, { method: "PUT", body: JSON.stringify(body) });
+            else await api("/api/staff", { method: "POST", body: JSON.stringify(body) });
+            closeSheet(); toast("Staff saved"); load();
           };
         }
       });
     };
-    container.querySelectorAll(".stf-del-btn").forEach(b => {
-      b.onclick = async () => {
-        await api(`/api/staff/${b.dataset.id}`, { method: "DELETE" });
-        toast("Staff removed");
-        load();
+    document.getElementById("stfAddBtn").onclick = () => openStaffForm(null);
+    container.querySelectorAll(".stf-edit-btn").forEach(b => {
+      b.onclick = () => {
+        const s = rows.find(x => String(x.id) === b.dataset.id);
+        if (s) openStaffForm(s);
       };
+    });
+    container.querySelectorAll(".stf-del-btn").forEach(b => {
+      b.onclick = async () => { await api(`/api/staff/${b.dataset.id}`, { method: "DELETE" }); toast("Staff removed"); load(); };
     });
   }
   load();
@@ -400,33 +651,89 @@ export async function renderGstFilingScreen(container, ctx) {
   }
 
   function draw(session, records, rec) {
+    const recRows = rec.rows || [];
     container.innerHTML = `
-      <div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="gstBackBtn">←</button><h1>GST Filing &amp; Reconciliation</h1></div></div>
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="gstBackBtn">←</button><h1>GST Filing &amp; Reconciliation</h1></div>
+        <button type="button" class="btn btn-sm btn-dark" id="gstAddRecBtn">+ GSTR Row</button>
+      </div>
       <div class="page-body">
         <section class="section-card">
           <div class="flex-between">
-            <div><div class="fw-700">GST Portal Session</div><div class="text-xs muted">${session ? `GSTIN ${esc(session.gstin)} · User: ${esc(session.username)}` : "Connect GST Portal Credentials"}</div></div>
-            <span class="${session?.connected ? "chip chip-paid" : "setup-chip"}">${session?.connected ? "Linked" : "Not Connected"}</span>
+            <div><div class="fw-700">GST Portal Session</div><div class="text-xs muted">${session?.gstin ? `GSTIN ${esc(session.gstin)} · User: ${esc(session.username)}` : "Connect GST Portal Credentials"}</div></div>
+            <button type="button" class="btn btn-outline btn-sm" id="gstConnBtn">${session?.connected ? "Connected ✓" : "Link Portal"}</button>
           </div>
-          <p class="text-xs muted" style="margin:6px 0 0">Note: Direct GSTN live OTP API requires an authorized GSP provider credential. Local GSTR records and purchase reconciliation remain active below.</p>
+          <p class="text-xs muted" style="margin:6px 0 0">Note: Live GSTN OTP API requires an authorized GSP provider credential. Local GSTR-2A/2B records reconcile directly against your Purchases.</p>
         </section>
         <div class="filter-chips">
           <button type="button" class="filter-chip ${tab === "records" ? "active" : ""}" data-gt="records">GSTR-2A / 2B (${records.length})</button>
-          <button type="button" class="filter-chip ${tab === "reconcile" ? "active" : ""}" data-gt="reconcile">Reconciliation</button>
+          <button type="button" class="filter-chip ${tab === "reconcile" ? "active" : ""}" data-gt="reconcile">Reconciliation (${recRows.length})</button>
         </div>
         ${tab === "records" ? (records.length ? records.map(r => `
-          <div class="doc-card"><div class="flex-between"><div><div class="fw-700">${esc(r.supplier_name || r.supplier_gstin)}</div><div class="text-xs muted">${esc(r.return_type)} · ${esc(r.invoice_number)}</div></div><strong>${rupee(r.taxable_value)}</strong></div></div>
-        `).join("") : `<div class="section-card muted" style="text-align:center">No GSTR-2A/2B portal rows saved yet.</div>`) : `
+          <div class="doc-card">
+            <div class="doc-card-top">
+              <div><div class="fw-700">${esc(r.supplier_name || r.supplier_gstin)}</div><div class="text-xs muted">${esc(r.return_type)} · ${esc(r.invoice_number)} · ${formatDate(r.invoice_date)}</div></div>
+              <div style="text-align:right"><strong>${rupee(r.taxable_amount ?? r.taxable_value ?? 0)}</strong><div class="text-xs muted">Tax ${rupee(r.total_tax ?? 0)}</div></div>
+            </div>
+            <div style="text-align:right"><button type="button" class="text-xs fw-700 gst-del-rec" data-id="${r.id}" style="color:#dc2626">Remove</button></div>
+          </div>
+        `).join("") : `<div class="section-card muted" style="text-align:center">No GSTR-2A/2B portal rows saved yet. Tap + GSTR Row to add.</div>`) : `
           <section class="section-card">
-            <h2 class="section-title" style="margin-bottom:8px">Match Summary</h2>
-            <div class="list-row"><span>Matched Bills</span><strong>${rec.summary?.matched ?? 0}</strong></div>
-            <div class="list-row"><span>Mismatch / Review</span><strong>${rec.summary?.mismatch ?? 0}</strong></div>
-            <div class="list-row"><span>Missing in Books</span><strong>${rec.summary?.missing ?? 0}</strong></div>
+            <h2 class="section-title" style="margin-bottom:8px">ITC Match Summary</h2>
+            <div class="list-row"><span>Matched Bills</span><strong style="color:#16a34a">${rec.summary?.matched ?? 0}</strong></div>
+            <div class="list-row"><span>Mismatch / Review</span><strong style="color:#d97706">${rec.summary?.mismatch ?? rec.summary?.mismatched ?? 0}</strong></div>
+            <div class="list-row"><span>Missing in Books / Portal</span><strong style="color:#dc2626">${rec.summary?.missing ?? ((rec.summary?.missing_in_books ?? 0) + (rec.summary?.missing_in_portal ?? 0))}</strong></div>
           </section>
+          ${recRows.slice(0, 40).map(r => `
+            <div class="doc-card">
+              <div class="doc-card-top">
+                <div><div class="fw-700">${esc(r.supplier_name || r.supplier_gstin || "-")}</div><div class="text-xs muted">${esc(r.invoice_number)} · Portal ${rupee(r.portal_tax || 0)} vs Books ${rupee(r.books_tax || 0)}</div></div>
+                <span class="${statusChipClass(r.status === "Matched" ? "Paid" : "Cancelled")}">${esc(r.status)}</span>
+              </div>
+            </div>`).join("")}
         `}
       </div>`;
     document.getElementById("gstBackBtn").onclick = () => ctx.back();
     container.querySelectorAll("[data-gt]").forEach(b => { b.onclick = () => { tab = b.dataset.gt; draw(session, records, rec); }; });
+    document.getElementById("gstConnBtn").onclick = () => {
+      openSheet({
+        title: "GST Portal Session Details",
+        html: `<form id="gstSessForm">
+          <div class="field"><label>GSTIN</label><input class="input" name="gstin" value="${esc(session?.gstin || ctx.boot?.business?.gstin || "")}" required></div>
+          <div class="field"><label>GST Portal Username</label><input class="input" name="username" value="${esc(session?.username || "")}" required></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Save Portal Session</button>
+        </form>`,
+        onOpen: () => {
+          document.getElementById("gstSessForm").onsubmit = async (e) => {
+            e.preventDefault();
+            await api("/api/gst-filing/session", { method: "POST", body: JSON.stringify({ ...Object.fromEntries(new FormData(e.target).entries()), connected: true }) });
+            closeSheet(); toast("GST session saved"); load();
+          };
+        }
+      });
+    };
+    document.getElementById("gstAddRecBtn").onclick = () => {
+      openSheet({
+        title: "Add GSTR-2A / 2B Record",
+        html: `<form id="gstRecForm">
+          <div class="row-2"><div class="field"><label>Return Type</label><select class="select" name="return_type"><option>GSTR2B</option><option>GSTR2A</option></select></div><div class="field"><label>Period (YYYY-MM)</label><input class="input" name="period" value="${today().slice(0, 7)}"></div></div>
+          <div class="row-2"><div class="field"><label>Supplier Name</label><input class="input" name="supplier_name" required></div><div class="field"><label>Supplier GSTIN</label><input class="input" name="supplier_gstin"></div></div>
+          <div class="row-2"><div class="field"><label>Invoice Number</label><input class="input" name="invoice_number" required></div><div class="field"><label>Invoice Date</label><input class="input" type="date" name="invoice_date" value="${today()}"></div></div>
+          <div class="row-2"><div class="field"><label>Taxable Amount</label><input class="input" type="number" step="0.01" name="taxable_amount" required></div><div class="field"><label>Total Tax (ITC)</label><input class="input" type="number" step="0.01" name="total_tax" required></div></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Save Record &amp; Reconcile</button>
+        </form>`,
+        onOpen: () => {
+          document.getElementById("gstRecForm").onsubmit = async (e) => {
+            e.preventDefault();
+            await api("/api/gst-filing/records", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
+            closeSheet(); toast("Record added"); load();
+          };
+        }
+      });
+    };
+    container.querySelectorAll(".gst-del-rec").forEach(b => {
+      b.onclick = async () => { await api(`/api/gst-filing/records/${b.dataset.id}`, { method: "DELETE" }); toast("Removed"); load(); };
+    });
   }
   load();
 }
@@ -472,7 +779,10 @@ export async function renderRestoreDeletedScreen(container, ctx) {
     document.getElementById("resBackBtn").onclick = () => ctx.back();
     const rows = await api("/api/deleted-documents");
     container.innerHTML = `
-      <div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="resBackBtn">←</button><h1>Restore Deleted Docs (${rows.length})</h1></div></div>
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="resBackBtn">←</button><h1>Restore Deleted Docs (${rows.length})</h1></div>
+        ${rows.length ? `<button type="button" class="btn btn-sm btn-dark" id="resAllBtn">Restore All</button>` : ""}
+      </div>
       <div class="page-body">
         ${rows.length ? rows.map(r => `
           <div class="doc-card">
@@ -488,8 +798,17 @@ export async function renderRestoreDeletedScreen(container, ctx) {
         `).join("") : `<div class="section-card muted" style="text-align:center">Trash is empty. Deleted invoices, purchases and quotations appear here.</div>`}
       </div>`;
     document.getElementById("resBackBtn").onclick = () => ctx.back();
+    const ra = document.getElementById("resAllBtn");
+    if (ra) {
+      ra.onclick = async () => {
+        await api("/api/deleted-documents/restore-bulk", { method: "POST", body: JSON.stringify({ ids: rows.map(r => r.id) }) });
+        toast("All documents restored");
+        await ctx.reloadBoot();
+        load();
+      };
+    }
     container.querySelectorAll(".res-ok-btn").forEach(b => {
-      b.onclick = async () => { await api(`/api/deleted-documents/${b.dataset.id}/restore`, { method: "POST", body: "{}" }); toast("Document restored & synced"); load(); };
+      b.onclick = async () => { await api(`/api/deleted-documents/${b.dataset.id}/restore`, { method: "POST", body: "{}" }); toast("Document restored & synced"); await ctx.reloadBoot(); load(); };
     });
     container.querySelectorAll(".res-perm-btn").forEach(b => {
       b.onclick = async () => { await api(`/api/deleted-documents/${b.dataset.id}`, { method: "DELETE" }); toast("Removed permanently"); load(); };

@@ -1,6 +1,6 @@
 import { api, resolveServerAsset } from "../core/api.js";
 import { INDIAN_STATES, UNITS, GST_RATES } from "../core/config.js";
-import { esc, rupee, today, addDays, openSheet, closeSheet, pickImageAsDataUrl, printHtmlDocument, toast } from "../core/utils.js";
+import { esc, rupee, today, addDays, openSheet, closeSheet, openSearchPicker, pickImageAsDataUrl, printHtmlDocument, toast } from "../core/utils.js";
 import { buildDocumentHtml } from "./invoicePrint.js";
 
 export async function renderInvoiceFormScreen(container, ctx, params = {}) {
@@ -10,28 +10,58 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
   let clientReqId = `mob_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
   let saving = false;
 
+  let invDocSettings = {
+    receive_payment: true,
+    cash_discount: true,
+    additional_charges: true,
+    round_off: true,
+    party_balance: true,
+    show_signature: true
+  };
+  try {
+    const allDocSet = await api("/api/document-settings");
+    if (allDocSet?.invoice) invDocSettings = { ...invDocSettings, ...allDocSet.invoice };
+  } catch { /* ignore settings fallback */ }
+
+  function pickWalkInCustomerId(customers) {
+    const walk = customers.find(c => /cash|walk[-\s]?in|retail/i.test(c.name || ""));
+    return walk?.id || customers[0]?.id || "";
+  }
+
+  const allCustomers = ctx.boot?.customers || [];
   let formState = {
     invoice_type: initialType,
-    customer_id: ctx.boot?.customers?.[0]?.id || "",
+    customer_id: initialType === "Retail" ? pickWalkInCustomerId(allCustomers) : (allCustomers[0]?.id || ""),
     number: "",
     invoice_date: today(),
-    due_date: addDays(today(), 15),
+    due_date: initialType === "Retail" ? today() : addDays(today(), 15),
     place_of_supply: biz.state || "Maharashtra",
     billing_address: "",
     shipping_address: "",
     customer_gstin: "",
+    tax_inclusive: false,
     cash_discount: 0,
     additional_charges: 0,
-    round_off_auto: true,
+    round_off_auto: invDocSettings.round_off !== false,
     terms_conditions: biz.terms_conditions || "",
     notes: "",
-    include_signature: true,
+    include_signature: invDocSettings.show_signature !== false,
     attachment_url: "",
-    payment_status: "Unpaid",
+    payment_status: initialType === "Retail" ? "Paid" : "Unpaid",
     record_payment_amount: "",
-    record_payment_mode: "UPI",
+    record_payment_auto_sync: initialType === "Retail",
+    record_payment_mode: initialType === "Retail" ? "Cash" : "UPI",
     items: []
   };
+
+  function syncCustomerFields(cid) {
+    const c = (ctx.boot?.customers || []).find(x => String(x.id) === String(cid));
+    if (!c) return;
+    formState.customer_gstin = c.gstin || "";
+    formState.billing_address = c.billing_address || "";
+    formState.shipping_address = c.shipping_address || c.billing_address || "";
+    formState.place_of_supply = c.state || biz.state || "Maharashtra";
+  }
 
   if (editId) {
     try {
@@ -55,6 +85,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         include_signature: existing.include_signature !== 0,
         attachment_url: existing.attachment_url || "",
         payment_status: existing.status || "Unpaid",
+        record_payment_auto_sync: false,
         items: (existing.items || []).map(i => ({
           product_id: i.product_id,
           name: i.product_name || "",
@@ -86,51 +117,60 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
     syncCustomerFields(formState.customer_id);
   }
 
-  function syncCustomerFields(cid) {
-    const c = (ctx.boot?.customers || []).find(x => String(x.id) === String(cid));
-    if (!c) return;
-    formState.customer_gstin = c.gstin || "";
-    formState.billing_address = c.billing_address || "";
-    formState.shipping_address = c.shipping_address || c.billing_address || "";
-    formState.place_of_supply = c.state || biz.state || "Maharashtra";
-  }
-
   function calcTotals() {
     const interState = (formState.place_of_supply || biz.state) && biz.state && formState.place_of_supply !== biz.state;
-    let taxable = 0, cgst = 0, sgst = 0, igst = 0;
+    let subtotal = 0, discountTotal = 0, taxable = 0, cgst = 0, sgst = 0, igst = 0;
     const computedItems = formState.items.map(it => {
       const qty = Number(it.quantity || 0);
-      const rate = Number(it.rate || 0);
+      const enteredRate = Number(it.rate || 0);
       const discPct = Number(it.discount_rate || 0);
       const gstPct = Number(it.gst_rate || 0);
-      const base = qty * rate;
-      const lineTaxable = Math.max(0, base * (1 - discPct / 100));
+      const baseUnitRate = formState.tax_inclusive && gstPct > 0
+        ? enteredRate / (1 + gstPct / 100)
+        : enteredRate;
+      const base = qty * baseUnitRate;
+      const discAmt = base * (discPct / 100);
+      const lineTaxable = Math.max(0, base - discAmt);
       const gstAmt = lineTaxable * (gstPct / 100);
       const lIgst = interState ? gstAmt : 0;
       const lCgst = interState ? 0 : gstAmt / 2;
       const lSgst = interState ? 0 : gstAmt / 2;
+      subtotal += base;
+      discountTotal += discAmt;
       taxable += lineTaxable;
       cgst += lCgst;
       sgst += lSgst;
       igst += lIgst;
-      return { ...it, taxable_amount: lineTaxable, cgst: lCgst, sgst: lSgst, igst: lIgst, total: lineTaxable + gstAmt };
+      return {
+        ...it,
+        effective_rate: Number(baseUnitRate.toFixed(4)),
+        taxable_amount: lineTaxable,
+        cgst: lCgst,
+        sgst: lSgst,
+        igst: lIgst,
+        total: lineTaxable + gstAmt
+      };
     });
     const rawGrand = taxable + cgst + sgst + igst - Number(formState.cash_discount || 0) + Number(formState.additional_charges || 0);
     const roundOff = formState.round_off_auto ? Math.round(rawGrand) - rawGrand : 0;
     const grand = Math.max(0, rawGrand + roundOff);
-    return { interState, taxable, cgst, sgst, igst, roundOff, grand, computedItems };
+    if (!editId && formState.record_payment_auto_sync && formState.payment_status === "Paid") {
+      formState.record_payment_amount = grand.toFixed(2);
+    }
+    return { interState, subtotal, discountTotal, taxable, cgst, sgst, igst, roundOff, grand, computedItems };
   }
 
   function render() {
     const customers = ctx.boot?.customers || [];
     const products = ctx.boot?.products || [];
     const t = calcTotals();
+    const selCust = customers.find(c => String(c.id) === String(formState.customer_id));
 
     container.innerHTML = `
       <div class="sub-header yellow-top">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="invFormBackBtn">←</button>
-          <h1>${editId ? "Edit Invoice" : "Create Invoice"}</h1>
+          <h1>${editId ? "Edit Invoice" : (formState.invoice_type === "Retail" ? "Retail POS Bill" : "Create Tax Invoice")}</h1>
         </div>
         <button type="button" class="btn btn-sm btn-dark" id="invPreviewTopBtn">Preview</button>
       </div>
@@ -138,33 +178,48 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
       <div class="page-body">
         <div class="filter-chips">
           <button type="button" class="filter-chip ${formState.invoice_type === "Tax" ? "active" : ""}" data-itype="Tax">Tax Invoice</button>
-          <button type="button" class="filter-chip ${formState.invoice_type === "Retail" ? "active" : ""}" data-itype="Retail">Retail Invoice</button>
+          <button type="button" class="filter-chip ${formState.invoice_type === "Retail" ? "active" : ""}" data-itype="Retail">Retail POS Bill</button>
         </div>
 
         <section class="section-card">
           <div class="flex-between" style="margin-bottom:8px">
             <h2 class="section-title">Customer &amp; Supply Details</h2>
-            <button type="button" class="section-link" id="quickAddCustBtn">+ New Customer</button>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button type="button" class="section-link" id="pickCustSearchBtn">Search</button>
+              <button type="button" class="section-link" id="quickAddCustBtn">+ New</button>
+            </div>
           </div>
           <div class="field">
-            <label>Select Customer</label>
+            <label>Select Customer ${selCust && invDocSettings.party_balance && Number(selCust.balance || 0) > 0 ? `<span class="text-xs" style="color:#b45309">(Due: ${rupee(selCust.balance)})</span>` : ""}</label>
             <select class="select" id="invCustSel">
               <option value="">-- Select Customer --</option>
               ${customers.map(c => `<option value="${c.id}" ${String(c.id) === String(formState.customer_id) ? "selected" : ""}>${esc(c.name)} (${esc(c.state || "Local")})</option>`).join("")}
             </select>
           </div>
-          <div class="row-2">
-            <div class="field"><label>Customer GSTIN</label><input class="input" id="invGstin" value="${esc(formState.customer_gstin)}" placeholder="Optional"></div>
-            <div class="field"><label>Place of Supply</label><select class="select" id="invPos">${INDIAN_STATES.map(s => `<option ${s === formState.place_of_supply ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></div>
-          </div>
-          <div class="row-2">
-            <div class="field"><label>Billing Address</label><input class="input" id="invBillAddr" value="${esc(formState.billing_address)}" placeholder="Billing address"></div>
-            <div class="field"><label>Shipping Address</label><input class="input" id="invShipAddr" value="${esc(formState.shipping_address)}" placeholder="Shipping address"></div>
-          </div>
+          ${formState.invoice_type === "Tax" ? `
+            <div class="row-2">
+              <div class="field"><label>Customer GSTIN</label><input class="input" id="invGstin" value="${esc(formState.customer_gstin)}" placeholder="Optional"></div>
+              <div class="field"><label>Place of Supply</label><select class="select" id="invPos">${INDIAN_STATES.map(s => `<option ${s === formState.place_of_supply ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Billing Address</label><input class="input" id="invBillAddr" value="${esc(formState.billing_address)}" placeholder="Billing address"></div>
+              <div class="field"><label>Shipping Address</label><input class="input" id="invShipAddr" value="${esc(formState.shipping_address)}" placeholder="Shipping address"></div>
+            </div>
+          ` : `
+            <div class="row-2">
+              <div class="field"><label>Place of Supply</label><select class="select" id="invPos">${INDIAN_STATES.map(s => `<option ${s === formState.place_of_supply ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></div>
+              <div class="field"><label>Customer GSTIN</label><input class="input" id="invGstin" value="${esc(formState.customer_gstin)}" placeholder="Optional for Retail"></div>
+            </div>
+          `}
         </section>
 
         <section class="section-card">
-          <h2 class="section-title" style="margin-bottom:8px">Invoice Metadata</h2>
+          <div class="flex-between" style="margin-bottom:8px">
+            <h2 class="section-title">${formState.invoice_type === "Retail" ? "POS Bill & Tender" : "Invoice Metadata"}</h2>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#475569">
+              <input type="checkbox" id="invTaxIncChk" ${formState.tax_inclusive ? "checked" : ""}> Tax Inclusive Rate
+            </label>
+          </div>
           <div class="row-2">
             <div class="field"><label>Invoice Number</label><input class="input" id="invNo" value="${esc(formState.number)}" placeholder="Auto-generated"></div>
             <div class="field"><label>Payment Status</label>
@@ -177,10 +232,10 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
             <div class="field"><label>Invoice Date</label><input class="input" type="date" id="invDate" value="${esc(formState.invoice_date)}"></div>
             <div class="field"><label>Due Date</label><input class="input" type="date" id="invDueDate" value="${esc(formState.due_date)}"></div>
           </div>
-          ${!editId ? `
+          ${!editId && invDocSettings.receive_payment !== false ? `
             <div class="row-2">
               <div class="field"><label>Record Payment Now (₹)</label><input class="input" type="number" step="0.01" min="0" id="invPayNow" value="${esc(formState.record_payment_amount)}" placeholder="0.00"></div>
-              <div class="field"><label>Payment Mode</label><select class="select" id="invPayMode"><option>UPI</option><option>Cash</option><option>Bank Transfer</option><option>Card</option></select></div>
+              <div class="field"><label>Payment Mode</label><select class="select" id="invPayMode">${["UPI", "Cash", "Bank Transfer", "Card"].map(m => `<option ${formState.record_payment_mode === m ? "selected" : ""}>${m}</option>`).join("")}</select></div>
             </div>
           ` : ""}
         </section>
@@ -191,29 +246,37 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
             <button type="button" class="section-link" id="quickAddProdBtn">+ New Product</button>
           </div>
           <div id="invItemsWrap" style="display:flex;flex-direction:column;gap:10px">
-            ${formState.items.map((it, idx) => `
+            ${formState.items.map((it, idx) => {
+              const comp = t.computedItems[idx] || {};
+              return `
               <div class="doc-card" style="background:#f9fafb">
                 <div class="flex-between">
-                  <strong class="text-sm">Item #${idx + 1}</strong>
+                  <button type="button" class="text-sm fw-700 pick-line-prod-btn" data-idx="${idx}" style="color:#1e293b;text-align:left">
+                    #${idx + 1} · ${esc(it.name || "Tap to Pick Product")} <span class="text-xs muted">▾ Search</span>
+                  </button>
                   <button type="button" class="text-xs fw-700 rem-line-btn" style="color:#dc2626" data-idx="${idx}">Remove</button>
                 </div>
                 <select class="select line-prod" data-idx="${idx}">
-                  ${products.map(p => `<option value="${p.id}" ${String(p.id) === String(it.product_id) ? "selected" : ""}>${esc(p.name)} (${esc(p.hsn_sac || "No HSN")})</option>`).join("")}
+                  ${products.map(p => `<option value="${p.id}" ${String(p.id) === String(it.product_id) ? "selected" : ""}>${esc(p.name)} (${esc(p.hsn_sac || "No HSN")} · Stock: ${Number(p.current_stock ?? 0)})</option>`).join("")}
                 </select>
                 <div class="row-2">
                   <div class="field" style="margin:0"><label>Qty</label><input class="input line-qty" data-idx="${idx}" type="number" step="0.001" min="0.001" value="${it.quantity}"></div>
                   <div class="field" style="margin:0"><label>Unit</label><select class="select line-unit" data-idx="${idx}">${UNITS.map(u => `<option ${u === it.unit ? "selected" : ""}>${u}</option>`).join("")}</select></div>
                 </div>
                 <div class="row-2">
-                  <div class="field" style="margin:0"><label>Rate (₹)</label><input class="input line-rate" data-idx="${idx}" type="number" step="0.01" min="0" value="${it.rate}"></div>
+                  <div class="field" style="margin:0"><label>${formState.tax_inclusive ? "MRP / Incl. Rate (₹)" : "Rate (₹)"}</label><input class="input line-rate" data-idx="${idx}" type="number" step="0.01" min="0" value="${it.rate}"></div>
                   <div class="field" style="margin:0"><label>Disc %</label><input class="input line-disc" data-idx="${idx}" type="number" step="0.01" min="0" max="100" value="${it.discount_rate}"></div>
                 </div>
                 <div class="row-2">
                   <div class="field" style="margin:0"><label>GST %</label><select class="select line-gst" data-idx="${idx}">${GST_RATES.map(r => `<option value="${r}" ${Number(it.gst_rate) === r ? "selected" : ""}>${r}%</option>`).join("")}</select></div>
                   <div class="field" style="margin:0"><label>HSN / SAC</label><input class="input line-hsn" data-idx="${idx}" value="${esc(it.hsn_sac)}"></div>
                 </div>
-              </div>
-            `).join("")}
+                <div class="flex-between text-xs muted" style="padding-top:4px;border-top:1px dashed #e2e8f0">
+                  <span>Taxable: ${rupee(comp.taxable_amount || 0)}</span>
+                  <strong style="color:#0f172a">Line Total: ${rupee(comp.total || 0)}</strong>
+                </div>
+              </div>`;
+            }).join("")}
           </div>
           <button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-top:10px" id="addLineBtn">+ Add Product / Line</button>
         </section>
@@ -221,8 +284,8 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         <section class="section-card">
           <h2 class="section-title" style="margin-bottom:8px">Charges, Bank, Terms &amp; Attachments</h2>
           <div class="row-2">
-            <div class="field"><label>Cash Discount (₹)</label><input class="input" type="number" step="0.01" min="0" id="invCashDisc" value="${formState.cash_discount}"></div>
-            <div class="field"><label>Additional Charges (₹)</label><input class="input" type="number" step="0.01" min="0" id="invAddChg" value="${formState.additional_charges}"></div>
+            ${invDocSettings.cash_discount !== false ? `<div class="field"><label>Cash Discount (₹)</label><input class="input" type="number" step="0.01" min="0" id="invCashDisc" value="${formState.cash_discount}"></div>` : ""}
+            ${invDocSettings.additional_charges !== false ? `<div class="field"><label>Additional Charges (₹)</label><input class="input" type="number" step="0.01" min="0" id="invAddChg" value="${formState.additional_charges}"></div>` : ""}
           </div>
           <div class="list-row"><span>Auto Round-Off Total</span><label class="switch"><input type="checkbox" id="invRoundOff" ${formState.round_off_auto ? "checked" : ""}><span class="slider"></span></label></div>
           <div class="list-row"><span>Include Authorised Signature</span><label class="switch"><input type="checkbox" id="invSigToggle" ${formState.include_signature ? "checked" : ""}><span class="slider"></span></label></div>
@@ -237,12 +300,13 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         </section>
 
         <section class="section-card" style="background:#171022;color:#fff">
-          <div class="flex-between text-sm"><span>Taxable Amount</span><span>${rupee(t.taxable)}</span></div>
+          <div class="flex-between text-sm"><span>Subtotal</span><span id="invSubSpan">${rupee(t.subtotal)}</span></div>
+          ${t.discountTotal > 0 ? `<div class="flex-between text-sm"><span>Item Discount</span><span id="invDiscSpan">-${rupee(t.discountTotal)}</span></div>` : ""}
+          <div class="flex-between text-sm"><span>Taxable Amount</span><span id="invTaxableSpan">${rupee(t.taxable)}</span></div>
           ${t.interState
-            ? `<div class="flex-between text-sm"><span>IGST</span><span>${rupee(t.igst)}</span></div>`
-            : `<div class="flex-between text-sm"><span>CGST</span><span>${rupee(t.cgst)}</span></div>
-               <div class="flex-between text-sm"><span>SGST</span><span>${rupee(t.sgst)}</span></div>`}
-          ${t.roundOff ? `<div class="flex-between text-sm"><span>Round Off</span><span>${rupee(t.roundOff)}</span></div>` : ""}
+            ? `<div class="flex-between text-sm"><span>IGST</span><span id="invGstSpan">${rupee(t.igst)}</span></div>`
+            : `<div class="flex-between text-sm"><span>CGST + SGST</span><span id="invGstSpan">${rupee(t.cgst + t.sgst)}</span></div>`}
+          <div class="flex-between text-sm"><span>Round Off</span><span id="invRoundSpan">${rupee(t.roundOff)}</span></div>
           <div class="flex-between" style="font-size:18px;font-weight:800;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.2)">
             <span>Total Amount</span><span style="color:#f5c518" id="invGrandSpan">${rupee(t.grand)}</span>
           </div>
@@ -250,7 +314,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
 
         <div class="row-2" style="margin-bottom:12px">
           ${!editId ? `<button type="button" class="btn btn-outline" id="saveDraftBtn">Save Draft</button>` : `<button type="button" class="btn btn-outline" id="cancelEditBtn">Cancel</button>`}
-          <button type="button" class="btn btn-primary" id="saveInvoiceBtn">${editId ? "Update Invoice" : "Save Invoice"}</button>
+          <button type="button" class="btn btn-primary" id="saveInvoiceBtn">${editId ? "Update Invoice" : (formState.invoice_type === "Retail" ? "Save Retail Bill" : "Save Invoice")}</button>
         </div>
       </div>`;
 
@@ -259,8 +323,21 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
 
   function updateSummaryDom() {
     const t = calcTotals();
-    const el = document.getElementById("invGrandSpan");
-    if (el) el.textContent = rupee(t.grand);
+    const map = {
+      invSubSpan: rupee(t.subtotal),
+      invTaxableSpan: rupee(t.taxable),
+      invGstSpan: rupee(t.interState ? t.igst : (t.cgst + t.sgst)),
+      invRoundSpan: rupee(t.roundOff),
+      invGrandSpan: rupee(t.grand)
+    };
+    Object.entries(map).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    });
+    const payNow = document.getElementById("invPayNow");
+    if (payNow && formState.record_payment_auto_sync && formState.payment_status === "Paid") {
+      payNow.value = t.grand.toFixed(2);
+    }
   }
 
   function bindEvents() {
@@ -270,46 +347,129 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
 
     document.querySelectorAll("[data-itype]").forEach(b => {
       b.onclick = () => {
-        formState.invoice_type = b.dataset.itype;
+        const nextType = b.dataset.itype;
+        if (formState.invoice_type === nextType) return;
+        formState.invoice_type = nextType;
+        if (!editId) {
+          if (nextType === "Retail") {
+            formState.customer_id = pickWalkInCustomerId(ctx.boot?.customers || []) || formState.customer_id;
+            syncCustomerFields(formState.customer_id);
+            formState.payment_status = "Paid";
+            formState.record_payment_mode = "Cash";
+            formState.record_payment_auto_sync = true;
+            formState.due_date = formState.invoice_date;
+          } else {
+            formState.payment_status = "Unpaid";
+            formState.record_payment_auto_sync = false;
+            formState.record_payment_amount = "";
+            formState.due_date = addDays(formState.invoice_date, 15);
+          }
+        }
         render();
       };
     });
+
+    document.getElementById("pickCustSearchBtn").onclick = () => {
+      openSearchPicker({
+        title: "Search Customer",
+        items: ctx.boot?.customers || [],
+        labelFn: (c) => c.name,
+        subFn: (c) => `${c.state || "Local"}${c.phone ? ` · ${c.phone}` : ""}${c.gstin ? ` · GSTIN ${c.gstin}` : ""}`,
+        onSelect: (c) => {
+          formState.customer_id = c.id;
+          syncCustomerFields(c.id);
+          render();
+        }
+      });
+    };
 
     document.getElementById("invCustSel").onchange = (e) => {
       formState.customer_id = e.target.value;
       syncCustomerFields(e.target.value);
       render();
     };
-    document.getElementById("invGstin").oninput = (e) => { formState.customer_gstin = e.target.value; };
+    const gstinEl = document.getElementById("invGstin");
+    if (gstinEl) gstinEl.oninput = (e) => { formState.customer_gstin = e.target.value; };
     document.getElementById("invPos").onchange = (e) => { formState.place_of_supply = e.target.value; render(); };
-    document.getElementById("invBillAddr").oninput = (e) => { formState.billing_address = e.target.value; };
-    document.getElementById("invShipAddr").oninput = (e) => { formState.shipping_address = e.target.value; };
+    const billEl = document.getElementById("invBillAddr");
+    if (billEl) billEl.oninput = (e) => { formState.billing_address = e.target.value; };
+    const shipEl = document.getElementById("invShipAddr");
+    if (shipEl) shipEl.oninput = (e) => { formState.shipping_address = e.target.value; };
+    document.getElementById("invTaxIncChk").onchange = (e) => { formState.tax_inclusive = e.target.checked; render(); };
     document.getElementById("invNo").oninput = (e) => { formState.number = e.target.value; };
-    document.getElementById("invPayStatus").onchange = (e) => { formState.payment_status = e.target.value; };
+    document.getElementById("invPayStatus").onchange = (e) => {
+      formState.payment_status = e.target.value;
+      if (!editId) {
+        if (e.target.value === "Paid") {
+          formState.record_payment_auto_sync = true;
+          formState.record_payment_amount = calcTotals().grand.toFixed(2);
+        } else if (e.target.value === "Unpaid" || e.target.value === "Draft") {
+          formState.record_payment_auto_sync = false;
+          formState.record_payment_amount = "";
+        }
+        render();
+      }
+    };
     document.getElementById("invDate").onchange = (e) => { formState.invoice_date = e.target.value; };
     document.getElementById("invDueDate").onchange = (e) => { formState.due_date = e.target.value; };
     const payNow = document.getElementById("invPayNow");
-    if (payNow) payNow.oninput = (e) => { formState.record_payment_amount = e.target.value; };
+    if (payNow) {
+      payNow.oninput = (e) => {
+        formState.record_payment_auto_sync = false;
+        formState.record_payment_amount = e.target.value;
+      };
+    }
     const payMode = document.getElementById("invPayMode");
     if (payMode) payMode.onchange = (e) => { formState.record_payment_mode = e.target.value; };
 
-    document.getElementById("invCashDisc").oninput = (e) => { formState.cash_discount = Number(e.target.value || 0); updateSummaryDom(); };
-    document.getElementById("invAddChg").oninput = (e) => { formState.additional_charges = Number(e.target.value || 0); updateSummaryDom(); };
+    const cashDiscEl = document.getElementById("invCashDisc");
+    if (cashDiscEl) cashDiscEl.oninput = (e) => { formState.cash_discount = Number(e.target.value || 0); updateSummaryDom(); };
+    const addChgEl = document.getElementById("invAddChg");
+    if (addChgEl) addChgEl.oninput = (e) => { formState.additional_charges = Number(e.target.value || 0); updateSummaryDom(); };
     document.getElementById("invRoundOff").onchange = (e) => { formState.round_off_auto = e.target.checked; render(); };
     document.getElementById("invSigToggle").onchange = (e) => { formState.include_signature = e.target.checked; };
     document.getElementById("invTerms").oninput = (e) => { formState.terms_conditions = e.target.value; };
     document.getElementById("invNotes").oninput = (e) => { formState.notes = e.target.value; };
 
     document.getElementById("addLineBtn").onclick = () => {
-      const p = ctx.boot?.products?.[0];
-      if (!p) return toast("Add a product first using + New Product");
-      formState.items.push({
-        product_id: p.id, name: p.name, hsn_sac: p.hsn_sac || "",
-        quantity: 1, unit: p.primary_unit || "PCS", rate: Number(p.sale_price || 0),
-        discount_rate: 0, gst_rate: formState.invoice_type === "Retail" ? 0 : Number(p.gst_rate || 18)
+      const products = ctx.boot?.products || [];
+      if (!products.length) return toast("Add a product first using + New Product");
+      openSearchPicker({
+        title: "Add Product Line",
+        items: products,
+        labelFn: (p) => p.name,
+        subFn: (p) => `${rupee(p.sale_price || 0)} · GST ${p.gst_rate ?? 18}% · Stock ${Number(p.current_stock ?? 0)}`,
+        onSelect: (p) => {
+          formState.items.push({
+            product_id: p.id, name: p.name, hsn_sac: p.hsn_sac || "",
+            quantity: 1, unit: p.primary_unit || "PCS", rate: Number(p.sale_price || 0),
+            discount_rate: 0, gst_rate: Number(p.gst_rate ?? 18)
+          });
+          render();
+        }
       });
-      render();
     };
+
+    document.querySelectorAll(".pick-line-prod-btn").forEach(b => {
+      b.onclick = () => {
+        const idx = Number(b.dataset.idx);
+        openSearchPicker({
+          title: `Select Product (#${idx + 1})`,
+          items: ctx.boot?.products || [],
+          labelFn: (p) => p.name,
+          subFn: (p) => `${rupee(p.sale_price || 0)} · GST ${p.gst_rate ?? 18}% · Stock ${Number(p.current_stock ?? 0)}`,
+          onSelect: (p) => {
+            formState.items[idx] = {
+              ...formState.items[idx],
+              product_id: p.id, name: p.name, hsn_sac: p.hsn_sac || "",
+              unit: p.primary_unit || "PCS", rate: Number(p.sale_price || 0),
+              gst_rate: Number(p.gst_rate ?? 18)
+            };
+            render();
+          }
+        });
+      };
+    });
 
     document.querySelectorAll(".rem-line-btn").forEach(b => {
       b.onclick = () => {
@@ -328,7 +488,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
           ...formState.items[idx],
           product_id: p.id, name: p.name, hsn_sac: p.hsn_sac || "",
           unit: p.primary_unit || "PCS", rate: Number(p.sale_price || 0),
-          gst_rate: formState.invoice_type === "Retail" ? 0 : Number(p.gst_rate || 18)
+          gst_rate: Number(p.gst_rate ?? 18)
         };
         render();
       };
@@ -375,7 +535,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
       formState.items.push({
         product_id: prod.id, name: prod.name, hsn_sac: prod.hsn_sac || "",
         quantity: 1, unit: prod.primary_unit || "PCS", rate: Number(prod.sale_price || 0),
-        discount_rate: 0, gst_rate: Number(prod.gst_rate || 18)
+        discount_rate: 0, gst_rate: Number(prod.gst_rate ?? 18)
       });
       render();
     });
@@ -393,7 +553,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         igst_total: t.igst,
         round_off: t.roundOff,
         grand_total: t.grand,
-        items: t.computedItems.map(i => ({ ...i, product_name: i.name }))
+        items: t.computedItems.map(i => ({ ...i, product_name: i.name, rate: i.effective_rate }))
       }, biz, formState.invoice_type === "Retail" ? "Retail Invoice" : "Tax Invoice");
       printHtmlDocument(html, formState.number || "Invoice Preview");
     };
@@ -412,6 +572,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
     if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
     try {
       const t = calcTotals();
+      const recAmt = formState.record_payment_amount ? Number(formState.record_payment_amount) : 0;
       const payload = {
         customer_id: Number(formState.customer_id),
         number: formState.number.trim() || undefined,
@@ -431,14 +592,14 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         include_signature: formState.include_signature ? 1 : 0,
         status: forcedStatus,
         client_request_id: clientReqId,
-        record_payment_amount: formState.record_payment_amount ? Number(formState.record_payment_amount) : 0,
+        record_payment_amount: recAmt,
         record_payment_mode: formState.record_payment_mode,
-        items: formState.items.map(i => ({
+        items: t.computedItems.map(i => ({
           product_id: Number(i.product_id),
           hsn_sac: i.hsn_sac,
           quantity: Number(i.quantity || 1),
           unit: i.unit,
-          rate: Number(i.rate || 0),
+          rate: Number(i.effective_rate || 0),
           discount_rate: Number(i.discount_rate || 0),
           gst_rate: Number(i.gst_rate || 0)
         }))
@@ -450,12 +611,13 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         await api("/api/invoices", { method: "POST", body: JSON.stringify(payload) });
         toast(forcedStatus === "Draft" ? "Draft saved" : "Invoice saved & synced");
       }
+      await ctx.reloadBoot();
       ctx.navigate(formState.invoice_type === "Retail" ? "retail" : "invoices");
     } catch (err) {
       toast(err.message);
     } finally {
       saving = false;
-      if (btn) { btn.disabled = false; btn.textContent = editId ? "Update Invoice" : "Save Invoice"; }
+      if (btn) { btn.disabled = false; btn.textContent = editId ? "Update Invoice" : (formState.invoice_type === "Retail" ? "Save Retail Bill" : "Save Invoice"); }
     }
   }
 

@@ -326,10 +326,18 @@ function nb_next_number(PDO $pdo, int $bid, string $docType): string {
         $counter = ['prefix' => $pfx, 'next_number' => 1];
     }
     $n = (int) $counter['next_number'];
-    $pfxRow = nb_one($pdo, "SELECT prefix_value FROM prefix_settings WHERE business_id=? AND doc_key=?", [$bid, $docType]);
-    $prefix = ($pfxRow && $pfxRow['prefix_value'] !== '' && $pfxRow['prefix_value'] !== 'Without Prefix')
+    $pfxRow = nb_one(
+        $pdo,
+        "SELECT prefix_value FROM prefix_settings WHERE business_id=? AND (doc_key=? OR doc_key=?) ORDER BY id DESC LIMIT 1",
+        [$bid, $docType, $docType . '_prefix']
+    );
+    $rawPrefix = ($pfxRow && $pfxRow['prefix_value'] !== '' && $pfxRow['prefix_value'] !== 'Without Prefix')
         ? $pfxRow['prefix_value']
         : $counter['prefix'];
+    $prefix = rtrim(trim((string) $rawPrefix), '/-');
+    if ($prefix === '') {
+        $prefix = $defaults[$docType] ?? strtoupper(substr($docType, 0, 3));
+    }
 
     nb_run($pdo, "UPDATE document_counters SET next_number = next_number + 1 WHERE business_id=? AND document_type=?", [$bid, $docType]);
     return sprintf('%s-%s-%04d', $prefix, date('Y'), $n);

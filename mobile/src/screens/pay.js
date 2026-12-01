@@ -175,7 +175,7 @@ export async function renderPayScreen(container, ctx) {
               <div class="list-row">
                 <div>
                   <div class="fw-700">${esc(p.party_name || "-")} <span class="chip ${p.party_type === "customer" ? "chip-paid" : "chip-unpaid"}">${p.party_type === "customer" ? "Collection" : "Paid Out"}</span></div>
-                  <div class="text-xs muted">${formatDate(p.payment_date)} · ${esc(p.mode || "Bank")} ${p.reference ? `· Ref: ${esc(p.reference)}` : ""}</div>
+                  <div class="text-xs muted">${formatDate(p.payment_date)} · ${esc(p.payment_mode || p.mode || "Bank")} ${p.reference ? `· Ref: ${esc(p.reference)}` : ""}</div>
                 </div>
                 <strong style="color:${p.party_type === "customer" ? "#16a34a" : "#dc2626"}">${rupee(p.amount)}</strong>
               </div>

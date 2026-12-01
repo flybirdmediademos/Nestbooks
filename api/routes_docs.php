@@ -112,8 +112,10 @@ function handle_docs_routes(PDO $pdo, string $method, string $path, array $qs, a
                 nb_send(404, ['error' => 'Invoice not found']);
             }
             $items = nb_map_rows(nb_all($pdo, "SELECT ii.*, p.name product_name FROM invoice_items ii JOIN products p ON p.id=ii.product_id WHERE ii.invoice_id=?", [$invId]), ['rate', 'taxable_amount', 'cgst', 'sgst', 'igst', 'cess', 'total']);
+            $payments = nb_map_rows(nb_all($pdo, "SELECT p.*, p.payment_mode `mode` FROM payments p WHERE p.business_id=? AND p.party_type='customer' AND p.document_type='invoice' AND p.document_id=? ORDER BY p.id DESC", [$bid, $invId]), ['amount']);
             $inv = nb_map_money($inv, ['subtotal', 'discount_total', 'taxable_total', 'cgst_total', 'sgst_total', 'igst_total', 'cess_total', 'grand_total', 'paid_amount', 'cash_discount', 'additional_charges', 'round_off']);
             $inv['items'] = $items;
+            $inv['payments'] = $payments;
             nb_send(200, $inv);
         }
         if ($method === 'PUT') {
@@ -174,6 +176,8 @@ function handle_docs_routes(PDO $pdo, string $method, string $path, array $qs, a
                     nb_stock_move($pdo, $bid, (int) $it['product_id'], (float) $it['quantity'], 'Invoice Deleted', 'invoice', $invId, nb_today(), $inv['number']);
                 }
                 nb_archive_deleted_doc($pdo, $bid, 'Invoice', $inv['number'], $inv['customer_name'] ?? '-', nb_amount($inv['grand_total']), $inv['invoice_date'], ['source' => 'invoice', 'row' => $inv, 'items' => $items]);
+                nb_run($pdo, "UPDATE quotations SET converted_invoice_id=NULL WHERE converted_invoice_id=? AND business_id=?", [$invId, $bid]);
+                nb_run($pdo, "UPDATE sales_orders SET converted_invoice_id=NULL WHERE converted_invoice_id=? AND business_id=?", [$invId, $bid]);
                 nb_run($pdo, "DELETE FROM invoice_items WHERE invoice_id=?", [$invId]);
                 nb_run($pdo, "DELETE FROM invoices WHERE id=? AND business_id=?", [$invId, $bid]);
                 $pdo->commit();
@@ -395,7 +399,7 @@ function handle_docs_routes(PDO $pdo, string $method, string $path, array $qs, a
             $id = (int) $pdo->lastInsertId();
             nb_ledger_add($pdo, $bid, $pt, (int) $b['party_id'], $pdate, $pt === 'customer' ? 'Payment Receipt' : 'Payment Made', (string) ($b['reference'] ?? "PAY-{$id}"), $pt === 'supplier' ? $amt : 0, $pt === 'customer' ? $amt : 0);
             $pdo->commit();
-            nb_send(201, ['id' => $id]);
+            nb_send(201, ['id' => $id, 'payment_mode' => $mode, 'mode' => $mode]);
         } catch (Throwable $e) {
             $pdo->rollBack();
             nb_send(400, ['error' => $e->getMessage()]);
@@ -485,9 +489,37 @@ function handle_docs_routes(PDO $pdo, string $method, string $path, array $qs, a
         $pdo->commit();
         nb_send(201, $inv);
     }
-    if ($method === 'DELETE' && preg_match('/^\/api\/sales-orders\/(\d+)$/', $path, $som2)) {
-        nb_run($pdo, "DELETE FROM sales_orders WHERE id=? AND business_id=?", [(int) $som2[1], $bid]);
-        nb_send(200, ['ok' => true]);
+    if (preg_match('/^\/api\/sales-orders\/(\d+)$/', $path, $som2)) {
+        $soId = (int) $som2[1];
+        if ($method === 'GET') {
+            $so = nb_one($pdo, "SELECT so.*, c.name customer_name, c.gstin customer_gstin, c.phone customer_phone, c.state customer_state FROM sales_orders so JOIN customers c ON c.id=so.customer_id WHERE so.id=? AND so.business_id=?", [$soId, $bid]);
+            if (!$so) {
+                nb_send(404, ['error' => 'Sales order not found']);
+            }
+            $so = nb_map_money($so, ['subtotal', 'discount_total', 'taxable_total', 'cgst_total', 'sgst_total', 'igst_total', 'cess_total', 'grand_total']);
+            $so['items'] = nb_map_rows(nb_all($pdo, "SELECT soi.*, p.name product_name FROM sales_order_items soi JOIN products p ON p.id=soi.product_id WHERE soi.sales_order_id=?", [$soId]), ['rate', 'taxable_amount', 'cgst', 'sgst', 'igst', 'cess', 'total']);
+            nb_send(200, $so);
+        }
+        if ($method === 'PUT') {
+            $b = nb_json_body();
+            $so = nb_one($pdo, "SELECT * FROM sales_orders WHERE id=? AND business_id=?", [$soId, $bid]);
+            if (!$so) {
+                nb_send(404, ['error' => 'Sales order not found']);
+            }
+            $c = nb_one($pdo, "SELECT * FROM customers WHERE id=? AND business_id=?", [(int) ($b['customer_id'] ?? $so['customer_id']), $bid]);
+            $calc = nb_calc_items($pdo, $bid, $b['items'] ?? [], $c['state'] ?? null);
+            $t = $calc['totals'];
+            nb_run($pdo, "UPDATE sales_orders SET customer_id=?, order_date=?, due_date=?, status=?, subtotal=?, discount_total=?, taxable_total=?, cgst_total=?, sgst_total=?, igst_total=?, cess_total=?, grand_total=?, notes=? WHERE id=? AND business_id=?", [$c['id'], $b['order_date'] ?? $so['order_date'], $b['due_date'] ?? $so['due_date'], $b['status'] ?? $so['status'], $t['subtotal'], $t['discount'], $t['taxable'], $t['cgst'], $t['sgst'], $t['igst'], $t['cess'], $t['grand'], $b['notes'] ?? $so['notes'], $soId, $bid]);
+            nb_run($pdo, "DELETE FROM sales_order_items WHERE sales_order_id=?", [$soId]);
+            foreach ($calc['rows'] as $it) {
+                nb_run($pdo, "INSERT INTO sales_order_items (sales_order_id, product_id, description, hsn_sac, quantity, unit, rate, discount_rate, taxable_amount, gst_rate, cgst, sgst, igst, cess, total) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [$soId, $it['product_id'], $it['description'], $it['hsn_sac'], $it['quantity'], $it['unit'], $it['rate'], $it['discount_rate'], $it['taxable_amount'], $it['gst_rate'], $it['cgst'], $it['sgst'], $it['igst'], $it['cess'], $it['total']]);
+            }
+            nb_send(200, ['ok' => true, 'id' => $soId]);
+        }
+        if ($method === 'DELETE') {
+            nb_run($pdo, "DELETE FROM sales_orders WHERE id=? AND business_id=?", [$soId, $bid]);
+            nb_send(200, ['ok' => true]);
+        }
     }
 
     if ($method === 'GET' && $path === '/api/purchase-orders') {
@@ -506,9 +538,67 @@ function handle_docs_routes(PDO $pdo, string $method, string $path, array $qs, a
         }
         nb_send(201, ['id' => $id, 'number' => $no]);
     }
-    if ($method === 'DELETE' && preg_match('/^\/api\/purchase-orders\/(\d+)$/', $path, $pom)) {
-        nb_run($pdo, "DELETE FROM purchase_orders WHERE id=? AND business_id=?", [(int) $pom[1], $bid]);
-        nb_send(200, ['ok' => true]);
+    if ($method === 'POST' && preg_match('/^\/api\/purchase-orders\/(\d+)\/convert$/', $path, $pocm)) {
+        $poId = (int) $pocm[1];
+        $po = nb_one($pdo, "SELECT * FROM purchase_orders WHERE id=? AND business_id=?", [$poId, $bid]);
+        if (!$po) {
+            nb_send(404, ['error' => 'Purchase order not found']);
+        }
+        $sup = nb_one($pdo, "SELECT * FROM suppliers WHERE id=? AND business_id=?", [(int) $po['supplier_id'], $bid]);
+        $rawItems = nb_all($pdo, "SELECT * FROM purchase_order_items WHERE purchase_order_id=?", [$poId]);
+        $items = array_map(fn($i) => array_merge($i, ['rate' => nb_amount($i['rate'])]), $rawItems);
+        $pdo->beginTransaction();
+        try {
+            $calc = nb_calc_items($pdo, $bid, $items, $sup['state'] ?? null);
+            $t = $calc['totals'];
+            $no = nb_next_number($pdo, $bid, 'purchase');
+            $pdate = nb_today();
+            nb_run($pdo, "INSERT INTO purchases (business_id, supplier_id, number, supplier_invoice_number, purchase_date, due_date, status, taxable_total, cgst_total, sgst_total, igst_total, cess_total, grand_total, notes) VALUES (?, ?, ?, ?, ?, ?, 'Unpaid', ?, ?, ?, ?, ?, ?, ?)", [$bid, $sup['id'], $no, $po['number'], $pdate, $po['due_date'] ?? null, $t['taxable'], $t['cgst'], $t['sgst'], $t['igst'], $t['cess'], $t['grand'], 'Converted from ' . $po['number']]);
+            $pid = (int) $pdo->lastInsertId();
+            foreach ($calc['rows'] as $it) {
+                nb_run($pdo, "INSERT INTO purchase_items (purchase_id, product_id, quantity, unit, rate, discount_rate, taxable_amount, gst_rate, cgst, sgst, igst, cess, total) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [$pid, $it['product_id'], $it['quantity'], $it['unit'], $it['rate'], $it['discount_rate'], $it['taxable_amount'], $it['gst_rate'], $it['cgst'], $it['sgst'], $it['igst'], $it['cess'], $it['total']]);
+                nb_stock_move($pdo, $bid, $it['product_id'], (float) $it['quantity'], 'Purchase from PO', 'purchase', $pid, $pdate, $no);
+            }
+            nb_ledger_add($pdo, $bid, 'supplier', (int) $sup['id'], $pdate, 'Purchase Bill', $no, 0, $t['grand']);
+            nb_run($pdo, "UPDATE purchase_orders SET status='Converted', converted_purchase_id=? WHERE id=?", [$pid, $poId]);
+            $pdo->commit();
+            nb_send(201, ['id' => $pid, 'number' => $no]);
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            nb_send(400, ['error' => $e->getMessage()]);
+        }
+    }
+    if (preg_match('/^\/api\/purchase-orders\/(\d+)$/', $path, $pom)) {
+        $poId = (int) $pom[1];
+        if ($method === 'GET') {
+            $po = nb_one($pdo, "SELECT po.*, s.name supplier_name, s.gstin supplier_gstin, s.phone supplier_phone, s.state supplier_state FROM purchase_orders po JOIN suppliers s ON s.id=po.supplier_id WHERE po.id=? AND po.business_id=?", [$poId, $bid]);
+            if (!$po) {
+                nb_send(404, ['error' => 'Purchase order not found']);
+            }
+            $po = nb_map_money($po, ['subtotal', 'discount_total', 'taxable_total', 'cgst_total', 'sgst_total', 'igst_total', 'cess_total', 'grand_total']);
+            $po['items'] = nb_map_rows(nb_all($pdo, "SELECT poi.*, p.name product_name FROM purchase_order_items poi JOIN products p ON p.id=poi.product_id WHERE poi.purchase_order_id=?", [$poId]), ['rate', 'taxable_amount', 'cgst', 'sgst', 'igst', 'cess', 'total']);
+            nb_send(200, $po);
+        }
+        if ($method === 'PUT') {
+            $b = nb_json_body();
+            $po = nb_one($pdo, "SELECT * FROM purchase_orders WHERE id=? AND business_id=?", [$poId, $bid]);
+            if (!$po) {
+                nb_send(404, ['error' => 'Purchase order not found']);
+            }
+            $s = nb_one($pdo, "SELECT * FROM suppliers WHERE id=? AND business_id=?", [(int) ($b['supplier_id'] ?? $po['supplier_id']), $bid]);
+            $calc = nb_calc_items($pdo, $bid, $b['items'] ?? [], $s['state'] ?? null);
+            $t = $calc['totals'];
+            nb_run($pdo, "UPDATE purchase_orders SET supplier_id=?, order_date=?, due_date=?, status=?, subtotal=?, discount_total=?, taxable_total=?, cgst_total=?, sgst_total=?, igst_total=?, cess_total=?, grand_total=?, notes=? WHERE id=? AND business_id=?", [$s['id'], $b['order_date'] ?? $po['order_date'], $b['due_date'] ?? $po['due_date'], $b['status'] ?? $po['status'], $t['subtotal'], $t['discount'], $t['taxable'], $t['cgst'], $t['sgst'], $t['igst'], $t['cess'], $t['grand'], $b['notes'] ?? $po['notes'], $poId, $bid]);
+            nb_run($pdo, "DELETE FROM purchase_order_items WHERE purchase_order_id=?", [$poId]);
+            foreach ($calc['rows'] as $it) {
+                nb_run($pdo, "INSERT INTO purchase_order_items (purchase_order_id, product_id, description, hsn_sac, quantity, unit, rate, discount_rate, taxable_amount, gst_rate, cgst, sgst, igst, cess, total) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [$poId, $it['product_id'], $it['description'], $it['hsn_sac'], $it['quantity'], $it['unit'], $it['rate'], $it['discount_rate'], $it['taxable_amount'], $it['gst_rate'], $it['cgst'], $it['sgst'], $it['igst'], $it['cess'], $it['total']]);
+            }
+            nb_send(200, ['ok' => true, 'id' => $poId]);
+        }
+        if ($method === 'DELETE') {
+            nb_run($pdo, "DELETE FROM purchase_orders WHERE id=? AND business_id=?", [$poId, $bid]);
+            nb_send(200, ['ok' => true]);
+        }
     }
 
     if ($method === 'GET' && $path === '/api/vendor-refund-vouchers') {
@@ -520,8 +610,29 @@ function handle_docs_routes(PDO $pdo, string $method, string $path, array $qs, a
         nb_run($pdo, "INSERT INTO vendor_refund_vouchers (business_id, voucher_number, refund_date, supplier_id, supplier_name, payment_mode, amount, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [$bid, $no, $b['refund_date'] ?? nb_today(), $b['supplier_id'] ?: null, $b['supplier_name'] ?? 'Vendor', $b['payment_mode'] ?? 'Bank Transfer', nb_money($b['amount'] ?? 0), $b['notes'] ?? '']);
         nb_send(201, ['id' => (int) $pdo->lastInsertId(), 'voucher_number' => $no]);
     }
+    if ($method === 'DELETE' && preg_match('/^\/api\/vendor-refund-vouchers\/(\d+)$/', $path, $vrm)) {
+        nb_run($pdo, "DELETE FROM vendor_refund_vouchers WHERE id=? AND business_id=?", [(int) $vrm[1], $bid]);
+        nb_send(200, ['ok' => true]);
+    }
     if ($method === 'GET' && $path === '/api/tds-vouchers') {
         nb_send(200, nb_map_rows(nb_all($pdo, "SELECT * FROM tds_vouchers WHERE business_id=? ORDER BY id DESC", [$bid]), ['gross_amount', 'tds_amount']));
+    }
+    if ($method === 'POST' && $path === '/api/tds-vouchers') {
+        $b = nb_json_body();
+        $no = nb_next_number($pdo, $bid, 'tds_voucher');
+        $gross = (float) ($b['gross_amount'] ?? 0);
+        $rate = (float) ($b['tds_rate'] ?? 2);
+        $tdsAmt = array_key_exists('tds_amount', $b) && $b['tds_amount'] !== '' ? (float) $b['tds_amount'] : ($gross * $rate / 100);
+        nb_run($pdo, "INSERT INTO tds_vouchers (business_id, voucher_number, voucher_date, party_id, party_name, pan, section, invoice_number, gross_amount, tds_rate, tds_amount, certificate_no, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [
+            $bid, $no, $b['voucher_date'] ?? nb_today(), !empty($b['party_id']) ? (int) $b['party_id'] : null,
+            trim((string) ($b['party_name'] ?? 'Party')), $b['pan'] ?? null, $b['section'] ?? '194C',
+            $b['invoice_number'] ?? null, nb_money($gross), $rate, nb_money($tdsAmt), $b['certificate_no'] ?? null, $b['notes'] ?? ''
+        ]);
+        nb_send(201, ['id' => (int) $pdo->lastInsertId(), 'voucher_number' => $no]);
+    }
+    if ($method === 'DELETE' && preg_match('/^\/api\/tds-vouchers\/(\d+)$/', $path, $tdsm)) {
+        nb_run($pdo, "DELETE FROM tds_vouchers WHERE id=? AND business_id=?", [(int) $tdsm[1], $bid]);
+        nb_send(200, ['ok' => true]);
     }
 
     return false;

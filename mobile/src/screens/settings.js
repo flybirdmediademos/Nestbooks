@@ -16,10 +16,10 @@ export async function renderSettingsScreen(container, ctx) {
     ["Purchases", "purchase", ICON_IMGS.purchases, ""],
     ["E-Invoices", "einvoice", ICON_IMGS.einvoice, "Setup"],
     ["eWay Bills", "ewaybill", ICON_IMGS.eway, "Setup"],
-    ["Debit Note", "debit_note", ICON_IMGS.debitnote, ""],
-    ["Credit Note", "credit_note", ICON_IMGS.creditnote, ""],
-    ["Payment Receipts", "payment_receipt", ICON_IMGS.receipts, ""],
-    ["Delivery Challan", "delivery_challan", ICON_IMGS.challan, ""]
+    ["Debit Note", "debit-note", ICON_IMGS.debitnote, ""],
+    ["Credit Note", "credit-note", ICON_IMGS.creditnote, ""],
+    ["Payment Receipts", "payment-receipt", ICON_IMGS.receipts, ""],
+    ["Delivery Challan", "delivery-challan", ICON_IMGS.challan, ""]
   ];
 
   container.innerHTML = `
@@ -238,57 +238,97 @@ function openChangePasswordSheet() {
 }
 
 async function openTemplateSheet() {
-  const cur = await api("/api/template-settings");
-  const templates = ["Standard Classic", "Modern Clean", "GST Compact", "Retail Thermal 80mm", "Thermal 58mm"];
-  openSheet({
-    title: "Invoice & Document Template",
-    html: `
-      <form id="tplForm">
-        <div class="field"><label>Select Template</label>
-          <select class="select" name="template_name">
-            ${templates.map(t => `<option ${cur.template_name === t ? "selected" : ""}>${esc(t)}</option>`).join("")}
-          </select>
-        </div>
-        <div class="field"><label>Accent Color</label><input class="input" type="color" name="accent_color" value="${esc(cur.accent_color || "#171022")}" style="height:44px;padding:4px"></div>
-        <button type="submit" class="btn btn-primary" style="width:100%">Save Template</button>
-      </form>`,
-    onOpen: () => {
-      const form = document.getElementById("tplForm");
-      form.onsubmit = async (e) => {
-        e.preventDefault();
-        await api("/api/template-settings", { method: "PUT", body: JSON.stringify({ ...cur, ...Object.fromEntries(new FormData(form).entries()) }) });
-        closeSheet();
-        toast("Template saved & synced");
-      };
-    }
-  });
+  const allTpl = await api("/api/template-settings");
+  let docType = "invoice";
+
+  function drawSheet() {
+    const cur = allTpl[docType] || {};
+    const templates = [
+      ["classic", "Classic Standard"],
+      ["modern", "Modern Clean"],
+      ["latest", "Latest Executive"]
+    ];
+    openSheet({
+      title: "Invoice & Document Template",
+      html: `
+        <form id="tplForm">
+          <div class="field"><label>Document Type</label>
+            <select class="select" id="tplDocSel" name="doc_type">
+              ${[["invoice", "Invoice"], ["quotation", "Quotation"], ["purchase", "Purchase"]].map(([k, l]) => `<option value="${k}" ${docType === k ? "selected" : ""}>${l}</option>`).join("")}
+            </select>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Template Style</label>
+              <select class="select" name="template_key">
+                ${templates.map(([k, l]) => `<option value="${k}" ${(cur.template_key || "classic") === k ? "selected" : ""}>${esc(l)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field"><label>Accent Color</label><input class="input" type="color" name="accent_color" value="${esc(cur.accent_color || "#1d4ed8")}" style="height:42px;padding:4px"></div>
+          </div>
+          <div class="field"><label>Header Title Override</label><input class="input" name="header_label" value="${esc(cur.header_label || "")}" placeholder="Optional custom heading"></div>
+          <div class="list-row"><span>Show Logo</span><label class="switch"><input type="checkbox" name="show_logo" ${cur.show_logo !== 0 ? "checked" : ""}><span class="slider"></span></label></div>
+          <div class="list-row"><span>Show HSN / SAC</span><label class="switch"><input type="checkbox" name="show_hsn" ${cur.show_hsn !== 0 ? "checked" : ""}><span class="slider"></span></label></div>
+          <div class="list-row"><span>Show GST Breakup</span><label class="switch"><input type="checkbox" name="show_gst_breakup" ${cur.show_gst_breakup !== 0 ? "checked" : ""}><span class="slider"></span></label></div>
+          <div class="list-row"><span>Show Bank Details</span><label class="switch"><input type="checkbox" name="show_bank_details" ${cur.show_bank_details !== 0 ? "checked" : ""}><span class="slider"></span></label></div>
+          <div class="list-row"><span>Show Signature</span><label class="switch"><input type="checkbox" name="show_signature" ${cur.show_signature !== 0 ? "checked" : ""}><span class="slider"></span></label></div>
+          <div class="field" style="margin-top:8px"><label>Footer Note</label><input class="input" name="footer_note" value="${esc(cur.footer_note || "")}" placeholder="Thank you for your business!"></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Save Template</button>
+        </form>`,
+      onOpen: () => {
+        document.getElementById("tplDocSel").onchange = (e) => { docType = e.target.value; drawSheet(); };
+        const form = document.getElementById("tplForm");
+        form.onsubmit = async (e) => {
+          e.preventDefault();
+          const payload = {
+            doc_type: docType,
+            template_key: form.template_key.value,
+            accent_color: form.accent_color.value,
+            header_label: form.header_label.value,
+            footer_note: form.footer_note.value,
+            show_logo: form.show_logo.checked,
+            show_hsn: form.show_hsn.checked,
+            show_gst_breakup: form.show_gst_breakup.checked,
+            show_bank_details: form.show_bank_details.checked,
+            show_signature: form.show_signature.checked,
+            show_terms: true
+          };
+          await api("/api/template-settings", { method: "PUT", body: JSON.stringify(payload) });
+          closeSheet();
+          toast("Template saved & synced");
+        };
+      }
+    });
+  }
+  drawSheet();
 }
 
 async function openPrefixSheet(ctx) {
   const cur = await api("/api/prefix-settings");
   const fields = [
-    ["invoice_prefix", "Invoice Prefix", "INV"],
-    ["retail_prefix", "Retail Prefix", "RET"],
-    ["quotation_prefix", "Quotation Prefix", "QTN"],
-    ["proforma_prefix", "Proforma Prefix", "PI"],
-    ["delivery_challan_prefix", "Delivery Challan Prefix", "DC"],
-    ["credit_note_prefix", "Credit Note Prefix", "CN"],
-    ["debit_note_prefix", "Debit Note Prefix", "DN"],
-    ["purchase_prefix", "Purchase Prefix", "PUR"],
-    ["payment_receipt_prefix", "Receipt Prefix", "RCPT"]
+    ["invoice", "Invoice Prefix", "INV"],
+    ["quotation", "Quotation Prefix", "QTN"],
+    ["purchase", "Purchase Prefix", "PUR"],
+    ["payment_receipt", "Payment Receipt Prefix", "RCPT"],
+    ["expense", "Expense Prefix", "EXP"],
+    ["sales_order", "Sales Order Prefix", "SO"],
+    ["purchase_order", "Purchase Order Prefix", "PO"],
+    ["proforma", "Proforma Invoice Prefix", "PI"],
+    ["delivery_challan", "Delivery Challan Prefix", "DC"],
+    ["credit_note", "Credit Note Prefix", "CN"],
+    ["debit_note", "Debit Note Prefix", "DN"]
   ];
   openSheet({
     title: "Prefix Settings",
     html: `
       <form id="pfxForm">
-        ${fields.map(([k, lbl, ph]) => `<div class="field"><label>${esc(lbl)}</label><input class="input" name="${k}" value="${esc(cur[k] ?? "")}" placeholder="${ph}"></div>`).join("")}
+        ${fields.map(([k, lbl, ph]) => `<div class="field"><label>${esc(lbl)}</label><input class="input" name="${k}" value="${esc(cur[k] ?? ph)}" placeholder="${ph}"></div>`).join("")}
         <button type="submit" class="btn btn-primary" style="width:100%">Save Prefixes</button>
       </form>`,
     onOpen: () => {
       const form = document.getElementById("pfxForm");
       form.onsubmit = async (e) => {
         e.preventDefault();
-        await api("/api/prefix-settings", { method: "PUT", body: JSON.stringify({ ...cur, ...Object.fromEntries(new FormData(form).entries()) }) });
+        await api("/api/prefix-settings", { method: "PUT", body: JSON.stringify(Object.fromEntries(new FormData(form).entries())) });
         closeSheet();
         toast("Prefix settings synced");
         await ctx.reloadBoot();
@@ -299,6 +339,7 @@ async function openPrefixSheet(ctx) {
 
 async function openSequenceResetSheet() {
   const cur = await api("/api/sequence-reset");
+  const fyCur = String(cur.financial_year || "2026-2027").replace(/^FY\s+/i, "");
   openSheet({
     title: "Financial Year & Sequence Reset",
     html: `
@@ -306,18 +347,25 @@ async function openSequenceResetSheet() {
         <p class="text-xs muted" style="margin:0 0 12px">Pick the financial year whose sequence number new documents should follow.</p>
         <div class="field"><label>Active Financial Year</label>
           <select class="select" name="financial_year">
-            <option value="FY 2025-26" ${cur.financial_year === "FY 2025-26" ? "selected" : ""}>FY 2025-26 (1 Apr 2025 - 31 Mar 2026)</option>
-            <option value="FY 2026-27" ${!cur.financial_year || cur.financial_year === "FY 2026-27" ? "selected" : ""}>FY 2026-27 (1 Apr 2026 - 31 Mar 2027)</option>
-            <option value="FY 2027-28" ${cur.financial_year === "FY 2027-28" ? "selected" : ""}>FY 2027-28 (1 Apr 2027 - 31 Mar 2028)</option>
+            <option value="2025-2026" ${fyCur.startsWith("2025") ? "selected" : ""}>FY 2025-26 (1 Apr 2025 - 31 Mar 2026)</option>
+            <option value="2026-2027" ${fyCur.startsWith("2026") ? "selected" : ""}>FY 2026-27 (1 Apr 2026 - 31 Mar 2027)</option>
+            <option value="2027-2028" ${fyCur.startsWith("2027") ? "selected" : ""}>FY 2027-28 (1 Apr 2027 - 31 Mar 2028)</option>
           </select>
         </div>
+        <div class="list-row" style="margin-bottom:12px"><span>Reset document counters to 1</span><label class="switch"><input type="checkbox" name="reset_counters"><span class="slider"></span></label></div>
         <button type="submit" class="btn btn-primary" style="width:100%">Save Financial Year</button>
       </form>`,
     onOpen: () => {
       const form = document.getElementById("seqResetForm");
       form.onsubmit = async (e) => {
         e.preventDefault();
-        await api("/api/sequence-reset", { method: "PUT", body: JSON.stringify(Object.fromEntries(new FormData(form).entries())) });
+        await api("/api/sequence-reset", {
+          method: "PUT",
+          body: JSON.stringify({
+            financial_year: form.financial_year.value,
+            reset_counters: form.reset_counters.checked
+          })
+        });
         closeSheet();
         toast("Sequence reset setting saved");
       };
@@ -397,12 +445,13 @@ async function openAutoReminderSheet() {
           <label class="switch"><input type="checkbox" name="enabled" ${Number(cur.enabled) ? "checked" : ""}><span class="slider"></span></label>
         </div>
         <div class="row-2" style="margin-top:12px">
-          <div class="field"><label>Remind Before Due (Days)</label><input class="input" type="number" name="days_before" value="${esc(cur.days_before ?? 3)}"></div>
-          <div class="field"><label>Repeat Every (Days Overdue)</label><input class="input" type="number" name="repeat_days" value="${esc(cur.repeat_days ?? 7)}"></div>
+          <div class="field"><label>Remind Before Due (Days)</label><input class="input" type="number" name="before_due_days" value="${esc(cur.before_due_days ?? 3)}"></div>
+          <div class="field"><label>Follow-up Overdue (Days)</label><input class="input" type="number" name="after_due_days" value="${esc(cur.after_due_days ?? 7)}"></div>
         </div>
-        <div class="field"><label>Preferred Channel</label>
-          <select class="select" name="channel"><option ${cur.channel === "WhatsApp" ? "selected" : ""}>WhatsApp</option><option ${cur.channel === "Email" ? "selected" : ""}>Email</option><option ${cur.channel === "Both" ? "selected" : ""}>Both</option></select>
-        </div>
+        <div class="list-row"><span>Remind on WhatsApp</span><label class="switch"><input type="checkbox" name="send_whatsapp" ${Number(cur.send_whatsapp ?? 1) ? "checked" : ""}><span class="slider"></span></label></div>
+        <div class="list-row"><span>Remind on Email</span><label class="switch"><input type="checkbox" name="send_email" ${Number(cur.send_email ?? 1) ? "checked" : ""}><span class="slider"></span></label></div>
+        <div class="list-row"><span>Remind on Due Date</span><label class="switch"><input type="checkbox" name="on_due_date" ${Number(cur.on_due_date ?? 1) ? "checked" : ""}><span class="slider"></span></label></div>
+        <div class="field" style="margin-top:10px"><label>Message Template</label><textarea class="textarea" name="message_template">${esc(cur.message_template || "")}</textarea></div>
         <button type="submit" class="btn btn-primary" style="width:100%">Save Reminder Settings</button>
       </form>`,
     onOpen: () => {
@@ -412,11 +461,13 @@ async function openAutoReminderSheet() {
         await api("/api/auto-payment-reminder", {
           method: "PUT",
           body: JSON.stringify({
-            ...cur,
-            enabled: form.enabled.checked ? 1 : 0,
-            days_before: Number(form.days_before.value || 3),
-            repeat_days: Number(form.repeat_days.value || 7),
-            channel: form.channel.value
+            enabled: form.enabled.checked,
+            send_whatsapp: form.send_whatsapp.checked,
+            send_email: form.send_email.checked,
+            on_due_date: form.on_due_date.checked,
+            before_due_days: Number(form.before_due_days.value || 3),
+            after_due_days: Number(form.after_due_days.value || 7),
+            message_template: form.message_template.value
           })
         });
         closeSheet();
@@ -427,31 +478,38 @@ async function openAutoReminderSheet() {
 }
 
 async function openSingleDocSettingsSheet(key, label) {
-  const cur = await api("/api/document-settings");
-  const showHsnKey = `${key}_show_hsn`;
-  const roundOffKey = `${key}_round_off`;
-  const termsKey = `${key}_terms`;
+  const allCfg = await api("/api/document-settings");
+  const cur = allCfg[key] || {};
   openSheet({
     title: `${label} Settings`,
     html: `
       <form id="singleDocSetForm">
-        <div class="list-row"><span>Show HSN / SAC Column</span><label class="switch"><input type="checkbox" name="show_hsn" ${cur[showHsnKey] !== 0 ? "checked" : ""}><span class="slider"></span></label></div>
-        <div class="list-row"><span>Auto Round-Off Total</span><label class="switch"><input type="checkbox" name="round_off" ${cur[roundOffKey] ? "checked" : ""}><span class="slider"></span></label></div>
-        <div class="field" style="margin-top:12px"><label>Default Terms for ${esc(label)}</label><textarea class="textarea" name="terms">${esc(cur[termsKey] || "")}</textarea></div>
+        ${key === "invoice" ? `
+          <div class="list-row"><span>Show Receive Payment Now</span><label class="switch"><input type="checkbox" name="receive_payment" ${cur.receive_payment !== false ? "checked" : ""}><span class="slider"></span></label></div>
+          <div class="list-row"><span>Show Party Balance Alert</span><label class="switch"><input type="checkbox" name="party_balance" ${cur.party_balance !== false ? "checked" : ""}><span class="slider"></span></label></div>
+        ` : ""}
+        <div class="list-row"><span>Show Cash Discount</span><label class="switch"><input type="checkbox" name="cash_discount" ${cur.cash_discount ? "checked" : ""}><span class="slider"></span></label></div>
+        <div class="list-row"><span>Show Additional Charges</span><label class="switch"><input type="checkbox" name="additional_charges" ${cur.additional_charges !== false ? "checked" : ""}><span class="slider"></span></label></div>
+        <div class="list-row"><span>Auto Round-Off Total</span><label class="switch"><input type="checkbox" name="round_off" ${cur.round_off !== false ? "checked" : ""}><span class="slider"></span></label></div>
+        <div class="list-row" style="margin-bottom:12px"><span>Include Authorised Signature</span><label class="switch"><input type="checkbox" name="show_signature" ${cur.show_signature !== false ? "checked" : ""}><span class="slider"></span></label></div>
         <button type="submit" class="btn btn-primary" style="width:100%">Save ${esc(label)} Settings</button>
       </form>`,
     onOpen: () => {
       const form = document.getElementById("singleDocSetForm");
       form.onsubmit = async (e) => {
         e.preventDefault();
+        const nextSettings = {
+          ...cur,
+          cash_discount: form.cash_discount.checked,
+          additional_charges: form.additional_charges.checked,
+          round_off: form.round_off.checked,
+          show_signature: form.show_signature.checked
+        };
+        if (form.receive_payment) nextSettings.receive_payment = form.receive_payment.checked;
+        if (form.party_balance) nextSettings.party_balance = form.party_balance.checked;
         await api("/api/document-settings", {
           method: "PUT",
-          body: JSON.stringify({
-            ...cur,
-            [showHsnKey]: form.show_hsn.checked ? 1 : 0,
-            [roundOffKey]: form.round_off.checked ? 1 : 0,
-            [termsKey]: form.terms.value
-          })
+          body: JSON.stringify({ doc_type: key, settings: nextSettings })
         });
         closeSheet();
         toast(`${label} settings synced`);

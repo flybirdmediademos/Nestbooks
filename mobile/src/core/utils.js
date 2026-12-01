@@ -206,3 +206,69 @@ export async function pickImageAsDataUrl() {
     });
   }
 }
+
+export function matchesDateFilter(dateStr, range) {
+  if (!range || range === "all") return true;
+  if (!dateStr) return false;
+  const d = String(dateStr).slice(0, 10);
+  const nowStr = today();
+  if (range === "today") return d === nowStr;
+  if (range === "month") return d.slice(0, 7) === nowStr.slice(0, 7);
+  if (range === "30d") return d >= addDays(nowStr, -30);
+  return true;
+}
+
+export function openSearchPicker({ title = "Select", items = [], labelFn = (x) => x.name || "", subFn = () => "", placeholder = "Type to search...", onSelect }) {
+  const existing = document.getElementById("nbPickerBackdrop");
+  if (existing) existing.remove();
+  const backdrop = document.createElement("div");
+  backdrop.id = "nbPickerBackdrop";
+  backdrop.className = "sheet-backdrop";
+  backdrop.style.zIndex = "10002";
+  backdrop.innerHTML = `
+    <div class="sheet-panel" role="dialog" aria-modal="true" style="max-height:82vh;display:flex;flex-direction:column">
+      <div class="sheet-handle"></div>
+      <div class="flex-between" style="margin-bottom:10px">
+        <h2 style="margin:0;font-size:17px">${esc(title)}</h2>
+        <button type="button" id="nbPickerCloseBtn" style="font-size:20px;padding:4px 8px;color:#64748b">✕</button>
+      </div>
+      <input class="input" id="nbPickerQuery" placeholder="${esc(placeholder)}" style="margin-bottom:10px" autofocus>
+      <div id="nbPickerList" style="overflow-y:auto;max-height:55vh;display:flex;flex-direction:column;gap:6px"></div>
+    </div>`;
+  document.body.appendChild(backdrop);
+
+  const close = () => backdrop.remove();
+  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) close(); });
+  document.getElementById("nbPickerCloseBtn").onclick = close;
+
+  const listEl = document.getElementById("nbPickerList");
+  const qEl = document.getElementById("nbPickerQuery");
+
+  function renderList(q = "") {
+    const query = q.trim().toLowerCase();
+    const matches = items.filter((item) => {
+      if (!query) return true;
+      return `${labelFn(item)} ${subFn(item)}`.toLowerCase().includes(query);
+    }).slice(0, 60);
+
+    listEl.innerHTML = matches.length
+      ? matches.map((item, idx) => `
+        <button type="button" class="doc-card nb-pick-item" data-idx="${idx}" style="text-align:left;padding:10px 12px;margin:0;cursor:pointer">
+          <div class="fw-700" style="font-size:14px">${esc(labelFn(item))}</div>
+          ${subFn(item) ? `<div class="text-xs muted">${esc(subFn(item))}</div>` : ""}
+        </button>`).join("")
+      : `<div class="muted text-sm" style="padding:18px;text-align:center">No matching records found.</div>`;
+
+    listEl.querySelectorAll(".nb-pick-item").forEach((btn) => {
+      btn.onclick = () => {
+        const chosen = matches[Number(btn.dataset.idx)];
+        close();
+        if (chosen && onSelect) onSelect(chosen);
+      };
+    });
+  }
+
+  qEl.oninput = (e) => renderList(e.target.value);
+  renderList("");
+  setTimeout(() => qEl.focus(), 50);
+}

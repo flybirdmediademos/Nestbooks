@@ -888,7 +888,10 @@ const DEFAULT_DOCUMENT_SETTINGS = {
   "credit-note": { cash_discount: true, additional_charges: false, round_off: true, party_balance: false, show_signature: true },
   purchase: { receive_payment: true, cash_discount: true, additional_charges: true, round_off: true, party_balance: false, show_signature: true },
   "debit-note": { cash_discount: true, additional_charges: false, round_off: true, party_balance: false, show_signature: true },
-  "purchase-order": { cash_discount: true, additional_charges: true, round_off: true, show_delivery_date: true, show_signature: true }
+  "purchase-order": { cash_discount: true, additional_charges: true, round_off: true, show_delivery_date: true, show_signature: true },
+  einvoice: { cash_discount: true, additional_charges: true, round_off: true, show_signature: true },
+  ewaybill: { additional_charges: true, round_off: true, show_transport: true, show_signature: true },
+  "payment-receipt": { receive_payment: true, round_off: false, show_signature: true }
 };
 
 function getDocumentSettings(bid) {
@@ -1689,7 +1692,13 @@ function api(req, res, url) {
   }
 
   if (method === "GET" && url.pathname === "/api/invoices") {
-    const rows = all(`SELECT i.*, c.name customer_name FROM invoices i JOIN customers c ON c.id=i.customer_id WHERE i.business_id=? ORDER BY i.id DESC`, [bid])
+    const params = [bid];
+    let where = "i.business_id=?";
+    if (qs.type) {
+      where += " AND COALESCE(i.invoice_type, 'Tax')=?";
+      params.push(qs.type);
+    }
+    const rows = all(`SELECT i.*, c.name customer_name FROM invoices i JOIN customers c ON c.id=i.customer_id WHERE ${where} ORDER BY i.id DESC`, params)
       .map(r => mapMoney(r, ["subtotal","discount_total","taxable_total","cgst_total","sgst_total","igst_total","cess_total","grand_total","paid_amount","cash_discount","additional_charges","round_off"]));
     return send(res, 200, rows);
   }
@@ -1841,6 +1850,8 @@ function api(req, res, url) {
         payload: { source: "invoice", row: inv, items }
       });
       items.forEach(it => stockMove(it.product_id, it.quantity, "Invoice Delete Reversal", "invoice", id, inv.invoice_date, inv.number));
+      run("UPDATE quotations SET converted_invoice_id = NULL WHERE converted_invoice_id = ? AND business_id = ?", [id, bid]);
+      run("UPDATE sales_orders SET converted_invoice_id = NULL WHERE converted_invoice_id = ? AND business_id = ?", [id, bid]);
       run("DELETE FROM invoices WHERE id = ? AND business_id = ?", [id, bid]);
       audit("delete", "invoice", id, { id });
       return send(res, 200, { ok: true, id });
@@ -2108,34 +2119,78 @@ function api(req, res, url) {
     return send(res, 200, { outward: mapMoney(outward, ["cgst","sgst","igst","cess"]), inward: mapMoney(inward, ["cgst","sgst","igst","cess"]) });
   }
 
+  const repMatch = url.pathname.match(/^\/api\/reports\/(sales|purchases|stock|profit|outstanding)$/);
+  if (method === "GET" && repMatch) {
+    const rt = repMatch[1];
+    if (rt === "sales") return send(res, 200, all("SELECT i.*, c.name customer_name FROM invoices i JOIN customers c ON c.id=i.customer_id WHERE i.business_id=? ORDER BY i.id DESC", [bid]).map(r => mapMoney(r, ["grand_total", "taxable_total", "paid_amount"])));
+    if (rt === "purchases") return send(res, 200, all("SELECT p.*, s.name supplier_name FROM purchases p JOIN suppliers s ON s.id=p.supplier_id WHERE p.business_id=? ORDER BY p.id DESC", [bid]).map(r => mapMoney(r, ["grand_total", "taxable_total", "paid_amount"])));
+    if (rt === "stock") {
+      const prods = all("SELECT id, name, hsn_sac, primary_unit, current_stock, purchase_price, sale_price FROM products WHERE business_id=? AND active=1 ORDER BY name", [bid]).map(r => mapMoney(r, ["purchase_price", "sale_price"]));
+      return send(res, 200, prods.map(p => ({ ...p, stock_value: Number((Number(p.current_stock || 0) * Number(p.purchase_price || p.sale_price || 0)).toFixed(2)) })));
+    }
+    if (rt === "outstanding") return send(res, 200, all("SELECT i.number, i.invoice_date, c.name customer_name, i.grand_total, i.paid_amount, (i.grand_total - i.paid_amount) balance, i.status FROM invoices i JOIN customers c ON c.id=i.customer_id WHERE i.business_id=? AND i.grand_total > i.paid_amount ORDER BY i.id DESC", [bid]).map(r => mapMoney(r, ["grand_total", "paid_amount", "balance"])));
+    const s = amount((one("SELECT COALESCE(SUM(grand_total),0) v FROM invoices WHERE business_id=?", [bid]) || { v: 0 }).v);
+    const p = amount((one("SELECT COALESCE(SUM(grand_total),0) v FROM purchases WHERE business_id=?", [bid]) || { v: 0 }).v);
+    const e = amount((one("SELECT COALESCE(SUM(amount+gst_amount),0) v FROM expenses WHERE business_id=?", [bid]) || { v: 0 }).v);
+    return send(res, 200, [{ label: "Total Sales", profit: s }, { label: "Total Purchases", profit: -p }, { label: "Total Expenses", profit: -e }, { label: "Net Profit", profit: Number((s - p - e).toFixed(2)) }]);
+  }
+
   if (method === "GET" && url.pathname === "/api/module-records") {
     if (!qs.module) return send(res, 400, { error: "Module is required." });
     const rows = all("SELECT * FROM module_records WHERE business_id=? AND module_key=? ORDER BY id DESC", [bid, qs.module])
       .map(r => mapMoney(r, ["amount"]));
-    return send(res, 200, rows.map(r => ({ ...r, data: r.data ? JSON.parse(r.data) : {} })));
+    return send(res, 200, rows.map(r => {
+      const parsed = r.data ? JSON.parse(r.data) : {};
+      return {
+        ...r,
+        doc_number: parsed.doc_number || "",
+        party_name: parsed.party_name || parsed.party || "",
+        data: parsed
+      };
+    }));
   }
 
   if (method === "POST" && url.pathname === "/api/module-records") {
     return parseJson(req).then((body) => tx(() => {
       if (!body.module_key || !body.title) throw new Error("Module and title are required.");
+      const mergedData = { ...(body.data || {}), doc_number: body.doc_number || body.data?.doc_number || "", party_name: body.party_name || body.data?.party_name || "" };
       const id = run(`INSERT INTO module_records (business_id, module_key, title, status, amount, record_date, notes, data)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [bid, body.module_key, body.title, body.status || "Active", money(body.amount), body.record_date || new Date().toISOString().slice(0, 10), body.notes, JSON.stringify(body.data || {})]).lastInsertRowid;
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [bid, body.module_key, body.title, body.status || "Active", money(body.amount), body.record_date || new Date().toISOString().slice(0, 10), body.notes || "", JSON.stringify(mergedData)]).lastInsertRowid;
       audit("create", body.module_key, Number(id), body);
       return send(res, 201, { id: Number(id) });
     })).catch(e => send(res, 400, { error: e.message }));
   }
 
   const moduleRecMatch = url.pathname.match(/^\/api\/module-records\/(\d+)$/);
+  if (method === "PUT" && moduleRecMatch) {
+    const id = Number(moduleRecMatch[1]);
+    return parseJson(req).then((body) => tx(() => {
+      const rec = one("SELECT * FROM module_records WHERE id=? AND business_id=?", [id, bid]);
+      if (!rec) throw new Error("Record not found.");
+      const prevData = rec.data ? JSON.parse(rec.data) : {};
+      const mergedData = {
+        ...prevData,
+        ...(body.data || {}),
+        doc_number: body.doc_number ?? body.data?.doc_number ?? prevData.doc_number ?? "",
+        party_name: body.party_name ?? body.data?.party_name ?? prevData.party_name ?? ""
+      };
+      run(`UPDATE module_records SET title=?, status=?, amount=?, record_date=?, notes=?, data=? WHERE id=? AND business_id=?`,
+        [body.title ?? rec.title, body.status ?? rec.status, money(body.amount ?? amount(rec.amount)), body.record_date ?? rec.record_date, body.notes ?? rec.notes, JSON.stringify(mergedData), id, bid]);
+      audit("update", rec.module_key, id, body);
+      return send(res, 200, { ok: true, id });
+    })).catch(e => send(res, 400, { error: e.message }));
+  }
   if (method === "DELETE" && moduleRecMatch) {
     const id = Number(moduleRecMatch[1]);
     return Promise.resolve().then(() => tx(() => {
       const rec = one("SELECT * FROM module_records WHERE id=? AND business_id=?", [id, bid]);
       if (rec && rec.module_key !== "digital-signature") {
+        const parsed = rec.data ? JSON.parse(rec.data) : {};
         const prettyType = String(rec.module_key || "Document").replaceAll("-", " ").replace(/\b\w/g, c => c.toUpperCase());
         archiveDeletedDoc(bid, {
           docType: prettyType,
-          docNumber: rec.doc_number || rec.title || `DOC-${id}`,
-          partyName: rec.party_name || "-",
+          docNumber: parsed.doc_number || rec.title || `DOC-${id}`,
+          partyName: parsed.party_name || "-",
           amountVal: Number(rec.amount || 0),
           docDate: rec.record_date,
           payload: { source: "module_record", row: rec }
@@ -3338,16 +3393,6 @@ function api(req, res, url) {
 
   if (method === "PUT" && url.pathname === "/api/prefix-settings") {
     return parseJson(req).then((body) => tx(() => {
-      const docKey = String(body.doc_key || "").trim();
-      const prefixValue = String(body.prefix_value || "Without Prefix").trim() || "Without Prefix";
-      if (!docKey) return send(res, 400, { error: "doc_key is required." });
-      const existing = one("SELECT id FROM prefix_settings WHERE business_id = ? AND doc_key = ?", [bid, docKey]);
-      if (existing) {
-        run("UPDATE prefix_settings SET prefix_value = ?, updated_at = CURRENT_TIMESTAMP WHERE business_id = ? AND doc_key = ?",
-          [prefixValue, bid, docKey]);
-      } else {
-        run("INSERT INTO prefix_settings (business_id, doc_key, prefix_value) VALUES (?, ?, ?)", [bid, docKey, prefixValue]);
-      }
       const counterMap = {
         invoice: "invoice",
         quotation: "quotation",
@@ -3359,13 +3404,36 @@ function api(req, res, url) {
         vendor_refund: "vendor_refund",
         purchase_order: "purchase_order"
       };
-      const counterType = counterMap[docKey];
-      if (counterType && prefixValue !== "Without Prefix") {
-        const cleanPrefix = prefixValue.replace(/\/+$/, "");
-        run("UPDATE document_counters SET prefix = ? WHERE business_id = ? AND document_type = ?", [cleanPrefix, bid, counterType]);
+      const applyPrefix = (k, v) => {
+        const docKey = String(k || "").trim();
+        const prefixValue = String(v || "Without Prefix").trim() || "Without Prefix";
+        if (!docKey) return;
+        const existing = one("SELECT id FROM prefix_settings WHERE business_id = ? AND doc_key = ?", [bid, docKey]);
+        if (existing) {
+          run("UPDATE prefix_settings SET prefix_value = ?, updated_at = CURRENT_TIMESTAMP WHERE business_id = ? AND doc_key = ?",
+            [prefixValue, bid, docKey]);
+        } else {
+          run("INSERT INTO prefix_settings (business_id, doc_key, prefix_value) VALUES (?, ?, ?)", [bid, docKey, prefixValue]);
+        }
+        const counterType = counterMap[docKey] || counterMap[docKey.replace(/_prefix$/, "")];
+        if (counterType && prefixValue !== "Without Prefix") {
+          const cleanPrefix = prefixValue.replace(/\/+$/, "");
+          run("UPDATE document_counters SET prefix = ? WHERE business_id = ? AND document_type = ?", [cleanPrefix, bid, counterType]);
+        }
+      };
+
+      if (body.doc_key) {
+        const docKey = String(body.doc_key || "").trim();
+        const prefixValue = String(body.prefix_value || "Without Prefix").trim() || "Without Prefix";
+        applyPrefix(docKey, prefixValue);
+        audit("update", "prefix_settings", bid, { docKey, prefixValue });
+        return send(res, 200, { ok: true, doc_key: docKey, prefix_value: prefixValue });
       }
-      audit("update", "prefix_settings", bid, { docKey, prefixValue });
-      return send(res, 200, { ok: true, doc_key: docKey, prefix_value: prefixValue });
+      const entries = Object.entries(body && typeof body === "object" ? body : {}).filter(([k]) => !["ok", "id", "business_id"].includes(k));
+      if (!entries.length) return send(res, 400, { error: "doc_key or prefix map is required." });
+      for (const [k, v] of entries) applyPrefix(k, v);
+      audit("update", "prefix_settings", bid, { keys: entries.map(([k]) => k) });
+      return send(res, 200, { ok: true });
     })).catch(e => send(res, 400, { error: e.message }));
   }
 
@@ -3376,13 +3444,13 @@ function api(req, res, url) {
 
   if (method === "PUT" && url.pathname === "/api/sequence-reset") {
     return parseJson(req).then((body) => tx(() => {
-      const fy = ["2025-2026", "2026-2027"].includes(body.financial_year) ? body.financial_year : "";
+      const fy = ["2025-2026", "2026-2027", "2027-2028"].includes(body.financial_year) ? body.financial_year : "";
       if (!fy) return send(res, 400, { error: "Invalid financial year." });
       run("UPDATE businesses SET financial_year = ? WHERE id = ?", [fy, bid]);
       if (body.reset_counters) {
         run("UPDATE document_counters SET next_number = 1 WHERE business_id = ?", [bid]);
       }
-      audit("update", "sequence_reset", bid, { financial_year: fy });
+      audit("update", "sequence_reset", bid, { financial_year: fy, reset_counters: Boolean(body.reset_counters) });
       return send(res, 200, { ok: true, financial_year: fy });
     })).catch(e => send(res, 400, { error: e.message }));
   }
