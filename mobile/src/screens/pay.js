@@ -1,19 +1,19 @@
 import { api } from "../core/api.js";
 import { esc, rupee, formatDate, today, skeletonCards, openSheet, closeSheet, openExternalUrl, shareTextWhatsApp, toast } from "../core/utils.js";
-import { iconCircle, SVG } from "../core/svgIcons.js";
+import { ICON_IMGS, SVG } from "../core/svgIcons.js";
 
 export async function renderPayScreen(container, ctx) {
   let tab = "overview";
 
   async function load() {
     container.innerHTML = `
-      <div class="pay-hero">
+      <div class="pay-hero-warm">
         <div class="flex-between">
-          <div>
-            <div class="text-xs" style="color:#f5c518;font-weight:700">NEST BOOKS PAY</div>
-            <h1 style="margin:2px 0 0;font-size:20px;font-weight:800">Business Payments &amp; Collections</h1>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="pay-avatar">👤</div>
+            <div style="font-size:19px;font-weight:800;color:#171022">Nest Books Pay</div>
           </div>
-          <button type="button" class="btn btn-sm" style="background:#f5c518;color:#171022" id="payAddBtn">+ Record</button>
+          <span class="pay-pill-tag">PAY</span>
         </div>
       </div>
       <div class="page-body">${skeletonCards(4)}</div>`;
@@ -40,64 +40,87 @@ export async function renderPayScreen(container, ctx) {
 
     const totalCollected = collections.reduce((s, p) => s + Number(p.amount || 0), 0);
     const totalPaidOut = supplierPays.reduce((s, p) => s + Number(p.amount || 0), 0);
-    const gstPayable = Number(dash?.kpis?.gst_payable || 0);
+    const gstPayable = Number(dash?.kpis?.gst_payable ?? dash?.cards?.gstToPay ?? 0);
 
     const utilityServices = [
-      ["Credit Card Pay", "Business Card Bill", "#EFF6FF", "#2563EB"],
-      ["Bharat Connect", "BBPS Biller Pay", "#F0FDF4", "#16A34A"],
-      ["Mobile Recharge", "Prepaid / Postpaid", "#FFF7ED", "#EA580C"],
-      ["FASTag Recharge", "Fleet Tolls", "#F5F3FF", "#7C3AED"],
-      ["Electricity Bill", "Office Power Utility", "#FEFCE8", "#CA8A04"],
-      ["Insurance", "Business Premium", "#ECFEFF", "#0891B2"],
-      ["DTH Recharge", "TV Services", "#FDF2F8", "#DB2777"],
-      ["Broadband", "Internet / Leased Line", "#F3F4F6", "#374151"]
+      ["Credit Card Bill...", "Business Card Bill", SVG.wallet],
+      ["Mobile Prepaid", "Prepaid Plans", SVG.billPhonePre],
+      ["Mobile Postpaid", "Monthly Postpaid", SVG.billPhonePost],
+      ["FASTag", "Fleet Tolls", SVG.truck],
+      ["Electricity", "Office Power Utility", SVG.bulb],
+      ["Insurance", "Business Premium", SVG.shield],
+      ["DTH", "TV Services", SVG.dish],
+      ["Broadband Postpaid", "Internet / Leased Line", SVG.router]
     ];
 
     container.innerHTML = `
-      <div class="pay-hero">
+      <div class="pay-hero-warm">
         <div class="flex-between">
-          <div>
-            <div class="text-xs" style="color:#f5c518;font-weight:700">NEST BOOKS PAY</div>
-            <h1 style="margin:2px 0 0;font-size:20px;font-weight:800">Business Payments &amp; Collections</h1>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="pay-avatar">👤</div>
+            <div style="font-size:19px;font-weight:800;color:#171022">Nest Books Pay</div>
           </div>
-          <button type="button" class="btn btn-sm" style="background:#f5c518;color:#171022" id="payAddBtn">+ Record</button>
+          <button type="button" class="pay-pill-tag" id="payAddBtn">+ Record</button>
         </div>
-        <div class="overview-kpis" style="margin-top:12px">
-          <div class="kpi-pill"><span>Customer Collections</span><strong>${rupee(totalCollected)}</strong></div>
-          <div class="kpi-pill"><span>Supplier Payments</span><strong>${rupee(totalPaidOut)}</strong></div>
-          <div class="kpi-pill"><span>Outstanding Receivables</span><strong>${rupee(openInvoices.reduce((s, i) => s + (Number(i.grand_total) - Number(i.paid_amount || 0)), 0))}</strong></div>
-          <div class="kpi-pill"><span>GST / Tax Payable</span><strong>${rupee(gstPayable)}</strong></div>
+        <div class="flex-between" style="margin-top:14px">
+          <span style="font-size:15px;font-weight:700;color:#1f2937">Business &amp; Tax Payments</span>
+          <span class="text-xs fw-700" style="color:#92400e">Collections: ${rupee(totalCollected)}</span>
         </div>
       </div>
 
-      <div class="page-body">
+      <div class="page-body" style="padding-top:10px">
         <div class="filter-chips">
-          <button type="button" class="filter-chip ${tab === "overview" ? "active" : ""}" data-tab="overview">Payments &amp; Links</button>
+          <button type="button" class="filter-chip ${tab === "overview" ? "active" : ""}" data-tab="overview">Pay &amp; Bills</button>
           <button type="button" class="filter-chip ${tab === "history" ? "active" : ""}" data-tab="history">History (${payments.length})</button>
-          <button type="button" class="filter-chip ${tab === "outstanding" ? "active" : ""}" data-tab="outstanding">Outstanding (${openInvoices.length + openPurchases.length})</button>
+          <button type="button" class="filter-chip ${tab === "outstanding" ? "active" : ""}" data-tab="outstanding">Due (${openInvoices.length + openPurchases.length})</button>
         </div>
 
         ${tab === "overview" ? `
+          <div class="row-2">
+            <button type="button" class="pay-feature-card" id="actBizPayBtn">
+              <div style="text-align:left;width:100%">
+                <div style="font-size:16px;font-weight:800;color:#111827">Business Payments</div>
+                <span class="instant-pill">⚡ RECORD &amp; PAY</span>
+                <div class="text-xs muted" style="margin-top:4px">Paid out: ${rupee(totalPaidOut)}</div>
+              </div>
+              <img src="${ICON_IMGS.payShop}" alt="Business Payments" style="width:92px;height:92px;object-fit:contain;margin-top:6px">
+            </button>
+
+            <button type="button" class="pay-feature-card" id="actTaxBtn">
+              <div style="text-align:left;width:100%">
+                <div style="font-size:16px;font-weight:800;color:#111827">Tax Payments</div>
+                <span class="instant-pill">⚡ GST SUMMARY</span>
+                <div class="text-xs muted" style="margin-top:4px">GST due: ${rupee(gstPayable)}</div>
+              </div>
+              <img src="${ICON_IMGS.payTax}" alt="Tax Payments" style="width:92px;height:92px;object-fit:contain;margin-top:6px">
+            </button>
+          </div>
+
           <section class="section-card">
-            <h2 class="section-title" style="margin-bottom:10px">Business Payment Workflows</h2>
-            <div class="action-grid-4">
-              <button type="button" class="action-tile" id="actCollectBtn">${iconCircle(SVG.receipt, "#ECFDF5", "#16A34A")}<span class="tile-label">Customer Collection</span></button>
-              <button type="button" class="action-tile" id="actSupplierBtn">${iconCircle(SVG.wallet, "#FEF2F2", "#DC2626")}<span class="tile-label">Supplier Payment</span></button>
-              <button type="button" class="action-tile" id="actPayLinkBtn">${iconCircle(SVG.qr, "#EFF6FF", "#2563EB")}<span class="tile-label">Payment Links</span></button>
-              <button type="button" class="action-tile" id="actTaxBtn">${iconCircle(SVG.bank, "#FEFCE8", "#CA8A04")}<span class="tile-label">Tax Payments</span></button>
+            <div class="flex-between" style="margin-bottom:8px">
+              <h2 class="section-title">Collections &amp; Payment Links</h2>
+            </div>
+            <div class="row-2">
+              <button type="button" class="btn btn-outline btn-sm" id="actCollectBtn">+ Customer Receipt</button>
+              <button type="button" class="btn btn-primary btn-sm" id="actPayLinkBtn">Share UPI Link</button>
             </div>
           </section>
 
           <section class="section-card">
-            <div class="flex-between" style="margin-bottom:8px">
-              <h2 class="section-title">Recharges &amp; Utility Bills</h2>
-              <span class="setup-chip">API Setup Required</span>
+            <div class="flex-between" style="margin-bottom:6px">
+              <div style="font-size:16px;font-weight:800">Recharge and Bills ›</div>
+              <span class="setup-chip">Provider Setup Required</span>
             </div>
-            <p class="text-xs muted" style="margin:0 0 12px">External Bharat Connect (BBPS) and Card Payment Rails require authorized provider API credentials before live transactions can run.</p>
+            <div style="margin-bottom:12px">
+              <span class="instant-pill">⚡ INSTANT</span>
+              <span class="text-xs muted" style="margin-left:6px">Requires authorized BBPS / Card API credentials</span>
+            </div>
             <div class="action-grid-4">
-              ${utilityServices.map(([name, desc, bg, color]) => `
+              ${utilityServices.map(([name, desc, svgPath]) => `
                 <button type="button" class="action-tile bbps-tile" data-service="${esc(name)}" data-desc="${esc(desc)}">
-                  ${iconCircle(SVG.wallet, bg, color)}
+                  <div style="width:42px;height:42px;border-radius:10px;border:1.5px solid #cbd5e1;display:flex;align-items:center;justify-content:center;color:#52525b;background:#fff">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${svgPath}</svg>
+                  </div>
                   <span class="tile-label">${esc(name)}</span>
                 </button>
               `).join("")}
@@ -164,10 +187,10 @@ export async function renderPayScreen(container, ctx) {
       b.onclick = () => { tab = b.dataset.tab; draw(payments, invoices, purchases, dash); };
     });
 
+    const actBizPay = document.getElementById("actBizPayBtn");
+    if (actBizPay) actBizPay.onclick = () => openRecordPaymentSheet("supplier", {}, load, ctx);
     const actCollect = document.getElementById("actCollectBtn");
     if (actCollect) actCollect.onclick = () => openRecordPaymentSheet("customer", {}, load, ctx);
-    const actSup = document.getElementById("actSupplierBtn");
-    if (actSup) actSup.onclick = () => openRecordPaymentSheet("supplier", {}, load, ctx);
     const actLink = document.getElementById("actPayLinkBtn");
     if (actLink) actLink.onclick = () => openPaymentLinkSheet(biz, openInvoices);
     const actTax = document.getElementById("actTaxBtn");
@@ -180,10 +203,10 @@ export async function renderPayScreen(container, ctx) {
           center: true,
           html: `
             <p style="margin:0 0 10px;color:#374151;line-height:1.5">
-              <strong>${esc(btn.dataset.service)} (${esc(btn.dataset.desc)})</strong> is not enabled yet because an authorized provider gateway (Bharat Connect / BBPS Aggregator API key &amp; merchant ID) is not configured in backend settings.
+              <strong>${esc(btn.dataset.service)} (${esc(btn.dataset.desc)})</strong> is not enabled yet because an authorized provider gateway (Bharat Connect / BBPS Aggregator API key &amp; merchant ID) is not configured on the backend server.
             </p>
             <div style="background:#fef9c3;border:1px solid #fde047;border-radius:10px;padding:10px;font-size:12px;color:#713f12;margin-bottom:14px">
-              Required configuration: Authorized BBPS / Payment Aggregator API Key, Merchant Secret &amp; Webhook URL on the Nest Books server. No simulated or fake transactions are generated.
+              Required configuration: Authorized BBPS / Payment Aggregator API Key, Merchant Secret &amp; Webhook URL in server .env. No simulated or fake transactions are generated.
             </div>
             <button type="button" class="btn btn-dark" style="width:100%" onclick="document.getElementById('nbSheetBackdrop').remove()">Understood</button>`
         });

@@ -1,7 +1,7 @@
 import { api, apiState } from "../core/api.js";
 import { store } from "../core/storage.js";
 import { esc, rupeeCompact, openSheet, closeSheet, toast } from "../core/utils.js";
-import { iconCircle, primaryCardIcon, SVG } from "../core/svgIcons.js";
+import { ICON_IMGS, iconImageCircle, primaryCardImgIcon, iconCircle, SVG } from "../core/svgIcons.js";
 import { INDIAN_STATES } from "../core/config.js";
 
 export async function renderHomeScreen(container, ctx) {
@@ -9,25 +9,25 @@ export async function renderHomeScreen(container, ctx) {
   const isGstReg = Boolean((biz.gstin || "").trim());
 
   const quickActions = [
-    { label: "e-Invoice", screen: "module-einvoice", bg: "#EFF6FF", color: "#2563EB", svg: SVG.qr },
-    { label: "e-Way Bills", screen: "module-eway-bill", bg: "#FFF7ED", color: "#EA580C", svg: SVG.truck },
-    { label: "Auto-Sync Invoice", screen: "tax-settings", bg: "#ECFDF5", color: "#16A34A", svg: SVG.sync, badge: "NEW" },
-    { label: "Proforma Invoices", screen: "module-proforma", bg: "#F5F3FF", color: "#7C3AED", svg: SVG.doc },
-    { label: "Payment Receipts", screen: "payment-receipts", bg: "#F0FDF4", color: "#15803D", svg: SVG.receipt },
-    { label: "Debit Notes", screen: "module-debit-notes", bg: "#FEF2F2", color: "#DC2626", svg: SVG.note },
-    { label: "Credit Notes", screen: "module-credit-notes", bg: "#ECFEFF", color: "#0891B2", svg: SVG.note },
-    { label: "Delivery Challans", screen: "module-delivery-challans", bg: "#FEFCE8", color: "#CA8A04", svg: SVG.truck }
+    { label: "e-Invoice", screen: "module-einvoice", img: ICON_IMGS.einvoice },
+    { label: "e-Way Bills", screen: "module-eway-bill", img: ICON_IMGS.eway },
+    { label: "Autosync Invoice", screen: "tax-settings", img: ICON_IMGS.autosync, badge: "New" },
+    { label: "Proforma Invoices", screen: "module-proforma", img: ICON_IMGS.proforma },
+    { label: "Payment Receipts", screen: "payment-receipts", img: ICON_IMGS.receipts },
+    { label: "Debit Notes", screen: "module-debit-notes", img: ICON_IMGS.debitnote },
+    { label: "Credit Notes", screen: "module-credit-notes", img: ICON_IMGS.creditnote },
+    { label: "Delivery Challans", screen: "module-delivery-challans", img: ICON_IMGS.challan }
   ];
 
   const moreOptions = [
-    { label: "Purchases", screen: "purchases", bg: "#FFF7ED", color: "#EA580C", svg: SVG.bag },
-    { label: "Payments Made", screen: "payments-made", bg: "#FEF2F2", color: "#DC2626", svg: SVG.wallet },
-    { label: "Digital Signature", screen: "digital-signature", bg: "#EFF6FF", color: "#2563EB", svg: SVG.shield, badge: "NEW" },
-    { label: "Inventory", screen: "inventory", bg: "#F0FDF4", color: "#16A34A", svg: SVG.box },
-    { label: "Ledgers", screen: "ledgers", bg: "#F5F3FF", color: "#7C3AED", svg: SVG.book },
-    { label: "Reports", screen: "reports", bg: "#ECFEFF", color: "#0891B2", svg: SVG.chart },
-    { label: "Expenses", screen: "expenses", bg: "#FEFCE8", color: "#B45309", svg: SVG.rupee },
-    { label: "Job Work", screen: "module-job-work", bg: "#F3F4F6", color: "#374151", svg: SVG.wrench, badge: "NEW" }
+    { label: "Purchases", screen: "purchases", img: ICON_IMGS.purchases },
+    { label: "Payments Made", screen: "payments-made", img: ICON_IMGS.paymentsMade },
+    { label: "Digital Signature", screen: "digital-signature", img: ICON_IMGS.digitalSign, badge: "New" },
+    { label: "Inventory", screen: "inventory", img: ICON_IMGS.inventory },
+    { label: "Ledgers", screen: "ledgers", img: ICON_IMGS.ledgers },
+    { label: "Reports", screen: "reports", img: ICON_IMGS.reports },
+    { label: "Expenses", screen: "expenses", img: ICON_IMGS.expenses },
+    { label: "Job Work", screen: "module-job-work", img: ICON_IMGS.jobWork, badge: "New" }
   ];
 
   let summary = null;
@@ -40,79 +40,51 @@ export async function renderHomeScreen(container, ctx) {
   container.innerHTML = `
     <header class="home-header">
       <div class="home-header-row">
-        <button type="button" class="icon-btn-circle" id="openDrawerBtn" aria-label="Open menu">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <button type="button" class="icon-btn-flat" id="openDrawerBtn" aria-label="Open menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="20" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="10" y2="18"/></svg>
         </button>
 
         <button type="button" class="company-trigger" id="openCompanySwitchBtn">
           <div class="company-title-line">
-            <span class="company-title-text">${esc(biz.name || "Nest Books Business")}</span>
-            <span style="font-size:12px">▾</span>
+            <span class="company-title-text">${esc(biz.name || "Nest Books")}</span>
           </div>
-          <div class="gst-status-badge">
-            <span class="gst-dot ${isGstReg ? "" : "unreg"}"></span>
-            <span>${isGstReg ? `GST Registered · ${esc(biz.gstin)}` : "GST Unregistered"}</span>
+          <div class="gst-status-pill ${isGstReg ? "reg" : "unreg"}">
+            ${isGstReg ? `GST · ${esc(biz.gstin)}` : "Unregistered"}
           </div>
         </button>
 
-        <button type="button" class="header-cta" id="topCreateInvBtn">+ Create</button>
+        <button type="button" class="header-create-link" id="topCreateInvBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SVG.editBox}</svg>
+          <span>Create Invoice</span>
+        </button>
       </div>
     </header>
 
     <div class="page-body">
       <section class="primary-cards-grid">
         <button type="button" class="primary-card" data-nav="invoices">
-          ${primaryCardIcon(SVG.doc, "#EFF6FF", "#2563EB")}
-          <div class="primary-card-title">Invoices <span>›</span></div>
+          ${primaryCardImgIcon(ICON_IMGS.invoices, "Invoices")}
+          <div class="primary-card-footer"><span>Invoices</span><span class="arrow">→</span></div>
         </button>
         <button type="button" class="primary-card" data-nav="retail">
-          ${primaryCardIcon(SVG.bag, "#FFF7ED", "#EA580C")}
-          <div class="primary-card-title">Retail <span>›</span></div>
+          ${primaryCardImgIcon(ICON_IMGS.retail, "Retail")}
+          <div class="primary-card-footer"><span>Retail</span><span class="arrow">→</span></div>
         </button>
         <button type="button" class="primary-card" data-nav="quotations">
-          ${primaryCardIcon(SVG.quote, "#FDF2F8", "#DB2777")}
-          <div class="primary-card-title">Quotations <span>›</span></div>
+          ${primaryCardImgIcon(ICON_IMGS.quotation, "Quotation")}
+          <div class="primary-card-footer"><span>Quotation</span><span class="arrow">→</span></div>
         </button>
-      </section>
-
-      <section class="overview-strip" id="overviewCardBtn">
-        <div class="flex-between">
-          <div>
-            <div class="text-xs" style="color:#f5c518;font-weight:700">BUSINESS OVERVIEW</div>
-            <div style="font-size:15px;font-weight:800;margin-top:2px">Live Books Snapshot</div>
-          </div>
-          <button type="button" class="btn btn-sm" style="background:#f5c518;color:#171022;font-weight:800" data-nav="dashboard">Full Dashboard ›</button>
-        </div>
-        <div class="overview-kpis">
-          <div class="kpi-pill">
-            <span>You Will Receive</span>
-            <strong>${summary ? rupeeCompact(summary.kpis?.receivables ?? 0) : "—"}</strong>
-          </div>
-          <div class="kpi-pill">
-            <span>You Will Pay</span>
-            <strong>${summary ? rupeeCompact(summary.kpis?.payables ?? 0) : "—"}</strong>
-          </div>
-          <div class="kpi-pill">
-            <span>Cash &amp; Bank</span>
-            <strong>${summary ? rupeeCompact(summary.kpis?.cash_bank ?? 0) : "—"}</strong>
-          </div>
-          <div class="kpi-pill">
-            <span>GST to Pay</span>
-            <strong>${summary ? rupeeCompact(summary.kpis?.gst_payable ?? 0) : "—"}</strong>
-          </div>
-        </div>
       </section>
 
       <section class="section-card">
         <div class="section-head">
-          <h2 class="section-title">Quick Actions</h2>
-          <button type="button" class="section-link" data-nav="all-modules">All Docs ›</button>
+          <h2 class="section-title" style="font-size:16px">Quick Actions</h2>
         </div>
         <div class="action-grid-4">
           ${quickActions.map(a => `
             <button type="button" class="action-tile" data-nav="${a.screen}">
               ${a.badge ? `<span class="badge-new">${a.badge}</span>` : ""}
-              ${iconCircle(a.svg, a.bg, a.color)}
+              ${iconImageCircle(a.img, esc(a.label))}
               <span class="tile-label">${esc(a.label)}</span>
             </button>
           `).join("")}
@@ -121,23 +93,39 @@ export async function renderHomeScreen(container, ctx) {
 
       <section class="section-card">
         <div class="section-head">
-          <h2 class="section-title">More Options</h2>
-          <button type="button" class="section-link" data-nav="all-modules">View All ›</button>
+          <h2 class="section-title" style="font-size:16px">More Options</h2>
+          <button type="button" class="section-link" data-nav="all-modules">View All</button>
         </div>
         <div class="action-grid-4">
           ${moreOptions.map(a => `
             <button type="button" class="action-tile" data-nav="${a.screen}">
               ${a.badge ? `<span class="badge-new">${a.badge}</span>` : ""}
-              ${iconCircle(a.svg, a.bg, a.color, "soft-square")}
+              ${iconImageCircle(a.img, esc(a.label))}
               <span class="tile-label">${esc(a.label)}</span>
             </button>
           `).join("")}
         </div>
       </section>
 
+      <section class="overview-strip">
+        <div class="flex-between">
+          <div>
+            <div class="text-xs" style="color:#f5c518;font-weight:700">BUSINESS OVERVIEW</div>
+            <div style="font-size:15px;font-weight:800;margin-top:2px">Live Books Snapshot</div>
+          </div>
+          <button type="button" class="btn btn-sm" style="background:#f5c518;color:#171022;font-weight:800" data-nav="dashboard">View Report ›</button>
+        </div>
+        <div class="overview-kpis">
+          <div class="kpi-pill"><span>You Will Receive</span><strong>${summary ? rupeeCompact(summary.kpis?.receivables ?? 0) : "—"}</strong></div>
+          <div class="kpi-pill"><span>You Will Pay</span><strong>${summary ? rupeeCompact(summary.kpis?.payables ?? 0) : "—"}</strong></div>
+          <div class="kpi-pill"><span>Cash &amp; Bank</span><strong>${summary ? rupeeCompact(summary.kpis?.cash_bank ?? 0) : "—"}</strong></div>
+          <div class="kpi-pill"><span>GST to Pay</span><strong>${summary ? rupeeCompact(summary.kpis?.gst_payable ?? 0) : "—"}</strong></div>
+        </div>
+      </section>
+
       <section class="section-card">
         <div class="section-head">
-          <h2 class="section-title">Core Management</h2>
+          <h2 class="section-title" style="font-size:15px">Workspace &amp; Compliance</h2>
         </div>
         <div class="action-grid-3">
           <button type="button" class="action-tile" data-nav="banking">${iconCircle(SVG.bank, "#EFF6FF", "#1D4ED8")}<span class="tile-label">Banking</span></button>
@@ -150,7 +138,10 @@ export async function renderHomeScreen(container, ctx) {
       </section>
     </div>
 
-    <button type="button" class="fab-create-invoice" id="fabCreateInvBtn">+ Create Invoice</button>
+    <button type="button" class="fab-create-invoice" id="fabCreateInvBtn">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${SVG.editBox}</svg>
+      <span>Create Invoice</span>
+    </button>
   `;
 
   document.getElementById("openDrawerBtn").onclick = () => ctx.openDrawer();
@@ -168,48 +159,48 @@ export function renderAllModulesScreen(container, ctx) {
     {
       title: "Sales & Invoicing",
       items: [
-        ["Tax Invoices", "invoices", SVG.doc],
-        ["Retail Invoices", "retail", SVG.bag],
-        ["Quotations", "quotations", SVG.quote],
-        ["Proforma Invoices", "module-proforma", SVG.doc],
-        ["Delivery Challans", "module-delivery-challans", SVG.truck],
-        ["Payment Receipts", "payment-receipts", SVG.receipt],
-        ["Credit Notes", "module-credit-notes", SVG.note],
-        ["Sales Debit Notes", "module-sales-debit-note", SVG.note],
-        ["Sales Orders", "sales-orders", SVG.doc],
-        ["e-Invoice", "module-einvoice", SVG.qr],
-        ["e-Way Bills", "module-eway-bill", SVG.truck],
-        ["Export Invoices", "module-export-invoice", SVG.doc],
-        ["Recurring Invoices", "module-recurring-invoices", SVG.sync],
-        ["Refund Vouchers", "module-refund-vouchers", SVG.receipt]
+        ["Tax Invoices", "invoices", ICON_IMGS.invoices],
+        ["Retail Invoices", "retail", ICON_IMGS.retail],
+        ["Quotations", "quotations", ICON_IMGS.quotation],
+        ["Proforma Invoices", "module-proforma", ICON_IMGS.proforma],
+        ["Delivery Challans", "module-delivery-challans", ICON_IMGS.challan],
+        ["Payment Receipts", "payment-receipts", ICON_IMGS.receipts],
+        ["Credit Notes", "module-credit-notes", ICON_IMGS.creditnote],
+        ["Sales Debit Notes", "module-sales-debit-note", ICON_IMGS.debitnote],
+        ["Sales Orders", "sales-orders", ICON_IMGS.invoices],
+        ["e-Invoice", "module-einvoice", ICON_IMGS.einvoice],
+        ["e-Way Bills", "module-eway-bill", ICON_IMGS.eway],
+        ["Export Invoices", "module-export-invoice", ICON_IMGS.proforma],
+        ["Recurring Invoices", "module-recurring-invoices", ICON_IMGS.autosync],
+        ["Refund Vouchers", "module-refund-vouchers", ICON_IMGS.receipts]
       ]
     },
     {
       title: "Purchases & Expenses",
       items: [
-        ["Purchase Invoices", "purchases", SVG.bag],
-        ["Purchase Orders", "purchase-orders", SVG.bag],
-        ["Debit Notes", "module-debit-notes", SVG.note],
-        ["Payments Made", "payments-made", SVG.wallet],
-        ["Vendor Refunds", "vendor-refund-vouchers", SVG.receipt],
-        ["Expenses", "expenses", SVG.rupee]
+        ["Purchase Invoices", "purchases", ICON_IMGS.purchases],
+        ["Purchase Orders", "purchase-orders", ICON_IMGS.purchases],
+        ["Debit Notes", "module-debit-notes", ICON_IMGS.debitnote],
+        ["Payments Made", "payments-made", ICON_IMGS.paymentsMade],
+        ["Vendor Refunds", "vendor-refund-vouchers", ICON_IMGS.paymentsMade],
+        ["Expenses", "expenses", ICON_IMGS.expenses]
       ]
     },
     {
       title: "Inventory, Masters & Finance",
       items: [
-        ["Business Overview", "dashboard", SVG.chart],
-        ["Inventory & Stock", "inventory", SVG.box],
-        ["Party Ledgers", "ledgers", SVG.book],
-        ["Masters (Party & Item)", "masters", SVG.users],
-        ["Banking & Cash", "banking", SVG.bank],
-        ["Accounting", "accounting", SVG.chart],
-        ["Financial Reports", "reports", SVG.chart],
-        ["Job Work", "module-job-work", SVG.wrench],
-        ["Digital Signature", "digital-signature", SVG.shield],
-        ["Manage Staff", "staff", SVG.users],
-        ["GST Filing", "gst-filing", SVG.shield],
-        ["Restore Deleted Docs", "restore-deleted", SVG.trashRestore]
+        ["Business Overview", "dashboard", ICON_IMGS.reports],
+        ["Inventory & Stock", "inventory", ICON_IMGS.inventory],
+        ["Party Ledgers", "ledgers", ICON_IMGS.ledgers],
+        ["Masters (Party & Item)", "masters", ICON_IMGS.retail],
+        ["Banking & Cash", "banking", ICON_IMGS.expenses],
+        ["Accounting", "accounting", ICON_IMGS.ledgers],
+        ["Financial Reports", "reports", ICON_IMGS.reports],
+        ["Job Work", "module-job-work", ICON_IMGS.jobWork],
+        ["Digital Signature", "digital-signature", ICON_IMGS.digitalSign],
+        ["Manage Staff", "staff", ICON_IMGS.paymentsMade],
+        ["GST Filing", "gst-filing", ICON_IMGS.einvoice],
+        ["Restore Deleted Docs", "restore-deleted", ICON_IMGS.autosync]
       ]
     }
   ];
@@ -226,9 +217,9 @@ export function renderAllModulesScreen(container, ctx) {
         <section class="section-card">
           <h2 class="section-title" style="margin-bottom:12px">${esc(g.title)}</h2>
           <div class="action-grid-3">
-            ${g.items.map(([label, nav, svg]) => `
+            ${g.items.map(([label, nav, img]) => `
               <button type="button" class="action-tile" data-nav="${nav}">
-                ${iconCircle(svg, "#F3F4F6", "#171022", "soft-square")}
+                ${iconImageCircle(img, esc(label))}
                 <span class="tile-label">${esc(label)}</span>
               </button>
             `).join("")}

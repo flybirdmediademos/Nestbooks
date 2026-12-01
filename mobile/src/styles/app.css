@@ -72,13 +72,10 @@ button {
   gap: 8px;
 }
 
-/* Yellow Mobile Header (Image 2 & 3 style) */
+/* Yellow Mobile Header (Reference Image 2 & 3 style) */
 .home-header {
-  background: linear-gradient(135deg, #f5c518 0%, #facc15 100%);
-  padding: calc(12px + var(--safe-top)) 14px 16px;
-  border-bottom-left-radius: 20px;
-  border-bottom-right-radius: 20px;
-  box-shadow: 0 4px 14px rgba(245, 197, 24, 0.25);
+  background: #f5c518;
+  padding: calc(12px + var(--safe-top)) 14px 12px;
   position: sticky;
   top: 0;
   z-index: 25;
@@ -86,9 +83,20 @@ button {
 
 .home-header-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
+}
+
+.icon-btn-flat {
+  width: 34px;
+  height: 34px;
+  color: #171022;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .icon-btn-circle {
@@ -109,15 +117,17 @@ button {
   text-align: left;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
 }
 
 .company-title-line {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--nb-navy);
+  font-weight: 800;
+  font-size: 18px;
+  color: #111827;
+  width: 100%;
 }
 
 .company-title-text {
@@ -126,39 +136,35 @@ button {
   text-overflow: ellipsis;
 }
 
-.gst-status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.gst-status-pill {
+  display: inline-block;
   font-size: 11px;
-  font-weight: 600;
-  color: #3f2e00;
-  margin-top: 2px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 6px;
+  margin-top: 3px;
 }
 
-.gst-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #16a34a;
+.gst-status-pill.reg {
+  background: #dcfce7;
+  color: #166534;
 }
 
-.gst-dot.unreg {
-  background: #ea580c;
+.gst-status-pill.unreg {
+  background: #d9aa10;
+  color: #171022;
 }
 
-.header-cta {
-  background: var(--nb-navy);
-  color: #fff;
-  padding: 8px 12px;
-  border-radius: 999px;
-  font-size: 12px;
+.header-create-link {
+  color: #111827;
+  font-size: 13.5px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   white-space: nowrap;
   flex-shrink: 0;
+  padding: 6px 2px;
 }
 
 /* Sub-page Top Bar */
@@ -220,16 +226,14 @@ button {
 
 .primary-card {
   background: var(--nb-card);
-  border-radius: 16px;
-  padding: 14px 10px 12px;
-  box-shadow: var(--nb-shadow);
+  border-radius: 14px;
+  padding: 14px 10px 11px;
+  box-shadow: 0 3px 10px rgba(17, 24, 39, 0.08);
   border: 1px solid #eef0f3;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  text-align: center;
-  position: relative;
+  gap: 12px;
   transition: transform 0.12s ease;
 }
 
@@ -237,22 +241,54 @@ button {
   transform: scale(0.97);
 }
 
-.primary-card-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
+.primary-img-wrap {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.primary-card-title {
-  font-weight: 700;
-  font-size: 13px;
-  color: var(--nb-text);
+.primary-img-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.primary-card-footer {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 3px;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 13px;
+  color: #111827;
+}
+
+.primary-card-footer .arrow {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.tile-img-wrap {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(17, 24, 39, 0.08);
+}
+
+.tile-img-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 /* Section Card */
@@ -339,15 +375,17 @@ button {
 
 .badge-new {
   position: absolute;
-  top: -3px;
-  right: 4px;
-  background: #16a34a;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #dc2626;
   color: #fff;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 800;
-  padding: 1px 5px;
+  padding: 1px 8px;
   border-radius: 999px;
-  letter-spacing: 0.3px;
+  z-index: 2;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
 }
 
 /* Business Overview Banner */
@@ -388,27 +426,81 @@ button {
   color: #fff;
 }
 
-/* Floating Create Invoice CTA */
+/* Floating Create Invoice CTA (Centered like Reference) */
 .fab-create-invoice {
   position: fixed;
-  right: 16px;
+  left: 50%;
+  transform: translateX(-50%);
   bottom: calc(76px + var(--safe-bottom));
   z-index: 30;
-  background: var(--nb-yellow);
-  color: var(--nb-navy);
-  font-weight: 800;
-  font-size: 14px;
-  padding: 12px 18px;
+  background: #f5c518;
+  color: #111827;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 12px 24px;
   border-radius: 999px;
-  box-shadow: 0 6px 20px rgba(23, 16, 34, 0.25);
-  border: 2px solid #fff;
+  box-shadow: 0 6px 18px rgba(17, 24, 39, 0.22);
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
+  white-space: nowrap;
 }
 
 .fab-create-invoice:active {
-  transform: scale(0.96);
+  transform: translateX(-50%) scale(0.96);
+}
+
+/* Pay Screen Warm Hero & 3D Feature Cards */
+.pay-hero-warm {
+  background: linear-gradient(180deg, #f9edc2 0%, #f3f4f6 100%);
+  padding: calc(14px + var(--safe-top)) 14px 10px;
+}
+
+.pay-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fef3c7;
+  border: 1.5px solid #d97706;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.pay-pill-tag {
+  background: #ffffff;
+  color: #171022;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-weight: 800;
+  font-size: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.pay-feature-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 14px 12px;
+  border: 1px solid #eef0f3;
+  box-shadow: var(--nb-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 175px;
+}
+
+.instant-pill {
+  display: inline-block;
+  margin-top: 6px;
+  background: #fef9c3;
+  color: #b45309;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 5px;
 }
 
 /* Fixed Bottom Navigation */

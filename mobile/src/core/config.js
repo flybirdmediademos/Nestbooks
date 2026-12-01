@@ -9,9 +9,9 @@ export const SUPPORT_CONTACT = {
 };
 
 export const SERVER_PRESETS = [
+  { label: "Staging Server (HTTPS)", url: "https://nstbooks.flybirdmedia.online" },
   { label: "Local Wi-Fi / LAN (Device)", url: "http://192.168.1.16:4173" },
-  { label: "Android Emulator Host", url: "http://10.0.2.2:4173" },
-  { label: "Localhost (Web Preview)", url: "http://localhost:4173" }
+  { label: "Android Emulator Host", url: "http://10.0.2.2:4173" }
 ];
 
 export const INDIAN_STATES = [

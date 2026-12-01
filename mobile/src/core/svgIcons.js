@@ -1,3 +1,57 @@
+import invoicesImg from "../assets/icons/invoices.jpg";
+import retailImg from "../assets/icons/retail.jpg";
+import quotationImg from "../assets/icons/quotation.jpg";
+import einvoiceImg from "../assets/icons/einvoice.jpg";
+import ewayImg from "../assets/icons/eway.jpg";
+import autosyncImg from "../assets/icons/autosync.jpg";
+import proformaImg from "../assets/icons/proforma.jpg";
+import receiptsImg from "../assets/icons/receipts.jpg";
+import debitnoteImg from "../assets/icons/debitnote.jpg";
+import creditnoteImg from "../assets/icons/creditnote.jpg";
+import challanImg from "../assets/icons/challan.jpg";
+import purchasesImg from "../assets/icons/purchases.jpg";
+import paymentsMadeImg from "../assets/icons/payments_made.jpg";
+import digitalSignImg from "../assets/icons/digital_sign.jpg";
+import inventoryImg from "../assets/icons/inventory.jpg";
+import ledgersImg from "../assets/icons/ledgers.jpg";
+import reportsImg from "../assets/icons/reports.jpg";
+import expensesImg from "../assets/icons/expenses.jpg";
+import jobWorkImg from "../assets/icons/job_work.jpg";
+import payShopImg from "../assets/icons/pay_shop.jpg";
+import payTaxImg from "../assets/icons/pay_tax.jpg";
+
+export const ICON_IMGS = {
+  invoices: invoicesImg,
+  retail: retailImg,
+  quotation: quotationImg,
+  einvoice: einvoiceImg,
+  eway: ewayImg,
+  autosync: autosyncImg,
+  proforma: proformaImg,
+  receipts: receiptsImg,
+  debitnote: debitnoteImg,
+  creditnote: creditnoteImg,
+  challan: challanImg,
+  purchases: purchasesImg,
+  paymentsMade: paymentsMadeImg,
+  digitalSign: digitalSignImg,
+  inventory: inventoryImg,
+  ledgers: ledgersImg,
+  reports: reportsImg,
+  expenses: expensesImg,
+  jobWork: jobWorkImg,
+  payShop: payShopImg,
+  payTax: payTaxImg
+};
+
+export function iconImageCircle(src, alt) {
+  return `<div class="tile-img-wrap"><img class="tile-img-icon" src="${src}" alt="${alt}"></div>`;
+}
+
+export function primaryCardImgIcon(src, alt) {
+  return `<div class="primary-img-wrap"><img class="primary-img-icon" src="${src}" alt="${alt}"></div>`;
+}
+
 export function iconCircle(svgPath, bg = "#EFF6FF", color = "#2563EB", extraClass = "") {
   return `<div class="tile-icon ${extraClass}" style="background:${bg};color:${color}">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svgPath}</svg>
@@ -28,10 +82,16 @@ export const SVG = {
   shield: `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>`,
   trashRestore: `<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>`,
   home: `<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>`,
-  settings: `<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>`,
+  settings: `<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>`,
   headset: `<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>`,
   phone: `<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>`,
   mail: `<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>`,
   rupee: `<path d="M6 3h12"/><path d="M6 8h12"/><path d="M6 13l8.5 8"/><path d="M6 13h3a4 4 0 0 0 0-8"/>`,
-  wrench: `<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>`
+  wrench: `<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>`,
+  editBox: `<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>`,
+  billPhonePre: `<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 9l-2 4h4l-2 4"/>`,
+  billPhonePost: `<rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="12" r="3.5"/>`,
+  bulb: `<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.6 1 1.4 1 2.3h6c0-.9.4-1.7 1-2.3A7 7 0 0 0 12 2z"/>`,
+  dish: `<path d="M4 10a10 10 0 0 1 10 10"/><path d="M4 15a5 5 0 0 1 5 5"/><path d="M12 12l5-5"/><circle cx="17" cy="7" r="1.5"/>`,
+  router: `<rect x="3" y="14" width="18" height="6" rx="2"/><line x1="7" y1="14" x2="7" y2="9"/><line x1="17" y1="14" x2="17" y2="9"/><circle cx="8" cy="17" r="1"/><circle cx="12" cy="17" r="1"/>`
 };

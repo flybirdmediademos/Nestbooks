@@ -1,7 +1,7 @@
 import { api, resolveServerAsset } from "../core/api.js";
 import { APP_VERSION, INDIAN_STATES } from "../core/config.js";
 import { esc, openSheet, closeSheet, confirmDialog, pickImageAsDataUrl, toast } from "../core/utils.js";
-import { iconCircle, SVG } from "../core/svgIcons.js";
+import { ICON_IMGS, iconImageCircle } from "../core/svgIcons.js";
 import { openServerConfigSheet } from "./auth.js";
 import { openCompanySwitcherSheet } from "./home.js";
 
@@ -11,15 +11,15 @@ export async function renderSettingsScreen(container, ctx) {
   const logoSrc = resolveServerAsset(b.logo_url);
 
   const docTiles = [
-    ["Invoices", "invoice", "#EFF6FF", "#2563EB", SVG.doc],
-    ["Quotations", "quotation", "#FDF2F8", "#DB2777", SVG.quote],
-    ["Purchases", "purchase", "#FFF7ED", "#EA580C", SVG.bag],
-    ["e-Invoices", "einvoice", "#ECFDF5", "#16A34A", SVG.qr],
-    ["e-Way Bills", "ewaybill", "#FEFCE8", "#CA8A04", SVG.truck],
-    ["Debit Notes", "debit_note", "#FEF2F2", "#DC2626", SVG.note],
-    ["Credit Notes", "credit_note", "#ECFEFF", "#0891B2", SVG.note],
-    ["Payment Receipts", "payment_receipt", "#F0FDF4", "#15803D", SVG.receipt],
-    ["Delivery Challans", "delivery_challan", "#F5F3FF", "#7C3AED", SVG.truck]
+    ["Invoices", "invoice", ICON_IMGS.invoices, ""],
+    ["Quotations", "quotation", ICON_IMGS.quotation, ""],
+    ["Purchases", "purchase", ICON_IMGS.purchases, ""],
+    ["E-Invoices", "einvoice", ICON_IMGS.einvoice, "Setup"],
+    ["eWay Bills", "ewaybill", ICON_IMGS.eway, "Setup"],
+    ["Debit Note", "debit_note", ICON_IMGS.debitnote, ""],
+    ["Credit Note", "credit_note", ICON_IMGS.creditnote, ""],
+    ["Payment Receipts", "payment_receipt", ICON_IMGS.receipts, ""],
+    ["Delivery Challan", "delivery_challan", ICON_IMGS.challan, ""]
   ];
 
   container.innerHTML = `
@@ -34,21 +34,21 @@ export async function renderSettingsScreen(container, ctx) {
     </div>
 
     <div class="settings-float-card">
-      <div class="company-profile-top">
-        <button type="button" class="company-logo-box" id="uploadLogoBtn">
-          ${logoSrc ? `<img src="${esc(logoSrc)}" alt="${esc(b.name || "Logo")}">` : `<span>+ Add Logo</span>`}
-        </button>
+      <div class="company-profile-top" style="justify-content:space-between">
         <div style="flex:1;min-width:0">
-          <div style="font-size:16px;font-weight:800">${esc(b.name || "My Business")}</div>
+          <div style="font-size:17px;font-weight:800">${esc(b.name || "My Company")}</div>
           <div class="text-xs muted">${b.gstin ? `GSTIN: ${esc(b.gstin)}` : "GST Unregistered"}</div>
           <div class="text-xs muted">${esc(b.phone || "")} ${b.email ? `· ${esc(b.email)}` : ""}</div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-sm" style="background:#fef3c7;color:#92400e;min-height:30px;padding:4px 10px" id="addMoreBizBtn">+ Add More Details</button>
+            <button type="button" class="btn btn-primary btn-sm" style="min-height:30px;padding:4px 10px" id="editBizProfileBtn">Edit Profile</button>
+          </div>
         </div>
+        <button type="button" class="company-logo-box" style="border-radius:50%;width:68px;height:68px" id="uploadLogoBtn">
+          ${logoSrc ? `<img src="${esc(logoSrc)}" alt="${esc(b.name || "Logo")}">` : `<span style="text-align:center;line-height:1.15">ADD<br>LOGO</span>`}
+        </button>
       </div>
       <div class="text-xs muted" style="margin-top:8px">${esc(b.address || "No business address added yet")}</div>
-      <div class="row-2" style="margin-top:10px">
-        <button type="button" class="btn btn-outline btn-sm" id="addMoreBizBtn">+ Add More Details</button>
-        <button type="button" class="btn btn-primary btn-sm" id="editBizProfileBtn">Edit Profile</button>
-      </div>
     </div>
 
     <div class="page-body">
@@ -66,9 +66,10 @@ export async function renderSettingsScreen(container, ctx) {
       <section class="section-card">
         <h2 class="section-title" style="margin-bottom:12px">Document Settings</h2>
         <div class="action-grid-3">
-          ${docTiles.map(([label, key, bg, color, svg]) => `
+          ${docTiles.map(([label, key, img, badge]) => `
             <button type="button" class="action-tile doc-setting-tile" data-key="${key}" data-label="${esc(label)}">
-              ${iconCircle(svg, bg, color, "soft-square")}
+              ${badge ? `<span class="badge-new">${badge}</span>` : ""}
+              ${iconImageCircle(img, esc(label))}
               <span class="tile-label">${esc(label)}</span>
             </button>
           `).join("")}
