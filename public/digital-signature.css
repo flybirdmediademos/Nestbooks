@@ -466,3 +466,198 @@
     font-weight: 700 !important;
   }
 }
+
+/* Digital Signature Onboarding Stage & Stamp Preview (All viewports) */
+html body.invoice-route.digital-signature-page .ds-setup-stage {
+  align-items: center;
+  background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.25), transparent 45%),
+              linear-gradient(135deg, #c9a145 0%, #e4c777 45%, #f5e6ba 100%);
+  border-radius: 10px;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: center;
+  min-height: calc(100vh - 104px);
+  overflow: hidden;
+  padding: 28px 20px;
+  position: relative;
+}
+
+html body.invoice-route.digital-signature-page .ds-setup-watermark {
+  color: rgba(255, 255, 255, 0.24);
+  pointer-events: none;
+  position: absolute;
+}
+
+html body.invoice-route.digital-signature-page .ds-setup-watermark.left {
+  left: 6%;
+  top: 10%;
+  transform: rotate(-10deg);
+}
+
+html body.invoice-route.digital-signature-page .ds-setup-watermark.right {
+  bottom: 8%;
+  right: 6%;
+  transform: rotate(8deg);
+}
+
+html body.invoice-route.digital-signature-page .ds-setup-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 440px;
+  padding: 26px 26px 24px;
+  position: relative;
+  width: 100%;
+  z-index: 2;
+}
+
+html body.invoice-route.digital-signature-page .ds-setup-icon {
+  align-self: center;
+  background: #fef9c3;
+  border: 1px solid #fde047;
+  border-radius: 12px;
+  display: grid;
+  height: 48px;
+  place-items: center;
+  width: 48px;
+}
+
+html body.invoice-route.digital-signature-page .ds-promo-pill {
+  align-items: center;
+  align-self: center;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 9999px;
+  color: #92400e;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 6px;
+  padding: 4px 12px;
+}
+
+html body.invoice-route.digital-signature-page .ds-setup-title {
+  color: #111827;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  text-align: center;
+}
+
+html body.invoice-route.digital-signature-page .ds-setup-why {
+  color: #1e293b;
+  font-size: 13.5px;
+  font-weight: 700;
+  margin: 0;
+}
+
+html body.invoice-route.digital-signature-page .ds-stamp-preview {
+  background: #fffdf5;
+  border: 1px dashed #eab308;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  position: relative;
+}
+
+html body.invoice-route.digital-signature-page .ds-stamp-preview p {
+  color: #1e293b;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 11.5px;
+  font-style: italic;
+  line-height: 1.45;
+  margin: 0;
+  position: relative;
+  z-index: 2;
+}
+
+html body.invoice-route.digital-signature-page .ds-stamp-check {
+  left: 50%;
+  opacity: 0.92;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+
+html body.invoice-route.digital-signature-page .ds-benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+  margin: 2px 0 4px;
+  padding: 0;
+}
+
+html body.invoice-route.digital-signature-page .ds-benefits li {
+  align-items: flex-start;
+  display: flex;
+  gap: 10px;
+}
+
+html body.invoice-route.digital-signature-page .ds-benefits strong {
+  color: #1e293b;
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+html body.invoice-route.digital-signature-page .ds-benefits span {
+  color: #64748b;
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+html body.invoice-route.digital-signature-page .ds-setup-cta {
+  background: #f5c518;
+  border: 0;
+  border-radius: 8px;
+  color: #111827;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  height: 42px;
+  transition: background 0.15s;
+  width: 100%;
+}
+
+html body.invoice-route.digital-signature-page .ds-setup-cta:hover {
+  background: #eab308;
+}
+
+html body.invoice-route.digital-signature-page .ds-alert-actions {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+html body.invoice-route.digital-signature-page .ds-row-actions {
+  display: inline-flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+html body.invoice-route.digital-signature-page .ds-row-del {
+  background: #fee2e2 !important;
+  color: #b91c1c !important;
+}
+
+html body.invoice-route.digital-signature-page .ds-modal-form textarea {
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  box-sizing: border-box;
+  font-size: 13px;
+  min-height: 70px;
+  outline: none;
+  padding: 10px 12px;
+}

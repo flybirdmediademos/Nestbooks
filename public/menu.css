@@ -32,16 +32,16 @@
   html body.standard-menu.credit-page .sidebar,
   html body.standard-menu.sales-debit-page .sidebar,
   html body.standard-menu.einvoice-page .sidebar {
-    background: #0f1019 !important;
+    background: #171022 !important;
     box-sizing: border-box !important;
-    color: #f4f6fb !important;
+    color: #e2e8f0 !important;
     height: 100vh !important;
     max-height: 100vh !important;
     max-width: 264px !important;
     min-width: 264px !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
-    padding: 18px 24px 12px !important;
+    padding: 16px 20px 14px !important;
     position: sticky !important;
     top: 0 !important;
     width: 264px !important;
@@ -51,9 +51,26 @@
     display: none !important;
   }
 
-  .brand .brand-doc-icon,
+  .brand .default-logo-text {
+    display: none !important;
+  }
+
+  .brand .brand-doc-icon {
+    display: block !important;
+    stroke: #ffffff !important;
+  }
+
   .brand .brand-collapse {
-    display: none;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: transparent !important;
+    border: 0 !important;
+    color: #9ca3af !important;
+    font-size: 16px !important;
+    cursor: pointer !important;
+    margin-left: auto !important;
+    padding: 4px 6px !important;
   }
 
   html body.standard-menu .brand-main {
@@ -65,10 +82,10 @@
   html body.standard-menu .brand {
     align-items: center !important;
     display: flex !important;
-    gap: 10px !important;
-    justify-content: flex-start !important;
-    margin: 0 0 22px !important;
-    width: 216px !important;
+    gap: 8px !important;
+    justify-content: space-between !important;
+    margin: 0 0 18px !important;
+    width: 100% !important;
   }
 
   html body.standard-menu .brand div:last-child {
@@ -77,28 +94,31 @@
   }
 
   html body.standard-menu .logo {
+    background: #f3d24b !important;
     border-radius: 50% !important;
-    flex: 0 0 42px !important;
-    font-size: 13px !important;
-    height: 42px !important;
-    width: 42px !important;
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 40px !important;
+    height: 40px !important;
+    width: 40px !important;
   }
 
   html body.standard-menu .brand strong {
     color: #ffffff !important;
     display: block !important;
-    font-size: 23px !important;
-    font-weight: 800 !important;
-    line-height: 1.05 !important;
+    font-size: 19px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em !important;
+    line-height: 1.1 !important;
     white-space: nowrap !important;
   }
 
   html body.standard-menu .brand span {
-    color: #ffffff !important;
+    color: #cbd5e1 !important;
     display: block !important;
-    font-size: 11px !important;
-    font-weight: 750 !important;
-    line-height: 1.2 !important;
+    font-size: 10.5px !important;
+    font-weight: 400 !important;
+    line-height: 1.25 !important;
     white-space: nowrap !important;
   }
 
@@ -106,7 +126,7 @@
     display: block !important;
     margin: 0 !important;
     padding: 0 !important;
-    width: 216px !important;
+    width: 100% !important;
   }
 
   html body.standard-menu nav details {
@@ -120,20 +140,20 @@
   html body.standard-menu.payment-page .createbtn,
   html body.standard-menu.sales-debit-page .createbtn {
     align-items: center !important;
-    background: #ffd12e !important;
+    background: #facc15 !important;
     border: 0 !important;
-    border-radius: 8px !important;
+    border-radius: 7px !important;
     box-sizing: border-box !important;
     color: #15111b !important;
     display: flex !important;
-    font-size: 15px !important;
-    font-weight: 800 !important;
-    gap: 10px !important;
-    height: 45px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    gap: 8px !important;
+    height: 41px !important;
     justify-content: center !important;
-    margin: 0 0 18px !important;
-    padding: 0 18px !important;
-    width: 216px !important;
+    margin: 0 0 14px !important;
+    padding: 0 16px !important;
+    width: 100% !important;
   }
 
   html body.standard-menu .createbtn::before {
@@ -167,16 +187,16 @@
     border: 0 !important;
     border-radius: 0 !important;
     box-sizing: border-box !important;
-    color: #f4f6fb !important;
+    color: #e2e8f0 !important;
     display: flex !important;
     font-size: 13px !important;
-    font-weight: 750 !important;
-    gap: 18px !important;
-    height: 39px !important;
+    font-weight: 400 !important;
+    gap: 14px !important;
+    height: 37px !important;
     justify-content: flex-start !important;
     line-height: 1 !important;
-    margin: 0 -24px !important;
-    padding: 0 39px !important;
+    margin: 0 -20px !important;
+    padding: 0 28px !important;
     width: 264px !important;
   }
 
@@ -186,20 +206,21 @@
   }
 
   html body.standard-menu nav summary::after {
-    color: #c8ced6 !important;
+    color: #94a3b8 !important;
     display: block !important;
     margin-left: auto !important;
   }
 
   html body.standard-menu nav details[open] summary,
   html body.standard-menu nav button.topitem.active {
-    background: #272131 !important;
-    border-right: 4px solid #ffd12e !important;
+    background: #261e35 !important;
+    border-right: 3px solid #facc15 !important;
     color: #ffffff !important;
+    font-weight: 600 !important;
   }
 
   html body.standard-menu nav button.topitem:hover {
-    background: #272131 !important;
+    background: #221b2f !important;
     color: #ffffff !important;
   }
 
@@ -235,15 +256,15 @@
     border: 0 !important;
     border-radius: 0 !important;
     box-sizing: border-box !important;
-    color: #e9edf4 !important;
+    color: #cbd5e1 !important;
     display: flex !important;
-    font-size: 13px !important;
-    font-weight: 500 !important;
-    height: 32px !important;
+    font-size: 12.5px !important;
+    font-weight: 400 !important;
+    height: 31px !important;
     line-height: 1 !important;
-    margin: 0 -24px !important;
+    margin: 0 -20px !important;
     overflow: hidden !important;
-    padding: 0 18px 0 72px !important;
+    padding: 0 18px 0 60px !important;
     text-align: left !important;
     text-overflow: ellipsis !important;
     white-space: nowrap !important;
@@ -254,8 +275,8 @@
   html body.standard-menu nav button.childitem.active,
   html body.standard-menu nav details .flyout button.childitem:hover,
   html body.standard-menu nav details .flyout button.childitem.active {
-    background: #393443 !important;
+    background: #322844 !important;
     color: #ffffff !important;
-    font-weight: 750 !important;
+    font-weight: 500 !important;
   }
 }
