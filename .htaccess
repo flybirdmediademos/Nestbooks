@@ -1,6 +1,7 @@
 # Fly Bird Media - Hostinger Apache Configuration
 Options -Indexes
 ServerSignature Off
+DirectoryIndex public/index.html index.php
 
 # 1. Protect Sensitive Files & Directories
 <FilesMatch "^\.env|\.git|\.sqlite|\.sql|package(-lock)?\.json|server\.js|AGENTS\.md|README\.md">
@@ -21,7 +22,7 @@ ErrorDocument 404 /404.php
 
 # 3. Security Headers & Staging Crawler Protection
 <IfModule mod_setenvif.c>
-    SetEnvIf Host "(localhost|127\.0\.0\.1|staging\.|dev\.|hostingersite\.com)" NB_NOINDEX=1
+    SetEnvIf Host "(localhost|127\.0\.0\.1|staging\.|dev\.|hostingersite\.com|flybirdmedia\.online)" NB_NOINDEX=1
 </IfModule>
 <IfModule mod_headers.c>
     Header set X-Content-Type-Options "nosniff"
@@ -42,13 +43,20 @@ ErrorDocument 404 /404.php
     # API requests -> PHP unified router
     RewriteRule ^api(/.*)?$ api/index.php [QSA,L]
 
-    # Convenient app shortcut -> /public/
-    RewriteRule ^(app|dashboard)/?$ /public/ [R=302,L]
+    # Root & /app or /dashboard -> Nest Books Dashboard SPA (matching localhost:4173)
+    RewriteRule ^(app|dashboard)/?$ /#dashboard [R=302,L,NE]
+    RewriteRule ^$ public/index.html [L]
+
+    # Map root static SPA assets (app.js, *.css, emblem.jpg, help.html) -> public/
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} !^/(api|public|uploads|assets|includes|database|scripts|mobile)/
+    RewriteRule ^([^/]+\.(?:css|js|html|jpg|jpeg|png|webp|svg|ico))$ public/$1 [L]
 
     # Rewrite /sitemap.xml to dynamic sitemap.php
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
 
-    # Clean PHP URLs
+    # Clean PHP URLs (landing /index.php, etc.)
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME}\.php -f
     RewriteRule ^([^\.]+)$ $1.php [NC,L]
