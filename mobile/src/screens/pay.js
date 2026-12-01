@@ -140,10 +140,26 @@ export async function renderPayScreen(container, ctx) {
           </section>
 
           <section class="nb-promo-card">
+            <div style="background:#fff;border:4px solid #111827;border-radius:22px;padding:10px;max-width:250px;margin:0 auto 14px;box-shadow:0 8px 20px rgba(0,0,0,0.14);text-align:left">
+              <div class="flex-between" style="margin-bottom:8px">
+                <div><div style="font-size:11px;font-weight:800;color:#111827">${esc(biz.name || "Nest Books")}</div><div style="font-size:8px;background:#e5e7eb;display:inline-block;padding:1px 5px;border-radius:4px">GST Ready</div></div>
+                <span style="background:#f5c518;color:#111827;font-size:8px;font-weight:800;padding:3px 6px;border-radius:4px">+ Create</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px">
+                <div style="background:#f9fafb;border-radius:8px;padding:5px;text-align:center"><img src="${ICON_IMGS.invoices}" style="width:22px;height:22px;border-radius:50%"><div style="font-size:8px;font-weight:700">Invoices</div></div>
+                <div style="background:#f9fafb;border-radius:8px;padding:5px;text-align:center"><img src="${ICON_IMGS.quotation}" style="width:22px;height:22px;border-radius:50%"><div style="font-size:8px;font-weight:700">Quotation</div></div>
+                <div style="background:#f9fafb;border-radius:8px;padding:5px;text-align:center"><img src="${ICON_IMGS.purchases}" style="width:22px;height:22px;border-radius:50%"><div style="font-size:8px;font-weight:700">Purchase</div></div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">
+                <img src="${ICON_IMGS.eway}" style="width:22px;height:22px;border-radius:50%;margin:auto">
+                <img src="${ICON_IMGS.proforma}" style="width:22px;height:22px;border-radius:50%;margin:auto">
+                <img src="${ICON_IMGS.receipts}" style="width:22px;height:22px;border-radius:50%;margin:auto">
+                <img src="${ICON_IMGS.creditnote}" style="width:22px;height:22px;border-radius:50%;margin:auto">
+              </div>
+            </div>
             <div style="font-size:17px;font-weight:800;color:#111827">Create an Invoice in 5 sec using</div>
-            <div style="font-size:24px;font-weight:900;color:#171022;margin:2px 0 12px">Nest Books</div>
+            <div style="font-size:24px;font-weight:900;color:#78350f;margin:2px 0 12px">Nest Books</div>
             <button type="button" class="btn btn-dark" style="width:100%" id="promoCreateInvBtn">+ Create Invoice Now</button>
-            <div class="text-xs muted" style="margin-top:10px">Synced with Hostinger MySQL &amp; Web Dashboard</div>
           </section>
         ` : ""}
 

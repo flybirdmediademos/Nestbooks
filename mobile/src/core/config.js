@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "1.0.1";
 
 export const SUPPORT_CONTACT = {
   phoneDisplay: "+91-9876543210",
