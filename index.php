@@ -11,6 +11,7 @@ require_once __DIR__ . '/includes/header.php';
     <h1>All-in-One GST Billing & Accounting Software for Growing Businesses</h1>
     <p>Create professional GST invoices, track stock in real-time, generate E-Way bills, and view real-time profit & loss statements with Nest Books.</p>
     <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+      <a href="/public/" class="btn btn-primary" style="background:#f5c518;color:#171022;font-weight:700;">Open Web Dashboard</a>
       <a href="tel:+919876543210" data-track-location="hero_call" class="btn btn-outline">Schedule Demo</a>
       <a href="https://wa.me/919876543210" data-track-location="hero_whatsapp" class="btn btn-primary" target="_blank" rel="noopener">Chat on WhatsApp</a>
     </div>
