@@ -192,6 +192,11 @@ function nb_ensure_schema_and_seed(PDO $pdo): void {
             "INSERT INTO users (business_id, name, email, mobile, password_hash, role, active) VALUES (?, ?, ?, ?, ?, ?, 1)",
             [$bid, 'Nest Books Owner', 'admin@nestbooks.in', '9876543210', nb_hash_password('NestBooks@2026'), 'Owner']
         );
+    } else {
+        $adminUser = nb_one($pdo, "SELECT id, password_hash FROM users WHERE email='admin@nestbooks.in' LIMIT 1");
+        if ($adminUser && strlen((string) $adminUser['password_hash']) === 161 && str_contains((string) $adminUser['password_hash'], ':')) {
+            nb_run($pdo, "UPDATE users SET password_hash=? WHERE id=?", [nb_hash_password('NestBooks@2026'), $adminUser['id']]);
+        }
     }
 
     if ((int) nb_one($pdo, "SELECT COUNT(*) c FROM bank_accounts WHERE business_id=?", [$bid])['c'] === 0) {
