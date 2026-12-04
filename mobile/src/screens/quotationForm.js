@@ -553,17 +553,20 @@ export function openQuotationSettingsOverlay(ctx, sampleDoc, onSaved) {
         </div>
         <button type="button" id="qsHelpBtn" style="font-size:20px;color:#111827">📞</button>
       </div>
-      <div style="flex:1;overflow:auto;background:#f4f5f7;padding:12px">
+      <div class="ref-overlay-body" style="background:#f4f5f7;padding:12px">
         <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
           <div style="display:flex;align-items:center;gap:10px">
-            <span style="font-size:26px">🖌️</span>
-            <div style="font-size:14px;font-weight:600;color:#111827;line-height:1.3">Customise your own<br>Invoice Format?</div>
+            <span style="font-size:24px">🖌️</span>
+            <span style="background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px">New</span>
+            <div style="font-size:13px;font-weight:600;color:#111827;line-height:1.3">Customise your own<br>Invoice Format?</div>
           </div>
           <button type="button" id="qsGetItBtn" class="btn btn-primary btn-sm" style="border-radius:8px;white-space:nowrap">Get it Now</button>
         </div>
 
-        <div style="background:#fff;border-radius:10px;padding:6px;box-shadow:0 2px 10px rgba(0,0,0,0.06);margin-bottom:16px">
-          <iframe id="qsPreviewFrame" style="width:100%;height:390px;border:0;background:#fff;pointer-events:none"></iframe>
+        <div style="background:#fff;border-radius:10px;padding:8px;box-shadow:0 2px 10px rgba(0,0,0,0.06);margin-bottom:16px">
+          <div id="qsPreviewScaler" style="position:relative;width:100%;height:360px;overflow:hidden;background:#fff">
+            <iframe id="qsPreviewFrame" style="position:absolute;top:0;left:0;width:794px;height:1050px;border:0;background:#fff;transform-origin:top left;pointer-events:none"></iframe>
+          </div>
         </div>
 
         <div class="flex-between" style="margin-bottom:12px">
@@ -587,8 +590,15 @@ export function openQuotationSettingsOverlay(ctx, sampleDoc, onSaved) {
         </div>
       </div>`;
 
+    const scaler = ov.querySelector("#qsPreviewScaler");
     const frame = ov.querySelector("#qsPreviewFrame");
-    if (frame) frame.srcdoc = html;
+    if (frame && scaler) {
+      const boxW = scaler.clientWidth || (window.innerWidth - 40);
+      const scale = Math.min(0.48, boxW / 794);
+      frame.style.transform = `scale(${scale})`;
+      scaler.style.height = `${Math.round(920 * scale)}px`;
+      frame.srcdoc = html;
+    }
 
     ov.querySelector("#qsBackBtn").onclick = () => {
       ov.remove();
