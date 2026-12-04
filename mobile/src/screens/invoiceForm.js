@@ -959,7 +959,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
 }
 
 // Images 4 & 5: Edit Business Details Overlay
-function openEditBusinessOverlay(ctx, onSaved) {
+export function openEditBusinessOverlay(ctx, onSaved) {
   const b = { ...(ctx.boot?.business || {}) };
   const parsed = parseCityPincode(b.address || "");
   let draftLogo = b.logo_url || "";
@@ -1055,7 +1055,7 @@ function openEditBusinessOverlay(ctx, onSaved) {
 }
 
 // Image 6: Party Lists Overlay
-function openPartyListsOverlay(ctx, onSelect) {
+export function openPartyListsOverlay(ctx, onSelect) {
   let query = "";
   let favOnly = false;
   let viewMode = "all";
@@ -1235,7 +1235,7 @@ function openWhatsAppSentSheet(doc, biz = {}) {
 }
 
 // Image 7: Product List Overlay
-function openProductListOverlay(ctx, currentItems, onDone, opts = {}) {
+export function openProductListOverlay(ctx, currentItems, onDone, opts = {}) {
   const defGst = opts.defaultGstZero ? 0 : null;
   let query = "";
   let favOnly = false;

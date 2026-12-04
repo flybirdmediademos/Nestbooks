@@ -382,46 +382,104 @@ export async function renderQuotationsScreen(container, ctx) {
   let qSearch = "";
   let qStatus = "All";
   let dateRange = "all";
+  let showFilters = false;
 
   async function load() {
-    container.innerHTML = `<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="qBackBtn">←</button><h1>Quotations</h1></div><button type="button" class="btn btn-sm btn-dark" id="qCreateBtn">+ New</button></div><div class="page-body">${skeletonCards(3)}</div>`;
+    container.innerHTML = `<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="qBackBtn">←</button><h1>Quotations</h1></div><button type="button" id="qCreateBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button></div><div class="page-body">${skeletonCards(3)}</div>`;
     document.getElementById("qBackBtn").onclick = () => ctx.back();
     const rows = await api("/api/quotations");
     draw(rows);
   }
 
+  function matchQuotationStatus(status, filter) {
+    const s = String(status || "Pending");
+    if (filter === "All") return true;
+    if (filter === "Pending") return s === "Pending" || s === "Draft" || s === "Sent";
+    if (filter === "Accepted") return s === "Accepted" || s === "Converted";
+    if (filter === "Cancelled") return s === "Cancelled" || s === "Rejected";
+    return s === filter;
+  }
+
   function draw(rows) {
     const filtered = rows.filter(r => {
-      if (qStatus !== "All" && String(r.status) !== qStatus) return false;
+      if (!matchQuotationStatus(r.status, qStatus)) return false;
       if (!matchesDateFilter(r.quotation_date, dateRange)) return false;
       if (qSearch && !String((r.number || "") + (r.customer_name || "")).toLowerCase().includes(qSearch.toLowerCase())) return false;
       return true;
     });
+    const isEmptyAll = !rows.length && !qSearch && qStatus === "All" && dateRange === "all";
+
     container.innerHTML = `
       <div class="sub-header yellow-top">
-        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="qBackBtn">←</button><h1>Quotations (${filtered.length})</h1></div>
-        <button type="button" class="btn btn-sm btn-dark" id="qCreateBtn">+ New</button>
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="qBackBtn">←</button><h1>Quotations</h1></div>
+        <button type="button" id="qCreateBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
       </div>
       <div class="page-body">
-        <input class="input" id="qSearchInp" value="${esc(qSearch)}" placeholder="Search quotation or customer...">
-        <div class="filter-chips">
-          ${DATE_RANGES.map(d => `<button type="button" class="filter-chip ${dateRange === d.id ? "active" : ""}" data-qdr="${d.id}">${d.label}</button>`).join("")}
+        <div class="ref-search-row">
+          <div class="ref-search-box">
+            <span>🔍</span>
+            <input id="qSearchInp" value="${esc(qSearch)}" placeholder="Search">
+          </div>
+          <button type="button" class="ref-filter-btn" id="qToggleFilterBtn" title="Date filter">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="10" cy="18" r="2" fill="#fff"/></svg>
+          </button>
         </div>
-        <div class="filter-chips">
-          ${["All", "Draft", "Sent", "Accepted", "Converted"].map(s => `<button type="button" class="filter-chip ${qStatus === s ? "active" : ""}" data-qst="${s}">${s}</button>`).join("")}
+
+        ${showFilters ? `
+          <div class="filter-chips" style="margin-bottom:8px">
+            ${DATE_RANGES.map(d => `<button type="button" class="filter-chip ${dateRange === d.id ? "active" : ""}" data-qdr="${d.id}">${d.label}</button>`).join("")}
+          </div>
+        ` : ""}
+
+        <div class="ref-pill-tabs">
+          ${["All", "Pending", "Accepted", "Cancelled"].map(s => `<button type="button" class="ref-pill-tab ${qStatus === s ? "active" : ""}" data-qst="${s}">${s}</button>`).join("")}
         </div>
-        ${filtered.length ? filtered.map(r => `
-          <div class="doc-card q-card" data-id="${r.id}">
-            <div class="doc-card-top">
-              <div><div class="fw-700">${esc(r.customer_name)}</div><div class="text-xs muted">${esc(r.number)} · ${formatDate(r.quotation_date)}${r.valid_until ? ` · Valid till ${formatDate(r.valid_until)}` : ""}</div></div>
-              <div style="text-align:right"><div class="fw-700">${rupee(r.grand_total)}</div><span class="${statusChipClass(r.status)}">${esc(r.status)}</span></div>
+
+        ${isEmptyAll ? `
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 16px 24px;text-align:center">
+            <svg width="132" height="120" viewBox="0 0 140 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="70" cy="60" r="46" fill="#EFE4D2"/>
+              <rect x="28" y="88" width="76" height="14" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+              <path d="M52 72H59V88H52V72Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+              <path d="M59 75C62 75 62 82 59 82" stroke="#94A3B8" stroke-width="1.2"/>
+              <path d="M55 68C54 62 58 60 56 54" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M78 30L94 30L91 52H81L78 30Z" fill="#FFFFFF"/>
+              <path d="M80 52L76 72L84 72L87 52Z" fill="#1E40AF"/>
+              <path d="M87 52L90 72L96 72L92 52Z" fill="#1D4ED8"/>
+              <circle cx="86" cy="23" r="6" fill="#FDBA74"/>
+              <path d="M62 86L95 26L101 29L68 89L60 92L62 86Z" fill="#F5B82E" stroke="#B45309" stroke-width="1.2"/>
+            </svg>
+            <div style="font-size:20px;font-weight:500;color:#111827;margin-top:8px">Create your first Quotation</div>
+            <svg width="70" height="110" viewBox="0 0 70 110" fill="none" style="margin:8px 0">
+              <path d="M18 6 C 48 26, 48 68, 22 66 C 12 65, 16 48, 30 56 C 42 63, 44 82, 42 100" stroke="#F5C518" stroke-width="3.5" stroke-dasharray="5 5" stroke-linecap="round" fill="none"/>
+              <path d="M35 92 L42 103 L49 92" stroke="#F5C518" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            <button type="button" class="btn btn-primary" id="qEmptyCreateBtn" style="padding:12px 24px;border-radius:10px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(245,197,24,0.35)">
+              <span>📝</span><span>Create Quotation</span>
+            </button>
+          </div>
+        ` : filtered.length ? filtered.map(r => `
+          <div class="ref-inv-card q-card" data-id="${r.id}">
+            <div class="flex-between" style="align-items:flex-start">
+              <div>
+                <div class="fw-700" style="font-size:15px;color:#111827">${esc(r.customer_name)}</div>
+                <div class="text-xs muted" style="margin-top:3px">#${esc(r.number)} · ${formatDate(r.quotation_date)}${r.valid_until ? ` · Valid till ${formatDate(r.valid_until)}` : ""}</div>
+              </div>
+              <div style="text-align:right">
+                <div class="fw-700" style="font-size:15px;color:#111827">${rupee(r.grand_total)}</div>
+                <span class="${statusChipClass(r.status)}" style="margin-top:4px;display:inline-block">${esc(r.status)}</span>
+              </div>
             </div>
           </div>
         `).join("") : `<div class="section-card muted" style="text-align:center">No quotations match current filter.</div>`}
       </div>`;
 
     document.getElementById("qBackBtn").onclick = () => ctx.back();
-    document.getElementById("qCreateBtn").onclick = () => openCreateQuotationSheet(null, load, ctx);
+    const goCreate = () => ctx.navigate("quotation-create");
+    document.getElementById("qCreateBtn").onclick = goCreate;
+    const emptyBtn = document.getElementById("qEmptyCreateBtn");
+    if (emptyBtn) emptyBtn.onclick = goCreate;
+    document.getElementById("qToggleFilterBtn").onclick = () => { showFilters = !showFilters; draw(rows); };
     document.getElementById("qSearchInp").oninput = (e) => { qSearch = e.target.value; draw(rows); };
     document.querySelectorAll("[data-qdr]").forEach(b => { b.onclick = () => { dateRange = b.dataset.qdr; draw(rows); }; });
     document.querySelectorAll("[data-qst]").forEach(b => { b.onclick = () => { qStatus = b.dataset.qst; draw(rows); }; });
@@ -430,6 +488,70 @@ export async function renderQuotationsScreen(container, ctx) {
     });
   }
   load();
+}
+
+export async function openQuotationDraftOverlay(id, ctx, opts = {}) {
+  const { onDone } = opts;
+  const q = await api(`/api/quotations/${id}`);
+  const biz = ctx.boot?.business || {};
+  const html = buildDocumentHtml(q, biz, "Quotation");
+
+  const ov = document.createElement("div");
+  ov.className = "ref-overlay-page";
+  ov.innerHTML = `
+    <div class="ref-overlay-header" style="background:#f5c518">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button type="button" id="qDraftCloseBtn" style="font-size:22px;color:#111827">←</button>
+        <h2 style="margin:0;font-size:18px;font-weight:700">Quotation ${esc(q.number)}</h2>
+      </div>
+      <button type="button" id="qDraftEditTopBtn" style="font-size:14px;font-weight:600;color:#111827">Edit</button>
+    </div>
+    <div style="flex:1;overflow:auto;background:#e5e7eb;padding:10px">
+      <iframe id="qDraftPdfFrame" style="width:100%;height:76vh;border:0;background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,0.08)"></iframe>
+    </div>
+    <div class="ref-sticky-footer">
+      <div class="row-2" style="margin-bottom:8px">
+        <button type="button" class="btn btn-outline btn-sm" id="qDraftPrintBtn">Download / Print PDF</button>
+        <button type="button" class="btn btn-dark btn-sm" id="qDraftWaBtn">WhatsApp</button>
+      </div>
+      <div class="row-2">
+        <button type="button" class="btn btn-primary" id="qDraftSharePdfBtn">Send PDF</button>
+        <button type="button" class="btn btn-outline" id="qDraftDoneBtn">Done</button>
+      </div>
+    </div>`;
+  document.body.appendChild(ov);
+
+  const frame = document.getElementById("qDraftPdfFrame");
+  frame.srcdoc = html;
+
+  const closeOverlay = () => {
+    ov.remove();
+    if (onDone) onDone();
+  };
+  document.getElementById("qDraftCloseBtn").onclick = closeOverlay;
+  document.getElementById("qDraftDoneBtn").onclick = closeOverlay;
+  document.getElementById("qDraftEditTopBtn").onclick = () => {
+    ov.remove();
+    ctx.navigate("quotation-create", { editId: q.id });
+  };
+  document.getElementById("qDraftPrintBtn").onclick = () => printHtmlDocument(html, q.number);
+  const pdfFile = sanitizePdfFilename("quotation", q.number, q.customer_name || biz.name);
+  const waCaption = buildWhatsAppCaption(q.customer_name || biz.name, biz.name);
+  document.getElementById("qDraftSharePdfBtn").onclick = () => shareDocumentPdf({
+    html,
+    filename: pdfFile,
+    title: `Quotation ${q.number}`,
+    text: waCaption,
+    phone: q.customer_phone || ""
+  });
+  document.getElementById("qDraftWaBtn").onclick = () => shareDocumentPdf({
+    html,
+    filename: pdfFile,
+    title: `Quotation ${q.number}`,
+    text: waCaption,
+    phone: q.customer_phone || "",
+    preferWhatsApp: true
+  });
 }
 
 async function openQuotationDetailSheet(id, onChanged, ctx) {
@@ -484,7 +606,10 @@ async function openQuotationDetailSheet(id, onChanged, ctx) {
           body: `Dear ${q.customer_name},\n\nPlease find Quotation ${q.number} for ${rupee(q.grand_total)}.\n\nRegards,\n${biz.name || "Nest Books"}`
         });
       };
-      document.getElementById("qEditBtn").onclick = () => openCreateQuotationSheet(q, onChanged, ctx);
+      document.getElementById("qEditBtn").onclick = () => {
+        closeSheet();
+        ctx.navigate("quotation-create", { editId: q.id });
+      };
       document.getElementById("qDelBtn").onclick = async () => {
         const ok = await confirmDialog({ title: "Delete Quotation", message: `Archive ${q.number}?`, confirmLabel: "Delete", danger: true });
         if (!ok) return;

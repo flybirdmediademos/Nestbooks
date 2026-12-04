@@ -13,6 +13,7 @@ import { renderPayScreen } from "./screens/pay.js";
 import { renderSettingsScreen } from "./screens/settings.js";
 import { openTalkToExpertDialog, renderHelpCenterScreen } from "./screens/support.js";
 import { renderInvoiceFormScreen } from "./screens/invoiceForm.js";
+import { renderQuotationFormScreen } from "./screens/quotationForm.js";
 import { renderInvoicesListScreen, renderQuotationsScreen, renderModuleRecordScreen, renderPaymentsListScreen, renderSalesOrdersScreen } from "./screens/sales.js";
 import { renderPurchasesScreen, renderPurchaseOrdersScreen, renderVendorRefundsScreen, renderExpensesScreen } from "./screens/purchases.js";
 import { renderInventoryScreen, renderLedgersScreen, renderMastersScreen, renderReportsScreen, renderBankingScreen, renderAccountingScreen, renderDigitalSignatureScreen, renderStaffScreen, renderGstFilingScreen, renderTaxSettingsScreen, renderRestoreDeletedScreen } from "./screens/operations.js";
@@ -198,6 +199,7 @@ function renderScreen() {
     if (s === "invoices") return renderInvoicesListScreen(view, ctx, "all");
     if (s === "retail") return renderInvoicesListScreen(view, ctx, "retail");
     if (s === "quotations") return renderQuotationsScreen(view, ctx);
+    if (s === "quotation-create") return renderQuotationFormScreen(view, ctx, appState.params);
     if (s === "payment-receipts") return renderPaymentsListScreen(view, ctx, "customer", "Payment Receipts");
     if (s === "payments-made") return renderPaymentsListScreen(view, ctx, "supplier", "Payments Made");
     if (s === "sales-orders") return renderSalesOrdersScreen(view, ctx);

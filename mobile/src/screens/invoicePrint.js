@@ -195,12 +195,12 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice") {
     <div class="grid-2">
       <div class="col-2">
         <div class="kv-row"><span class="kv-k">Reverse Charge</span><span class="kv-v">: ${esc(extra.reverse_charge || "No")}</span></div>
-        <div class="kv-row"><span class="kv-k">Invoice No.</span><span class="kv-v">: ${esc(doc.number || "-")}</span></div>
-        <div class="kv-row"><span class="kv-k">Invoice Date</span><span class="kv-v">: ${formatDate(doc.invoice_date || doc.quotation_date)}</span></div>
+        <div class="kv-row"><span class="kv-k">${kind === "Quotation" ? "Quotation No." : "Invoice No."}</span><span class="kv-v">: ${esc(doc.number || "-")}</span></div>
+        <div class="kv-row"><span class="kv-k">${kind === "Quotation" ? "Quotation Date" : "Invoice Date"}</span><span class="kv-v">: ${formatDate(doc.invoice_date || doc.quotation_date)}</span></div>
         <div class="kv-row"><span class="kv-k">State</span><span class="kv-v">: ${esc(bizState || "-")} &nbsp; State Code : ${esc(bizCode)}</span></div>
       </div>
       <div class="col-2">
-        <div class="kv-row"><span class="kv-k">Challan No.</span><span class="kv-v">: ${esc(extra.challan_no || "-")}</span></div>
+        <div class="kv-row"><span class="kv-k">${kind === "Quotation" ? "Valid Until" : "Challan No."}</span><span class="kv-v">: ${kind === "Quotation" ? formatDate(doc.valid_until) : esc(extra.challan_no || "-")}</span></div>
         <div class="kv-row"><span class="kv-k">Vehicle No.</span><span class="kv-v">: ${esc(extra.vehicle_no || "-")}</span></div>
         <div class="kv-row"><span class="kv-k">Date of Supply</span><span class="kv-v">: ${formatDate(extra.supply_date || doc.invoice_date || doc.quotation_date)}</span></div>
         <div class="kv-row"><span class="kv-k">Place of Supply</span><span class="kv-v">: ${esc(custState || "-")}</span></div>
@@ -209,7 +209,7 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice") {
 
     <div class="grid-2">
       <div class="col-2" style="padding:0">
-        <div class="subhead">Details of Receiver | Billed to:</div>
+        <div class="subhead">Details of Receiver | ${kind === "Quotation" ? "Quotation To:" : "Billed to:"}</div>
         <div style="padding:6px 8px">
           <div class="kv-row"><span class="kv-k" style="width:65px">Name</span><span class="kv-v">: ${esc(doc.customer_name || "-")}</span></div>
           <div class="kv-row"><span class="kv-k" style="width:65px">Address</span><span class="kv-v">: ${esc(doc.billing_address || doc.customer_address || "-")}</span></div>
