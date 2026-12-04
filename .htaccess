@@ -50,6 +50,9 @@ ErrorDocument 404 /404.php
     # API requests -> PHP unified router
     RewriteRule ^api(/.*)?$ api/index.php [QSA,L]
 
+    # Route old NestBooks-debug.apk bookmarks to the signed Release APK
+    RewriteRule ^NestBooks-debug\.apk$ /NestBooks-release.apk [R=302,L]
+
     # Root & /app or /dashboard -> Nest Books Dashboard SPA (matching localhost:4173)
     RewriteRule ^(app|dashboard)/?$ /#dashboard [R=302,L,NE]
     RewriteRule ^$ public/index.html [L]

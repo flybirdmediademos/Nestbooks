@@ -2,6 +2,10 @@
 .env
 /config.php
 !includes/config.php
+*.jks
+*.keystore
+mobile/android/keystore.properties
+mobile/android/app/build/
 
 # Databases and data dumps
 *.db

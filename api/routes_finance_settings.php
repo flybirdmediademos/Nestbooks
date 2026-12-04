@@ -633,7 +633,10 @@ function handle_finance_and_settings_routes(PDO $pdo, string $method, string $pa
     // ANDROID APK RELEASE METADATA & DOWNLOAD
     if ($method === 'GET' && ($path === '/api/app-release' || $path === '/api/app-release/download')) {
         $rootDir = dirname(__DIR__);
-        $apkPath = $rootDir . '/NestBooks-debug.apk';
+        $relPath = $rootDir . '/NestBooks-release.apk';
+        $dbgPath = $rootDir . '/NestBooks-debug.apk';
+        $apkPath = is_file($relPath) ? $relPath : $dbgPath;
+        $apkFile = basename($apkPath);
         $gradlePath = $rootDir . '/mobile/android/app/build.gradle';
         $version = '1.0.0';
         $versionCode = 1;
@@ -670,6 +673,7 @@ function handle_finance_and_settings_routes(PDO $pdo, string $method, string $pa
             'available' => true,
             'appName' => 'Nest Books Android App',
             'packageId' => 'com.nestbooks.app',
+            'buildType' => str_contains($apkFile, 'release') ? 'release' : 'debug',
             'version' => $version,
             'versionCode' => $versionCode,
             'filename' => $filename,
@@ -677,7 +681,7 @@ function handle_finance_and_settings_routes(PDO $pdo, string $method, string $pa
             'sizeMB' => number_format($sizeBytes / (1024 * 1024), 2) . ' MB',
             'updatedAt' => gmdate('Y-m-d\TH:i:s\Z', $mtime),
             'downloadUrl' => '/api/app-release/download?v=' . rawurlencode($version) . '&t=' . $mtime,
-            'directUrl' => '/NestBooks-debug.apk?v=' . rawurlencode($version) . '&t=' . $mtime,
+            'directUrl' => '/' . $apkFile . '?v=' . rawurlencode($version) . '&t=' . $mtime,
         ]);
     }
 

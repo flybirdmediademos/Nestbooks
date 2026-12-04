@@ -1285,7 +1285,10 @@ function api(req, res, url) {
 
   function getApkReleaseInfo() {
     const rootDir = __dirname;
-    const apkPath = path.join(rootDir, "NestBooks-debug.apk");
+    const relPath = path.join(rootDir, "NestBooks-release.apk");
+    const dbgPath = path.join(rootDir, "NestBooks-debug.apk");
+    const apkPath = fs.existsSync(relPath) ? relPath : dbgPath;
+    const apkFile = path.basename(apkPath);
     const gradlePath = path.join(rootDir, "mobile", "android", "app", "build.gradle");
     let version = "1.0.0";
     let versionCode = 1;
@@ -1306,6 +1309,7 @@ function api(req, res, url) {
       available: true,
       appName: "Nest Books Android App",
       packageId: "com.nestbooks.app",
+      buildType: apkFile.includes("release") ? "release" : "debug",
       version,
       versionCode,
       filename: `NestBooks-v${version}.apk`,
@@ -1313,7 +1317,7 @@ function api(req, res, url) {
       sizeMB,
       updatedAt: st.mtime.toISOString(),
       downloadUrl: `/api/app-release/download?v=${encodeURIComponent(version)}&t=${mtime}`,
-      directUrl: `/NestBooks-debug.apk?v=${encodeURIComponent(version)}&t=${mtime}`
+      directUrl: `/${apkFile}?v=${encodeURIComponent(version)}&t=${mtime}`
     };
   }
 
@@ -1323,7 +1327,9 @@ function api(req, res, url) {
 
   if (method === "GET" && url.pathname === "/api/app-release/download") {
     const info = getApkReleaseInfo();
-    const apkPath = path.join(__dirname, "NestBooks-debug.apk");
+    const relPath = path.join(__dirname, "NestBooks-release.apk");
+    const dbgPath = path.join(__dirname, "NestBooks-debug.apk");
+    const apkPath = fs.existsSync(relPath) ? relPath : dbgPath;
     if (!info.available || !fs.existsSync(apkPath)) {
       return send(res, 404, { error: "APK build not found on server." });
     }
@@ -3609,8 +3615,9 @@ function api(req, res, url) {
 function staticFile(req, res, url) {
   const safe = url.pathname === "/" ? "/index.html" : decodeURIComponent(url.pathname);
   let file;
-  if (safe === "/NestBooks-debug.apk") {
-    file = path.join(__dirname, "NestBooks-debug.apk");
+  if (safe === "/NestBooks-release.apk" || safe === "/NestBooks-debug.apk") {
+    const rel = path.join(__dirname, "NestBooks-release.apk");
+    file = fs.existsSync(rel) ? rel : path.join(__dirname, "NestBooks-debug.apk");
   } else if (safe.startsWith("/uploads/")) {
     file = path.normalize(path.join(UPLOADS, safe.slice("/uploads/".length)));
     if (!file.startsWith(UPLOADS)) { res.writeHead(403); res.end("Forbidden"); return; }
