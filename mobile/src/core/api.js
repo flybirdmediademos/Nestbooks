@@ -37,6 +37,7 @@ export async function api(path, options = {}) {
   const headers = {
     "Content-Type": "application/json",
     "X-Client-Platform": "android",
+    "Cache-Control": "no-cache, no-store",
     ...(options.headers || {})
   };
   if (apiState.token) headers.Authorization = `Bearer ${apiState.token}`;
@@ -47,7 +48,7 @@ export async function api(path, options = {}) {
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   let res;
   try {
-    res = await fetch(`${base}${path}`, { ...options, headers, signal: ctrl.signal });
+    res = await fetch(`${base}${path}`, { cache: "no-store", ...options, headers, signal: ctrl.signal });
   } catch (err) {
     if (err?.name === "AbortError") {
       throw new Error(`Server timed out (${base}). Tap Server Settings or check internet.`);

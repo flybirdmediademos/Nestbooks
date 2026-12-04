@@ -282,6 +282,14 @@ async function bootstrapMobileApp() {
   } catch { /* ignore on web preview */ }
 
   try {
+    App.addListener("appStateChange", async ({ isActive }) => {
+      if (isActive && apiState.token && appState.boot) {
+        try {
+          appState.boot = await api("/api/bootstrap", { timeoutMs: 8000 });
+          renderScreen();
+        } catch { /* ignore background refresh errors */ }
+      }
+    });
     App.addListener("backButton", () => {
       if (drawerEl) { closeDrawerMenu(); return; }
       if (document.getElementById("nbSheetBackdrop")) { closeSheet(); return; }

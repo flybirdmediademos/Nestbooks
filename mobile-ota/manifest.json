@@ -1,0 +1,184 @@
+{
+  "version": "1.0.9",
+  "minNativeVersionCode": 10,
+  "buildHash": "4788c813e3ec",
+  "updatedAt": "2026-12-04T08:56:24.977Z",
+  "fileCount": 35,
+  "files": [
+    {
+      "path": "assets/autosync-D6oP8ala.jpg",
+      "sha256": "9abc8b4562045af617d0133bc07c32e326b5b88ed770be75ad71bf8c73cdde44",
+      "size": 9915
+    },
+    {
+      "path": "assets/challan-DFh5tCmY.jpg",
+      "sha256": "ed98ec0d9560da003ac75cc4ee38e7be5e5e71fdeeec41545dab19d8f8f14e38",
+      "size": 9306
+    },
+    {
+      "path": "assets/creditnote-DRlniikO.jpg",
+      "sha256": "f84191d0292ad6f895dd4df12b8a354e25bb4d0f5acdf38c65a1fcfa42897da1",
+      "size": 6047
+    },
+    {
+      "path": "assets/debitnote-BF1ztRYX.jpg",
+      "sha256": "35d720f65b14256c3a42b88dafd998792ab9cd1ffd024d56f1879929039d688e",
+      "size": 9021
+    },
+    {
+      "path": "assets/digital_sign-C_GkJQ5T.jpg",
+      "sha256": "ffd91523f6946e4d4654adeffe51eb00bdf1545c7ba92ffc3fb3b450e80e2d38",
+      "size": 8042
+    },
+    {
+      "path": "assets/einvoice-0ymmk304.jpg",
+      "sha256": "46348355ca44141418535d139b1e390abd5c7c525b1fa8d36347b98ac96f6e89",
+      "size": 8429
+    },
+    {
+      "path": "assets/eway-B_r1vq8S.jpg",
+      "sha256": "f48d0fc6260df18e17a63eb26ba0c6a09e39e72ae5a6c51440537ff10ab9fcef",
+      "size": 8439
+    },
+    {
+      "path": "assets/expenses-C03xVR2F.jpg",
+      "sha256": "a34ea8cdea606cad05189883b114a53cf324da1f64a48ffb4ef2dcb8bff8770f",
+      "size": 7348
+    },
+    {
+      "path": "assets/html2canvas.esm-CBrSDip1.js",
+      "sha256": "b4f3add809a6d59f46260e8fd56cab240f3153def977386b230a839e8cb0b281",
+      "size": 202301
+    },
+    {
+      "path": "assets/index-CG6YP-w-.css",
+      "sha256": "2071f0c4bc67bd24a83ed79d2b96f617c472db2d5622fff4c0d3bb52b9525981",
+      "size": 20910
+    },
+    {
+      "path": "assets/index-DjgBAh53.js",
+      "sha256": "88e169b125c8cfd41657da77c30581d211e6dc7da286f65c57731bbdaa74534c",
+      "size": 340923
+    },
+    {
+      "path": "assets/index.es-oiKj72Dc.js",
+      "sha256": "85d36c9d6bc932194542fe135993e417a5413db42f735868e269b69cd78a1610",
+      "size": 151107
+    },
+    {
+      "path": "assets/inventory-lQeFb7FT.jpg",
+      "sha256": "4fba233fa973856c117219acbc8235c90ad944748e64e7ba64122d1cdcdac8ef",
+      "size": 5214
+    },
+    {
+      "path": "assets/invoices-DssB_l9d.jpg",
+      "sha256": "8fdddbee19559dc495a146b58c2e29465770e5b90bd6ffd726d69c4117d55740",
+      "size": 9304
+    },
+    {
+      "path": "assets/job_work-DpOQ6NTx.jpg",
+      "sha256": "2a697ed449ae9a2af942c1dfa10db6f66f116e72a71e25d456dc1bc3ed980e79",
+      "size": 7187
+    },
+    {
+      "path": "assets/jspdf.es.min-COwUkFHy.js",
+      "sha256": "ac499d5aac092178af0d71e0c86f41c3d6d43d3b5f511f4980c4632935a8ed47",
+      "size": 390626
+    },
+    {
+      "path": "assets/ledgers-5QfUdc1C.jpg",
+      "sha256": "aa8999ff76344f3944c5ce50a42d0f544096630be02629af3188cf7e4ca72e83",
+      "size": 6365
+    },
+    {
+      "path": "assets/pay_shop-PJdK5Yph.jpg",
+      "sha256": "0d2deb2bbf558b7236cf44fcb4e43bf2179be1667f093e2170cc842d884a10cc",
+      "size": 6986
+    },
+    {
+      "path": "assets/pay_tax-DV82636s.jpg",
+      "sha256": "59a4327883045ffda65f73867cd75f073257f653de56c0615adbbad01487dc95",
+      "size": 8196
+    },
+    {
+      "path": "assets/payments_made-pOw1LoWU.jpg",
+      "sha256": "4c868a7dd84719d7f46b347f06394f9ac52178867838971acd43ab9bf936bb02",
+      "size": 7673
+    },
+    {
+      "path": "assets/proforma-CJyqaClW.jpg",
+      "sha256": "78d2e9452d3deb81b413c6f87340378938f0f7a38e13170b415f60609dc32004",
+      "size": 6769
+    },
+    {
+      "path": "assets/purchases-CSsUlsIE.jpg",
+      "sha256": "757c8b5e54ad7fcfbc86f04212596b58d0c52d8d6a305925378fd6c63f27ae39",
+      "size": 8069
+    },
+    {
+      "path": "assets/purify.es-C5sFdLyp.js",
+      "sha256": "d371125c58c1bea6ce0c000bec440f5ec0e2a20595df9a596c6884a2daa69f65",
+      "size": 32021
+    },
+    {
+      "path": "assets/quotation-BU8FAyiV.jpg",
+      "sha256": "71fcb29bd9f0a14411d7f68c79397b1f0fbe3ff81fdbcf9499a7b32ec3366ecc",
+      "size": 11343
+    },
+    {
+      "path": "assets/receipts-DB5WGIWJ.jpg",
+      "sha256": "cc9753eb5b64c58740513f41f817aeada31993b8c6ff49a16ba87c6fe3c19784",
+      "size": 8425
+    },
+    {
+      "path": "assets/reports-BtPhojhE.jpg",
+      "sha256": "cc8ae3cf8d2eb71d4acdc4d9f4eb44d3ab947c3fc5861006d4c8d368ff436247",
+      "size": 7697
+    },
+    {
+      "path": "assets/retail-Dvb5nWPZ.jpg",
+      "sha256": "c5a28de26a5ffe5071c5d9014917512f1d4fc3cc17037095729de62ba09f3887",
+      "size": 9458
+    },
+    {
+      "path": "assets/web-By6ZNlcz.js",
+      "sha256": "54894b7ba37d6a07ab46bb2931bb61ede882ab67aa329872282857d1d0091c35",
+      "size": 379
+    },
+    {
+      "path": "assets/web-CSBDrYIb.js",
+      "sha256": "33ef28a434e8b6d25bc5c1fc8d7c5351e97b846ad63cd1cb69b9dd5178fbd754",
+      "size": 119
+    },
+    {
+      "path": "assets/web-Ct13J3Ob.js",
+      "sha256": "4fbfc0938ae7f187f72939bc7a6d665d75915a63c84fdc6c30a941c6de2275f8",
+      "size": 8622
+    },
+    {
+      "path": "assets/web-D55LN7yL.js",
+      "sha256": "f6261ae46dced93f360a2b5001fbd5e912c8814b574f42aa29d605aa6d1ef60b",
+      "size": 674
+    },
+    {
+      "path": "assets/web-DpPWEhMK.js",
+      "sha256": "008bb4eb1c3aa602a8e316a4895851d4b0a1a4aa0e437ecd5cf88e6c50e6430c",
+      "size": 361
+    },
+    {
+      "path": "assets/web-E6_4h0DZ.js",
+      "sha256": "1b85f9bfed2750443a517846958316303cd274af9a3e2a93e22fa6cad0a1967a",
+      "size": 1245
+    },
+    {
+      "path": "assets/web-JO5LfcAu.js",
+      "sha256": "ede57c84ff423be97efda98050157a2d1ba35374213b6e44d230eab11977d9ef",
+      "size": 1153
+    },
+    {
+      "path": "index.html",
+      "sha256": "0408dae9fbe47e4ff316b995ab7b17d40054b6a53dceca0ec526138abadc4d48",
+      "size": 499
+    }
+  ]
+}

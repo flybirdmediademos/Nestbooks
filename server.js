@@ -1270,7 +1270,7 @@ function api(req, res, url) {
   }
   activeRequestBid = bid;
 
-  const isPublicRoute = url.pathname === "/api/health" || url.pathname === "/api/auth/login" || url.pathname === "/api/auth/register" || url.pathname === "/api/app-release" || url.pathname === "/api/app-release/download";
+  const isPublicRoute = url.pathname === "/api/health" || url.pathname === "/api/auth/login" || url.pathname === "/api/auth/register" || url.pathname === "/api/app-release" || url.pathname === "/api/app-release/download" || url.pathname === "/api/mobile-ota/manifest";
   const enforceAuth = String(req.headers["x-client-platform"] || "").toLowerCase() === "android" || process.env.REQUIRE_AUTH === "true";
   if (enforceAuth && !isPublicRoute && !session) {
     return send(res, 401, { error: "Authentication required. Please log in again." });
@@ -1323,6 +1323,25 @@ function api(req, res, url) {
 
   if (method === "GET" && url.pathname === "/api/app-release") {
     return send(res, 200, getApkReleaseInfo());
+  }
+
+  if (method === "GET" && url.pathname === "/api/mobile-ota/manifest") {
+    const manifestPath = path.join(__dirname, "mobile-ota", "manifest.json");
+    if (!fs.existsSync(manifestPath)) {
+      return send(res, 404, { error: "OTA manifest not found." });
+    }
+    try {
+      const raw = fs.readFileSync(manifestPath, "utf8");
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        "Pragma": "no-cache",
+        "Access-Control-Allow-Origin": "*"
+      });
+      return res.end(raw);
+    } catch (err) {
+      return send(res, 500, { error: err.message });
+    }
   }
 
   if (method === "GET" && url.pathname === "/api/app-release/download") {
@@ -3615,9 +3634,13 @@ function api(req, res, url) {
 function staticFile(req, res, url) {
   const safe = url.pathname === "/" ? "/index.html" : decodeURIComponent(url.pathname);
   let file;
+  const otaWwwDir = path.join(__dirname, "mobile-ota", "www");
   if (safe === "/NestBooks-release.apk" || safe === "/NestBooks-debug.apk") {
     const rel = path.join(__dirname, "NestBooks-release.apk");
     file = fs.existsSync(rel) ? rel : path.join(__dirname, "NestBooks-debug.apk");
+  } else if (safe.startsWith("/mobile-ota/www/")) {
+    file = path.normalize(path.join(otaWwwDir, safe.slice("/mobile-ota/www/".length)));
+    if (!file.startsWith(otaWwwDir)) { res.writeHead(403); res.end("Forbidden"); return; }
   } else if (safe.startsWith("/uploads/")) {
     file = path.normalize(path.join(UPLOADS, safe.slice("/uploads/".length)));
     if (!file.startsWith(UPLOADS)) { res.writeHead(403); res.end("Forbidden"); return; }
@@ -3628,7 +3651,7 @@ function staticFile(req, res, url) {
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); res.end("Not found"); return; }
     const ext = path.extname(file);
-    const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".pdf": "application/pdf", ".apk": "application/vnd.android.package-archive" };
+    const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".pdf": "application/pdf", ".apk": "application/vnd.android.package-archive" };
     res.writeHead(200, {
       "Content-Type": types[ext] || "application/octet-stream",
       "Cache-Control": "no-cache, no-store, must-revalidate",

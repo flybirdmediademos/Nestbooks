@@ -92,7 +92,8 @@ export async function renderSettingsScreen(container, ctx) {
         <h2 class="section-title" style="margin-bottom:6px">Legal &amp; Session</h2>
         <button type="button" class="list-row" id="setPrivacyBtn"><span class="list-row-left"><span class="row-icon">🛡</span><span>Privacy Policy</span></span><span>›</span></button>
         <button type="button" class="list-row" id="setTermsBtn"><span class="list-row-left"><span class="row-icon">📜</span><span>Terms &amp; Conditions</span></span><span>›</span></button>
-        <div class="list-row"><span class="list-row-left"><span class="row-icon">ℹ</span><span>App Version : ${APP_VERSION}</span></span><span class="chip chip-paid">Production</span></div>
+        <div class="list-row"><span class="list-row-left"><span class="row-icon">ℹ</span><span>App Version : ${APP_VERSION}</span></span><span class="chip chip-paid">Auto-Update</span></div>
+        <button type="button" class="list-row" id="checkOtaUpdateBtn"><span class="list-row-left"><span class="row-icon">🔄</span><span>Check &amp; Refresh App Updates</span></span><span>›</span></button>
         <button type="button" class="btn btn-danger" style="width:100%;margin-top:10px" id="logoutAppBtn">Logout</button>
       </section>
     </div>`;
@@ -148,6 +149,27 @@ export async function renderSettingsScreen(container, ctx) {
   document.getElementById("setRestoreBtn").onclick = () => ctx.navigate("restore-deleted");
   document.getElementById("setMergeBtn").onclick = () => openMergeDuplicatesSheet(ctx);
   document.getElementById("setServerBtn").onclick = () => openServerConfigSheet(() => ctx.rerender());
+  document.getElementById("checkOtaUpdateBtn").onclick = async () => {
+    toast("Checking for latest updates...");
+    window.__nbOtaStatus = (status, detail) => {
+      if (status === "up_to_date") toast(`Already on latest version (${detail || APP_VERSION})`);
+      else if (status === "downloading") toast(`Downloading update v${detail || ""}...`);
+      else if (status === "native_apk_required") toast("New APK update available on website Settings");
+      else if (status === "error") toast(`Update check failed: ${detail || "offline"}`);
+    };
+    if (window.NestBooksNative?.checkOtaUpdate) {
+      window.NestBooksNative.checkOtaUpdate(true);
+    }
+    try {
+      await ctx.reloadBoot();
+      if (!window.NestBooksNative?.checkOtaUpdate) {
+        toast("Refreshed latest data");
+      }
+      ctx.rerender();
+    } catch (e) {
+      toast(e?.message || "Refresh failed");
+    }
+  };
 
   container.querySelectorAll(".doc-setting-tile").forEach((btn) => {
     btn.onclick = () => openSingleDocSettingsSheet(btn.dataset.key, btn.dataset.label, ctx);
