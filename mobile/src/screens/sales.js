@@ -16,10 +16,13 @@ const DATE_RANGES = [
 ];
 
 export async function renderInvoicesListScreen(container, ctx, mode = "all") {
-  let activeChip = "All";
-  let dateRange = "all";
-  let searchQ = "";
+  const stateKey = `invoices:${mode}`;
+  const savedState = ctx.getScreenState ? ctx.getScreenState(stateKey, { activeChip: "All", dateRange: "all", searchQ: "" }) : {};
+  let activeChip = savedState.activeChip || "All";
+  let dateRange = savedState.dateRange || "all";
+  let searchQ = savedState.searchQ || "";
   let pageLimit = 25;
+  const saveFilters = () => ctx.setScreenState?.(stateKey, { activeChip, dateRange, searchQ });
 
   async function load() {
     container.innerHTML = `
@@ -135,8 +138,8 @@ export async function renderInvoicesListScreen(container, ctx, mode = "all") {
 
     document.getElementById("invListBackBtn").onclick = () => ctx.back();
     document.getElementById("invListCreateBtn").onclick = () => ctx.navigate("invoice-create", { invoiceType: mode === "retail" ? "Retail" : "Tax" });
-    document.getElementById("invSearchInput").oninput = (e) => { searchQ = e.target.value; draw(allRows); };
-    document.querySelectorAll("[data-ichip]").forEach(b => { b.onclick = () => { activeChip = b.dataset.ichip; draw(allRows); }; });
+    document.getElementById("invSearchInput").oninput = (e) => { searchQ = e.target.value; saveFilters(); draw(allRows); };
+    document.querySelectorAll("[data-ichip]").forEach(b => { b.onclick = () => { activeChip = b.dataset.ichip; saveFilters(); draw(allRows); }; });
     const lm = document.getElementById("loadMoreInvBtn");
     if (lm) lm.onclick = () => { pageLimit += 25; draw(allRows); };
 
@@ -155,8 +158,8 @@ export async function renderInvoicesListScreen(container, ctx, mode = "all") {
             </div>
           </div>`,
         onOpen: () => {
-          document.querySelectorAll("[data-fdr]").forEach(b => { b.onclick = () => { dateRange = b.dataset.fdr; closeSheet(); draw(allRows); }; });
-          document.querySelectorAll("[data-fst]").forEach(b => { b.onclick = () => { activeChip = b.dataset.fst; closeSheet(); draw(allRows); }; });
+          document.querySelectorAll("[data-fdr]").forEach(b => { b.onclick = () => { dateRange = b.dataset.fdr; saveFilters(); closeSheet(); draw(allRows); }; });
+          document.querySelectorAll("[data-fst]").forEach(b => { b.onclick = () => { activeChip = b.dataset.fst; saveFilters(); closeSheet(); draw(allRows); }; });
         }
       });
     };
@@ -379,10 +382,12 @@ async function openInvoiceDetailSheet(id, onChanged, ctx) {
 }
 
 export async function renderQuotationsScreen(container, ctx) {
-  let qSearch = "";
-  let qStatus = "All";
-  let dateRange = "all";
-  let showFilters = false;
+  const savedQState = ctx.getScreenState ? ctx.getScreenState("quotations", { qSearch: "", qStatus: "All", dateRange: "all", showFilters: false }) : {};
+  let qSearch = savedQState.qSearch || "";
+  let qStatus = savedQState.qStatus || "All";
+  let dateRange = savedQState.dateRange || "all";
+  let showFilters = Boolean(savedQState.showFilters);
+  const saveQFilters = () => ctx.setScreenState?.("quotations", { qSearch, qStatus, dateRange, showFilters });
 
   async function load() {
     container.innerHTML = `<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="qBackBtn">←</button><h1>Quotations</h1></div><button type="button" id="qCreateBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button></div><div class="page-body">${skeletonCards(3)}</div>`;
@@ -479,10 +484,10 @@ export async function renderQuotationsScreen(container, ctx) {
     document.getElementById("qCreateBtn").onclick = goCreate;
     const emptyBtn = document.getElementById("qEmptyCreateBtn");
     if (emptyBtn) emptyBtn.onclick = goCreate;
-    document.getElementById("qToggleFilterBtn").onclick = () => { showFilters = !showFilters; draw(rows); };
-    document.getElementById("qSearchInp").oninput = (e) => { qSearch = e.target.value; draw(rows); };
-    document.querySelectorAll("[data-qdr]").forEach(b => { b.onclick = () => { dateRange = b.dataset.qdr; draw(rows); }; });
-    document.querySelectorAll("[data-qst]").forEach(b => { b.onclick = () => { qStatus = b.dataset.qst; draw(rows); }; });
+    document.getElementById("qToggleFilterBtn").onclick = () => { showFilters = !showFilters; saveQFilters(); draw(rows); };
+    document.getElementById("qSearchInp").oninput = (e) => { qSearch = e.target.value; saveQFilters(); draw(rows); };
+    document.querySelectorAll("[data-qdr]").forEach(b => { b.onclick = () => { dateRange = b.dataset.qdr; saveQFilters(); draw(rows); }; });
+    document.querySelectorAll("[data-qst]").forEach(b => { b.onclick = () => { qStatus = b.dataset.qst; saveQFilters(); draw(rows); }; });
     document.querySelectorAll(".q-card").forEach(c => {
       c.onclick = () => openQuotationDetailSheet(Number(c.dataset.id), load, ctx);
     });

@@ -25,6 +25,20 @@ const tabMemory = {
   settings: { screen: "settings", params: {} }
 };
 
+const screenStateCache = new Map();
+let pendingRestoreScrollY = null;
+let lastBackExitPromptMs = 0;
+
+function closeTopOverlay() {
+  const overlays = document.querySelectorAll(".ref-overlay-page");
+  if (!overlays.length) return false;
+  const top = overlays[overlays.length - 1];
+  const closeBtn = top.querySelector("#bizOvCloseBtn, #plBackBtn, #prlBackBtn, #qsBackBtn, #draftCloseBtn, #qDraftCloseBtn, #rbCloseBtn, [data-ov-close]");
+  if (closeBtn) closeBtn.click();
+  else top.remove();
+  return true;
+}
+
 const appState = {
   boot: null,
   activeTab: "home",
@@ -35,14 +49,28 @@ const appState = {
 
 const ctx = {
   get boot() { return appState.boot; },
+  getScreenState(key, defaults = {}) {
+    if (!screenStateCache.has(key)) screenStateCache.set(key, { ...defaults });
+    return screenStateCache.get(key);
+  },
+  setScreenState(key, patch = {}) {
+    const cur = screenStateCache.get(key) || {};
+    screenStateCache.set(key, { ...cur, ...patch });
+  },
   navigate(screen, params = {}) {
+    const sameScreen = appState.screen === screen && JSON.stringify(appState.params || {}) === JSON.stringify(params || {});
+    if (!sameScreen) {
+      const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      appState.history.push({ tab: appState.activeTab, screen: appState.screen, params: appState.params, scrollY });
+      if (appState.history.length > 50) appState.history.shift();
+    }
     if (["home", "pay", "settings"].includes(screen)) {
       appState.activeTab = screen;
     }
-    appState.history.push({ tab: appState.activeTab, screen: appState.screen, params: appState.params });
     appState.screen = screen;
     appState.params = params;
     tabMemory[appState.activeTab] = { screen, params };
+    pendingRestoreScrollY = 0;
     renderScreen();
   },
   switchTab(tab) {
@@ -50,24 +78,50 @@ const ctx = {
       openTalkToExpertDialog(ctx);
       return;
     }
-    appState.activeTab = tab;
     const saved = tabMemory[tab] || { screen: tab, params: {} };
+    if (tab !== appState.activeTab || saved.screen !== appState.screen) {
+      const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      appState.history.push({ tab: appState.activeTab, screen: appState.screen, params: appState.params, scrollY });
+      if (appState.history.length > 50) appState.history.shift();
+    }
+    appState.activeTab = tab;
     appState.screen = saved.screen;
     appState.params = saved.params;
+    pendingRestoreScrollY = 0;
     renderScreen();
   },
-  back() {
+  back(opts = {}) {
+    if (drawerEl) { closeDrawerMenu(); return; }
+    if (document.getElementById("nbSheetBackdrop")) { closeSheet(); return; }
+    if (closeTopOverlay()) return;
+
     const prev = appState.history.pop();
     if (prev) {
       appState.activeTab = prev.tab;
       appState.screen = prev.screen;
-      appState.params = prev.params;
-    } else {
+      appState.params = prev.params || {};
+      tabMemory[prev.tab] = { screen: prev.screen, params: prev.params || {} };
+      pendingRestoreScrollY = Number(prev.scrollY || 0);
+      renderScreen();
+      return;
+    }
+    if (appState.screen !== "home") {
       appState.activeTab = "home";
       appState.screen = "home";
       appState.params = {};
+      pendingRestoreScrollY = 0;
+      renderScreen();
+      return;
     }
-    renderScreen();
+    if (opts.fromHardwareBack) {
+      const now = Date.now();
+      if (now - lastBackExitPromptMs < 2000) {
+        App.exitApp();
+      } else {
+        lastBackExitPromptMs = now;
+        toast("Press back again to exit");
+      }
+    }
   },
   rerender() { renderScreen(); },
   async reloadBoot() {
@@ -80,6 +134,7 @@ const ctx = {
     await store.clearToken();
     appState.boot = null;
     appState.history = [];
+    screenStateCache.clear();
     renderAuth();
   }
 };
@@ -164,7 +219,7 @@ const MODULE_MAP = {
 };
 
 function renderScreen() {
-  const hideBottomNav = appState.screen === "invoice-create";
+  const hideBottomNav = appState.screen === "invoice-create" || appState.screen === "quotation-create";
   root.innerHTML = `
     <div class="app-shell ${hideBottomNav ? "no-nav" : ""}">
       ${!apiState.online ? `<div class="offline-banner"><span>Offline — Cannot reach Nest Books server</span><button type="button" id="retryNetBtn" style="text-decoration:underline;font-weight:800">Retry</button></div>` : ""}
@@ -222,7 +277,15 @@ function renderScreen() {
     return renderHomeScreen(view, ctx);
   };
 
-  Promise.resolve(runScreen()).catch((err) => {
+  const restoreY = pendingRestoreScrollY;
+  pendingRestoreScrollY = null;
+
+  Promise.resolve(runScreen()).then(() => {
+    if (restoreY !== null) {
+      window.scrollTo(0, restoreY);
+      setTimeout(() => window.scrollTo(0, restoreY), 120);
+    }
+  }).catch((err) => {
     toast(err?.message || "Failed to load screen");
     if (!view) return;
     view.innerHTML = `
@@ -291,11 +354,7 @@ async function bootstrapMobileApp() {
       }
     });
     App.addListener("backButton", () => {
-      if (drawerEl) { closeDrawerMenu(); return; }
-      if (document.getElementById("nbSheetBackdrop")) { closeSheet(); return; }
-      if (appState.history.length > 0) { ctx.back(); return; }
-      if (appState.screen !== "home") { ctx.switchTab("home"); return; }
-      App.exitApp();
+      ctx.back({ fromHardwareBack: true });
     });
   } catch { /* ignore on web preview */ }
 
