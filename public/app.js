@@ -172,7 +172,17 @@ const api = async (url, options = {}) => {
   const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
   if (token) headers.Authorization = `Bearer ${token}`;
   if (bizId) headers["X-Business-Id"] = bizId;
-  const res = await fetch(url, { ...options, headers });
+  const ctrl = new AbortController();
+  const tmr = setTimeout(() => ctrl.abort(), Number(options.timeoutMs || 15000));
+  let res;
+  try {
+    res = await fetch(url, { ...options, headers, signal: ctrl.signal });
+  } catch (err) {
+    if (err?.name === "AbortError") throw new Error("Server request timed out. Please retry.");
+    throw err;
+  } finally {
+    clearTimeout(tmr);
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || "Request failed");
   return data;

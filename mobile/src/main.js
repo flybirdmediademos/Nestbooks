@@ -187,36 +187,66 @@ function renderScreen() {
 
   const view = document.getElementById("screenContent");
   const s = appState.screen;
-  if (s === "home") return renderHomeScreen(view, ctx);
-  if (s === "all-modules") return renderAllModulesScreen(view, ctx);
-  if (s === "dashboard") return renderDashboardScreen(view, ctx);
-  if (s === "pay") return renderPayScreen(view, ctx);
-  if (s === "settings") return renderSettingsScreen(view, ctx);
-  if (s === "help-center") return renderHelpCenterScreen(view, ctx);
-  if (s === "invoice-create") return renderInvoiceFormScreen(view, ctx, appState.params);
-  if (s === "invoices") return renderInvoicesListScreen(view, ctx, "all");
-  if (s === "retail") return renderInvoicesListScreen(view, ctx, "retail");
-  if (s === "quotations") return renderQuotationsScreen(view, ctx);
-  if (s === "payment-receipts") return renderPaymentsListScreen(view, ctx, "customer", "Payment Receipts");
-  if (s === "payments-made") return renderPaymentsListScreen(view, ctx, "supplier", "Payments Made");
-  if (s === "sales-orders") return renderSalesOrdersScreen(view, ctx);
-  if (s === "purchases") return renderPurchasesScreen(view, ctx);
-  if (s === "purchase-orders") return renderPurchaseOrdersScreen(view, ctx);
-  if (s === "vendor-refund-vouchers") return renderVendorRefundsScreen(view, ctx);
-  if (s === "expenses") return renderExpensesScreen(view, ctx);
-  if (s === "inventory") return renderInventoryScreen(view, ctx);
-  if (s === "ledgers") return renderLedgersScreen(view, ctx);
-  if (s === "masters") return renderMastersScreen(view, ctx);
-  if (s === "reports") return renderReportsScreen(view, ctx);
-  if (s === "banking") return renderBankingScreen(view, ctx);
-  if (s === "accounting") return renderAccountingScreen(view, ctx);
-  if (s === "digital-signature") return renderDigitalSignatureScreen(view, ctx);
-  if (s === "staff") return renderStaffScreen(view, ctx);
-  if (s === "gst-filing") return renderGstFilingScreen(view, ctx);
-  if (s === "tax-settings") return renderTaxSettingsScreen(view, ctx);
-  if (s === "restore-deleted") return renderRestoreDeletedScreen(view, ctx);
-  if (MODULE_MAP[s]) return renderModuleRecordScreen(view, ctx, MODULE_MAP[s]);
-  return renderHomeScreen(view, ctx);
+  const runScreen = () => {
+    if (s === "home") return renderHomeScreen(view, ctx);
+    if (s === "all-modules") return renderAllModulesScreen(view, ctx);
+    if (s === "dashboard") return renderDashboardScreen(view, ctx);
+    if (s === "pay") return renderPayScreen(view, ctx);
+    if (s === "settings") return renderSettingsScreen(view, ctx);
+    if (s === "help-center") return renderHelpCenterScreen(view, ctx);
+    if (s === "invoice-create") return renderInvoiceFormScreen(view, ctx, appState.params);
+    if (s === "invoices") return renderInvoicesListScreen(view, ctx, "all");
+    if (s === "retail") return renderInvoicesListScreen(view, ctx, "retail");
+    if (s === "quotations") return renderQuotationsScreen(view, ctx);
+    if (s === "payment-receipts") return renderPaymentsListScreen(view, ctx, "customer", "Payment Receipts");
+    if (s === "payments-made") return renderPaymentsListScreen(view, ctx, "supplier", "Payments Made");
+    if (s === "sales-orders") return renderSalesOrdersScreen(view, ctx);
+    if (s === "purchases") return renderPurchasesScreen(view, ctx);
+    if (s === "purchase-orders") return renderPurchaseOrdersScreen(view, ctx);
+    if (s === "vendor-refund-vouchers") return renderVendorRefundsScreen(view, ctx);
+    if (s === "expenses") return renderExpensesScreen(view, ctx);
+    if (s === "inventory") return renderInventoryScreen(view, ctx);
+    if (s === "ledgers") return renderLedgersScreen(view, ctx);
+    if (s === "masters") return renderMastersScreen(view, ctx);
+    if (s === "reports") return renderReportsScreen(view, ctx);
+    if (s === "banking") return renderBankingScreen(view, ctx);
+    if (s === "accounting") return renderAccountingScreen(view, ctx);
+    if (s === "digital-signature") return renderDigitalSignatureScreen(view, ctx);
+    if (s === "staff") return renderStaffScreen(view, ctx);
+    if (s === "gst-filing") return renderGstFilingScreen(view, ctx);
+    if (s === "tax-settings") return renderTaxSettingsScreen(view, ctx);
+    if (s === "restore-deleted") return renderRestoreDeletedScreen(view, ctx);
+    if (MODULE_MAP[s]) return renderModuleRecordScreen(view, ctx, MODULE_MAP[s]);
+    return renderHomeScreen(view, ctx);
+  };
+
+  Promise.resolve(runScreen()).catch((err) => {
+    toast(err?.message || "Failed to load screen");
+    if (!view) return;
+    view.innerHTML = `
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left">
+          <button type="button" class="icon-btn-circle" id="errBackBtn">←</button>
+          <h1>Could Not Load</h1>
+        </div>
+      </div>
+      <div class="page-body">
+        <section class="section-card" style="text-align:center;padding:22px">
+          <div class="fw-700" style="color:#dc2626;margin-bottom:6px">${esc(err?.message || "Connection error")}</div>
+          <p class="text-xs muted" style="margin:0 0 14px">Server: ${esc(apiState.serverUrl)}</p>
+          <div class="row-2">
+            <button type="button" class="btn btn-outline btn-sm" id="errBack2Btn">Go Back</button>
+            <button type="button" class="btn btn-primary btn-sm" id="errRetryBtn">Retry</button>
+          </div>
+        </section>
+      </div>`;
+    const b1 = document.getElementById("errBackBtn");
+    const b2 = document.getElementById("errBack2Btn");
+    const rbtn = document.getElementById("errRetryBtn");
+    if (b1) b1.onclick = () => ctx.back();
+    if (b2) b2.onclick = () => ctx.back();
+    if (rbtn) rbtn.onclick = () => renderScreen();
+  });
 }
 
 async function ensureToastHost() {
@@ -231,6 +261,11 @@ async function ensureToastHost() {
 async function bootstrapMobileApp() {
   await ensureToastHost();
   await initApiClient();
+  // Auto-fix old unreachable LAN preset if stored unintentionally
+  if (/^http:\/\/192\.168\.1\.16:4173$/i.test(apiState.serverUrl || "")) {
+    apiState.serverUrl = "https://nstbooks.flybirdmedia.online";
+    await store.setServerUrl(apiState.serverUrl);
+  }
   apiState.onUnauthorized = () => {
     toast("Session expired — sign in again");
     renderAuth();
@@ -254,11 +289,15 @@ async function bootstrapMobileApp() {
     });
   } catch { /* ignore on web preview */ }
 
+  // Hide splash promptly even before network round-trip completes
+  setTimeout(() => { SplashScreen.hide().catch(() => {}); }, 350);
+
   if (apiState.token) {
     try {
-      await ctx.reloadBoot();
+      appState.boot = await api("/api/bootstrap", { timeoutMs: 8000 });
       renderScreen();
-    } catch {
+    } catch (err) {
+      toast(err?.message || "Please sign in");
       renderAuth();
     }
   } else {

@@ -30,7 +30,7 @@ export function detectDefaultServerUrl() {
   if (typeof window !== "undefined" && window.location && /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.)/.test(window.location.origin) && !window.Capacitor?.isNativePlatform?.()) {
     return window.location.origin.replace(/:\d+$/, ":4173");
   }
-  return "http://192.168.1.16:4173";
+  return "https://nstbooks.flybirdmedia.online";
 }
 
 export const store = {

@@ -137,7 +137,7 @@ export function openServerConfigSheet(onSaved = null) {
       <p class="text-sm muted" style="margin:0 0 12px">Point the app to your running Nest Books backend server so all invoices, customers, stock and settings stay synced with the website.</p>
       <div class="field">
         <label>Server Base URL</label>
-        <input class="input" id="srvUrlInput" value="${esc(apiState.serverUrl)}" placeholder="http://192.168.1.16:4173">
+        <input class="input" id="srvUrlInput" value="${esc(apiState.serverUrl)}" placeholder="https://nstbooks.flybirdmedia.online">
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
         ${SERVER_PRESETS.map(p => `<button type="button" class="filter-chip srv-preset" data-url="${esc(p.url)}">${esc(p.label)}</button>`).join("")}
