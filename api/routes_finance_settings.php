@@ -630,6 +630,19 @@ function handle_finance_and_settings_routes(PDO $pdo, string $method, string $pa
         nb_send(200, ['ok' => true]);
     }
 
+    // MOBILE OTA LIVE BUNDLE MANIFEST
+    if ($method === 'GET' && $path === '/api/mobile-ota/manifest') {
+        $manifestPath = dirname(__DIR__) . '/mobile-ota/manifest.json';
+        if (!is_file($manifestPath)) {
+            nb_send(404, ['error' => 'OTA manifest not found.']);
+        }
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        readfile($manifestPath);
+        exit;
+    }
+
     // ANDROID APK RELEASE METADATA & DOWNLOAD
     if ($method === 'GET' && ($path === '/api/app-release' || $path === '/api/app-release/download')) {
         $rootDir = dirname(__DIR__);

@@ -11,7 +11,7 @@ function nb_cors_headers(): void {
     }
     header('Access-Control-Allow-Origin: *');
     header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Auth-Token, X-Business-Id, X-Client-Platform');
+    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Auth-Token, X-Business-Id, X-Client-Platform, Cache-Control, Pragma');
 }
 
 function nb_send(int $status, $payload): void {
@@ -290,7 +290,7 @@ function nb_resolve_request_context(PDO $pdo, string $path, string $method): arr
         }
     }
 
-    $publicRoutes = ['/api/health', '/api/auth/login', '/api/auth/register', '/api/app-release', '/api/app-release/download', '/api', '/api/'];
+    $publicRoutes = ['/api/health', '/api/auth/login', '/api/auth/register', '/api/app-release', '/api/app-release/download', '/api/mobile-ota/manifest', '/api', '/api/'];
     $platform = strtolower(nb_get_header('X-Client-Platform'));
     $enforceAuth = ($platform === 'android') || (strtolower((string) config('REQUIRE_AUTH', 'false')) === 'true');
 

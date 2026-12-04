@@ -3667,7 +3667,7 @@ http.createServer((req, res) => {
   if (req.method === "OPTIONS") {
     res.writeHead(204, {
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Business-Id, X-Client-Platform",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Business-Id, X-Client-Platform, Cache-Control, Pragma",
       "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS"
     });
     res.end();
