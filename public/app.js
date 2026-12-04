@@ -74,7 +74,8 @@ const nav = [
     ["merge-sellers", "Merge Sellers"],
     ["prefix-management", "Prefix Management"],
     ["sequence-reset-setting", "Sequence Reset Setting"],
-    ["auto-payment-reminder", "Auto Payment Reminder"]
+    ["auto-payment-reminder", "Auto Payment Reminder"],
+    ["mobile-app", "Android App (APK)"]
   ]},
   { label: "Restore Deleted Doc.", icon: "↺", route: "restore-deleted" },
   { label: "Help & Docs", icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`, route: "help-docs", externalUrl: "/help.html" },
@@ -147,7 +148,9 @@ const routeAliases = {
   "customer": "customers",
   "vendor": "suppliers",
   "vendors": "suppliers",
-  "product": "products"
+  "product": "products",
+  "download-apk": "mobile-app",
+  "apk": "mobile-app"
 };
 const today = () => new Date().toISOString().slice(0, 10);
 const activeFormatCfg = () => state.boot?.format_settings || { comma_format: "10,00,000", currency_format: "₹", date_format: "DD-MM-YYYY" };
@@ -308,7 +311,7 @@ async function render() {
     const invoiceRoutes = ["invoices", "invoice-create"];
     const salesMenuRoutes = ["invoices", "quotations", "payment-receipts", "refund-vouchers", "tds-vouchers", "proforma", "export-invoice", "export-proforma-invoice", "delivery-challans", "job-work", "recurring-invoices", "credit-notes", "einvoice", "sales-debit-note", "sales-order", "invoice-create", "quotation-create", "customers", "customer", "suppliers", "vendor", "vendors", "products", "product", "reports"];
     document.body.classList.toggle("invoice-route", salesMenuRoutes.includes(state.route));
-    document.body.classList.toggle("sales-v2-page", ["dashboard", "tds-vouchers", "sales-order", "purchases", "vendor-refund-vouchers", "purchase-orders", "expenses", "expense", "banking", "trial-balance", "manage-staff", "gst-filing", "gstr-2a", "gstr-2b", "gst-reconciliation", "reconciliation", "change-template", "change-format", "document-settings", "invoice-settings", "expense-settings", "sector-settings", "inventory-settings", "merge-products", "merge-buyers", "merge-sellers", "prefix-management", "sequence-reset-setting", "auto-payment-reminder", "restore-deleted"].includes(state.route));
+    document.body.classList.toggle("sales-v2-page", ["dashboard", "tds-vouchers", "sales-order", "purchases", "vendor-refund-vouchers", "purchase-orders", "expenses", "expense", "banking", "trial-balance", "manage-staff", "gst-filing", "gstr-2a", "gstr-2b", "gst-reconciliation", "reconciliation", "change-template", "change-format", "document-settings", "invoice-settings", "expense-settings", "sector-settings", "inventory-settings", "merge-products", "merge-buyers", "merge-sellers", "prefix-management", "sequence-reset-setting", "auto-payment-reminder", "mobile-app", "restore-deleted"].includes(state.route));
     document.body.classList.toggle("banking-page", state.route === "banking");
     document.body.classList.toggle("invoice-page", invoiceRoutes.includes(state.route));
     document.body.classList.toggle("quote-page", state.route === "quotations");
@@ -355,7 +358,7 @@ async function render() {
       reconciliation: gstReconciliation, units: modulePage, taxes: taxSettingsPage, "document-settings": documentSettingsPage, "invoice-settings": documentSettingsPage, "tax-settings": taxSettingsPage,
       "change-template": templateSettingsPage, "change-format": formatSettingsPage, "expense-settings": expenseSettingsPage, "sector-settings": sectorSettingsPage,
       "inventory-settings": inventorySettingsPage, "merge-products": mergeProductsPage, "merge-buyers": mergeBuyersPage, "merge-sellers": mergeSellersPage,
-      "prefix-management": prefixManagementPage, "sequence-reset-setting": sequenceResetSettingPage, "auto-payment-reminder": autoPaymentReminderPage, "users-roles": manageStaff, "financial-year": sequenceResetSettingPage, numbering: prefixManagementPage
+      "prefix-management": prefixManagementPage, "sequence-reset-setting": sequenceResetSettingPage, "auto-payment-reminder": autoPaymentReminderPage, "mobile-app": mobileAppDownloadPage, "users-roles": manageStaff, "financial-year": sequenceResetSettingPage, numbering: prefixManagementPage
     };
     await (views[state.route] || views[routeAliases[state.route]] || modulePage)();
   } catch (error) {
@@ -754,7 +757,9 @@ async function businessManager() {
       <label class="full">Bank Details<textarea name="bank_details">${esc(b.bank_details || "")}</textarea></label>
       <label class="full">Default Invoice Terms & Conditions<textarea name="terms_conditions">${esc(b.terms_conditions || "")}</textarea></label>
       <div class="actions full"><button class="primary">Save Business</button><button type="button" class="secondary" onclick="setRoute('dashboard');render()">Back</button></div>
-    </form></section>`;
+    </form></section>
+    <div id="bizApkDownloadSlot" style="margin-top:14px"></div>`;
+  loadApkDownloadCard("bizApkDownloadSlot");
   el("switchBizSel").onchange = async (e) => {
     localStorage.setItem("nest-business-id", e.target.value);
     if (localStorage.getItem("nest-auth-token")) {
@@ -7738,8 +7743,10 @@ async function formatSettingsPage() {
           </div>
         </div>
       </div>
+      <div id="docsetApkDownloadSlot" style="margin-top:16px"></div>
     </section>
   `;
+  loadApkDownloadCard("docsetApkDownloadSlot");
 
   el("view").querySelectorAll(".fmt-card input[type='radio']").forEach(radio => {
     radio.onchange = async () => {
@@ -7887,8 +7894,10 @@ async function documentSettingsPage() {
           `).join("")}
         </div>
       </div>
+      <div id="docsetApkDownloadSlot" style="margin-top:16px"></div>
     </section>
   `;
+  loadApkDownloadCard("docsetApkDownloadSlot");
 
   const tabsBar = el("docsetTabsBar");
   el("docsetScrollLeft").onclick = () => tabsBar.scrollBy({ left: -220, behavior: "smooth" });
@@ -8169,8 +8178,10 @@ async function sectorSettingsPage() {
           `).join("")}
         </div>
       </div>
+      <div id="docsetApkDownloadSlot" style="margin-top:16px"></div>
     </section>
   `;
+  loadApkDownloadCard("docsetApkDownloadSlot");
 
   const sectorPill = el("sectorToastPill");
   const showSectorBanner = () => {
@@ -8318,8 +8329,10 @@ async function inventorySettingsPage() {
           </div>
         </div>
       </div>
+      <div id="docsetApkDownloadSlot" style="margin-top:16px"></div>
     </section>
   `;
+  loadApkDownloadCard("docsetApkDownloadSlot");
 
   const pill = el("invSetToastPill");
   const showBanner = () => {
@@ -8912,8 +8925,10 @@ async function sequenceResetSettingPage() {
           `).join("")}
         </div>
       </div>
+      <div id="docsetApkDownloadSlot" style="margin-top:16px"></div>
     </section>
   `;
+  loadApkDownloadCard("docsetApkDownloadSlot");
 
   const pill = el("seqResetPill");
   const showBanner = () => {
@@ -11197,13 +11212,121 @@ window.openAgingReport = function() {
   render();
 };
 
+async function loadApkDownloadCard(slotId) {
+  const slot = el(slotId);
+  if (!slot) return;
+  try {
+    const info = await api("/api/app-release");
+    if (!info || !info.available) {
+      slot.innerHTML = `<section class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div><strong>Nest Books Android App (APK)</strong><div class="sub">No APK build is currently present on the server.</div></div>
+      </section>`;
+      return;
+    }
+    const updatedLabel = info.updatedAt ? new Date(info.updatedAt).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+    slot.innerHTML = `
+      <section class="panel" style="background:linear-gradient(135deg,#fffbeb,#ffffff);border:1px solid #f59e0b55">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <strong style="font-size:16px;color:#0f172a">Nest Books Android App (APK)</strong>
+              <span class="status" style="background:#dcfce7;color:#166534;font-weight:700">v${esc(info.version)} · Build #${esc(info.versionCode)}</span>
+            </div>
+            <div class="sub" style="margin-top:4px">
+              File: <code>${esc(info.filename)}</code> · Size: <strong>${esc(info.sizeMB)}</strong>${updatedLabel ? ` · Updated: ${esc(updatedLabel)}` : ""}
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <a href="${esc(info.downloadUrl)}" download="${esc(info.filename)}" class="primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:8px;font-weight:600">
+              ⬇ Download APK (v${esc(info.version)})
+            </a>
+            <button type="button" class="secondary" data-copy-apk="${esc(location.origin + info.downloadUrl)}">Copy Link</button>
+          </div>
+        </div>
+      </section>`;
+    slot.querySelector("[data-copy-apk]")?.addEventListener("click", async (e) => {
+      try {
+        await navigator.clipboard.writeText(e.currentTarget.dataset.copyApk);
+        toast("APK download link copied");
+      } catch {
+        toast("Download URL: " + e.currentTarget.dataset.copyApk);
+      }
+    });
+  } catch {
+    slot.innerHTML = "";
+  }
+}
+
+async function mobileAppDownloadPage() {
+  document.body.classList.remove("coa-page", "journal-page", "balance-sheet-page", "profit-loss-page", "accounting-reports-page");
+  const bizName = esc(state.boot?.business?.name || "My Company");
+  const info = await api("/api/app-release").catch(() => ({ available: false }));
+  const updatedLabel = info.updatedAt ? new Date(info.updatedAt).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "-";
+
+  el("view").innerHTML = `
+    <header class="sales-v2-head">
+      <h1>Android App (APK) <span class="version">Download</span></h1>
+      <div class="app-company" onclick="setRoute('business-manager');render();">
+        <div class="app-company-avatar">NB</div>
+        <span>${bizName}</span>
+        <span class="chevron">⌄</span>
+      </div>
+    </header>
+    <section class="sales-v2-workspace">
+      <div class="panel" style="padding:24px;max-width:780px">
+        ${info.available ? `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;border-bottom:1px solid #e2e8f0;padding-bottom:18px;margin-bottom:18px">
+            <div>
+              <span class="status" style="background:#fef3c7;color:#92400e;font-weight:700">Latest Release Ready</span>
+              <h2 style="margin:8px 0 4px">Nest Books Android App</h2>
+              <div class="sub">Automatically synced to the latest APK built and deployed on this server.</div>
+            </div>
+            <a href="${esc(info.downloadUrl)}" download="${esc(info.filename)}" class="primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;font-weight:700;font-size:15px">
+              ⬇ Download APK (v${esc(info.version)})
+            </a>
+          </div>
+          <div class="grid cards" style="margin-bottom:18px">
+            <div class="card"><span>App Version</span><strong>v${esc(info.version)}</strong></div>
+            <div class="card"><span>Build Code</span><strong>#${esc(info.versionCode)}</strong></div>
+            <div class="card"><span>APK Size</span><strong>${esc(info.sizeMB)}</strong></div>
+            <div class="card"><span>Updated On</span><strong style="font-size:14px">${esc(updatedLabel)}</strong></div>
+          </div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px">
+            <strong style="display:block;margin-bottom:6px">Direct Download Link &amp; Install Guide</strong>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+              <input readonly value="${esc(location.origin + info.downloadUrl)}" style="flex:1;min-width:220px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:13px">
+              <button type="button" class="secondary" id="copyMobileApkUrlBtn">Copy Link</button>
+              <a href="${esc(info.directUrl)}" download="NestBooks-debug.apk" class="secondary" style="text-decoration:none;padding:8px 12px;border-radius:8px">Mirror Link</a>
+            </div>
+            <ol style="margin:0;padding-left:18px;font-size:13px;color:#475569;line-height:1.6">
+              <li>Tap <strong>Download APK (v${esc(info.version)})</strong> on your Android phone.</li>
+              <li>Open <code>${esc(info.filename)}</code> and tap <strong>Update / Install</strong> when prompted.</li>
+              <li>Verify <strong>Settings → App Version : ${esc(info.version)}</strong> inside the app.</li>
+            </ol>
+          </div>
+        ` : `<p class="sub">No APK build found on server. Place <code>NestBooks-debug.apk</code> in the site root.</p>`}
+      </div>
+    </section>
+  `;
+  el("copyMobileApkUrlBtn")?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(location.origin + info.downloadUrl);
+      toast("Download link copied");
+    } catch {
+      toast("Link ready to copy");
+    }
+  });
+}
+
 async function settings() {
   const b = state.boot.business;
-  el("view").innerHTML = title("Business Settings", "Business profile, invoice prefix and financial year used across documents.") +
+  el("view").innerHTML = title("Business Settings", "Business profile, invoice prefix, Android APK download and financial year.") +
     `<section class="panel"><form id="bizForm" class="formgrid">
       ${["name","gstin","pan","business_type","address","state","phone","email","website","bank_details","upi_id","invoice_prefix","financial_year"].map(k => `<label>${k.replaceAll("_"," ")}<input name="${k}" value="${b[k] || ""}"></label>`).join("")}
       <div class="actions full"><button class="primary">Save Settings</button></div>
-    </form></section>`;
+    </form></section>
+    <div id="settingsApkDownloadSlot" style="margin-top:14px"></div>`;
+  loadApkDownloadCard("settingsApkDownloadSlot");
   el("bizForm").onsubmit = async (e) => {
     e.preventDefault();
     await api("/api/business", { method:"PUT", body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });

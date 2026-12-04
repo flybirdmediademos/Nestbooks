@@ -1270,7 +1270,7 @@ function api(req, res, url) {
   }
   activeRequestBid = bid;
 
-  const isPublicRoute = url.pathname === "/api/health" || url.pathname === "/api/auth/login" || url.pathname === "/api/auth/register";
+  const isPublicRoute = url.pathname === "/api/health" || url.pathname === "/api/auth/login" || url.pathname === "/api/auth/register" || url.pathname === "/api/app-release" || url.pathname === "/api/app-release/download";
   const enforceAuth = String(req.headers["x-client-platform"] || "").toLowerCase() === "android" || process.env.REQUIRE_AUTH === "true";
   if (enforceAuth && !isPublicRoute && !session) {
     return send(res, 401, { error: "Authentication required. Please log in again." });
@@ -1281,6 +1281,62 @@ function api(req, res, url) {
 
   if (method === "GET" && url.pathname === "/api/health") {
     return send(res, 200, { ok: true, app: "Nest Books", version: "1.0.0", time: new Date().toISOString() });
+  }
+
+  function getApkReleaseInfo() {
+    const rootDir = __dirname;
+    const apkPath = path.join(rootDir, "NestBooks-debug.apk");
+    const gradlePath = path.join(rootDir, "mobile", "android", "app", "build.gradle");
+    let version = "1.0.0";
+    let versionCode = 1;
+    try {
+      const gradle = fs.readFileSync(gradlePath, "utf8");
+      const vm = gradle.match(/versionName\s+"([^"]+)"/);
+      const cm = gradle.match(/versionCode\s+(\d+)/);
+      if (vm) version = vm[1];
+      if (cm) versionCode = Number(cm[1]);
+    } catch {}
+    if (!fs.existsSync(apkPath)) {
+      return { available: false, appName: "Nest Books Android App", packageId: "com.nestbooks.app", version, versionCode };
+    }
+    const st = fs.statSync(apkPath);
+    const sizeMB = `${(st.size / (1024 * 1024)).toFixed(2)} MB`;
+    const mtime = Math.floor(st.mtimeMs);
+    return {
+      available: true,
+      appName: "Nest Books Android App",
+      packageId: "com.nestbooks.app",
+      version,
+      versionCode,
+      filename: `NestBooks-v${version}.apk`,
+      sizeBytes: st.size,
+      sizeMB,
+      updatedAt: st.mtime.toISOString(),
+      downloadUrl: `/api/app-release/download?v=${encodeURIComponent(version)}&t=${mtime}`,
+      directUrl: `/NestBooks-debug.apk?v=${encodeURIComponent(version)}&t=${mtime}`
+    };
+  }
+
+  if (method === "GET" && url.pathname === "/api/app-release") {
+    return send(res, 200, getApkReleaseInfo());
+  }
+
+  if (method === "GET" && url.pathname === "/api/app-release/download") {
+    const info = getApkReleaseInfo();
+    const apkPath = path.join(__dirname, "NestBooks-debug.apk");
+    if (!info.available || !fs.existsSync(apkPath)) {
+      return send(res, 404, { error: "APK build not found on server." });
+    }
+    res.writeHead(200, {
+      "Content-Type": "application/vnd.android.package-archive",
+      "Content-Length": info.sizeBytes,
+      "Content-Disposition": `attachment; filename="${info.filename}"`,
+      "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      "Pragma": "no-cache",
+      "Access-Control-Allow-Origin": "*"
+    });
+    fs.createReadStream(apkPath).pipe(res);
+    return;
   }
 
   if (method === "POST" && url.pathname === "/api/auth/login") {
@@ -3553,7 +3609,9 @@ function api(req, res, url) {
 function staticFile(req, res, url) {
   const safe = url.pathname === "/" ? "/index.html" : decodeURIComponent(url.pathname);
   let file;
-  if (safe.startsWith("/uploads/")) {
+  if (safe === "/NestBooks-debug.apk") {
+    file = path.join(__dirname, "NestBooks-debug.apk");
+  } else if (safe.startsWith("/uploads/")) {
     file = path.normalize(path.join(UPLOADS, safe.slice("/uploads/".length)));
     if (!file.startsWith(UPLOADS)) { res.writeHead(403); res.end("Forbidden"); return; }
   } else {
@@ -3563,7 +3621,7 @@ function staticFile(req, res, url) {
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); res.end("Not found"); return; }
     const ext = path.extname(file);
-    const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".pdf": "application/pdf" };
+    const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".pdf": "application/pdf", ".apk": "application/vnd.android.package-archive" };
     res.writeHead(200, {
       "Content-Type": types[ext] || "application/octet-stream",
       "Cache-Control": "no-cache, no-store, must-revalidate",

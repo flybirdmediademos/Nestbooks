@@ -630,5 +630,56 @@ function handle_finance_and_settings_routes(PDO $pdo, string $method, string $pa
         nb_send(200, ['ok' => true]);
     }
 
+    // ANDROID APK RELEASE METADATA & DOWNLOAD
+    if ($method === 'GET' && ($path === '/api/app-release' || $path === '/api/app-release/download')) {
+        $rootDir = dirname(__DIR__);
+        $apkPath = $rootDir . '/NestBooks-debug.apk';
+        $gradlePath = $rootDir . '/mobile/android/app/build.gradle';
+        $version = '1.0.0';
+        $versionCode = 1;
+        if (is_file($gradlePath)) {
+            $gradle = (string) @file_get_contents($gradlePath);
+            if (preg_match('/versionName\s+"([^"]+)"/', $gradle, $vm)) {
+                $version = $vm[1];
+            }
+            if (preg_match('/versionCode\s+(\d+)/', $gradle, $cm)) {
+                $versionCode = (int) $cm[1];
+            }
+        }
+        if (!is_file($apkPath)) {
+            if ($path === '/api/app-release/download') {
+                nb_send(404, ['error' => 'APK build not found on server.']);
+            }
+            nb_send(200, ['available' => false, 'appName' => 'Nest Books Android App', 'packageId' => 'com.nestbooks.app', 'version' => $version, 'versionCode' => $versionCode]);
+        }
+        $sizeBytes = (int) filesize($apkPath);
+        $mtime = (int) filemtime($apkPath);
+        $filename = 'NestBooks-v' . $version . '.apk';
+
+        if ($path === '/api/app-release/download') {
+            header('Content-Type: application/vnd.android.package-archive');
+            header('Content-Length: ' . $sizeBytes);
+            header('Content-Disposition: attachment; filename="' . $filename . '"');
+            header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+            header('Pragma: no-cache');
+            readfile($apkPath);
+            exit;
+        }
+
+        nb_send(200, [
+            'available' => true,
+            'appName' => 'Nest Books Android App',
+            'packageId' => 'com.nestbooks.app',
+            'version' => $version,
+            'versionCode' => $versionCode,
+            'filename' => $filename,
+            'sizeBytes' => $sizeBytes,
+            'sizeMB' => number_format($sizeBytes / (1024 * 1024), 2) . ' MB',
+            'updatedAt' => gmdate('Y-m-d\TH:i:s\Z', $mtime),
+            'downloadUrl' => '/api/app-release/download?v=' . rawurlencode($version) . '&t=' . $mtime,
+            'directUrl' => '/NestBooks-debug.apk?v=' . rawurlencode($version) . '&t=' . $mtime,
+        ]);
+    }
+
     return false;
 }

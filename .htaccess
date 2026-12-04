@@ -30,6 +30,13 @@ ErrorDocument 404 /404.php
     Header set Referrer-Policy "strict-origin-when-cross-origin"
     Header set X-Robots-Tag "noindex, nofollow" env=NB_NOINDEX
 </IfModule>
+<FilesMatch "\.apk$">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+        Header set Pragma "no-cache"
+        Header set Content-Type "application/vnd.android.package-archive"
+    </IfModule>
+</FilesMatch>
 
 # 4. URL Rewriting (Hostinger PHP + MySQL & Web/Android API)
 <IfModule mod_rewrite.c>

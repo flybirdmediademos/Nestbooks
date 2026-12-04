@@ -290,7 +290,7 @@ function nb_resolve_request_context(PDO $pdo, string $path, string $method): arr
         }
     }
 
-    $publicRoutes = ['/api/health', '/api/auth/login', '/api/auth/register', '/api', '/api/'];
+    $publicRoutes = ['/api/health', '/api/auth/login', '/api/auth/register', '/api/app-release', '/api/app-release/download', '/api', '/api/'];
     $platform = strtolower(nb_get_header('X-Client-Platform'));
     $enforceAuth = ($platform === 'android') || (strtolower((string) config('REQUIRE_AUTH', 'false')) === 'true');
 
