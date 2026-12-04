@@ -420,7 +420,7 @@ export async function renderQuotationsScreen(container, ctx) {
             <span>🔍</span>
             <input id="qSearchInp" value="${esc(qSearch)}" placeholder="Search">
           </div>
-          <button type="button" class="ref-filter-btn" id="qToggleFilterBtn" title="Date filter">
+          <button type="button" class="ref-filter-icon-btn" id="qToggleFilterBtn" title="Date filter">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="10" cy="18" r="2" fill="#fff"/></svg>
           </button>
         </div>
@@ -431,8 +431,8 @@ export async function renderQuotationsScreen(container, ctx) {
           </div>
         ` : ""}
 
-        <div class="ref-pill-tabs">
-          ${["All", "Pending", "Accepted", "Cancelled"].map(s => `<button type="button" class="ref-pill-tab ${qStatus === s ? "active" : ""}" data-qst="${s}">${s}</button>`).join("")}
+        <div class="ref-chip-row">
+          ${["All", "Pending", "Accepted", "Cancelled"].map(s => `<button type="button" class="ref-chip ${qStatus === s ? "active" : ""}" data-qst="${s}">${s}</button>`).join("")}
         </div>
 
         ${isEmptyAll ? `

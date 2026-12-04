@@ -118,147 +118,140 @@ export async function renderQuotationFormScreen(container, ctx, params = {}) {
         <button type="button" class="icon-btn-circle" id="qSettingsGearBtn" title="Quotation Settings">⚙</button>
       </div>
 
-      <div class="ref-form-wrap">
-        <div class="ref-row-card" id="qMetaRowBtn" role="button">
-          <div>
-            <div style="font-weight:700;color:#1e3a8a;font-size:15px">${esc(formState.number || "1")}</div>
-            <div class="text-xs muted" style="display:flex;align-items:center;gap:6px;margin-top:4px">
-              <span>📅</span><span>${formatDate(formState.quotation_date)}</span>
+      <div class="ref-create-scroll">
+        <!-- Block 1: Quotation Number & Date -->
+        <div class="ref-block">
+          <button type="button" class="flex-between" id="qMetaRowBtn" style="width:100%;text-align:left">
+            <div>
+              <div style="font-weight:700;color:#1e3a8a;font-size:15px">${esc(formState.number || "1")}</div>
+              <div class="text-xs muted" style="display:flex;align-items:center;gap:6px;margin-top:4px">
+                <span>📅</span><span>${formatDate(formState.quotation_date)}</span>
+              </div>
             </div>
-          </div>
-          <span class="muted" style="font-size:20px">›</span>
+            <span style="font-size:20px;color:#475569">›</span>
+          </button>
         </div>
 
-        <div class="ref-row-card" id="qBizRowBtn" role="button">
-          <div class="fw-700" style="font-size:15px">${esc(curBiz.name || "Nest Books Business")}</div>
-          <span class="muted" style="font-size:20px">›</span>
+        <!-- Block 2: Business Name -->
+        <div class="ref-block">
+          <button type="button" class="flex-between" id="qBizRowBtn" style="width:100%;text-align:left">
+            <div>
+              <div style="font-size:16px;font-weight:600;color:#111827">${esc(curBiz.name || "Nest Books Business")}</div>
+              ${curBiz.gstin ? `<div class="text-xs muted">GSTIN: ${esc(curBiz.gstin)} · ${esc(curBiz.state || "")}</div>` : ""}
+            </div>
+            <span style="font-size:20px;color:#475569">›</span>
+          </button>
         </div>
 
-        <div class="ref-section-card">
-          <div class="ref-section-head">
-            <div style="display:flex;align-items:center;gap:8px">
+        <!-- Block 3: Buyer Details -->
+        <div class="ref-block">
+          <div class="flex-between">
+            <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#111827">
               <span>👤</span><span>Buyer Details</span>
             </div>
             ${cust ? `<button type="button" class="section-link" id="qClearBuyerBtn">Clear</button>` : ""}
           </div>
           ${cust ? `
-            <div class="ref-picked-card">
+            <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#fffbeb">
               <div class="flex-between">
-                <div>
-                  <div class="fw-700" style="font-size:15px">${esc(cust.name)}</div>
-                  <div class="text-xs muted">${esc(cust.billing_address || cust.state || "No address")}</div>
-                  ${cust.gstin ? `<div class="text-xs" style="color:#1e3a8a;margin-top:2px">GSTIN: ${esc(cust.gstin)}</div>` : ""}
-                  ${cust.phone ? `<div class="text-xs muted">${esc(cust.phone)}</div>` : ""}
-                </div>
-                <button type="button" class="btn btn-outline btn-sm" id="qSelectBuyerBtn">Change</button>
+                <strong style="font-size:15px;color:#111827">${esc(cust.name)}</strong>
+                <button type="button" class="btn-pill-indigo" id="qSelectBuyerBtn">Change</button>
               </div>
+              ${cust.gstin ? `<div class="text-xs muted" style="margin-top:2px">GSTIN: ${esc(cust.gstin)}</div>` : ""}
+              ${cust.billing_address ? `<div class="text-xs muted" style="margin-top:2px">${esc(cust.billing_address)}</div>` : ""}
+              ${cust.phone ? `<div class="text-xs muted" style="margin-top:2px">${esc(cust.phone)}</div>` : ""}
             </div>
           ` : `
-            <button type="button" class="ref-yellow-soft-btn" id="qSelectBuyerBtn">+ &nbsp; Select Buyer</button>
+            <button type="button" class="btn-soft-yellow" id="qSelectBuyerBtn" style="width:100%">+ &nbsp; Select Buyer</button>
           `}
         </div>
 
-        <div class="ref-section-card">
-          <div class="ref-section-head">
-            <div style="display:flex;align-items:center;gap:8px">
-              <span>📦</span><span>Items / Services</span>
+        <!-- Block 4: Items / Services -->
+        <div class="ref-block">
+          <div class="flex-between">
+            <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#111827">
+              <span>📦</span><span>Items / Services ${formState.items.length ? `(${formState.items.length})` : ""}</span>
             </div>
-            ${formState.items.length ? `<span class="text-xs muted">${formState.items.length} item(s)</span>` : ""}
           </div>
-          ${formState.items.length ? `
-            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
-              ${formState.items.map((it, idx) => {
-                const lineTot = Number(it.quantity || 0) * Number(it.rate || 0) * (1 - Number(it.discount_rate || 0) / 100) * (1 + Number(it.gst_rate || 0) / 100);
-                return `
-                  <div class="ref-picked-card" style="padding:10px 12px">
-                    <div class="flex-between" style="gap:8px">
-                      <div class="q-edit-item" data-idx="${idx}" style="flex:1;cursor:pointer">
-                        <div class="fw-700" style="font-size:14px">${esc(it.name)}</div>
-                        <div class="text-xs muted">${it.quantity} ${esc(it.unit)} × ${rupee(it.rate)} · GST ${it.gst_rate}%${it.discount_rate ? ` · Disc ${it.discount_rate}%` : ""}</div>
-                      </div>
-                      <div style="text-align:right">
-                        <div class="fw-700" style="font-size:14px">${rupee(lineTot)}</div>
-                        <button type="button" class="text-xs q-rem-item" data-idx="${idx}" style="color:#dc2626;font-weight:700">Remove</button>
-                      </div>
-                    </div>
-                  </div>`;
-              }).join("")}
-            </div>
-          ` : ""}
-          <button type="button" class="ref-yellow-soft-btn" id="qAddItemBtn">+ &nbsp; Add Item</button>
+          ${formState.items.map((it, idx) => {
+            const lineTot = Number(it.quantity || 0) * Number(it.rate || 0) * (1 - Number(it.discount_rate || 0) / 100) * (1 + Number(it.gst_rate || 0) / 100);
+            return `
+              <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#f8fafc">
+                <div class="flex-between">
+                  <strong class="q-edit-item" data-idx="${idx}" style="font-size:14px;color:#111827;cursor:pointer">${esc(it.name)}</strong>
+                  <strong style="font-size:14px;color:#111827">${rupee(lineTot)}</strong>
+                </div>
+                <div class="flex-between text-xs muted" style="margin-top:4px">
+                  <span>${it.quantity} ${esc(it.unit)} × ${rupee(it.rate)} · GST ${it.gst_rate}%${it.discount_rate ? ` · Disc ${it.discount_rate}%` : ""}</span>
+                  <div style="display:flex;gap:10px">
+                    <button type="button" class="fw-700 q-edit-item" data-idx="${idx}" style="color:#31398c">Edit</button>
+                    <button type="button" class="fw-700 q-rem-item" data-idx="${idx}" style="color:#dc2626">Remove</button>
+                  </div>
+                </div>
+              </div>`;
+          }).join("")}
+          <button type="button" class="btn-soft-yellow" id="qAddItemBtn" style="width:100%">+ &nbsp; Add Item</button>
         </div>
 
-        <div class="ref-section-card" style="padding-bottom:16px">
-          <button type="button" id="qOptToggleBtn" class="flex-between" style="width:100%;padding:2px 0;font-size:15px;font-weight:500;color:#334155">
-            <span>Optional Details &nbsp; ${optionalExpanded ? "⌃" : "⌄"}</span>
+        <!-- Block 5: Collapsible Optional Details -->
+        <div class="ref-block" style="padding-top:12px;padding-bottom:16px">
+          <button type="button" id="qOptToggleBtn" style="display:flex;align-items:center;gap:6px;font-size:15px;font-weight:500;color:#111827;width:100%;text-align:left">
+            <span>Optional Details</span>
+            <span>${optionalExpanded ? "⌃" : "⌄"}</span>
           </button>
 
           ${optionalExpanded ? `
-            <div style="margin-top:16px;display:flex;flex-direction:column;gap:18px">
-              <div>
-                <div style="display:flex;align-items:center;gap:10px;font-size:15px;color:#1e293b;margin-bottom:8px">
-                  <span>🧾</span><span>Additional Fields</span>
+            <div style="padding:8px 0;border-bottom:1px solid #f1f5f9">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span>🧾</span><span style="font-size:15px">Additional Fields</span></div>
+              ${formState.additional_fields.map((f, idx) => `
+                <div class="flex-between text-xs" style="background:#f8fafc;padding:6px 10px;border-radius:8px;margin-bottom:6px">
+                  <span><strong>${esc(f.label)}:</strong> ${esc(f.value)}</span>
+                  <button type="button" class="q-del-af" data-idx="${idx}" style="color:#dc2626;font-weight:700">✕</button>
                 </div>
-                ${formState.additional_fields.map((f, idx) => `
-                  <div class="flex-between text-xs" style="background:#f8fafc;padding:8px 10px;border-radius:8px;margin-bottom:6px">
-                    <span><strong>${esc(f.label)}:</strong> ${esc(f.value)}</span>
-                    <button type="button" class="q-del-af" data-idx="${idx}" style="color:#dc2626;font-weight:700">✕</button>
-                  </div>
-                `).join("")}
-                <button type="button" id="qAddFieldBtn" style="display:inline-flex;align-items:center;gap:8px;color:#31398c;font-weight:600;font-size:14px">
-                  <span style="background:#31398c;color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center">+</span>
-                  <span>Add Fields</span>
-                </button>
-              </div>
+              `).join("")}
+              <button type="button" id="qAddFieldBtn" style="display:inline-flex;align-items:center;gap:8px;color:#31398c;font-weight:600;font-size:14px;padding-left:4px">
+                <span style="background:#31398c;color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center">+</span>
+                <span>Add Fields</span>
+              </button>
+            </div>
 
-              <div class="flex-between">
-                <div style="flex:1;padding-right:10px">
-                  <div style="display:flex;align-items:center;gap:10px;font-size:15px;color:#1e293b">
-                    <span>📋</span><span>Notes</span>
-                  </div>
-                  ${formState.notes ? `<div class="text-xs muted" style="margin-top:4px">${esc(formState.notes)}</div>` : ""}
-                </div>
-                <button type="button" class="ref-pill-add-btn" id="qEditNotesBtn">${formState.notes ? "Edit" : "+ Add"}</button>
+            <div class="ref-opt-row">
+              <div style="flex:1;padding-right:10px">
+                <div style="display:flex;align-items:center;gap:10px"><span style="font-size:16px">📋</span><span style="font-size:15px">Notes</span></div>
+                ${formState.notes ? `<div class="text-xs muted" style="margin-top:3px">${esc(formState.notes)}</div>` : ""}
               </div>
+              <button type="button" class="btn-pill-indigo" id="qEditNotesBtn">${formState.notes ? "Edit" : "+ Add"}</button>
+            </div>
 
-              <div class="flex-between">
-                <div style="flex:1;padding-right:10px">
-                  <div style="display:flex;align-items:center;gap:10px;font-size:15px;color:#1e293b">
-                    <span>🏛</span><span>Bank Details</span>
-                  </div>
-                  ${formState.show_bank_details && (curBiz.bank_name || curBiz.upi_id)
-                    ? `<div class="text-xs muted" style="margin-top:4px">${esc(curBiz.bank_name || "")}${curBiz.upi_id ? ` · UPI: ${esc(curBiz.upi_id)}` : ""}</div>`
-                    : ""}
-                </div>
-                <button type="button" class="ref-pill-add-btn" id="qBankBtn">${formState.show_bank_details ? "Edit" : "+ Add"}</button>
+            <div class="ref-opt-row">
+              <div style="flex:1;padding-right:10px">
+                <div style="display:flex;align-items:center;gap:10px"><span style="font-size:16px">🏦</span><span style="font-size:15px">Bank Details</span></div>
+                ${formState.show_bank_details && (curBiz.bank_name || curBiz.upi_id)
+                  ? `<div class="text-xs muted" style="margin-top:3px">${esc(curBiz.bank_name || "")}${curBiz.upi_id ? ` · UPI: ${esc(curBiz.upi_id)}` : ""}</div>`
+                  : ""}
               </div>
+              <button type="button" class="btn-pill-indigo" id="qBankBtn">${formState.show_bank_details ? "Edit" : "+ Add"}</button>
+            </div>
 
-              <div>
-                <div style="display:flex;align-items:center;gap:10px;font-size:15px;color:#1e293b;margin-bottom:8px">
-                  <span>📋</span><span>Terms and Conditions</span>
-                </div>
-                <textarea class="input" id="qTermsInp" rows="3" style="background:#f8fafc;border-color:#cbd5e1;font-size:13px;line-height:1.45">${esc(formState.terms_conditions)}</textarea>
-              </div>
+            <div style="padding:10px 0;border-bottom:1px solid #f1f5f9">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span>📋</span><span style="font-size:15px">Terms and Conditions</span></div>
+              <textarea class="input" id="qTermsInp" rows="3" style="background:#f8fafc;border-color:#cbd5e1;font-size:13px;line-height:1.45">${esc(formState.terms_conditions)}</textarea>
+            </div>
 
-              <div class="flex-between">
-                <div style="flex:1;padding-right:10px">
-                  <div style="display:flex;align-items:center;gap:10px;font-size:15px;color:#1e293b">
-                    <span>✍</span><span>Signature and Stamp</span>
-                  </div>
-                  <div class="text-xs muted" style="margin-top:2px">${formState.include_signature ? (curBiz.signature_url ? "Business signature included" : "Signature block enabled") : "Hidden"}</div>
-                </div>
-                <button type="button" class="ref-pill-add-btn" id="qSignBtn">${formState.include_signature ? "Change" : "+ Add"}</button>
+            <div class="ref-opt-row">
+              <div style="flex:1;padding-right:10px">
+                <div style="display:flex;align-items:center;gap:10px"><span style="font-size:16px">✍</span><span style="font-size:15px">Signature and Stamp</span></div>
+                <div class="text-xs muted" style="margin-top:2px">${formState.include_signature ? (curBiz.signature_url ? "Business signature included" : "Signature block enabled") : "Hidden"}</div>
               </div>
+              <button type="button" class="btn-pill-indigo" id="qSignBtn">${formState.include_signature ? "Change" : "+ Add"}</button>
+            </div>
 
-              <div class="flex-between">
-                <div style="flex:1;padding-right:10px">
-                  <div style="display:flex;align-items:center;gap:10px;font-size:15px;color:#1e293b">
-                    <span>👤</span><span>Contact Person</span>
-                  </div>
-                  ${formState.contact_person ? `<div class="text-xs muted" style="margin-top:4px">${esc(formState.contact_person)}${formState.contact_phone ? ` (${esc(formState.contact_phone)})` : ""}</div>` : ""}
-                </div>
-                <button type="button" class="ref-pill-add-btn" id="qContactBtn">${formState.contact_person ? "Edit" : "+ Add"}</button>
+            <div class="ref-opt-row">
+              <div style="flex:1;padding-right:10px">
+                <div style="display:flex;align-items:center;gap:10px"><span style="font-size:16px">👤</span><span style="font-size:15px">Contact Person</span></div>
+                ${formState.contact_person ? `<div class="text-xs muted" style="margin-top:3px">${esc(formState.contact_person)}${formState.contact_phone ? ` (${esc(formState.contact_phone)})` : ""}</div>` : ""}
               </div>
+              <button type="button" class="btn-pill-indigo" id="qContactBtn">${formState.contact_person ? "Edit" : "+ Add"}</button>
             </div>
           ` : ""}
         </div>
