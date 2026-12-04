@@ -143,6 +143,163 @@ export function printHtmlDocument(html, title = "Nest Books Document") {
   }
 }
 
+export function sanitizePdfFilename(prefix = "invoice", number = "", partyName = "") {
+  const parts = [prefix, number, partyName]
+    .map(v => String(v || "").trim().replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, ""))
+    .filter(Boolean);
+  const base = (parts.join("_") || "invoice").slice(0, 64);
+  return `${base}.pdf`;
+}
+
+export function buildWhatsAppCaption(partyName = "", bizName = "") {
+  const toName = String(partyName || bizName || "Customer").trim();
+  const brand = String(bizName || "Nest Books").trim();
+  return `Hello ${toName},\n\nHere's the recent document you created with ${brand} - GST Invoice Manager.`;
+}
+
+export async function htmlToPdfBase64(html) {
+  const [{ jsPDF }, html2canvasMod] = await Promise.all([
+    import("jspdf"),
+    import("html2canvas")
+  ]);
+  const html2canvas = html2canvasMod.default || html2canvasMod;
+
+  const iframe = document.createElement("iframe");
+  iframe.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;opacity:0;pointer-events:none;background:#ffffff;";
+  document.body.appendChild(iframe);
+
+  try {
+    await new Promise((resolve) => {
+      let done = false;
+      const finish = () => { if (!done) { done = true; resolve(); } };
+      iframe.onload = finish;
+      const doc = iframe.contentDocument;
+      if (doc) {
+        doc.open();
+        doc.write(html);
+        doc.close();
+      }
+      setTimeout(finish, 180);
+    });
+
+    const idoc = iframe.contentDocument;
+    const imgs = Array.from(idoc?.images || []);
+    if (imgs.length) {
+      await Promise.race([
+        Promise.all(imgs.map(img => (
+          img.complete
+            ? Promise.resolve()
+            : new Promise(res => { img.onload = res; img.onerror = res; })
+        ))),
+        new Promise(res => setTimeout(res, 1500))
+      ]);
+    }
+    await new Promise(res => setTimeout(res, 60));
+
+    const target = idoc?.querySelector(".sheet") || idoc?.body;
+    const fullH = Math.max(target?.scrollHeight || 1123, idoc?.body?.scrollHeight || 1123);
+    iframe.style.height = `${fullH + 40}px`;
+
+    const canvas = await html2canvas(target, {
+      scale: 2,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: "#ffffff",
+      windowWidth: 794,
+      windowHeight: fullH + 40
+    });
+
+    const pdf = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+    const margin = 16;
+    const drawW = pageW - margin * 2;
+    const drawH = pageH - margin * 2;
+    const pagePxH = Math.floor((canvas.width * drawH) / drawW);
+
+    let y = 0;
+    let pageIdx = 0;
+    while (y < canvas.height) {
+      const sliceH = Math.min(pagePxH, canvas.height - y);
+      const sliceCanvas = document.createElement("canvas");
+      sliceCanvas.width = canvas.width;
+      sliceCanvas.height = sliceH;
+      const sctx = sliceCanvas.getContext("2d");
+      sctx.fillStyle = "#ffffff";
+      sctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+      sctx.drawImage(canvas, 0, y, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+
+      if (pageIdx > 0) pdf.addPage();
+      const renderedH = (sliceH * drawW) / canvas.width;
+      pdf.addImage(sliceCanvas.toDataURL("image/jpeg", 0.94), "JPEG", margin, margin, drawW, renderedH, undefined, "FAST");
+      y += sliceH;
+      pageIdx += 1;
+    }
+
+    const dataUri = pdf.output("datauristring");
+    return String(dataUri || "").split(",")[1] || "";
+  } finally {
+    iframe.remove();
+  }
+}
+
+export async function shareDocumentPdf({
+  html,
+  filename = "invoice.pdf",
+  title = "Invoice PDF",
+  text = "",
+  phone = "",
+  preferWhatsApp = false
+}) {
+  try {
+    toast("Generating PDF...");
+    const safeName = filename.replace(/[^a-zA-Z0-9._-]/g, "_").replace(/(\.pdf)?$/i, ".pdf");
+    const base64 = await htmlToPdfBase64(html);
+    if (!base64) throw new Error("Empty PDF output");
+
+    if (window.NestBooksNative?.sharePdfBase64) {
+      window.NestBooksNative.sharePdfBase64(base64, safeName, text || "", phone || "", Boolean(preferWhatsApp));
+      return;
+    }
+
+    try {
+      const res = await Filesystem.writeFile({
+        path: safeName,
+        data: base64,
+        directory: Directory.Cache
+      });
+      await Share.share({
+        title,
+        text,
+        url: res.uri,
+        dialogTitle: preferWhatsApp ? "Send PDF via WhatsApp" : title
+      });
+      return;
+    } catch {
+      const bin = atob(base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = safeName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+      if (preferWhatsApp) {
+        shareTextWhatsApp(text || title, phone);
+      } else {
+        toast(`Saved ${safeName}`);
+      }
+    }
+  } catch (err) {
+    toast(err?.message || "Could not create PDF, sharing text instead");
+    if (preferWhatsApp) shareTextWhatsApp(text || title, phone);
+  }
+}
+
 export async function shareDocumentHtml({ html, filename = "invoice.html", title = "Invoice", text = "" }) {
   try {
     const safeName = filename.replace(/[^a-zA-Z0-9._-]/g, "_");

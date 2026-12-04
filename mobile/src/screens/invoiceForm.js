@@ -1,6 +1,6 @@
 import { api, resolveServerAsset } from "../core/api.js";
 import { INDIAN_STATES, UNITS, GST_RATES } from "../core/config.js";
-import { esc, rupee, formatDate, today, addDays, openSheet, closeSheet, pickImageAsDataUrl, printHtmlDocument, shareDocumentHtml, shareTextWhatsApp, toast } from "../core/utils.js";
+import { esc, rupee, formatDate, today, addDays, openSheet, closeSheet, pickImageAsDataUrl, printHtmlDocument, shareDocumentPdf, sanitizePdfFilename, buildWhatsAppCaption, shareTextWhatsApp, toast } from "../core/utils.js";
 import { buildDocumentHtml } from "./invoicePrint.js";
 import { openInvoiceDraftOverlay } from "./sales.js";
 
@@ -821,15 +821,31 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
     if (savedRetailDoc) {
       const doc = savedRetailDoc;
       const html = buildDocumentHtml(doc, curBiz, "Retail Invoice");
+      const pdfFile = sanitizePdfFilename("retail_invoice", doc.number, doc.customer_name || curBiz.name);
+      const waCaption = buildWhatsAppCaption(doc.customer_name || curBiz.name, curBiz.name);
       document.getElementById("retBarPreview").onclick = () => openInvoiceDraftOverlay(doc.id, ctx);
-      document.getElementById("retBarSend").onclick = () => openWhatsAppSentSheet(doc, curBiz);
-      document.getElementById("retBarShare").onclick = () => shareDocumentHtml({
+      document.getElementById("retBarSend").onclick = () => shareDocumentPdf({
         html,
-        filename: `${doc.number}.html`,
+        filename: pdfFile,
         title: `Retail Invoice ${doc.number}`,
-        text: `Retail Invoice ${doc.number} for ${rupee(doc.grand_total)} from ${curBiz.name || "Nest Books"}`
+        text: waCaption,
+        phone: doc.customer_phone || "",
+        preferWhatsApp: true
       });
-      document.getElementById("retBarDownload").onclick = () => printHtmlDocument(html, doc.number);
+      document.getElementById("retBarShare").onclick = () => shareDocumentPdf({
+        html,
+        filename: pdfFile,
+        title: `Retail Invoice ${doc.number}`,
+        text: waCaption,
+        phone: doc.customer_phone || "",
+        preferWhatsApp: false
+      });
+      document.getElementById("retBarDownload").onclick = () => shareDocumentPdf({
+        html,
+        filename: pdfFile,
+        title: `Retail Invoice ${doc.number}`,
+        text: ""
+      });
       document.getElementById("retBarPrint").onclick = () => printHtmlDocument(html, doc.number);
     }
   }
@@ -1196,16 +1212,23 @@ function openWhatsAppSentSheet(doc, biz = {}) {
         <p class="text-sm muted" style="margin:0 0 16px;text-align:left;line-height:1.5">
           By default, We send all the documents that you create to the buyer or seller on WhatsApp. To disable this, you can change the setting from the WhatsApp Settings section.
         </p>
-        <button type="button" class="btn btn-primary" id="waOpenShareNowBtn" style="width:100%">Share Now on WhatsApp</button>
+        <button type="button" class="btn btn-primary" id="waOpenShareNowBtn" style="width:100%">Send PDF on WhatsApp</button>
       </div>`,
     onOpen: () => {
       document.getElementById("waSentCloseBtn").onclick = () => closeSheet();
       document.getElementById("waOpenShareNowBtn").onclick = () => {
         closeSheet();
-        shareTextWhatsApp(
-          `Hello ${doc.customer_name || "Customer"},\nRetail Invoice ${doc.number} dated ${formatDate(doc.invoice_date)}.\nTotal Amount: ${rupee(doc.grand_total)}\nThank you,\n${biz.name || "Nest Books"}`,
-          doc.customer_phone || ""
-        );
+        const kind = doc.invoice_type === "Retail" ? "Retail Invoice" : "Tax Invoice";
+        const prefix = doc.invoice_type === "Retail" ? "retail_invoice" : "invoice";
+        const html = buildDocumentHtml(doc, biz, kind);
+        shareDocumentPdf({
+          html,
+          filename: sanitizePdfFilename(prefix, doc.number, doc.customer_name || biz.name),
+          title: `${kind} ${doc.number}`,
+          text: buildWhatsAppCaption(doc.customer_name || biz.name, biz.name),
+          phone: doc.customer_phone || "",
+          preferWhatsApp: true
+        });
       };
     }
   });

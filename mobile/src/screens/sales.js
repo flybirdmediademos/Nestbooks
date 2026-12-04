@@ -3,7 +3,7 @@ import { GST_RATES, UNITS } from "../core/config.js";
 import {
   esc, rupee, formatDate, today, addDays, matchesDateFilter, statusChipClass,
   skeletonCards, openSheet, closeSheet, openSearchPicker, confirmDialog,
-  printHtmlDocument, shareDocumentHtml, shareTextWhatsApp, shareEmail, toast
+  printHtmlDocument, shareDocumentPdf, sanitizePdfFilename, buildWhatsAppCaption, shareTextWhatsApp, shareEmail, toast
 } from "../core/utils.js";
 import { buildDocumentHtml } from "./invoicePrint.js";
 import { openRecordPaymentSheet } from "./pay.js";
@@ -239,18 +239,24 @@ export async function openInvoiceDraftOverlay(id, ctx, { onDone } = {}) {
     ctx.navigate("invoice-create", { editId: doc.id });
   };
   document.getElementById("draftPrintBtn").onclick = () => printHtmlDocument(html, doc.number);
-  document.getElementById("draftSharePdfBtn").onclick = () => shareDocumentHtml({
+  const draftPdfPrefix = doc.invoice_type === "Retail" ? "retail_invoice" : "invoice";
+  const draftPdfFile = sanitizePdfFilename(draftPdfPrefix, doc.number, doc.customer_name || biz.name);
+  const draftWaCaption = buildWhatsAppCaption(doc.customer_name || biz.name, biz.name);
+  document.getElementById("draftSharePdfBtn").onclick = () => shareDocumentPdf({
     html,
-    filename: `${doc.number}.html`,
+    filename: draftPdfFile,
     title: `${kind} ${doc.number}`,
-    text: `${kind} ${doc.number} for ${rupee(doc.grand_total)} from ${biz.name || "Nest Books"}`
+    text: draftWaCaption,
+    phone: doc.customer_phone || ""
   });
-  document.getElementById("draftWaBtn").onclick = () => {
-    shareTextWhatsApp(
-      `Hello ${doc.customer_name},\nHere are details for ${kind} ${doc.number} dated ${formatDate(doc.invoice_date)}.\nTotal: ${rupee(doc.grand_total)}\nBalance Due: ${rupee(bal)}\nThank you,\n${biz.name || "Nest Books"}`,
-      doc.customer_phone
-    );
-  };
+  document.getElementById("draftWaBtn").onclick = () => shareDocumentPdf({
+    html,
+    filename: draftPdfFile,
+    title: `${kind} ${doc.number}`,
+    text: draftWaCaption,
+    phone: doc.customer_phone || "",
+    preferWhatsApp: true
+  });
 }
 
 async function openInvoiceDetailSheet(id, onChanged, ctx) {
@@ -308,23 +314,29 @@ async function openInvoiceDetailSheet(id, onChanged, ctx) {
       ${doc.status !== "Cancelled" ? `<button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-top:8px" id="actInvCancel">Cancel Invoice</button>` : ""}`,
     onOpen: () => {
       const html = buildDocumentHtml(doc, biz, kind);
+      const pdfPrefix = doc.invoice_type === "Retail" ? "retail_invoice" : "invoice";
+      const pdfFile = sanitizePdfFilename(pdfPrefix, doc.number, doc.customer_name || biz.name);
+      const waCaption = buildWhatsAppCaption(doc.customer_name || biz.name, biz.name);
       document.getElementById("actInvPrint").onclick = () => printHtmlDocument(html, doc.number);
-      document.getElementById("actInvShareFile").onclick = () => shareDocumentHtml({
+      document.getElementById("actInvShareFile").onclick = () => shareDocumentPdf({
         html,
-        filename: `${doc.number}.html`,
+        filename: pdfFile,
         title: `${kind} ${doc.number}`,
-        text: `${kind} ${doc.number} for ${rupee(doc.grand_total)} from ${biz.name}`
+        text: waCaption,
+        phone: doc.customer_phone || ""
       });
       document.getElementById("actInvEdit").onclick = () => {
         closeSheet();
         ctx.navigate("invoice-create", { editId: doc.id });
       };
-      document.getElementById("actInvWa").onclick = () => {
-        shareTextWhatsApp(
-          `Hello ${doc.customer_name},\nHere are details for ${kind} ${doc.number} dated ${formatDate(doc.invoice_date)}.\nTotal: ${rupee(doc.grand_total)}\nBalance Due: ${rupee(bal)}\nThank you,\n${biz.name || "Nest Books"}`,
-          doc.customer_phone
-        );
-      };
+      document.getElementById("actInvWa").onclick = () => shareDocumentPdf({
+        html,
+        filename: pdfFile,
+        title: `${kind} ${doc.number}`,
+        text: waCaption,
+        phone: doc.customer_phone || "",
+        preferWhatsApp: true
+      });
       document.getElementById("actInvEmail").onclick = () => {
         shareEmail({
           to: doc.customer_email || "",
@@ -458,12 +470,14 @@ async function openQuotationDetailSheet(id, onChanged, ctx) {
         await ctx.reloadBoot();
         onChanged();
       };
-      document.getElementById("qWaBtn").onclick = () => {
-        shareTextWhatsApp(
-          `Hello ${q.customer_name},\nQuotation ${q.number} dated ${formatDate(q.quotation_date)}.\nEstimated Total: ${rupee(q.grand_total)}\nValid till: ${formatDate(q.valid_until)}\nRegards,\n${biz.name || "Nest Books"}`,
-          q.customer_phone
-        );
-      };
+      document.getElementById("qWaBtn").onclick = () => shareDocumentPdf({
+        html: buildDocumentHtml(q, biz, "Quotation"),
+        filename: sanitizePdfFilename("quotation", q.number, q.customer_name || biz.name),
+        title: `Quotation ${q.number}`,
+        text: buildWhatsAppCaption(q.customer_name || biz.name, biz.name),
+        phone: q.customer_phone || "",
+        preferWhatsApp: true
+      });
       document.getElementById("qMailBtn").onclick = () => {
         shareEmail({
           subject: `Quotation ${q.number} - ${biz.name || "Nest Books"}`,
