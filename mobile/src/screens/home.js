@@ -3,6 +3,7 @@ import { store } from "../core/storage.js";
 import { esc, rupeeCompact, openSheet, closeSheet, toast } from "../core/utils.js";
 import { ICON_IMGS, iconImageCircle, primaryCardImgIcon, iconCircle, SVG } from "../core/svgIcons.js";
 import { INDIAN_STATES } from "../core/config.js";
+import { isEinvoiceLinked, openEinvoiceOneTimeSetupSheet } from "./einvoiceSetup.js";
 
 export async function renderHomeScreen(container, ctx) {
   const biz = ctx.boot?.business || {};
@@ -150,7 +151,14 @@ export async function renderHomeScreen(container, ctx) {
   document.getElementById("fabCreateInvBtn").onclick = () => ctx.navigate("invoice-create");
 
   container.querySelectorAll("[data-nav]").forEach((el) => {
-    el.onclick = () => ctx.navigate(el.dataset.nav);
+    el.onclick = () => {
+      const target = el.dataset.nav;
+      if (target === "module-einvoice" && !isEinvoiceLinked(ctx)) {
+        openEinvoiceOneTimeSetupSheet(ctx);
+        return;
+      }
+      ctx.navigate(target);
+    };
   });
 }
 
@@ -231,7 +239,14 @@ export function renderAllModulesScreen(container, ctx) {
 
   document.getElementById("backAllModBtn").onclick = () => ctx.back();
   container.querySelectorAll("[data-nav]").forEach((el) => {
-    el.onclick = () => ctx.navigate(el.dataset.nav);
+    el.onclick = () => {
+      const target = el.dataset.nav;
+      if (target === "module-einvoice" && !isEinvoiceLinked(ctx)) {
+        openEinvoiceOneTimeSetupSheet(ctx);
+        return;
+      }
+      ctx.navigate(target);
+    };
   });
 }
 
