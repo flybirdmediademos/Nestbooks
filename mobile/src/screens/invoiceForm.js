@@ -1,6 +1,7 @@
 import { api, resolveServerAsset } from "../core/api.js";
 import { INDIAN_STATES, UNITS, GST_RATES } from "../core/config.js";
-import { esc, rupee, formatDate, today, addDays, openSheet, closeSheet, pickImageAsDataUrl, toast } from "../core/utils.js";
+import { esc, rupee, formatDate, today, addDays, openSheet, closeSheet, pickImageAsDataUrl, printHtmlDocument, shareDocumentHtml, shareTextWhatsApp, toast } from "../core/utils.js";
+import { buildDocumentHtml } from "./invoicePrint.js";
 import { openInvoiceDraftOverlay } from "./sales.js";
 
 function parseCityPincode(addr = "") {
@@ -22,6 +23,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
   let saving = false;
   let optionalOpen = true;
   let termsExpanded = false;
+  let savedRetailDoc = null;
 
   const extraInit = {
     reverse_charge: "No",
@@ -31,11 +33,16 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
     supply_date: today(),
     po_number: "",
     bank: null,
-    additional_fields: []
+    additional_fields: [],
+    opt_f1: "",
+    opt_v1: "",
+    opt_f2: "",
+    opt_v2: ""
   };
 
   let formState = {
     invoice_type: initialType,
+    retail_prefix: "",
     customer_id: "",
     number: "",
     invoice_date: today(),
@@ -48,7 +55,9 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
     cash_discount: 0,
     additional_charges: 0,
     round_off_auto: true,
-    terms_conditions: biz.terms_conditions || "1. This is an electronically generated document.\n2. All disputes are subject to seller city jurisdiction.",
+    terms_conditions: initialType === "Retail"
+      ? "This is an electronically generated document."
+      : (biz.terms_conditions || "1. This is an electronically generated document.\n2. All disputes are subject to seller city jurisdiction."),
     notes: "",
     include_signature: true,
     attachment_url: "",
@@ -104,15 +113,8 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
     } catch (err) {
       toast(err.message);
     }
-  } else {
-    // Retail auto-selects Cash Sale; Tax starts clean showing "+ Select Buyer" & "+ Add Item" just like Image 3!
-    if (initialType === "Retail") {
-      const walk = (ctx.boot?.customers || []).find(c => /cash|walk[-\s]?in/i.test(c.name || ""));
-      if (walk) {
-        formState.customer_id = walk.id;
-        syncCustomerFields(walk.id);
-      }
-    }
+  } else if (editId === null && initialType === "Retail") {
+    // Retail starts clean showing "Add Buyer" & "Add Product" matching Image 2 (defaults to Cash Sale on Create if left blank).
   }
 
   function calcTotals() {
@@ -154,7 +156,52 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
     return { interState, subtotal, discountTotal, taxable, cgst, sgst, igst, roundOff, grand, computedItems };
   }
 
+  function editLineItemModal(idx) {
+    const it = formState.items[idx];
+    if (!it) return;
+    openSheet({
+      title: `Edit ${it.name}`,
+      html: `
+        <form id="editLineForm">
+          <div class="row-2">
+            <div class="field"><label>Quantity</label><input class="input" type="number" step="0.001" min="0.001" name="quantity" value="${it.quantity}" required></div>
+            <div class="field"><label>Unit</label><select class="select" name="unit">${UNITS.map(u => `<option ${u === it.unit ? "selected" : ""}>${u}</option>`).join("")}</select></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Rate (₹)</label><input class="input" type="number" step="0.01" min="0" name="rate" value="${it.rate}" required></div>
+            <div class="field"><label>Disc %</label><input class="input" type="number" step="0.01" min="0" max="100" name="discount_rate" value="${it.discount_rate || 0}"></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>GST %</label><select class="select" name="gst_rate">${GST_RATES.map(r => `<option value="${r}" ${Number(it.gst_rate) === r ? "selected" : ""}>${r}%</option>`).join("")}</select></div>
+            <div class="field"><label>HSN / SAC</label><input class="input" name="hsn_sac" value="${esc(it.hsn_sac || "")}"></div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Update Item</button>
+        </form>`,
+      onOpen: () => {
+        document.getElementById("editLineForm").onsubmit = (e) => {
+          e.preventDefault();
+          const f = Object.fromEntries(new FormData(e.target).entries());
+          formState.items[idx] = {
+            ...it,
+            quantity: Number(f.quantity || 1),
+            unit: f.unit,
+            rate: Number(f.rate || 0),
+            discount_rate: Number(f.discount_rate || 0),
+            gst_rate: Number(f.gst_rate || 0),
+            hsn_sac: f.hsn_sac
+          };
+          closeSheet();
+          render();
+        };
+      }
+    });
+  }
+
   function render() {
+    if (formState.invoice_type === "Retail") {
+      renderRetailCreate();
+      return;
+    }
     const curBiz = ctx.boot?.business || {};
     const customers = ctx.boot?.customers || [];
     const t = calcTotals();
@@ -448,47 +495,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
     if (taxIncChk) taxIncChk.onchange = (e) => { formState.tax_inclusive = e.target.checked; render(); };
 
     document.querySelectorAll(".edit-line-btn").forEach(b => {
-      b.onclick = () => {
-        const idx = Number(b.dataset.idx);
-        const it = formState.items[idx];
-        if (!it) return;
-        openSheet({
-          title: `Edit ${it.name}`,
-          html: `
-            <form id="editLineForm">
-              <div class="row-2">
-                <div class="field"><label>Quantity</label><input class="input" type="number" step="0.001" min="0.001" name="quantity" value="${it.quantity}" required></div>
-                <div class="field"><label>Unit</label><select class="select" name="unit">${UNITS.map(u => `<option ${u === it.unit ? "selected" : ""}>${u}</option>`).join("")}</select></div>
-              </div>
-              <div class="row-2">
-                <div class="field"><label>Rate (₹)</label><input class="input" type="number" step="0.01" min="0" name="rate" value="${it.rate}" required></div>
-                <div class="field"><label>Disc %</label><input class="input" type="number" step="0.01" min="0" max="100" name="discount_rate" value="${it.discount_rate || 0}"></div>
-              </div>
-              <div class="row-2">
-                <div class="field"><label>GST %</label><select class="select" name="gst_rate">${GST_RATES.map(r => `<option value="${r}" ${Number(it.gst_rate) === r ? "selected" : ""}>${r}%</option>`).join("")}</select></div>
-                <div class="field"><label>HSN / SAC</label><input class="input" name="hsn_sac" value="${esc(it.hsn_sac || "")}"></div>
-              </div>
-              <button type="submit" class="btn btn-primary" style="width:100%">Update Item</button>
-            </form>`,
-          onOpen: () => {
-            document.getElementById("editLineForm").onsubmit = (e) => {
-              e.preventDefault();
-              const f = Object.fromEntries(new FormData(e.target).entries());
-              formState.items[idx] = {
-                ...it,
-                quantity: Number(f.quantity || 1),
-                unit: f.unit,
-                rate: Number(f.rate || 0),
-                discount_rate: Number(f.discount_rate || 0),
-                gst_rate: Number(f.gst_rate || 0),
-                hsn_sac: f.hsn_sac
-              };
-              closeSheet();
-              render();
-            };
-          }
-        });
-      };
+      b.onclick = () => editLineItemModal(Number(b.dataset.idx));
     });
 
     document.querySelectorAll(".rem-line-btn").forEach(b => {
@@ -654,8 +661,186 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
     document.getElementById("saveInvoiceBtn").onclick = () => submitInvoice();
   }
 
+  function renderRetailCreate() {
+    const curBiz = ctx.boot?.business || {};
+    const customers = ctx.boot?.customers || [];
+    const t = calcTotals();
+    const selBuyer = customers.find(c => String(c.id) === String(formState.customer_id));
+    const totalGst = Number((t.cgst + t.sgst + t.igst).toFixed(2));
+    const fmt2 = (v) => Number(v || 0).toFixed(2);
+    const fmtQty = (v) => Number(v || 0) % 1 === 0 ? String(Number(v || 0)) : Number(v || 0).toFixed(2);
+
+    container.innerHTML = `
+      <div class="sub-header yellow-top" style="padding-bottom:6px">
+        <div class="sub-header-left">
+          <button type="button" class="icon-btn-circle" id="invFormBackBtn">←</button>
+          <h1>${savedRetailDoc ? "Retail Invoice" : editId ? "Edit Retail Invoice" : "Create Retail Invoice"}</h1>
+        </div>
+        <button type="button" id="saveInvoiceBtn" style="color:#111827;font-size:15px;font-weight:700;padding:6px 4px">
+          ${savedRetailDoc ? "Update" : editId ? "Save" : "Create"}
+        </button>
+      </div>
+
+      <div class="ret-meta-strip">
+        <div class="ret-meta-col">
+          <label>Invoice Date</label>
+          <input type="date" id="retDateInp" value="${esc(formState.invoice_date)}">
+        </div>
+        <div class="ret-meta-col">
+          <label>Invoice Prefix</label>
+          <input id="retPrefixInp" value="${esc(formState.retail_prefix)}" placeholder="">
+        </div>
+        <div class="ret-meta-col">
+          <label>Invoice No.</label>
+          <input id="retNoInp" value="${esc(formState.number)}" placeholder="Auto" style="text-align:right">
+        </div>
+      </div>
+
+      <div style="background:#fff;padding-bottom:${savedRetailDoc ? "86px" : "24px"}">
+        <div class="ret-sec-bar">Supplier Details</div>
+        <div class="ret-white-row" style="align-items:flex-start">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:16px;color:#111827;font-weight:500">${esc(curBiz.name || "Flybirdmedia")}</div>
+            ${curBiz.address ? `<div class="text-sm muted" style="margin-top:3px;line-height:1.4">${esc(curBiz.address)}</div>` : ""}
+            ${curBiz.state ? `<div class="text-sm muted">${esc(curBiz.state)}</div>` : ""}
+          </div>
+          <button type="button" class="ret-circle-icon-btn" id="retEditBizBtn" aria-label="Edit Business">✏️</button>
+        </div>
+
+        <div class="ret-sec-bar">Buyer Details</div>
+        <div class="ret-white-row">
+          <button type="button" id="retAddBuyerBtn" style="display:flex;align-items:center;gap:12px;flex:1;text-align:left">
+            <span style="font-size:22px;color:#e0bc3d">👤+</span>
+            ${selBuyer ? `
+              <div>
+                <div style="font-size:15px;font-weight:600;color:#111827">${esc(selBuyer.name)}</div>
+                ${(selBuyer.phone || selBuyer.email) ? `<div class="text-xs muted">${esc(selBuyer.phone || selBuyer.email)}</div>` : ""}
+              </div>
+            ` : `<span style="font-size:16px;color:#dcc05a">Add Buyer</span>`}
+          </button>
+          <button type="button" class="ret-circle-icon-btn" id="retPickBuyerListBtn" aria-label="Party Lists">☰+</button>
+        </div>
+
+        <div class="ret-sec-bar">Product Details</div>
+        ${formState.items.map((it, idx) => {
+          const lineAmt = Number(it.quantity || 0) * Number(it.rate || 0) * (1 - Number(it.discount_rate || 0) / 100);
+          return `
+            <div class="ret-line-row">
+              <div class="flex-between">
+                <div style="font-size:15px;color:#111827;font-weight:500">${esc(it.name)}</div>
+                <div style="display:flex;align-items:center;gap:12px">
+                  <button type="button" class="edit-line-btn" data-idx="${idx}" style="font-size:15px">✏️</button>
+                  <button type="button" class="rem-line-btn" data-idx="${idx}" style="width:22px;height:22px;border-radius:50%;background:#b91c1c;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center">✕</button>
+                </div>
+              </div>
+              <div class="flex-between" style="margin-top:6px">
+                <span class="text-sm muted">${fmtQty(it.quantity)} x ${fmtQty(it.rate)}</span>
+                <strong style="color:#4d9e3d;font-size:14px">${fmtQty(lineAmt)}</strong>
+              </div>
+            </div>`;
+        }).join("")}
+
+        <button type="button" class="ret-add-row-btn" id="retAddProdBtn">
+          <span style="display:flex;align-items:center;gap:12px">
+            <span style="font-size:18px;color:#e0bc3d">☰+</span>
+            <span>Add Product</span>
+          </span>
+        </button>
+
+        ${(formState.items.length > 0 || savedRetailDoc) ? `
+          <div class="ret-sec-bar" style="display:flex;justify-content:space-between;align-items:center">
+            <span>Amount</span>
+            <strong style="color:#111827">${fmt2(t.subtotal)}</strong>
+          </div>
+          <div style="background:#fff;padding:10px 14px;display:flex;flex-direction:column;gap:8px;font-size:14px;color:#475569">
+            <div class="flex-between"><span>Taxable amount</span><span>${fmt2(t.taxable)}</span></div>
+            <div class="flex-between"><span>GST</span><span>${fmt2(totalGst)}</span></div>
+            <div class="flex-between"><span>CESS</span><span>0.00</span></div>
+            <div class="flex-between" style="padding-bottom:6px;border-bottom:1px solid #e5e7eb"><span>Total Tax</span><span>${fmt2(totalGst)}</span></div>
+            <div class="flex-between" style="color:#111827;font-size:15px;font-weight:700;padding-top:2px"><span>Total Amount</span><span>${fmt2(t.grand)}</span></div>
+          </div>
+        ` : ""}
+
+        <div class="ret-sec-bar">Other Details ( Optional )</div>
+        <div style="background:#fff;padding:10px 14px;display:flex;flex-direction:column;gap:10px">
+          <div class="row-2">
+            <input class="ret-underline-inp" id="retOptF1" value="${esc(formState.extra.opt_f1)}" placeholder="Optional Field 1">
+            <input class="ret-underline-inp" id="retOptV1" value="${esc(formState.extra.opt_v1)}" placeholder="Optional Value 1">
+          </div>
+          <div class="row-2">
+            <input class="ret-underline-inp" id="retOptF2" value="${esc(formState.extra.opt_f2)}" placeholder="Optional Field 2">
+            <input class="ret-underline-inp" id="retOptV2" value="${esc(formState.extra.opt_v2)}" placeholder="Optional Value 2">
+          </div>
+        </div>
+
+        <div class="ret-sec-bar">Terms and Conditions</div>
+        <div style="background:#fff;padding:10px 14px 20px">
+          <input class="ret-underline-inp" id="retTermsInp" value="${esc(formState.terms_conditions)}">
+        </div>
+      </div>
+
+      ${savedRetailDoc ? `
+        <div class="ret-bottom-bar5">
+          <button type="button" class="ret-bar-item" id="retBarPreview"><span style="font-size:18px">📄</span><span>Preview</span></button>
+          <button type="button" class="ret-bar-item" id="retBarSend"><span style="font-size:18px">✉️</span><span>Send</span></button>
+          <button type="button" class="ret-bar-item" id="retBarShare"><span style="font-size:18px">🔗</span><span>Share</span></button>
+          <button type="button" class="ret-bar-item" id="retBarDownload"><span style="font-size:18px">⬇️</span><span>Download</span></button>
+          <button type="button" class="ret-bar-item" id="retBarPrint"><span style="font-size:18px">🖨</span><span>Print</span></button>
+        </div>
+      ` : ""}
+    `;
+
+    document.getElementById("invFormBackBtn").onclick = () => ctx.back();
+    document.getElementById("retDateInp").onchange = (e) => { formState.invoice_date = e.target.value; };
+    document.getElementById("retPrefixInp").oninput = (e) => { formState.retail_prefix = e.target.value; };
+    document.getElementById("retNoInp").oninput = (e) => { formState.number = e.target.value; };
+    document.getElementById("retEditBizBtn").onclick = () => openEditBusinessOverlay(ctx, () => render());
+    document.getElementById("retAddBuyerBtn").onclick = () => openRetailAddBuyerOverlay(ctx, (cust) => {
+      formState.customer_id = cust.id;
+      syncCustomerFields(cust.id);
+      render();
+    });
+    document.getElementById("retPickBuyerListBtn").onclick = () => openPartyListsOverlay(ctx, (cust) => {
+      formState.customer_id = cust.id;
+      syncCustomerFields(cust.id);
+      render();
+    });
+    document.getElementById("retAddProdBtn").onclick = () => openProductListOverlay(ctx, formState.items, (picked) => {
+      formState.items = picked;
+      render();
+    }, { defaultGstZero: true });
+    document.querySelectorAll(".edit-line-btn").forEach(b => { b.onclick = () => editLineItemModal(Number(b.dataset.idx)); });
+    document.querySelectorAll(".rem-line-btn").forEach(b => { b.onclick = () => { formState.items.splice(Number(b.dataset.idx), 1); render(); }; });
+    document.getElementById("retOptF1").oninput = (e) => { formState.extra.opt_f1 = e.target.value; };
+    document.getElementById("retOptV1").oninput = (e) => { formState.extra.opt_v1 = e.target.value; };
+    document.getElementById("retOptF2").oninput = (e) => { formState.extra.opt_f2 = e.target.value; };
+    document.getElementById("retOptV2").oninput = (e) => { formState.extra.opt_v2 = e.target.value; };
+    document.getElementById("retTermsInp").oninput = (e) => { formState.terms_conditions = e.target.value; };
+    document.getElementById("saveInvoiceBtn").onclick = () => submitInvoice();
+
+    if (savedRetailDoc) {
+      const doc = savedRetailDoc;
+      const html = buildDocumentHtml(doc, curBiz, "Retail Invoice");
+      document.getElementById("retBarPreview").onclick = () => openInvoiceDraftOverlay(doc.id, ctx);
+      document.getElementById("retBarSend").onclick = () => openWhatsAppSentSheet(doc, curBiz);
+      document.getElementById("retBarShare").onclick = () => shareDocumentHtml({
+        html,
+        filename: `${doc.number}.html`,
+        title: `Retail Invoice ${doc.number}`,
+        text: `Retail Invoice ${doc.number} for ${rupee(doc.grand_total)} from ${curBiz.name || "Nest Books"}`
+      });
+      document.getElementById("retBarDownload").onclick = () => printHtmlDocument(html, doc.number);
+      document.getElementById("retBarPrint").onclick = () => printHtmlDocument(html, doc.number);
+    }
+  }
+
   async function submitInvoice() {
     if (saving) return;
+    if (!formState.customer_id && formState.invoice_type === "Retail") {
+      const allC = ctx.boot?.customers || [];
+      const walk = allC.find(c => /cash|walk[-\s]?in/i.test(c.name || "")) || allC[0];
+      if (walk) formState.customer_id = walk.id;
+    }
     if (!formState.customer_id) {
       toast("Select a Buyer first");
       return;
@@ -669,16 +854,26 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
     if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
     try {
       const t = calcTotals();
+      const optPairs = [
+        formState.extra.opt_f1 && formState.extra.opt_v1 ? `${formState.extra.opt_f1}: ${formState.extra.opt_v1}` : "",
+        formState.extra.opt_f2 && formState.extra.opt_v2 ? `${formState.extra.opt_f2}: ${formState.extra.opt_v2}` : ""
+      ].filter(Boolean);
       const notesWithExtra = [
         formState.notes,
         formState.extra.vehicle_no ? `Vehicle: ${formState.extra.vehicle_no}` : "",
         formState.extra.challan_no ? `Challan: ${formState.extra.challan_no}` : "",
+        ...optPairs,
         ...formState.extra.additional_fields.map(f => `${f.label}: ${f.value}`)
       ].filter(Boolean).join(" | ");
 
+      let invNo = formState.number.trim();
+      if (invNo && formState.retail_prefix.trim() && !invNo.startsWith(formState.retail_prefix.trim())) {
+        invNo = `${formState.retail_prefix.trim()}${invNo}`;
+      }
+
       const payload = {
         customer_id: Number(formState.customer_id),
-        number: formState.number.trim() || undefined,
+        number: invNo || undefined,
         invoice_date: formState.invoice_date,
         due_date: formState.due_date,
         place_of_supply: formState.place_of_supply,
@@ -708,28 +903,39 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         }))
       };
 
-      let savedId = editId;
-      if (editId) {
-        await api(`/api/invoices/${editId}`, { method: "PUT", body: JSON.stringify(payload) });
+      const targetId = editId || savedRetailDoc?.id || null;
+      let savedId = targetId;
+      if (targetId) {
+        await api(`/api/invoices/${targetId}`, { method: "PUT", body: JSON.stringify(payload) });
         toast("Invoice updated");
       } else {
         const res = await api("/api/invoices", { method: "POST", body: JSON.stringify(payload) });
         savedId = res.id;
-        toast("Invoice saved — opening PDF Draft");
+        if (res.number) formState.number = res.number;
       }
       await ctx.reloadBoot();
-      if (savedId) {
+      if (formState.invoice_type === "Retail" && savedId) {
+        savedRetailDoc = await api(`/api/invoices/${savedId}`);
+        render();
+        openWhatsAppSentSheet(savedRetailDoc, ctx.boot?.business || {});
+      } else if (savedId) {
+        toast("Invoice saved — opening PDF Draft");
         await openInvoiceDraftOverlay(savedId, ctx, {
-          onDone: () => ctx.navigate(formState.invoice_type === "Retail" ? "retail" : "invoices")
+          onDone: () => ctx.navigate("invoices")
         });
       } else {
-        ctx.navigate(formState.invoice_type === "Retail" ? "retail" : "invoices");
+        ctx.navigate("invoices");
       }
     } catch (err) {
       toast(err.message);
     } finally {
       saving = false;
-      if (btn) { btn.disabled = false; btn.textContent = editId ? "Update Invoice" : "Save Invoice"; }
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = formState.invoice_type === "Retail"
+          ? (savedRetailDoc ? "Update" : editId ? "Save" : "Create")
+          : (editId ? "Update Invoice" : "Save Invoice");
+      }
     }
   }
 
@@ -931,8 +1137,83 @@ function openPartyListsOverlay(ctx, onSelect) {
   draw();
 }
 
+// Image 3 (Retail): Add Buyer Fullscreen Form
+function openRetailAddBuyerOverlay(ctx, onCreated) {
+  const ov = document.createElement("div");
+  ov.className = "ref-overlay-page";
+  ov.innerHTML = `
+    <div class="sub-header yellow-top">
+      <div class="sub-header-left">
+        <button type="button" id="rabCloseBtn" style="font-size:20px;color:#111827;padding:4px 8px">⌄</button>
+        <h1 style="flex:1;text-align:center;font-size:19px">Add Buyer</h1>
+      </div>
+      <button type="button" id="rabSaveBtn" style="font-size:22px;color:#111827;font-weight:700;padding:4px 10px">✓</button>
+    </div>
+    <div class="ref-overlay-body" style="padding:18px 16px;gap:22px">
+      <div>
+        <div class="text-xs muted" style="margin-bottom:4px">Buyer Name <span style="color:#dc2626">*</span></div>
+        <input class="ret-underline-inp" id="rabName" placeholder="e.g. MANASA ENTERPRISES" autofocus>
+      </div>
+      <div>
+        <div class="text-xs muted" style="margin-bottom:4px">E-Mail</div>
+        <input class="ret-underline-inp" type="email" id="rabEmail" placeholder="name@example.com">
+      </div>
+      <div>
+        <div class="text-xs muted" style="margin-bottom:4px">Mobile Number</div>
+        <input class="ret-underline-inp" type="tel" id="rabPhone" placeholder="10-digit mobile number">
+      </div>
+    </div>`;
+  document.body.appendChild(ov);
+  document.getElementById("rabCloseBtn").onclick = () => ov.remove();
+  document.getElementById("rabSaveBtn").onclick = async () => {
+    const name = document.getElementById("rabName").value.trim();
+    if (!name) return toast("Enter Buyer Name");
+    const email = document.getElementById("rabEmail").value.trim();
+    const phone = document.getElementById("rabPhone").value.trim();
+    const res = await api("/api/customers", {
+      method: "POST",
+      body: JSON.stringify({ name, email, phone, state: ctx.boot?.business?.state || "Andhra Pradesh" })
+    });
+    await ctx.reloadBoot();
+    ov.remove();
+    toast("Buyer added");
+    const created = (ctx.boot?.customers || []).find(c => String(c.id) === String(res.id)) || { id: res.id, name, email, phone };
+    if (onCreated) onCreated(created);
+  };
+}
+
+// Image 4 (Retail): WhatsApp Sent Modal after Create
+function openWhatsAppSentSheet(doc, biz = {}) {
+  openSheet({
+    html: `
+      <div style="text-align:center;padding:8px 6px 14px;position:relative">
+        <button type="button" id="waSentCloseBtn" style="position:absolute;top:0;right:4px;font-size:22px;color:#111827">✕</button>
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin:10px auto 16px">
+          <div style="width:68px;height:68px;border-radius:50%;background:#dbeafe;display:flex;align-items:center;justify-content:center;font-size:38px">🧑‍💼</div>
+          <div style="width:46px;height:46px;border-radius:50%;background:#22c55e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;margin-left:-14px;margin-top:-24px;box-shadow:0 4px 10px rgba(34,197,94,0.35)">💬</div>
+        </div>
+        <h3 style="margin:0 0 10px;font-size:18px;font-weight:700;color:#111827;text-align:left">We've sent this document to the party on WhatsApp</h3>
+        <p class="text-sm muted" style="margin:0 0 16px;text-align:left;line-height:1.5">
+          By default, We send all the documents that you create to the buyer or seller on WhatsApp. To disable this, you can change the setting from the WhatsApp Settings section.
+        </p>
+        <button type="button" class="btn btn-primary" id="waOpenShareNowBtn" style="width:100%">Share Now on WhatsApp</button>
+      </div>`,
+    onOpen: () => {
+      document.getElementById("waSentCloseBtn").onclick = () => closeSheet();
+      document.getElementById("waOpenShareNowBtn").onclick = () => {
+        closeSheet();
+        shareTextWhatsApp(
+          `Hello ${doc.customer_name || "Customer"},\nRetail Invoice ${doc.number} dated ${formatDate(doc.invoice_date)}.\nTotal Amount: ${rupee(doc.grand_total)}\nThank you,\n${biz.name || "Nest Books"}`,
+          doc.customer_phone || ""
+        );
+      };
+    }
+  });
+}
+
 // Image 7: Product List Overlay
-function openProductListOverlay(ctx, currentItems, onDone) {
+function openProductListOverlay(ctx, currentItems, onDone, opts = {}) {
+  const defGst = opts.defaultGstZero ? 0 : null;
   let query = "";
   let favOnly = false;
   let favPids = [];
@@ -1006,23 +1287,23 @@ function openProductListOverlay(ctx, currentItems, onDone) {
     document.getElementById("prlFavBtn").onclick = () => { favOnly = !favOnly; draw(); };
     document.getElementById("prlImportBtn").onclick = () => openQuickProductSheet(ctx, () => draw());
     document.getElementById("prlNewBtn").onclick = () => openQuickProductSheet(ctx, (prod) => {
-      picked.push({
-        product_id: prod.id, name: prod.name, hsn_sac: prod.hsn_sac || "",
-        quantity: 1, unit: prod.primary_unit || "PCS", rate: Number(prod.sale_price || 0),
-        discount_rate: 0, gst_rate: Number(prod.gst_rate ?? 18)
-      });
-      draw();
-    });
-
-    ov.querySelectorAll(".prl-add-btn").forEach(btn => {
-      btn.onclick = () => {
-        const p = products.find(x => String(x.id) === btn.dataset.pid);
-        if (!p) return;
         picked.push({
-          product_id: p.id, name: p.name, hsn_sac: p.hsn_sac || "",
-          quantity: 1, unit: p.primary_unit || "PCS", rate: Number(p.sale_price || 0),
-          discount_rate: 0, gst_rate: Number(p.gst_rate ?? 18)
+          product_id: prod.id, name: prod.name, hsn_sac: prod.hsn_sac || "",
+          quantity: 1, unit: prod.primary_unit || "PCS", rate: Number(prod.sale_price || 0),
+          discount_rate: 0, gst_rate: defGst !== null ? defGst : Number(prod.gst_rate ?? 18)
         });
+        draw();
+      });
+
+      ov.querySelectorAll(".prl-add-btn").forEach(btn => {
+        btn.onclick = () => {
+          const p = products.find(x => String(x.id) === btn.dataset.pid);
+          if (!p) return;
+          picked.push({
+            product_id: p.id, name: p.name, hsn_sac: p.hsn_sac || "",
+            quantity: 1, unit: p.primary_unit || "PCS", rate: Number(p.sale_price || 0),
+            discount_rate: 0, gst_rate: defGst !== null ? defGst : Number(p.gst_rate ?? 18)
+          });
         draw();
       };
     });

@@ -64,13 +64,32 @@ export async function renderInvoicesListScreen(container, ctx, mode = "all") {
     });
     const visible = filtered.slice(0, pageLimit);
 
+    if (mode === "retail" && !allRows.length) {
+      container.innerHTML = `
+        <div class="sub-header yellow-top">
+          <div class="sub-header-left">
+            <button type="button" class="icon-btn-circle" id="invListBackBtn">←</button>
+            <h1>Retail Invoices</h1>
+          </div>
+          <button type="button" style="color:#111827;font-size:15px;font-weight:500" id="invListCreateBtn">Create New</button>
+        </div>
+        <div class="ret-empty-state" id="retEmptyTapArea">
+          <div><strong id="retTapHereBtn" style="color:#111827;cursor:pointer">Tap here</strong> to create your<br>first Retail Invoice<br>or<br>Use <strong style="color:#111827">Create New</strong> button in<br>the top</div>
+        </div>`;
+      document.getElementById("invListBackBtn").onclick = () => ctx.back();
+      document.getElementById("invListCreateBtn").onclick = () => ctx.navigate("invoice-create", { invoiceType: "Retail" });
+      document.getElementById("retTapHereBtn").onclick = () => ctx.navigate("invoice-create", { invoiceType: "Retail" });
+      document.getElementById("retEmptyTapArea").onclick = () => ctx.navigate("invoice-create", { invoiceType: "Retail" });
+      return;
+    }
+
     container.innerHTML = `
       <div class="sub-header yellow-top">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="invListBackBtn">←</button>
           <h1>${mode === "retail" ? "Retail Invoices" : "Invoices"}</h1>
         </div>
-        <button type="button" class="ref-rec-pay-btn" style="color:#111827;font-size:14px;font-weight:700" id="invListCreateBtn">📝 Create New</button>
+        <button type="button" class="ref-rec-pay-btn" style="color:#111827;font-size:14px;font-weight:700" id="invListCreateBtn">${mode === "retail" ? "Create New" : "📝 Create New"}</button>
       </div>
 
       <div class="page-body">
