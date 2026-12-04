@@ -29,9 +29,10 @@ export async function renderQuotationFormScreen(container, ctx, params = {}) {
   const defaultTerms = "1. This is an electronically generated document.\n2. All disputes are subject to seller city jurisdiction.";
 
   const formState = {
+    prefix: "",
     number: existing?.number || getNextQuotationNumber(ctx.boot?.quotations || []),
     quotation_date: existing?.quotation_date || today(),
-    valid_until: existing?.valid_until || addDays(today(), 15),
+    valid_until: existing?.valid_until || "",
     status: existing?.status || "Pending",
     customer_id: existing?.customer_id || "",
     place_of_supply: existing?.customer_state || biz.state || "",
@@ -123,7 +124,7 @@ export async function renderQuotationFormScreen(container, ctx, params = {}) {
         <div class="ref-block">
           <button type="button" class="flex-between" id="qMetaRowBtn" style="width:100%;text-align:left">
             <div>
-              <div style="font-weight:700;color:#1e3a8a;font-size:15px">${esc(formState.number || "1")}</div>
+              <div style="font-weight:700;color:#1e3a8a;font-size:15px">${esc((formState.prefix || "") + (formState.number || "1"))}</div>
               <div class="text-xs muted" style="display:flex;align-items:center;gap:6px;margin-top:4px">
                 <span>📅</span><span>${formatDate(formState.quotation_date)}</span>
               </div>
@@ -272,26 +273,36 @@ export async function renderQuotationFormScreen(container, ctx, params = {}) {
     document.getElementById("qSettingsGearBtn").onclick = () => openQuotationSettingsOverlay(ctx, buildSampleDoc(), () => render());
 
     document.getElementById("qMetaRowBtn").onclick = () => openSheet({
-      title: "Quotation Number & Date",
+      title: "Voucher Details",
       html: `
         <form id="qMetaForm">
-          <div class="field"><label>Quotation Number</label><input class="input" id="qmNum" value="${esc(formState.number)}" required></div>
-          <div class="row-2">
-            <div class="field"><label>Quotation Date</label><input class="input" type="date" id="qmDate" value="${esc(formState.quotation_date)}" required></div>
-            <div class="field"><label>Valid Until</label><input class="input" type="date" id="qmValid" value="${esc(formState.valid_until)}"></div>
+          <div style="font-size:13px;font-weight:600;color:#475569;margin-bottom:6px">Quotation Number</div>
+          <div class="row-2" style="margin-bottom:12px">
+            <select class="select" id="qmPrefix">
+              <option value="" ${!formState.prefix ? "selected" : ""}>Ex: QTN</option>
+              <option value="QTN-" ${formState.prefix === "QTN-" ? "selected" : ""}>QTN-</option>
+              <option value="EST-" ${formState.prefix === "EST-" ? "selected" : ""}>EST-</option>
+              <option value="REC-" ${formState.prefix === "REC-" ? "selected" : ""}>REC-</option>
+            </select>
+            <input class="input" id="qmNum" value="${esc(formState.number)}" placeholder="1" required>
           </div>
-          <div class="field"><label>Status</label>
-            <select class="select" id="qmStat">${["Pending", "Accepted", "Cancelled"].map(s => `<option ${formState.status === s ? "selected" : ""}>${s}</option>`).join("")}</select>
+          <div class="field">
+            <label>Quotation Date</label>
+            <input class="input" type="date" id="qmDate" value="${esc(formState.quotation_date)}" required>
           </div>
-          <button type="submit" class="btn btn-primary" style="width:100%">Apply</button>
+          <div class="field">
+            <label>Validity Date</label>
+            <input class="input" type="date" id="qmValid" value="${esc(formState.valid_until || "")}" placeholder="Set Validity Date">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;font-size:15px;border-radius:10px;margin-top:6px">Save</button>
         </form>`,
       onOpen: () => {
         document.getElementById("qMetaForm").onsubmit = (e) => {
           e.preventDefault();
+          formState.prefix = document.getElementById("qmPrefix").value;
           formState.number = document.getElementById("qmNum").value.trim() || formState.number;
           formState.quotation_date = document.getElementById("qmDate").value || formState.quotation_date;
-          formState.valid_until = document.getElementById("qmValid").value || formState.valid_until;
-          formState.status = document.getElementById("qmStat").value;
+          formState.valid_until = document.getElementById("qmValid").value || "";
           closeSheet();
           render();
         };
@@ -493,11 +504,16 @@ export async function renderQuotationFormScreen(container, ctx, params = {}) {
           ...formState.additional_fields.map(f => `${f.label}: ${f.value}`)
         ].filter(Boolean).join(" | ");
 
+        let qNum = formState.number.trim();
+        if (qNum && formState.prefix && !qNum.startsWith(formState.prefix)) {
+          qNum = `${formState.prefix}${qNum}`;
+        }
+
         const payload = {
           customer_id: Number(formState.customer_id),
-          number: formState.number.trim() || undefined,
+          number: qNum || undefined,
           quotation_date: formState.quotation_date,
-          valid_until: formState.valid_until,
+          valid_until: formState.valid_until || addDays(formState.quotation_date, 15),
           place_of_supply: formState.place_of_supply,
           status: formState.status || "Pending",
           notes: combinedNotes,
