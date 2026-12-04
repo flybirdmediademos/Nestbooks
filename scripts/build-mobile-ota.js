@@ -44,7 +44,7 @@ function walk(srcDir, relBase = "") {
       const buf = fs.readFileSync(srcPath);
       fs.writeFileSync(destPath, buf);
       const sha256 = crypto.createHash("sha256").update(buf).digest("hex");
-      files.push({ path: relPath, sha256, size: buf.length });
+      files.push({ path: relPath, hash: sha256, sha256: "", size: buf.length });
     }
   }
 }
@@ -53,7 +53,7 @@ walk(DIST_DIR);
 
 const masterHash = crypto.createHash("sha256");
 for (const f of files) {
-  masterHash.update(`${f.path}:${f.sha256}\n`);
+  masterHash.update(`${f.path}:${f.hash}\n`);
 }
 const buildHash = masterHash.digest("hex").slice(0, 12);
 
