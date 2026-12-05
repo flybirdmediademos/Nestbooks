@@ -3,7 +3,7 @@ import { store } from "../core/storage.js";
 import { esc, rupeeCompact, openSheet, closeSheet, toast } from "../core/utils.js";
 import { ICON_IMGS, iconImageCircle, primaryCardImgIcon, iconCircle, SVG } from "../core/svgIcons.js";
 import { INDIAN_STATES } from "../core/config.js";
-import { isEinvoiceLinked, openEinvoiceOneTimeSetupSheet } from "./einvoiceSetup.js";
+import { isEinvoiceLinked, isEwayLinked, openEinvoiceOneTimeSetupSheet, openEwayOneTimeSetupSheet } from "./einvoiceSetup.js";
 
 export async function renderHomeScreen(container, ctx) {
   const biz = ctx.boot?.business || {};
@@ -157,6 +157,10 @@ export async function renderHomeScreen(container, ctx) {
         openEinvoiceOneTimeSetupSheet(ctx);
         return;
       }
+      if (target === "module-eway-bill" && !isEwayLinked(ctx)) {
+        openEwayOneTimeSetupSheet(ctx);
+        return;
+      }
       ctx.navigate(target);
     };
   });
@@ -243,6 +247,10 @@ export function renderAllModulesScreen(container, ctx) {
       const target = el.dataset.nav;
       if (target === "module-einvoice" && !isEinvoiceLinked(ctx)) {
         openEinvoiceOneTimeSetupSheet(ctx);
+        return;
+      }
+      if (target === "module-eway-bill" && !isEwayLinked(ctx)) {
+        openEwayOneTimeSetupSheet(ctx);
         return;
       }
       ctx.navigate(target);
