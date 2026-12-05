@@ -7367,7 +7367,7 @@ function renderTemplateMiniature(docType, tplKey, cfg) {
   const showLogo = cfg.show_logo !== 0;
   const fontCss = cfg.font_family === "Georgia" ? "Georgia, serif" : cfg.font_family === "monospace" ? "monospace" : "Inter, sans-serif";
 
-  if (tplKey === "modern") {
+  if (tplKey === "clean" || tplKey === "modern") {
     return `
       <div class="tpl-mini-modern" style="font-family:${fontCss}">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
@@ -7407,7 +7407,7 @@ function renderTemplateMiniature(docType, tplKey, cfg) {
     `;
   }
 
-  if (tplKey === "latest") {
+  if (tplKey === "tally" || tplKey === "latest") {
     return `
       <div class="tpl-mini-latest" style="font-family:${fontCss}">
         <div style="text-align:center;font-weight:700;font-size:6.5px;margin-bottom:3px">${docTitle}</div>
@@ -7501,8 +7501,9 @@ async function templateSettingsPage() {
   const bizName = esc(state.boot?.business?.name || "My Company");
   const templates = [
     { key: "classic", label: "CLASSIC" },
-    { key: "modern", label: "MODERN" },
-    { key: "latest", label: "LATEST" }
+    { key: "tally", label: "TALLY" },
+    { key: "clean", label: "CLEAN" },
+    { key: "detailed", label: "DETAILED" }
   ];
 
   el("view").innerHTML = `

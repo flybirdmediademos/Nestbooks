@@ -216,7 +216,7 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
     table.items { width: 100%; border-collapse: collapse; }
     table.items th { background: ${isTally ? "#fff" : "#dbeafe"}; border: ${isClean ? "none" : `1px solid ${borderCol}`}; border-bottom: 1.5px solid ${isClean ? "#1e3a8a" : borderCol}; padding: 4px 5px; font-size: 10px; text-align: center; }
     table.items td { border-left: ${isClean ? "none" : `1px solid ${borderCol}`}; border-right: ${isClean ? "none" : `1px solid ${borderCol}`}; ${isClean ? "border-bottom: 1px solid #e2e8f0;" : ""} padding: 4px 5px; vertical-align: top; }
-    ${isDetailed ? `table.items td:nth-child(7), table.items th:nth-child(7) { background: #dbeafe; }` : ""}
+    ${isDetailed || (!isTally && !isClean) ? `table.items td:nth-child(7), table.items th:nth-child(7) { background: #dbeafe; }` : ""}
     table.items tr.blank-row td { height: 22px; }
     table.items tfoot td { border-top: 1.5px solid ${borderCol}; border-bottom: 1.5px solid ${borderCol}; background: ${isTally || isClean ? "#f8fafc" : "#dbeafe"}; font-weight: 800; padding: 5px; }
     .c { text-align: center; }
@@ -334,6 +334,9 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
         <div class="kv-row"><span class="kv-k">Place of Supply</span><span class="kv-v">: ${esc(custState || "-")}</span></div>
       </div>
     </div>
+    <div style="padding:4px 8px;border-bottom:1.5px solid #1e293b;font-size:10px;background:#f8fafc">
+      <strong>Dispatch From (Consignor):</strong> ${esc(business.name || "-")} · ${esc(business.address || "-")} · State: ${esc(bizState || "-")} (Code: ${esc(bizCode)})
+    </div>
     ` : ""}
 
     ${isClean ? `
@@ -415,6 +418,25 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
         </tr>
       </tfoot>
     </table>
+
+    ${isTally ? `
+    <table class="items" style="margin-top:4px;border-top:1.5px solid #1e293b">
+      <thead>
+        <tr>
+          <th>HSN/SAC</th><th>QTY</th><th>Taxable Value</th><th>CGST + SGST / IGST</th><th>Total Tax</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="c">${esc(items[0]?.hsn_sac || "-")}</td>
+          <td class="r">${fmtNum(totalQty)}</td>
+          <td class="r">${rupee(doc.taxable_total)}</td>
+          <td class="r">${interState ? `IGST ${rupee(doc.igst_total)}` : `CGST ${rupee(doc.cgst_total)} + SGST ${rupee(doc.sgst_total)}`}</td>
+          <td class="r"><strong>${rupee(totalTax)}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+    ` : ""}
 
     <div class="bottom-grid">
       <div class="b-left">
