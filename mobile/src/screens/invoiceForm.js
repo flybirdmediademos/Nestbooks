@@ -995,7 +995,7 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
 
   function draw() {
     const kind = sampleDoc.invoice_type === "Proforma" ? "Proforma Invoice" : sampleDoc.invoice_type === "Retail" ? "Retail Invoice" : "Tax Invoice";
-    const html = buildDocumentHtml(sampleDoc, biz, kind);
+    const html = buildDocumentHtml(sampleDoc, biz, kind, activeTpl);
     ov.innerHTML = `
       <div class="ref-overlay-header">
         <div style="display:flex;align-items:center;gap:12px">
@@ -1004,7 +1004,7 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
         </div>
         <button type="button" id="isHelpBtn" style="font-size:20px;color:#111827">📞</button>
       </div>
-      <div class="ref-overlay-body" style="background:#f4f5f7;padding:12px">
+      <div class="ref-overlay-body" style="background:#f4f5f7;padding:68px 12px 18px">
         <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
           <div style="display:flex;align-items:center;gap:10px">
             <span style="font-size:24px">🖌️</span>
@@ -1028,12 +1028,20 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
         </div>
 
         <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:8px">
-          ${["Classic", "Tally", "Clean", "Detailed"].map(tpl => `
+          ${[
+            ["Classic", "#dbeafe", "1px solid #1e293b", "TAX INVOICE"],
+            ["Tally", "#fff", "1px solid #111827", "TALLY GRID"],
+            ["Clean", "#fff", "none", "CLEAN"],
+            ["Detailed", "#dbeafe", "1px solid #1e3a8a", "DETAILED"]
+          ].map(([tpl, hdrBg, boxBdr, lbl]) => `
             <button type="button" class="is-tpl-card" data-tpl="${tpl}" style="text-align:center;background:#fff;border:2px solid ${activeTpl === tpl ? "#31398c" : "#e2e8f0"};border-radius:10px;padding:6px;min-width:96px;flex-shrink:0">
-              <div style="height:106px;background:#f8fafc;border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;padding:8px;font-size:7px;color:#475569;text-align:left">
-                <div style="font-weight:700;color:#111827;border-bottom:1px solid #cbd5e1;padding-bottom:3px">${tpl === "Classic" ? "TAX INVOICE" : tpl.toUpperCase()}</div>
-                <div style="height:36px;border:1px solid #cbd5e1;background:${tpl === "Clean" ? "#fff" : "#eff6ff"}"></div>
-                <div style="font-weight:700;text-align:right">Total ₹</div>
+              <div style="height:106px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;padding:6px;font-size:6.5px;color:#334155;text-align:left">
+                <div style="font-weight:800;color:#111827;background:${hdrBg};padding:3px 4px;border-bottom:${boxBdr === "none" ? "1.5px solid #1e3a8a" : boxBdr}">${lbl}</div>
+                <div style="display:flex;gap:3px;height:40px">
+                  <div style="flex:1;border:${boxBdr === "none" ? "none" : "1px solid #cbd5e1"};border-bottom:1px solid #cbd5e1"></div>
+                  ${tpl === "Tally" || tpl === "Detailed" ? `<div style="flex:1;border:1px solid #cbd5e1;background:${tpl === "Detailed" ? "#dbeafe" : "#fff"}"></div>` : ""}
+                </div>
+                <div style="font-weight:700;text-align:right;border-top:1px solid #cbd5e1;padding-top:2px">Total ₹</div>
               </div>
               <div style="margin-top:6px;font-size:13px;font-weight:700;color:${activeTpl === tpl ? "#31398c" : "#334155"}">${tpl}</div>
             </button>

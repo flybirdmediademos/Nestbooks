@@ -560,7 +560,7 @@ export function openQuotationSettingsOverlay(ctx, sampleDoc, onSaved) {
   ov.className = "ref-overlay-page";
 
   function draw() {
-    const html = buildDocumentHtml(sampleDoc, biz, "Quotation");
+    const html = buildDocumentHtml(sampleDoc, biz, "Quotation", activeTpl);
     ov.innerHTML = `
       <div class="ref-overlay-header">
         <div style="display:flex;align-items:center;gap:12px">
@@ -569,7 +569,7 @@ export function openQuotationSettingsOverlay(ctx, sampleDoc, onSaved) {
         </div>
         <button type="button" id="qsHelpBtn" style="font-size:20px;color:#111827">📞</button>
       </div>
-      <div class="ref-overlay-body" style="background:#f4f5f7;padding:12px">
+      <div class="ref-overlay-body" style="background:#f4f5f7;padding:68px 12px 18px">
         <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
           <div style="display:flex;align-items:center;gap:10px">
             <span style="font-size:24px">🖌️</span>
