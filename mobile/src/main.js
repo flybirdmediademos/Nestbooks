@@ -15,6 +15,7 @@ import { openTalkToExpertDialog, renderHelpCenterScreen } from "./screens/suppor
 import { renderInvoiceFormScreen } from "./screens/invoiceForm.js";
 import { renderQuotationFormScreen } from "./screens/quotationForm.js";
 import { renderEinvoiceSetupScreen, renderEwaySetupScreen, renderAutosyncSyncScreen, renderAutosyncIntegrationScreen } from "./screens/einvoiceSetup.js";
+import { renderReceiptCreateScreen } from "./screens/receiptForm.js";
 import { renderInvoicesListScreen, renderQuotationsScreen, renderModuleRecordScreen, renderPaymentsListScreen, renderSalesOrdersScreen } from "./screens/sales.js";
 import { renderPurchasesScreen, renderPurchaseOrdersScreen, renderVendorRefundsScreen, renderExpensesScreen } from "./screens/purchases.js";
 import { renderInventoryScreen, renderLedgersScreen, renderMastersScreen, renderReportsScreen, renderBankingScreen, renderAccountingScreen, renderDigitalSignatureScreen, renderStaffScreen, renderGstFilingScreen, renderTaxSettingsScreen, renderRestoreDeletedScreen } from "./screens/operations.js";
@@ -34,7 +35,7 @@ function closeTopOverlay() {
   const overlays = document.querySelectorAll(".ref-overlay-page");
   if (!overlays.length) return false;
   const top = overlays[overlays.length - 1];
-  const closeBtn = top.querySelector("#bizOvCloseBtn, #plBackBtn, #prlBackBtn, #qsBackBtn, #isBackBtn, #draftCloseBtn, #qDraftCloseBtn, #rbCloseBtn, [data-ov-close]");
+  const closeBtn = top.querySelector("#bizOvCloseBtn, #plBackBtn, #prlBackBtn, #qsBackBtn, #isBackBtn, #abBackBtn, #draftCloseBtn, #qDraftCloseBtn, #rbCloseBtn, [data-ov-close]");
   if (closeBtn) closeBtn.click();
   else top.remove();
   return true;
@@ -220,7 +221,7 @@ const MODULE_MAP = {
 };
 
 function renderScreen() {
-  const hideBottomNav = appState.screen === "invoice-create" || appState.screen === "quotation-create" || appState.screen === "einvoice-setup" || appState.screen === "eway-setup" || appState.screen === "autosync-sync" || appState.screen === "autosync-integration";
+  const hideBottomNav = appState.screen === "invoice-create" || appState.screen === "quotation-create" || appState.screen === "receipt-create" || appState.screen === "einvoice-setup" || appState.screen === "eway-setup" || appState.screen === "autosync-sync" || appState.screen === "autosync-integration";
   root.innerHTML = `
     <div class="app-shell ${hideBottomNav ? "no-nav" : ""}">
       ${!apiState.online ? `<div class="offline-banner"><span>Offline — Cannot reach Nest Books server</span><button type="button" id="retryNetBtn" style="text-decoration:underline;font-weight:800">Retry</button></div>` : ""}
@@ -261,6 +262,7 @@ function renderScreen() {
     if (s === "autosync-sync") return renderAutosyncSyncScreen(view, ctx);
     if (s === "autosync-integration") return renderAutosyncIntegrationScreen(view, ctx);
     if (s === "payment-receipts") return renderPaymentsListScreen(view, ctx, "customer", "Payment Receipts");
+    if (s === "receipt-create") return renderReceiptCreateScreen(view, ctx);
     if (s === "payments-made") return renderPaymentsListScreen(view, ctx, "supplier", "Payments Made");
     if (s === "sales-orders") return renderSalesOrdersScreen(view, ctx);
     if (s === "purchases") return renderPurchasesScreen(view, ctx);

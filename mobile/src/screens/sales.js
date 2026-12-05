@@ -1106,11 +1106,16 @@ export async function renderModuleRecordScreen(container, ctx, { moduleKey, titl
 }
 
 export async function renderPaymentsListScreen(container, ctx, partyType = "customer", title = "Payment Receipts") {
-  let q = "";
-  let dateRange = "all";
+  const isReceipt = partyType === "customer";
+  const screenTitle = isReceipt ? "Payment Receipt" : title;
+  const savedPState = ctx.getScreenState ? ctx.getScreenState(`pay:${partyType}`, { q: "", dateRange: "all", showFilters: false }) : {};
+  let q = savedPState.q || "";
+  let dateRange = savedPState.dateRange || "all";
+  let showFilters = Boolean(savedPState.showFilters);
+  const saveFilters = () => ctx.setScreenState?.(`pay:${partyType}`, { q, dateRange, showFilters });
 
   async function load() {
-    container.innerHTML = `<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="pBackBtn">←</button><h1>${esc(title)}</h1></div><button type="button" class="btn btn-sm btn-dark" id="pAddBtn">+ Record</button></div><div class="page-body">${skeletonCards(3)}</div>`;
+    container.innerHTML = `<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="pBackBtn">←</button><h1>${esc(screenTitle)}</h1></div><button type="button" id="pAddBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button></div><div class="page-body">${skeletonCards(3)}</div>`;
     document.getElementById("pBackBtn").onclick = () => ctx.back();
     const rows = await api(`/api/payments?party_type=${partyType}`);
     draw(rows);
@@ -1122,40 +1127,81 @@ export async function renderPaymentsListScreen(container, ctx, partyType = "cust
       if (q && !String((p.party_name || "") + (p.reference || "") + (p.payment_mode || p.mode || "")).toLowerCase().includes(q.toLowerCase())) return false;
       return true;
     });
-    const total = filtered.reduce((s, p) => s + Number(p.amount || 0), 0);
+    const isEmptyAll = !rows.length && !q && dateRange === "all";
+
     container.innerHTML = `
       <div class="sub-header yellow-top">
-        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="pBackBtn">←</button><h1>${esc(title)} (${filtered.length})</h1></div>
-        <button type="button" class="btn btn-sm btn-dark" id="pAddBtn">+ Record</button>
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="pBackBtn">←</button><h1>${esc(screenTitle)}</h1></div>
+        <button type="button" id="pAddBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
       </div>
       <div class="page-body">
-        <section class="section-card" style="background:#171022;color:#fff;padding:12px 14px">
-          <div class="flex-between"><span class="text-xs" style="color:#cbd5e1">Total ${esc(title)}</span><strong style="font-size:17px;color:#f5c518">${rupee(total)}</strong></div>
-        </section>
-        <input class="input" id="paySearchInp" value="${esc(q)}" placeholder="Search party, ref or payment mode...">
-        <div class="filter-chips">
-          ${DATE_RANGES.map(d => `<button type="button" class="filter-chip ${dateRange === d.id ? "active" : ""}" data-pdr="${d.id}">${d.label}</button>`).join("")}
+        <div class="ref-search-row">
+          <div class="ref-search-box">
+            <span>🔍</span>
+            <input id="paySearchInp" value="${esc(q)}" placeholder="Search">
+          </div>
+          <button type="button" class="ref-filter-icon-btn" id="payFilterToggleBtn" title="Date filter">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="10" cy="18" r="2" fill="#fff"/></svg>
+          </button>
         </div>
-        ${filtered.length ? filtered.map(p => `
-          <div class="doc-card pay-row-card" data-id="${p.id}">
-            <div class="doc-card-top">
-              <div><div class="fw-700">${esc(p.party_name || "-")}</div><div class="text-xs muted">${formatDate(p.payment_date)} · ${esc(p.payment_mode || p.mode || "Bank")} ${p.reference ? `· ${esc(p.reference)}` : ""}</div></div>
-              <strong style="color:${partyType === "customer" ? "#16a34a" : "#dc2626"}">${rupee(p.amount)}</strong>
+
+        ${showFilters ? `
+          <div class="filter-chips" style="margin-bottom:8px">
+            ${DATE_RANGES.map(d => `<button type="button" class="filter-chip ${dateRange === d.id ? "active" : ""}" data-pdr="${d.id}">${d.label}</button>`).join("")}
+          </div>
+        ` : ""}
+
+        ${isEmptyAll ? `
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:74px 16px 24px;text-align:center">
+            <svg width="110" height="96" viewBox="0 0 110 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M16 24C16 19.58 19.58 16 24 16H42L48 24H86C90.42 24 94 27.58 94 32V74C94 78.42 90.42 82 86 82H24C19.58 82 16 78.42 16 74V24Z" fill="#D1D5DB"/>
+              <rect x="26" y="10" width="58" height="44" rx="4" fill="#F8FAFC" stroke="#CBD5E1"/>
+              <line x1="36" y1="22" x2="74" y2="22" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+              <line x1="36" y1="32" x2="74" y2="32" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+              <line x1="36" y1="42" x2="62" y2="42" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+              <path d="M12 38H98L92 80C91.5 83 89 85 86 85H24C21 85 18.5 83 18 80L12 38Z" fill="#CBD5E1"/>
+              <rect x="38" y="58" width="34" height="8" rx="4" fill="#9CA3AF"/>
+            </svg>
+            <div style="font-size:18px;font-weight:500;color:#475569;margin-top:14px">There are currently no files</div>
+            <div style="font-size:14px;color:#64748b;margin-top:4px">${isReceipt ? "Create New Payment Receipt" : "Record New Payment"}</div>
+            <button type="button" class="btn btn-primary" id="payEmptyCreateBtn" style="margin-top:20px;padding:12px 26px;border-radius:999px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(245,197,24,0.35)">
+              <span>+</span><span>${isReceipt ? "Create New Receipt" : "Create New Payment"}</span>
+            </button>
+          </div>
+        ` : filtered.length ? filtered.map(p => `
+          <div class="ref-inv-card pay-row-card" data-id="${p.id}">
+            <div class="flex-between" style="align-items:flex-start">
+              <div>
+                <div class="fw-700" style="font-size:15px;color:#111827">${esc(p.party_name || "-")}</div>
+                <div class="text-xs muted" style="margin-top:3px">${p.reference ? `#${esc(p.reference)} · ` : ""}${formatDate(p.payment_date)} · ${esc(p.payment_mode || p.mode || "Cash")}</div>
+              </div>
+              <strong style="font-size:15px;color:${isReceipt ? "#16a34a" : "#dc2626"}">${rupee(p.amount)}</strong>
             </div>
           </div>
         `).join("") : `<div class="section-card muted" style="text-align:center">No records match filter.</div>`}
       </div>`;
     document.getElementById("pBackBtn").onclick = () => ctx.back();
-    document.getElementById("pAddBtn").onclick = () => openRecordPaymentSheet(partyType, {}, load, ctx);
-    document.getElementById("paySearchInp").oninput = (e) => { q = e.target.value; draw(rows); };
-    document.querySelectorAll("[data-pdr]").forEach(b => { b.onclick = () => { dateRange = b.dataset.pdr; draw(rows); }; });
+    const goCreate = () => isReceipt ? ctx.navigate("receipt-create") : openRecordPaymentSheet(partyType, {}, load, ctx);
+    document.getElementById("pAddBtn").onclick = goCreate;
+    const emptyBtn = document.getElementById("payEmptyCreateBtn");
+    if (emptyBtn) emptyBtn.onclick = goCreate;
+    document.getElementById("payFilterToggleBtn").onclick = () => { showFilters = !showFilters; saveFilters(); draw(rows); };
+    document.getElementById("paySearchInp").oninput = (e) => { q = e.target.value; saveFilters(); draw(rows); };
+    document.querySelectorAll("[data-pdr]").forEach(b => { b.onclick = () => { dateRange = b.dataset.pdr; saveFilters(); draw(rows); }; });
     document.querySelectorAll(".pay-row-card").forEach(el => {
       el.onclick = () => {
         const p = filtered.find(x => String(x.id) === el.dataset.id);
         if (!p) return;
-        const mode = p.payment_mode || p.mode || "Bank";
+        const mode = p.payment_mode || p.mode || "Cash";
+        const biz = ctx.boot?.business || {};
+        const doc = {
+          number: p.reference || `REC-${p.id}`, invoice_date: p.payment_date, customer_name: p.party_name,
+          taxable_total: p.amount, grand_total: p.amount,
+          items: [{ product_name: `${isReceipt ? "Payment Receipt" : "Payment"} (${mode})${p.reference ? ` · ${p.reference}` : ""}`, quantity: 1, unit: "NOS", rate: p.amount, total: p.amount }]
+        };
+        const html = buildDocumentHtml(doc, biz, screenTitle);
         openSheet({
-          title: `${partyType === "customer" ? "Payment Receipt" : "Payment Voucher"} #${p.id}`,
+          title: `${isReceipt ? "Payment Receipt" : "Payment Voucher"} #${p.reference || p.id}`,
           html: `
             <div class="doc-card" style="background:#f8fafc;margin-bottom:10px">
               <div class="fw-700">${esc(p.party_name || "-")}</div>
@@ -1164,20 +1210,17 @@ export async function renderPaymentsListScreen(container, ctx, partyType = "cust
             </div>
             <div class="row-2">
               <button type="button" class="btn btn-primary btn-sm" id="pRecPrintBtn">Print Receipt</button>
-              <button type="button" class="btn btn-outline btn-sm" id="pRecWaBtn">WhatsApp Share</button>
+              <button type="button" class="btn btn-outline btn-sm" id="pRecWaBtn">WhatsApp PDF</button>
             </div>`,
           onOpen: () => {
-            document.getElementById("pRecPrintBtn").onclick = () => {
-              const doc = {
-                number: `PAY-${p.id}`, invoice_date: p.payment_date, customer_name: p.party_name,
-                taxable_total: p.amount, grand_total: p.amount,
-                items: [{ product_name: `${partyType === "customer" ? "Receipt" : "Payment"} (${mode})${p.reference ? ` · ${p.reference}` : ""}`, quantity: 1, unit: "NOS", rate: p.amount, total: p.amount }]
-              };
-              printHtmlDocument(buildDocumentHtml(doc, ctx.boot?.business, title), doc.number);
-            };
-            document.getElementById("pRecWaBtn").onclick = () => {
-              shareTextWhatsApp(`${title}\nParty: ${p.party_name}\nAmount: ${rupee(p.amount)}\nMode: ${mode}\nDate: ${formatDate(p.payment_date)}${p.reference ? `\nRef: ${p.reference}` : ""}`);
-            };
+            document.getElementById("pRecPrintBtn").onclick = () => printHtmlDocument(html, doc.number);
+            document.getElementById("pRecWaBtn").onclick = () => shareDocumentPdf({
+              html,
+              filename: sanitizePdfFilename("payment_receipt", doc.number, p.party_name || biz.name),
+              title: `${screenTitle} ${doc.number}`,
+              text: buildWhatsAppCaption(p.party_name || biz.name, biz.name),
+              preferWhatsApp: true
+            });
           }
         });
       };
