@@ -3,6 +3,7 @@ import { INDIAN_STATES, UNITS, GST_RATES } from "../core/config.js";
 import { esc, rupee, formatDate, today, addDays, openSheet, closeSheet, pickImageAsDataUrl, printHtmlDocument, shareDocumentPdf, sanitizePdfFilename, buildWhatsAppCaption, shareTextWhatsApp, toast } from "../core/utils.js";
 import { buildDocumentHtml } from "./invoicePrint.js";
 import { openInvoiceDraftOverlay } from "./sales.js";
+import { openPortalHelpSheet } from "./einvoiceSetup.js";
 
 function parseCityPincode(addr = "") {
   const parts = String(addr || "").split(",").map(s => s.trim()).filter(Boolean);
@@ -206,13 +207,20 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
     const customers = ctx.boot?.customers || [];
     const t = calcTotals();
     const selBuyer = customers.find(c => String(c.id) === String(formState.customer_id));
-    const typeLabel = formState.invoice_type === "Retail" ? "Retail Invoice" : formState.invoice_type === "Export" ? "Export Invoice" : "Tax Invoice/E-Invoice";
+    const typeLabel = formState.invoice_type === "Retail"
+      ? "Retail Invoice"
+      : formState.invoice_type === "Proforma"
+        ? "Proforma Invoice"
+        : formState.invoice_type === "Export"
+          ? "Export Invoice"
+          : "Tax Invoice/E-Invoice";
+    const isProforma = formState.invoice_type === "Proforma";
 
     container.innerHTML = `
       <div class="sub-header yellow-top" style="padding-bottom:8px">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="invFormBackBtn">←</button>
-          <h1>${editId ? "Edit Invoice" : "Create Invoice"}</h1>
+          <h1>${editId ? (isProforma ? "Edit Proforma Invoice" : "Edit Invoice") : (isProforma ? "Create Proforma Invoice" : "Create Invoice")}</h1>
         </div>
         <button type="button" id="invGearBtn" style="font-size:22px;padding:4px 8px;color:#111827" aria-label="Invoice Settings">⚙</button>
       </div>
@@ -372,7 +380,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
           <strong style="font-size:16px">₹ ${new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(t.grand)}</strong>
         </button>
         <button type="button" class="btn btn-primary" id="saveInvoiceBtn" style="width:100%;font-size:16px;min-height:48px;border-radius:10px">
-          ${editId ? "Update Invoice" : "Save Invoice"}
+          ${editId ? (isProforma ? "Update Proforma Invoice" : "Update Invoice") : (isProforma ? "Save Proforma Invoice" : "Save Invoice")}
         </button>
       </div>
     `;
@@ -384,18 +392,37 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
     document.getElementById("invFormBackBtn").onclick = () => ctx.back();
 
     document.getElementById("invGearBtn").onclick = () => {
-      openSheet({
-        title: "Invoice Quick Settings",
-        html: `
-          <div class="list-row"><span>Auto Round-Off Total</span><label class="switch"><input type="checkbox" id="qsRoundChk" ${formState.round_off_auto ? "checked" : ""}><span class="slider"></span></label></div>
-          <div class="list-row"><span>Tax-Inclusive Pricing</span><label class="switch"><input type="checkbox" id="qsTaxIncChk" ${formState.tax_inclusive ? "checked" : ""}><span class="slider"></span></label></div>
-          <div class="list-row"><span>Include Signature on PDF</span><label class="switch"><input type="checkbox" id="qsSigChk" ${formState.include_signature ? "checked" : ""}><span class="slider"></span></label></div>`,
-        onOpen: () => {
-          document.getElementById("qsRoundChk").onchange = (e) => { formState.round_off_auto = e.target.checked; render(); };
-          document.getElementById("qsTaxIncChk").onchange = (e) => { formState.tax_inclusive = e.target.checked; render(); };
-          document.getElementById("qsSigChk").onchange = (e) => { formState.include_signature = e.target.checked; render(); };
-        }
-      });
+      const t = calcTotals();
+      const selCust = (ctx.boot?.customers || []).find(c => String(c.id) === String(formState.customer_id));
+      const sampleDoc = {
+        number: formState.number || "INV1",
+        invoice_date: formState.invoice_date,
+        due_date: formState.due_date,
+        invoice_type: formState.invoice_type,
+        customer_name: selCust?.name || "Sample Buyer",
+        billing_address: formState.billing_address || selCust?.billing_address || "",
+        customer_gstin: formState.customer_gstin || selCust?.gstin || "",
+        customer_phone: selCust?.phone || "",
+        customer_state: formState.place_of_supply,
+        taxable_total: t.taxable,
+        cgst_total: t.cgst,
+        sgst_total: t.sgst,
+        igst_total: t.igst,
+        grand_total: t.grand,
+        terms_conditions: formState.terms_conditions,
+        include_signature: formState.include_signature ? 1 : 0,
+        items: t.computedItems.map(i => ({
+          product_name: i.name,
+          hsn_sac: i.hsn_sac,
+          quantity: i.quantity,
+          unit: i.unit,
+          rate: i.rate,
+          discount_rate: i.discount_rate,
+          gst_rate: i.gst_rate,
+          total: i.total
+        }))
+      };
+      openInvoiceSettingsOverlay(ctx, sampleDoc, formState, () => render());
     };
 
     document.getElementById("invTypePickBtn").onclick = () => {
@@ -403,6 +430,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         title: "Select Invoice Type",
         html: `
           <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:8px" data-picktype="Tax">Tax Invoice / E-Invoice</button>
+          <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:8px" data-picktype="Proforma">Proforma Invoice</button>
           <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:8px" data-picktype="Retail">Retail Invoice (POS / Cash)</button>
           <button type="button" class="btn btn-outline" style="width:100%" data-picktype="Export">Export Invoice</button>`,
         onOpen: () => {
@@ -936,11 +964,12 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         openWhatsAppSentSheet(savedRetailDoc, ctx.boot?.business || {});
       } else if (savedId) {
         toast("Invoice saved — opening PDF Draft");
+        const backTarget = formState.invoice_type === "Proforma" ? "module-proforma" : "invoices";
         await openInvoiceDraftOverlay(savedId, ctx, {
-          onDone: () => ctx.navigate("invoices")
+          onDone: () => ctx.navigate(backTarget)
         });
       } else {
-        ctx.navigate("invoices");
+        ctx.navigate(formState.invoice_type === "Proforma" ? "module-proforma" : "invoices");
       }
     } catch (err) {
       toast(err.message);
@@ -956,6 +985,101 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
   }
 
   render();
+}
+
+function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
+  const biz = ctx.boot?.business || {};
+  let activeTpl = localStorage.getItem("nb_invoice_template") || "Classic";
+  const ov = document.createElement("div");
+  ov.className = "ref-overlay-page";
+
+  function draw() {
+    const kind = sampleDoc.invoice_type === "Proforma" ? "Proforma Invoice" : sampleDoc.invoice_type === "Retail" ? "Retail Invoice" : "Tax Invoice";
+    const html = buildDocumentHtml(sampleDoc, biz, kind);
+    ov.innerHTML = `
+      <div class="ref-overlay-header">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button type="button" id="isBackBtn" style="font-size:22px;color:#111827">←</button>
+          <h2 style="margin:0;font-size:19px;font-weight:500">Invoice Settings</h2>
+        </div>
+        <button type="button" id="isHelpBtn" style="font-size:20px;color:#111827">📞</button>
+      </div>
+      <div class="ref-overlay-body" style="background:#f4f5f7;padding:12px">
+        <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:24px">🖌️</span>
+            <span style="background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px">New</span>
+            <div style="font-size:13px;font-weight:600;color:#111827;line-height:1.3">Customise your own<br>Invoice Format?</div>
+          </div>
+          <button type="button" id="isGetItBtn" class="btn btn-primary btn-sm" style="border-radius:8px;white-space:nowrap">Get it Now</button>
+        </div>
+
+        <div style="background:#fff;border-radius:10px;padding:8px;box-shadow:0 2px 10px rgba(0,0,0,0.06);margin-bottom:16px">
+          <div id="isPreviewScaler" style="position:relative;width:100%;height:360px;overflow:hidden;background:#fff">
+            <iframe id="isPreviewFrame" style="position:absolute;top:0;left:0;width:794px;height:1050px;border:0;background:#fff;transform-origin:top left;pointer-events:none"></iframe>
+          </div>
+        </div>
+
+        <div class="flex-between" style="margin-bottom:12px">
+          <button type="button" id="isCustomiseBtn" style="display:inline-flex;align-items:center;gap:6px;color:#31398c;font-weight:700;font-size:15px">
+            <span>🎨</span><span>Customise</span>
+          </button>
+          <strong style="font-size:16px;color:#1e293b">Invoice PDF</strong>
+        </div>
+
+        <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:8px">
+          ${["Classic", "Tally", "Clean", "Detailed"].map(tpl => `
+            <button type="button" class="is-tpl-card" data-tpl="${tpl}" style="text-align:center;background:#fff;border:2px solid ${activeTpl === tpl ? "#31398c" : "#e2e8f0"};border-radius:10px;padding:6px;min-width:96px;flex-shrink:0">
+              <div style="height:106px;background:#f8fafc;border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;padding:8px;font-size:7px;color:#475569;text-align:left">
+                <div style="font-weight:700;color:#111827;border-bottom:1px solid #cbd5e1;padding-bottom:3px">${tpl === "Classic" ? "TAX INVOICE" : tpl.toUpperCase()}</div>
+                <div style="height:36px;border:1px solid #cbd5e1;background:${tpl === "Clean" ? "#fff" : "#eff6ff"}"></div>
+                <div style="font-weight:700;text-align:right">Total ₹</div>
+              </div>
+              <div style="margin-top:6px;font-size:13px;font-weight:700;color:${activeTpl === tpl ? "#31398c" : "#334155"}">${tpl}</div>
+            </button>
+          `).join("")}
+        </div>
+      </div>`;
+
+    const scaler = ov.querySelector("#isPreviewScaler");
+    const frame = ov.querySelector("#isPreviewFrame");
+    if (frame && scaler) {
+      const boxW = scaler.clientWidth || (window.innerWidth - 40);
+      const scale = Math.min(0.48, boxW / 794);
+      frame.style.transform = `scale(${scale})`;
+      scaler.style.height = `${Math.round(920 * scale)}px`;
+      frame.srcdoc = html;
+    }
+
+    ov.querySelector("#isBackBtn").onclick = () => { ov.remove(); if (onSaved) onSaved(); };
+    ov.querySelector("#isHelpBtn").onclick = () => openPortalHelpSheet();
+    ov.querySelector("#isGetItBtn").onclick = () => openEditBusinessOverlay(ctx, () => draw());
+    ov.querySelector("#isCustomiseBtn").onclick = () => {
+      openSheet({
+        title: "Invoice Quick Settings",
+        html: `
+          <div class="list-row"><span>Auto Round-Off Total</span><label class="switch"><input type="checkbox" id="isRoundChk" ${formState.round_off_auto ? "checked" : ""}><span class="slider"></span></label></div>
+          <div class="list-row"><span>Tax-Inclusive Pricing</span><label class="switch"><input type="checkbox" id="isTaxIncChk" ${formState.tax_inclusive ? "checked" : ""}><span class="slider"></span></label></div>
+          <div class="list-row"><span>Include Signature on PDF</span><label class="switch"><input type="checkbox" id="isSigChk" ${formState.include_signature ? "checked" : ""}><span class="slider"></span></label></div>`,
+        onOpen: () => {
+          document.getElementById("isRoundChk").onchange = (e) => { formState.round_off_auto = e.target.checked; draw(); };
+          document.getElementById("isTaxIncChk").onchange = (e) => { formState.tax_inclusive = e.target.checked; draw(); };
+          document.getElementById("isSigChk").onchange = (e) => { formState.include_signature = e.target.checked; draw(); };
+        }
+      });
+    };
+    ov.querySelectorAll(".is-tpl-card").forEach(btn => {
+      btn.onclick = () => {
+        activeTpl = btn.dataset.tpl;
+        localStorage.setItem("nb_invoice_template", activeTpl);
+        toast(`${activeTpl} Invoice template selected`);
+        draw();
+      };
+    });
+  }
+
+  document.body.appendChild(ov);
+  draw();
 }
 
 // Images 4 & 5: Edit Business Details Overlay

@@ -198,7 +198,7 @@ export async function openInvoiceDraftOverlay(id, ctx, { onDone } = {}) {
 
   const doc = await api(`/api/invoices/${id}`);
   const biz = ctx.boot?.business || {};
-  const kind = doc.invoice_type === "Retail" ? "Retail Invoice" : "Tax Invoice";
+  const kind = doc.invoice_type === "Retail" ? "Retail Invoice" : doc.invoice_type === "Proforma" ? "Proforma Invoice" : "Tax Invoice";
   const html = buildDocumentHtml(doc, biz, kind);
   const bal = Math.max(0, Number(doc.grand_total) - Number(doc.paid_amount || 0));
 
@@ -242,7 +242,7 @@ export async function openInvoiceDraftOverlay(id, ctx, { onDone } = {}) {
     ctx.navigate("invoice-create", { editId: doc.id });
   };
   document.getElementById("draftPrintBtn").onclick = () => printHtmlDocument(html, doc.number);
-  const draftPdfPrefix = doc.invoice_type === "Retail" ? "retail_invoice" : "invoice";
+  const draftPdfPrefix = doc.invoice_type === "Retail" ? "retail_invoice" : doc.invoice_type === "Proforma" ? "proforma_invoice" : "invoice";
   const draftPdfFile = sanitizePdfFilename(draftPdfPrefix, doc.number, doc.customer_name || biz.name);
   const draftWaCaption = buildWhatsAppCaption(doc.customer_name || biz.name, biz.name);
   document.getElementById("draftSharePdfBtn").onclick = () => shareDocumentPdf({
@@ -266,7 +266,7 @@ async function openInvoiceDetailSheet(id, onChanged, ctx) {
   const doc = await api(`/api/invoices/${id}`);
   const biz = ctx.boot?.business || {};
   const bal = Math.max(0, Number(doc.grand_total) - Number(doc.paid_amount || 0));
-  const kind = doc.invoice_type === "Retail" ? "Retail Invoice" : "Tax Invoice";
+  const kind = doc.invoice_type === "Retail" ? "Retail Invoice" : doc.invoice_type === "Proforma" ? "Proforma Invoice" : "Tax Invoice";
   const payments = doc.payments || [];
 
   openSheet({
@@ -317,7 +317,7 @@ async function openInvoiceDetailSheet(id, onChanged, ctx) {
       ${doc.status !== "Cancelled" ? `<button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-top:8px" id="actInvCancel">Cancel Invoice</button>` : ""}`,
     onOpen: () => {
       const html = buildDocumentHtml(doc, biz, kind);
-      const pdfPrefix = doc.invoice_type === "Retail" ? "retail_invoice" : "invoice";
+      const pdfPrefix = doc.invoice_type === "Retail" ? "retail_invoice" : doc.invoice_type === "Proforma" ? "proforma_invoice" : "invoice";
       const pdfFile = sanitizePdfFilename(pdfPrefix, doc.number, doc.customer_name || biz.name);
       const waCaption = buildWhatsAppCaption(doc.customer_name || biz.name, biz.name);
       document.getElementById("actInvPrint").onclick = () => printHtmlDocument(html, doc.number);
@@ -777,7 +777,119 @@ function openCreateQuotationSheet(existing, onSaved, ctx) {
   renderSheet();
 }
 
+async function renderProformaInvoicesScreen(container, ctx) {
+  const savedPState = ctx.getScreenState ? ctx.getScreenState("proforma", { q: "", dateRange: "all", showFilters: false }) : {};
+  let q = savedPState.q || "";
+  let dateRange = savedPState.dateRange || "all";
+  let showFilters = Boolean(savedPState.showFilters);
+  const saveFilters = () => ctx.setScreenState?.("proforma", { q, dateRange, showFilters });
+
+  async function load() {
+    container.innerHTML = `
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left">
+          <button type="button" class="icon-btn-circle" id="pfBackBtn">←</button>
+          <h1>Proforma Invoices</h1>
+        </div>
+        <button type="button" id="pfCreateTopBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
+      </div>
+      <div class="page-body">${skeletonCards(3)}</div>`;
+    document.getElementById("pfBackBtn").onclick = () => ctx.back();
+    const rows = await api("/api/invoices?type=Proforma");
+    draw(rows);
+  }
+
+  function draw(rows) {
+    const filtered = rows.filter(r => {
+      if (!matchesDateFilter(r.invoice_date, dateRange)) return false;
+      if (q && !String((r.number || "") + (r.customer_name || "")).toLowerCase().includes(q.toLowerCase())) return false;
+      return true;
+    });
+    const isEmptyAll = !rows.length && !q && dateRange === "all";
+
+    container.innerHTML = `
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left">
+          <button type="button" class="icon-btn-circle" id="pfBackBtn">←</button>
+          <h1>Proforma Invoices</h1>
+        </div>
+        <button type="button" id="pfCreateTopBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
+      </div>
+      <div class="page-body">
+        <div class="ref-search-row">
+          <div class="ref-search-box">
+            <span>🔍</span>
+            <input id="pfSearchInp" value="${esc(q)}" placeholder="Search">
+          </div>
+          <button type="button" class="ref-filter-icon-btn" id="pfFilterBtn" title="Date filter">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="10" cy="18" r="2" fill="#fff"/></svg>
+          </button>
+        </div>
+
+        ${showFilters ? `
+          <div class="filter-chips" style="margin-bottom:8px">
+            ${DATE_RANGES.map(d => `<button type="button" class="filter-chip ${dateRange === d.id ? "active" : ""}" data-pfdr="${d.id}">${d.label}</button>`).join("")}
+          </div>
+        ` : ""}
+
+        ${isEmptyAll ? `
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:38px 16px 24px;text-align:center">
+            <svg width="132" height="120" viewBox="0 0 140 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="70" cy="60" r="46" fill="#EFE4D2"/>
+              <rect x="28" y="88" width="76" height="14" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+              <path d="M52 72H59V88H52V72Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+              <path d="M59 75C62 75 62 82 59 82" stroke="#94A3B8" stroke-width="1.2"/>
+              <path d="M55 68C54 62 58 60 56 54" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M78 30L94 30L91 52H81L78 30Z" fill="#FFFFFF"/>
+              <path d="M80 52L76 72L84 72L87 52Z" fill="#1E40AF"/>
+              <path d="M87 52L90 72L96 72L92 52Z" fill="#1D4ED8"/>
+              <circle cx="86" cy="23" r="6" fill="#FDBA74"/>
+              <path d="M62 86L95 26L101 29L68 89L60 92L62 86Z" fill="#F5B82E" stroke="#B45309" stroke-width="1.2"/>
+            </svg>
+            <div style="font-size:20px;font-weight:500;color:#111827;margin-top:8px;line-height:1.35">Create your first Proforma<br>Invoice</div>
+            <svg width="70" height="110" viewBox="0 0 70 110" fill="none" style="margin:8px 0">
+              <path d="M18 6 C 48 26, 48 68, 22 66 C 12 65, 16 48, 30 56 C 42 63, 44 82, 42 100" stroke="#F5C518" stroke-width="3.5" stroke-dasharray="5 5" stroke-linecap="round" fill="none"/>
+              <path d="M35 92 L42 103 L49 92" stroke="#F5C518" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            <button type="button" class="btn btn-primary" id="pfEmptyCreateBtn" style="padding:12px 22px;border-radius:10px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(245,197,24,0.35)">
+              <span>📝</span><span>Create Proforma Invoice</span>
+            </button>
+          </div>
+        ` : filtered.length ? filtered.map(r => `
+          <div class="ref-inv-card pf-card" data-id="${r.id}">
+            <div class="flex-between" style="align-items:flex-start">
+              <div>
+                <div class="fw-700" style="font-size:15px;color:#111827">${esc(r.customer_name)}</div>
+                <div class="text-xs muted" style="margin-top:3px">#${esc(r.number)} · ${formatDate(r.invoice_date)}</div>
+              </div>
+              <div style="text-align:right">
+                <div class="fw-700" style="font-size:15px;color:#111827">${rupee(r.grand_total)}</div>
+                <span class="${statusChipClass(r.status)}" style="margin-top:4px;display:inline-block">${esc(r.status || "Unpaid")}</span>
+              </div>
+            </div>
+          </div>
+        `).join("") : `<div class="section-card muted" style="text-align:center">No Proforma Invoices match current filter.</div>`}
+      </div>`;
+
+    document.getElementById("pfBackBtn").onclick = () => ctx.back();
+    const goCreate = () => ctx.navigate("invoice-create", { invoiceType: "Proforma" });
+    document.getElementById("pfCreateTopBtn").onclick = goCreate;
+    const emptyBtn = document.getElementById("pfEmptyCreateBtn");
+    if (emptyBtn) emptyBtn.onclick = goCreate;
+    document.getElementById("pfFilterBtn").onclick = () => { showFilters = !showFilters; saveFilters(); draw(rows); };
+    document.getElementById("pfSearchInp").oninput = (e) => { q = e.target.value; saveFilters(); draw(rows); };
+    document.querySelectorAll("[data-pfdr]").forEach(b => { b.onclick = () => { dateRange = b.dataset.pfdr; saveFilters(); draw(rows); }; });
+    document.querySelectorAll(".pf-card").forEach(c => {
+      c.onclick = () => openInvoiceDetailSheet(Number(c.dataset.id), load, ctx);
+    });
+  }
+  load();
+}
+
 export async function renderModuleRecordScreen(container, ctx, { moduleKey, title }) {
+  if (moduleKey === "proforma") {
+    return renderProformaInvoicesScreen(container, ctx);
+  }
   let q = "";
   let dateRange = "all";
 
