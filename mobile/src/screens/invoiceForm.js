@@ -2,7 +2,7 @@ import { api, resolveServerAsset } from "../core/api.js";
 import { INDIAN_STATES, UNITS, GST_RATES } from "../core/config.js";
 import { esc, rupee, formatDate, today, addDays, openSheet, closeSheet, pickImageAsDataUrl, printHtmlDocument, shareDocumentPdf, sanitizePdfFilename, buildWhatsAppCaption, shareTextWhatsApp, toast } from "../core/utils.js";
 import { buildDocumentHtml, getInvoicePdfSettings, saveInvoicePdfSettings, resetInvoicePdfSettings } from "./invoicePrint.js";
-import { openInvoiceDraftOverlay } from "./sales.js";
+import { openInvoiceDraftOverlay, openDebitNoteDraftOverlay } from "./sales.js";
 import { openPortalHelpSheet } from "./einvoiceSetup.js";
 
 function parseCityPincode(addr = "") {
@@ -19,6 +19,7 @@ function parseCityPincode(addr = "") {
 export async function renderInvoiceFormScreen(container, ctx, params = {}) {
   const biz = ctx.boot?.business || {};
   const editId = params.editId || null;
+  const editModuleId = params.editModuleId || null;
   const initialType = params.invoiceType || "Tax";
   let clientReqId = `mob_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
   let saving = false;
@@ -211,16 +212,19 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
       ? "Retail Invoice"
       : formState.invoice_type === "Proforma"
         ? "Proforma Invoice"
-        : formState.invoice_type === "Export"
-          ? "Export Invoice"
-          : "Tax Invoice/E-Invoice";
+        : formState.invoice_type === "DebitNote"
+          ? "Debit Note"
+          : formState.invoice_type === "Export"
+            ? "Export Invoice"
+            : "Tax Invoice/E-Invoice";
     const isProforma = formState.invoice_type === "Proforma";
+    const isDebitNote = formState.invoice_type === "DebitNote";
 
     container.innerHTML = `
       <div class="sub-header yellow-top" style="padding-bottom:8px">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="invFormBackBtn">←</button>
-          <h1>${editId ? (isProforma ? "Edit Proforma Invoice" : "Edit Invoice") : (isProforma ? "Create Proforma Invoice" : "Create Invoice")}</h1>
+          <h1>${(editId || editModuleId) ? (isDebitNote ? "Edit Debit Note" : isProforma ? "Edit Proforma Invoice" : "Edit Invoice") : (isDebitNote ? "Create Debit Note" : isProforma ? "Create Proforma Invoice" : "Create Invoice")}</h1>
         </div>
         <button type="button" id="invGearBtn" style="font-size:22px;padding:4px 8px;color:#111827" aria-label="Invoice Settings">⚙</button>
       </div>
@@ -380,7 +384,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
           <strong style="font-size:16px">₹ ${new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(t.grand)}</strong>
         </button>
         <button type="button" class="btn btn-primary" id="saveInvoiceBtn" style="width:100%;font-size:16px;min-height:48px;border-radius:10px">
-          ${editId ? (isProforma ? "Update Proforma Invoice" : "Update Invoice") : (isProforma ? "Save Proforma Invoice" : "Save Invoice")}
+          ${(editId || editModuleId) ? (isDebitNote ? "Update" : isProforma ? "Update Proforma Invoice" : "Update Invoice") : (isDebitNote ? "Save" : isProforma ? "Save Proforma Invoice" : "Save Invoice")}
         </button>
       </div>
     `;
@@ -947,6 +951,55 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         }))
       };
 
+      if (formState.invoice_type === "DebitNote") {
+        const selCust = (ctx.boot?.customers || []).find(c => String(c.id) === String(formState.customer_id));
+        const modPayload = {
+          module_key: "debit-notes",
+          doc_number: payload.number || `DN-${Date.now().toString().slice(-4)}`,
+          title: `Debit Note - ${selCust?.name || "Party"}`,
+          party_name: selCust?.name || "Party",
+          record_date: formState.invoice_date,
+          amount: Number(t.grand.toFixed(2)),
+          status: "Active",
+          notes: notesWithExtra,
+          data: {
+            sub_type: "Debit Note",
+            customer_id: Number(formState.customer_id),
+            customer_gstin: formState.customer_gstin || selCust?.gstin || "",
+            customer_phone: selCust?.phone || "",
+            billing_address: formState.billing_address,
+            taxable_total: Number(t.taxable.toFixed(2)),
+            cgst_total: Number(t.cgst.toFixed(2)),
+            sgst_total: Number(t.sgst.toFixed(2)),
+            igst_total: Number(t.igst.toFixed(2)),
+            terms_conditions: formState.terms_conditions,
+            items: t.computedItems.map(i => ({
+              product_id: i.product_id,
+              product_name: i.name,
+              hsn_sac: i.hsn_sac,
+              quantity: i.quantity,
+              unit: i.unit,
+              rate: i.rate,
+              discount_rate: i.discount_rate,
+              gst_rate: i.gst_rate,
+              total: i.total
+            }))
+          }
+        };
+        let savedRec;
+        if (editModuleId) {
+          savedRec = await api(`/api/module-records/${editModuleId}`, { method: "PUT", body: JSON.stringify(modPayload) });
+          savedRec = { id: editModuleId, ...modPayload, ...savedRec };
+          toast("Debit Note updated");
+        } else {
+          const res = await api("/api/module-records", { method: "POST", body: JSON.stringify(modPayload) });
+          savedRec = { id: res.id, ...modPayload };
+          toast("Debit Note saved — opening PDF Draft");
+        }
+        await openDebitNoteDraftOverlay(savedRec, ctx, { onDone: () => ctx.navigate("module-debit-notes") });
+        return;
+      }
+
       const targetId = editId || savedRetailDoc?.id || null;
       let savedId = targetId;
       if (targetId) {
@@ -989,7 +1042,8 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
 
 function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
   const biz = ctx.boot?.business || {};
-  let activeTpl = localStorage.getItem("nb_invoice_template") || "Classic";
+  const isDebitNote = sampleDoc.invoice_type === "DebitNote";
+  let activeTpl = localStorage.getItem(isDebitNote ? "nb_dn_template" : "nb_invoice_template") || "Classic";
   const openSec = { optional: true, primary: true, doc: true, pdf: true };
   const ov = document.createElement("div");
   ov.className = "ref-overlay-page";
@@ -1000,7 +1054,13 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
 
   function draw() {
     const cfg = getInvoicePdfSettings();
-    const kind = sampleDoc.invoice_type === "Proforma" ? "Proforma Invoice" : sampleDoc.invoice_type === "Retail" ? "Retail Invoice" : "Tax Invoice";
+    const kind = isDebitNote
+      ? "Debit Note"
+      : sampleDoc.invoice_type === "Proforma"
+        ? "Proforma Invoice"
+        : sampleDoc.invoice_type === "Retail"
+          ? "Retail Invoice"
+          : "Tax Invoice";
     const hasItems = (sampleDoc.items || []).length > 0;
     const previewDoc = {
       ...sampleDoc,
@@ -1024,7 +1084,7 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
       <div class="ref-overlay-header">
         <div style="display:flex;align-items:center;gap:12px">
           <button type="button" id="isBackBtn" style="font-size:22px;color:#111827">←</button>
-          <h2 style="margin:0;font-size:19px;font-weight:500">Invoice Settings</h2>
+          <h2 style="margin:0;font-size:19px;font-weight:500">${isDebitNote ? "Debit Note Settings" : "Invoice Settings"}</h2>
         </div>
         <button type="button" id="isHelpBtn" style="font-size:20px;color:#111827">📞</button>
       </div>
@@ -1048,7 +1108,7 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
         <div style="background:#fff;border-radius:12px;padding:14px 12px;margin-bottom:12px">
           <div class="flex-between" style="margin-bottom:12px">
             <span style="display:inline-flex;align-items:center;gap:6px;color:#31398c;font-weight:700;font-size:15px"><span>🎨</span><span>Customise</span></span>
-            <strong style="font-size:16px;color:#1e293b">Invoice PDF</strong>
+            <strong style="font-size:16px;color:#1e293b">${isDebitNote ? "Debit Note PDF" : "Invoice PDF"}</strong>
           </div>
 
           <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:6px">

@@ -35,7 +35,7 @@ function closeTopOverlay() {
   const overlays = document.querySelectorAll(".ref-overlay-page");
   if (!overlays.length) return false;
   const top = overlays[overlays.length - 1];
-  const closeBtn = top.querySelector("#bizOvCloseBtn, #plBackBtn, #prlBackBtn, #qsBackBtn, #isBackBtn, #abBackBtn, #draftCloseBtn, #qDraftCloseBtn, #rbCloseBtn, [data-ov-close]");
+  const closeBtn = top.querySelector("#bizOvCloseBtn, #plBackBtn, #prlBackBtn, #qsBackBtn, #isBackBtn, #abBackBtn, #draftCloseBtn, #qDraftCloseBtn, #dnDraftCloseBtn, #rbCloseBtn, [data-ov-close]");
   if (closeBtn) closeBtn.click();
   else top.remove();
   return true;
