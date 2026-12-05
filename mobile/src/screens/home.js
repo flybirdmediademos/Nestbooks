@@ -12,7 +12,7 @@ export async function renderHomeScreen(container, ctx) {
   const quickActions = [
     { label: "e-Invoice", screen: "module-einvoice", img: ICON_IMGS.einvoice },
     { label: "e-Way Bills", screen: "module-eway-bill", img: ICON_IMGS.eway },
-    { label: "Autosync Invoice", screen: "tax-settings", img: ICON_IMGS.autosync, badge: "New" },
+    { label: "Autosync Invoice", screen: "autosync-sync", img: ICON_IMGS.autosync, badge: "New" },
     { label: "Proforma Invoices", screen: "module-proforma", img: ICON_IMGS.proforma },
     { label: "Payment Receipts", screen: "payment-receipts", img: ICON_IMGS.receipts },
     { label: "Debit Notes", screen: "module-debit-notes", img: ICON_IMGS.debitnote },

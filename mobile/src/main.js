@@ -14,7 +14,7 @@ import { renderSettingsScreen } from "./screens/settings.js";
 import { openTalkToExpertDialog, renderHelpCenterScreen } from "./screens/support.js";
 import { renderInvoiceFormScreen } from "./screens/invoiceForm.js";
 import { renderQuotationFormScreen } from "./screens/quotationForm.js";
-import { renderEinvoiceSetupScreen, renderEwaySetupScreen } from "./screens/einvoiceSetup.js";
+import { renderEinvoiceSetupScreen, renderEwaySetupScreen, renderAutosyncSyncScreen, renderAutosyncIntegrationScreen } from "./screens/einvoiceSetup.js";
 import { renderInvoicesListScreen, renderQuotationsScreen, renderModuleRecordScreen, renderPaymentsListScreen, renderSalesOrdersScreen } from "./screens/sales.js";
 import { renderPurchasesScreen, renderPurchaseOrdersScreen, renderVendorRefundsScreen, renderExpensesScreen } from "./screens/purchases.js";
 import { renderInventoryScreen, renderLedgersScreen, renderMastersScreen, renderReportsScreen, renderBankingScreen, renderAccountingScreen, renderDigitalSignatureScreen, renderStaffScreen, renderGstFilingScreen, renderTaxSettingsScreen, renderRestoreDeletedScreen } from "./screens/operations.js";
@@ -220,7 +220,7 @@ const MODULE_MAP = {
 };
 
 function renderScreen() {
-  const hideBottomNav = appState.screen === "invoice-create" || appState.screen === "quotation-create" || appState.screen === "einvoice-setup" || appState.screen === "eway-setup";
+  const hideBottomNav = appState.screen === "invoice-create" || appState.screen === "quotation-create" || appState.screen === "einvoice-setup" || appState.screen === "eway-setup" || appState.screen === "autosync-sync" || appState.screen === "autosync-integration";
   root.innerHTML = `
     <div class="app-shell ${hideBottomNav ? "no-nav" : ""}">
       ${!apiState.online ? `<div class="offline-banner"><span>Offline — Cannot reach Nest Books server</span><button type="button" id="retryNetBtn" style="text-decoration:underline;font-weight:800">Retry</button></div>` : ""}
@@ -258,6 +258,8 @@ function renderScreen() {
     if (s === "quotation-create") return renderQuotationFormScreen(view, ctx, appState.params);
     if (s === "einvoice-setup") return renderEinvoiceSetupScreen(view, ctx);
     if (s === "eway-setup") return renderEwaySetupScreen(view, ctx);
+    if (s === "autosync-sync") return renderAutosyncSyncScreen(view, ctx);
+    if (s === "autosync-integration") return renderAutosyncIntegrationScreen(view, ctx);
     if (s === "payment-receipts") return renderPaymentsListScreen(view, ctx, "customer", "Payment Receipts");
     if (s === "payments-made") return renderPaymentsListScreen(view, ctx, "supplier", "Payments Made");
     if (s === "sales-orders") return renderSalesOrdersScreen(view, ctx);

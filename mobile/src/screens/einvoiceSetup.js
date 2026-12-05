@@ -1,3 +1,4 @@
+import { api } from "../core/api.js";
 import { esc, openSheet, closeSheet, openExternalUrl, toast } from "../core/utils.js";
 import { SUPPORT_CONTACT } from "../core/config.js";
 import { ICON_IMGS } from "../core/svgIcons.js";
@@ -289,5 +290,162 @@ export function renderEwaySetupScreen(container, ctx) {
     </div>`;
 
   wirePortalLoginForms(container, ctx, "eway", "module-eway-bill", "E-Waybill account linked with Nest Books");
+}
+
+function bharatConnectLogoHtml(sub = "") {
+  return `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <div style="width:26px;height:28px;border-radius:6px;background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px">B</div>
+      <div style="line-height:1.05">
+        <div style="font-size:15px;font-weight:800;color:#ea580c"><span style="color:#1e3a8a">Bharat</span> Connect</div>
+        ${sub ? `<div style="font-size:11px;font-weight:600;color:#334155;margin-top:2px">${esc(sub)}</div>` : ""}
+      </div>
+    </div>`;
+}
+
+export function renderAutosyncSyncScreen(container, ctx) {
+  const features = [
+    ["✈", "One-Click Invoice Sync", "Share Invoices Instantly With Businesses On The Bharat Connect Network"],
+    ["🔄", "Real-Time Status Updates", "Track Delivery, Views, And Payment Status Automatically"],
+    ["🛡", "Secure GST-Based Exchange", "Verified GST Network Ensures Authentic Transactions"]
+  ];
+
+  container.innerHTML = `
+    <div style="min-height:100vh;background:#f4f5f7;display:flex;flex-direction:column">
+      <div class="sub-header yellow-top" style="justify-content:space-between">
+        <div class="sub-header-left">
+          <button type="button" class="icon-btn-circle" id="bcSyncBackBtn">←</button>
+          <h1>Bharat Connect Sync</h1>
+        </div>
+        <button type="button" id="bcSyncHelpBtn" style="font-size:21px;color:#111827;padding:4px 8px">📞</button>
+      </div>
+
+      <div style="padding:16px;flex:1">
+        <div style="background:#fff;border-radius:14px;padding:18px 16px;box-shadow:0 4px 14px rgba(0,0,0,0.06)">
+          ${bharatConnectLogoHtml()}
+          <h2 style="margin:6px 0 6px;font-size:18px;font-weight:700;color:#111827">Bharat Connect Sync</h2>
+          <p class="text-sm muted" style="margin:0 0 18px;line-height:1.45">
+            Send Invoices Instantly and Sync Real-Time Status Updates
+          </p>
+
+          <div style="display:flex;flex-direction:column;gap:18px">
+            ${features.map(([ico, title, desc]) => `
+              <div style="display:flex;align-items:flex-start;gap:14px">
+                <div style="width:42px;height:42px;border-radius:50%;background:#fef9c3;border:1px solid #fde68a;display:grid;place-items:center;font-size:18px;flex-shrink:0">${ico}</div>
+                <div>
+                  <div style="font-size:15px;font-weight:700;color:#111827;margin-bottom:3px">${title}</div>
+                  <div class="text-sm muted" style="line-height:1.4">${desc}</div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:12px 16px 20px;background:#f4f5f7">
+        <button type="button" class="btn btn-primary" id="bcSetupNowBtn" style="width:100%;min-height:48px;font-size:16px;font-weight:600;border-radius:10px">
+          Set-Up Now
+        </button>
+      </div>
+    </div>`;
+
+  document.getElementById("bcSyncBackBtn").onclick = () => ctx.back();
+  document.getElementById("bcSyncHelpBtn").onclick = () => openPortalHelpSheet();
+  document.getElementById("bcSetupNowBtn").onclick = () => ctx.navigate("autosync-integration");
+}
+
+export function renderAutosyncIntegrationScreen(container, ctx) {
+  const biz = ctx.boot?.business || {};
+  const user = ctx.boot?.current_user || {};
+  const phoneOrEmail = biz.phone || user.mobile || user.email || "Business Account";
+
+  container.innerHTML = `
+    <div style="min-height:100vh;background:#f4f5f7;display:flex;flex-direction:column">
+      <div class="sub-header yellow-top" style="justify-content:space-between">
+        <div class="sub-header-left">
+          <button type="button" class="icon-btn-circle" id="bcIntBackBtn">←</button>
+          <h1>Bharat Connect Integration</h1>
+        </div>
+        <button type="button" id="bcIntHelpBtn" style="font-size:21px;color:#111827;padding:4px 8px">📞</button>
+      </div>
+
+      <div style="padding:16px;flex:1">
+        <div style="background:#fff;border-radius:14px;padding:18px 16px;box-shadow:0 4px 14px rgba(0,0,0,0.06)">
+          ${bharatConnectLogoHtml("For Business")}
+          <div style="font-size:16px;font-weight:700;color:#111827;line-height:1.35;margin-bottom:10px">
+            Before You Set Up<br>Bharat Connect Sync
+          </div>
+          <p class="text-sm muted" style="margin:0 0 12px;line-height:1.45">
+            Ensure You are Either <strong style="color:#334155">The Business Owner Or An Authorised Person</strong> To Enable Invoice Exchange For This Business
+          </p>
+          <p class="text-sm muted" style="margin:0 0 18px;line-height:1.45">
+            If You're Not The Right Person, Please Ask Someone Responsible For Compliance And Business Operations To Continue
+          </p>
+
+          <div style="font-size:15px;font-weight:700;color:#334155;margin-bottom:10px">Business Account</div>
+          <div style="border:1px solid #cbd5e1;border-radius:10px;padding:14px;display:flex;align-items:center;gap:14px;margin-bottom:16px">
+            <div style="width:44px;height:44px;border-radius:50%;background:#111827;color:#f5c518;display:grid;place-items:center;font-weight:800;font-size:16px;flex-shrink:0">
+              ${esc((biz.name || "NB").slice(0, 2).toUpperCase())}
+            </div>
+            <div>
+              <div style="font-size:15px;font-weight:700;color:#111827">${esc(phoneOrEmail)}</div>
+              <div class="text-sm muted">${esc(biz.name || "Nest Books Business")}</div>
+            </div>
+          </div>
+
+          <label style="background:#eef0f3;border-radius:10px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer">
+            <input type="checkbox" id="bcAgreeChk" style="width:20px;height:20px;flex-shrink:0">
+            <span style="font-size:13px;font-weight:600;color:#111827;line-height:1.4">
+              By Clicking Proceed, You Agree To Set-Up Bharat Connect And Accept The
+              <span id="bcTermsLink" style="color:#eab308;text-decoration:underline">Terms &amp; Conditions</span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div style="padding:12px 16px 20px;background:#f4f5f7">
+        <button type="button" class="btn btn-primary" id="bcProceedBtn" disabled style="width:100%;min-height:48px;font-size:16px;font-weight:600;border-radius:10px;opacity:0.55">
+          Proceed
+        </button>
+      </div>
+    </div>`;
+
+  document.getElementById("bcIntBackBtn").onclick = () => ctx.back();
+  document.getElementById("bcIntHelpBtn").onclick = () => openPortalHelpSheet();
+  document.getElementById("bcTermsLink").onclick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openSheet({
+      title: "Bharat Connect Terms & Conditions",
+      html: `<p class="text-sm muted" style="line-height:1.55">By enabling Bharat Connect Autosync, Nest Books exchanges invoice metadata and real-time status updates securely for your GSTIN/business account. You can disable Autosync anytime in Tax Settings.</p><button type="button" class="btn btn-primary" style="width:100%" id="bcTermsOkBtn">Close</button>`,
+      onOpen: () => { document.getElementById("bcTermsOkBtn").onclick = () => closeSheet(); }
+    });
+  };
+
+  const chk = document.getElementById("bcAgreeChk");
+  const proceedBtn = document.getElementById("bcProceedBtn");
+  chk.onchange = () => {
+    proceedBtn.disabled = !chk.checked;
+    proceedBtn.style.opacity = chk.checked ? "1" : "0.55";
+  };
+
+  proceedBtn.onclick = async () => {
+    if (!chk.checked) return;
+    proceedBtn.disabled = true;
+    proceedBtn.textContent = "Connecting...";
+    try {
+      await api("/api/tax-settings", {
+        method: "PUT",
+        body: JSON.stringify({ invoice_autosync: true })
+      });
+      await ctx.reloadBoot();
+      toast("Bharat Connect Autosync enabled");
+      ctx.navigate("tax-settings");
+    } catch (err) {
+      toast(err.message || "Could not enable Autosync");
+      proceedBtn.disabled = false;
+      proceedBtn.textContent = "Proceed";
+    }
+  };
 }
 
