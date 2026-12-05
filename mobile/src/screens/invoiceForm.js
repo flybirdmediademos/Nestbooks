@@ -1001,7 +1001,23 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
   function draw() {
     const cfg = getInvoicePdfSettings();
     const kind = sampleDoc.invoice_type === "Proforma" ? "Proforma Invoice" : sampleDoc.invoice_type === "Retail" ? "Retail Invoice" : "Tax Invoice";
-    const previewDoc = { ...sampleDoc, include_signature: cfg.show_signature ? 1 : 0 };
+    const hasItems = (sampleDoc.items || []).length > 0;
+    const previewDoc = {
+      ...sampleDoc,
+      number: sampleDoc.number || "INV-1",
+      customer_name: hasItems ? sampleDoc.customer_name : "Sample Buyer Enterprises",
+      billing_address: hasItems ? sampleDoc.billing_address : "MG Road, Visakhapatnam, Andhra Pradesh, 530001",
+      customer_gstin: hasItems ? sampleDoc.customer_gstin : "37AABCU9603R1ZM",
+      taxable_total: hasItems ? sampleDoc.taxable_total : 2375,
+      cgst_total: hasItems ? sampleDoc.cgst_total : 213.75,
+      sgst_total: hasItems ? sampleDoc.sgst_total : 213.75,
+      grand_total: hasItems ? sampleDoc.grand_total : 2802.5,
+      include_signature: cfg.show_signature ? 1 : 0,
+      items: hasItems ? sampleDoc.items : [
+        { product_name: "Demo Product A", hsn_sac: "8471", quantity: 2, unit: "PCS", rate: 1000, discount_rate: 5, gst_rate: 18, taxable_amount: 1900, cgst: 171, sgst: 171, total: 2242 },
+        { product_name: "Demo Service B", hsn_sac: "9983", quantity: 1, unit: "NOS", rate: 500, discount_rate: 5, gst_rate: 18, taxable_amount: 475, cgst: 42.75, sgst: 42.75, total: 560.5 }
+      ]
+    };
     const html = buildDocumentHtml(previewDoc, biz, kind, activeTpl);
 
     ov.innerHTML = `
@@ -1182,7 +1198,16 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
       const boxW = scaler.clientWidth || (window.innerWidth - 40);
       const scale = Math.min(0.48, boxW / 794);
       frame.style.transform = `scale(${scale})`;
-      scaler.style.height = `${Math.round(920 * scale)}px`;
+      scaler.style.height = `${Math.round(1070 * scale)}px`;
+      frame.onload = () => {
+        try {
+          const docH = frame.contentDocument?.body?.scrollHeight;
+          if (docH) {
+            frame.style.height = `${docH + 20}px`;
+            scaler.style.height = `${Math.round((docH + 16) * scale)}px`;
+          }
+        } catch {}
+      };
       frame.srcdoc = html;
     }
 

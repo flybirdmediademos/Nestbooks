@@ -145,7 +145,7 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
   const custCode = getStateCode(custState, doc.customer_gstin);
   const termsText = doc.terms_conditions || business.terms_conditions || "1. This is an electronically generated document.\n2. All disputes are subject to seller city jurisdiction.";
   const termsLines = String(termsText).split(/\r?\n/).filter(Boolean).map(t => `<div>${esc(t)}</div>`).join("");
-  const minRows = Math.max(0, 6 - items.length);
+  const minRows = Math.max(0, 11 - items.length);
 
   const itemRowsHtml = items.map((it, idx) => {
     const qty = Number(it.quantity || 0);
@@ -193,7 +193,7 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
   const sharedCss = `
     * { box-sizing: border-box; }
     body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 14px; font-size: 11px; line-height: 1.35; }
-    .sheet { border: ${isClean || isMinimal ? "none" : `1.5px solid ${borderCol}`}; width: 100%; }
+    .sheet { border: ${isClean || isMinimal ? "none" : `1.5px solid ${borderCol}`}; width: 100%; min-height: 1020px; display: flex; flex-direction: column; background: #fff; }
     .top-banner { display: flex; align-items: center; padding: 10px 12px; border-bottom: ${isClean ? "2px solid #1e3a8a" : `1.5px solid ${borderCol}`}; gap: 12px; }
     .logo-wrap { width: 72px; height: 72px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
     .logo-wrap img { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; border: 1px solid #cbd5e1; }
@@ -217,12 +217,12 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
     table.items th { background: ${isTally ? "#fff" : "#dbeafe"}; border: ${isClean ? "none" : `1px solid ${borderCol}`}; border-bottom: 1.5px solid ${isClean ? "#1e3a8a" : borderCol}; padding: 4px 5px; font-size: 10px; text-align: center; }
     table.items td { border-left: ${isClean ? "none" : `1px solid ${borderCol}`}; border-right: ${isClean ? "none" : `1px solid ${borderCol}`}; ${isClean ? "border-bottom: 1px solid #e2e8f0;" : ""} padding: 4px 5px; vertical-align: top; }
     ${isDetailed ? `table.items td:nth-child(7), table.items th:nth-child(7) { background: #dbeafe; }` : ""}
-    table.items tr.blank-row td { height: 18px; }
+    table.items tr.blank-row td { height: 22px; }
     table.items tfoot td { border-top: 1.5px solid ${borderCol}; border-bottom: 1.5px solid ${borderCol}; background: ${isTally || isClean ? "#f8fafc" : "#dbeafe"}; font-weight: 800; padding: 5px; }
     .c { text-align: center; }
     .r { text-align: right; }
     .muted { color: #475569; font-size: 10px; }
-    .bottom-grid { display: table; width: 100%; border-collapse: collapse; }
+    .bottom-grid { display: table; width: 100%; border-collapse: collapse; margin-top: auto; border-top: 1.5px solid ${borderCol}; }
     .b-left { display: table-cell; width: 58%; vertical-align: top; border-right: ${isClean ? "none" : `1.5px solid ${borderCol}`}; }
     .b-right { display: table-cell; width: 42%; vertical-align: top; }
     .b-block { padding: 6px 8px; border-bottom: 1px solid ${borderCol}; }
