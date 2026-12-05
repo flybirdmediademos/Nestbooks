@@ -1,7 +1,7 @@
 import { api, resolveServerAsset } from "../core/api.js";
 import { INDIAN_STATES, UNITS, GST_RATES } from "../core/config.js";
 import { esc, rupee, formatDate, today, addDays, openSheet, closeSheet, pickImageAsDataUrl, printHtmlDocument, shareDocumentPdf, sanitizePdfFilename, buildWhatsAppCaption, shareTextWhatsApp, toast } from "../core/utils.js";
-import { buildDocumentHtml } from "./invoicePrint.js";
+import { buildDocumentHtml, getInvoicePdfSettings, saveInvoicePdfSettings, resetInvoicePdfSettings } from "./invoicePrint.js";
 import { openInvoiceDraftOverlay } from "./sales.js";
 import { openPortalHelpSheet } from "./einvoiceSetup.js";
 
@@ -990,12 +990,20 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
 function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
   const biz = ctx.boot?.business || {};
   let activeTpl = localStorage.getItem("nb_invoice_template") || "Classic";
+  const openSec = { optional: true, primary: true, doc: true, pdf: true };
   const ov = document.createElement("div");
   ov.className = "ref-overlay-page";
 
+  function switchHtml(key, checked) {
+    return `<label class="switch"><input type="checkbox" class="is-cfg-chk" data-cfg="${key}" ${checked ? "checked" : ""}><span class="slider"></span></label>`;
+  }
+
   function draw() {
+    const cfg = getInvoicePdfSettings();
     const kind = sampleDoc.invoice_type === "Proforma" ? "Proforma Invoice" : sampleDoc.invoice_type === "Retail" ? "Retail Invoice" : "Tax Invoice";
-    const html = buildDocumentHtml(sampleDoc, biz, kind, activeTpl);
+    const previewDoc = { ...sampleDoc, include_signature: cfg.show_signature ? 1 : 0 };
+    const html = buildDocumentHtml(previewDoc, biz, kind, activeTpl);
+
     ov.innerHTML = `
       <div class="ref-overlay-header">
         <div style="display:flex;align-items:center;gap:12px">
@@ -1004,7 +1012,8 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
         </div>
         <button type="button" id="isHelpBtn" style="font-size:20px;color:#111827">📞</button>
       </div>
-      <div class="ref-overlay-body" style="background:#f4f5f7;padding:68px 12px 18px">
+
+      <div class="ref-overlay-body" style="background:#f1f3f6;padding:68px 12px 28px">
         <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
           <div style="display:flex;align-items:center;gap:10px">
             <span style="font-size:24px">🖌️</span>
@@ -1020,33 +1029,151 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
           </div>
         </div>
 
-        <div class="flex-between" style="margin-bottom:12px">
-          <button type="button" id="isCustomiseBtn" style="display:inline-flex;align-items:center;gap:6px;color:#31398c;font-weight:700;font-size:15px">
-            <span>🎨</span><span>Customise</span>
-          </button>
-          <strong style="font-size:16px;color:#1e293b">Invoice PDF</strong>
+        <div style="background:#fff;border-radius:12px;padding:14px 12px;margin-bottom:12px">
+          <div class="flex-between" style="margin-bottom:12px">
+            <span style="display:inline-flex;align-items:center;gap:6px;color:#31398c;font-weight:700;font-size:15px"><span>🎨</span><span>Customise</span></span>
+            <strong style="font-size:16px;color:#1e293b">Invoice PDF</strong>
+          </div>
+
+          <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:6px">
+            ${[
+              ["Classic", "#dbeafe", "1px solid #1e293b", "TAX INVOICE"],
+              ["Tally", "#fff", "1px solid #111827", "TALLY GRID"],
+              ["Clean", "#fff", "none", "CLEAN"],
+              ["Detailed", "#dbeafe", "1px solid #1e3a8a", "DETAILED"]
+            ].map(([tpl, hdrBg, boxBdr, lbl]) => `
+              <button type="button" class="is-tpl-card" data-tpl="${tpl}" style="text-align:center;background:#fff;border:2px solid ${activeTpl === tpl ? "#31398c" : "#e2e8f0"};border-radius:10px;padding:6px;min-width:96px;flex-shrink:0">
+                <div style="height:106px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;padding:6px;font-size:6.5px;color:#334155;text-align:left">
+                  <div style="font-weight:800;color:#111827;background:${hdrBg};padding:3px 4px;border-bottom:${boxBdr === "none" ? "1.5px solid #1e3a8a" : boxBdr}">${lbl}</div>
+                  <div style="display:flex;gap:3px;height:40px">
+                    <div style="flex:1;border:${boxBdr === "none" ? "none" : "1px solid #cbd5e1"};border-bottom:1px solid #cbd5e1"></div>
+                    ${tpl === "Tally" || tpl === "Detailed" ? `<div style="flex:1;border:1px solid #cbd5e1;background:${tpl === "Detailed" ? "#dbeafe" : "#fff"}"></div>` : ""}
+                  </div>
+                  <div style="font-weight:700;text-align:right;border-top:1px solid #cbd5e1;padding-top:2px">Total ₹</div>
+                </div>
+                <div style="margin-top:6px;font-size:13px;font-weight:700;color:${activeTpl === tpl ? "#31398c" : "#334155"}">${tpl}</div>
+              </button>
+            `).join("")}
+          </div>
         </div>
 
-        <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:8px">
+        <!-- 3 Quick Toggle Cards -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px">
           ${[
-            ["Classic", "#dbeafe", "1px solid #1e293b", "TAX INVOICE"],
-            ["Tally", "#fff", "1px solid #111827", "TALLY GRID"],
-            ["Clean", "#fff", "none", "CLEAN"],
-            ["Detailed", "#dbeafe", "1px solid #1e3a8a", "DETAILED"]
-          ].map(([tpl, hdrBg, boxBdr, lbl]) => `
-            <button type="button" class="is-tpl-card" data-tpl="${tpl}" style="text-align:center;background:#fff;border:2px solid ${activeTpl === tpl ? "#31398c" : "#e2e8f0"};border-radius:10px;padding:6px;min-width:96px;flex-shrink:0">
-              <div style="height:106px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;padding:6px;font-size:6.5px;color:#334155;text-align:left">
-                <div style="font-weight:800;color:#111827;background:${hdrBg};padding:3px 4px;border-bottom:${boxBdr === "none" ? "1.5px solid #1e3a8a" : boxBdr}">${lbl}</div>
-                <div style="display:flex;gap:3px;height:40px">
-                  <div style="flex:1;border:${boxBdr === "none" ? "none" : "1px solid #cbd5e1"};border-bottom:1px solid #cbd5e1"></div>
-                  ${tpl === "Tally" || tpl === "Detailed" ? `<div style="flex:1;border:1px solid #cbd5e1;background:${tpl === "Detailed" ? "#dbeafe" : "#fff"}"></div>` : ""}
-                </div>
-                <div style="font-weight:700;text-align:right;border-top:1px solid #cbd5e1;padding-top:2px">Total ₹</div>
+            ["🏛", "Bank & UPI", "show_bank_upi"],
+            ["✍", "Signature", "show_signature"],
+            ["📋", "Terms & Conditions", "show_terms"]
+          ].map(([ico, lbl, key]) => `
+            <div style="background:#fff;border-radius:10px;padding:10px 8px;display:flex;flex-direction:column;gap:10px">
+              <div class="flex-between">
+                <span style="font-size:18px">${ico}</span>
+                ${switchHtml(key, cfg[key])}
               </div>
-              <div style="margin-top:6px;font-size:13px;font-weight:700;color:${activeTpl === tpl ? "#31398c" : "#334155"}">${tpl}</div>
-            </button>
+              <div style="font-size:12px;font-weight:600;color:#1e293b;line-height:1.25">${lbl}</div>
+            </div>
           `).join("")}
         </div>
+
+        <!-- Optional Details -->
+        <div style="background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px">
+          <button type="button" class="flex-between is-sec-toggle" data-sec="optional" style="width:100%;font-size:16px;font-weight:700;color:#334155">
+            <span>Optional Details</span><span>${openSec.optional ? "⌃" : "⌄"}</span>
+          </button>
+          ${openSec.optional ? `
+            <div style="margin-top:10px">
+              ${[
+                ["📦", "Export Details", "opt_export"],
+                ["🚚", "Transport Details", "opt_transport"],
+                ["📄", "Other Details", "opt_other"],
+                ["⊞", "Additional Fields", "opt_additional"]
+              ].map(([ico, lbl, key]) => `
+                <div class="list-row" style="padding:10px 0">
+                  <span class="list-row-left"><span style="font-size:18px">${ico}</span><span>${lbl}</span></span>
+                  ${switchHtml(key, cfg[key])}
+                </div>
+              `).join("")}
+              <button type="button" id="isAddFieldsBtn" style="margin-top:8px;display:inline-flex;align-items:center;gap:8px;color:#31398c;font-weight:600;font-size:14px">
+                <span style="font-size:18px">+</span><span>Add Fields to Invoice</span>
+              </button>
+            </div>
+          ` : ""}
+        </div>
+
+        <!-- Primary Details -->
+        <div style="background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px">
+          <button type="button" class="flex-between is-sec-toggle" data-sec="primary" style="width:100%;font-size:16px;font-weight:700;color:#334155">
+            <span>Primary Details</span><span>${openSec.primary ? "⌃" : "⌄"}</span>
+          </button>
+          ${openSec.primary ? `
+            <div style="margin-top:8px">
+              <button type="button" class="list-row is-prim-row" data-act="voucher"><span class="list-row-left"><span>📋</span><span>Voucher &amp; E-Invoice Details</span></span><span>›</span></button>
+              <button type="button" class="list-row is-prim-row" data-act="company"><span class="list-row-left"><span>💼</span><span>Manage Company Details</span></span><span>›</span></button>
+              <button type="button" class="list-row is-prim-row" data-act="party"><span class="list-row-left"><span>👥</span><span>Manage Party Fields</span></span><span>›</span></button>
+              <button type="button" class="list-row is-prim-row" data-act="items" style="border-bottom:none"><span class="list-row-left"><span>📦</span><span>Manage Item Column</span></span><span>›</span></button>
+            </div>
+          ` : ""}
+        </div>
+
+        <!-- Document Settings -->
+        <div style="background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px">
+          <button type="button" class="flex-between is-sec-toggle" data-sec="doc" style="width:100%;font-size:16px;font-weight:700;color:#334155">
+            <span>Document Settings</span><span>${openSec.doc ? "⌃" : "⌄"}</span>
+          </button>
+          ${openSec.doc ? `
+            <div style="margin-top:8px">
+              ${[
+                ["Receive Payment When Creating Invoice", "doc_receive_payment"],
+                ["Enable Cash Discount", "doc_cash_discount"],
+                ["Enable Additional Charges", "doc_additional_charges"],
+                ["Enable Round off", "doc_round_off"],
+                ["Enable Party Balance", "doc_party_balance"],
+                ["Enable Party-wise Limit", "doc_party_limit"],
+                ["Auto Generate E-waybill", "doc_auto_eway"],
+                ["Enable TCS For All Buyers", "doc_tcs"],
+                ["Tax Inclusive Rates", "doc_tax_inclusive"]
+              ].map(([lbl, key]) => `
+                <div class="list-row" style="padding:10px 0"><span>${lbl}</span>${switchHtml(key, cfg[key])}</div>
+              `).join("")}
+              <button type="button" class="list-row is-prim-row" data-act="prefix" style="padding:10px 0"><span>Prefix Management</span><span>›</span></button>
+              <div class="list-row" style="padding:10px 0"><span>Notes</span>${switchHtml("doc_notes", cfg.doc_notes)}</div>
+              <div class="list-row" style="padding:10px 0;border-bottom:none"><span>Receiver Signature</span>${switchHtml("receiver_signature", cfg.receiver_signature)}</div>
+            </div>
+          ` : ""}
+        </div>
+
+        <!-- PDF Settings -->
+        <div style="background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px">
+          <button type="button" class="flex-between is-sec-toggle" data-sec="pdf" style="width:100%;font-size:16px;font-weight:700;color:#334155">
+            <span>PDF Settings</span><span>${openSec.pdf ? "⌃" : "⌄"}</span>
+          </button>
+          ${openSec.pdf ? `
+            <div style="margin-top:8px">
+              ${[
+                ["Business Slogan", "show_business_slogan", "business_slogan"],
+                ["Bottom Slogan", "show_bottom_slogan", "bottom_slogan"],
+                ["Document Header", "show_header", ""],
+                ["Original / Duplicate / Triplicate", "show_copy_box", ""],
+                ["Watermark", "show_watermark", "watermark"]
+              ].map(([lbl, key, editKey]) => `
+                <div class="list-row" style="padding:10px 0">
+                  <span style="display:inline-flex;align-items:center;gap:8px">
+                    <span>${lbl}</span>
+                    ${editKey ? `<button type="button" class="is-edit-pdf-txt" data-ek="${editKey}" data-lbl="${lbl}" style="color:#31398c;font-size:14px">✎</button>` : ""}
+                  </span>
+                  ${switchHtml(key, cfg[key])}
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+        </div>
+
+        <button type="button" id="isRenameLabelsBtn" style="width:100%;background:#fff;border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;color:#111827;margin-bottom:10px">
+          <span>📝</span><span>Rename Labels</span>
+        </button>
+
+        <button type="button" id="isResetDefaultBtn" style="width:100%;background:#fff;border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;color:#dc2626">
+          <span>↺</span><span>Reset to default</span>
+        </button>
       </div>`;
 
     const scaler = ov.querySelector("#isPreviewScaler");
@@ -1062,20 +1189,7 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
     ov.querySelector("#isBackBtn").onclick = () => { ov.remove(); if (onSaved) onSaved(); };
     ov.querySelector("#isHelpBtn").onclick = () => openPortalHelpSheet();
     ov.querySelector("#isGetItBtn").onclick = () => openEditBusinessOverlay(ctx, () => draw());
-    ov.querySelector("#isCustomiseBtn").onclick = () => {
-      openSheet({
-        title: "Invoice Quick Settings",
-        html: `
-          <div class="list-row"><span>Auto Round-Off Total</span><label class="switch"><input type="checkbox" id="isRoundChk" ${formState.round_off_auto ? "checked" : ""}><span class="slider"></span></label></div>
-          <div class="list-row"><span>Tax-Inclusive Pricing</span><label class="switch"><input type="checkbox" id="isTaxIncChk" ${formState.tax_inclusive ? "checked" : ""}><span class="slider"></span></label></div>
-          <div class="list-row"><span>Include Signature on PDF</span><label class="switch"><input type="checkbox" id="isSigChk" ${formState.include_signature ? "checked" : ""}><span class="slider"></span></label></div>`,
-        onOpen: () => {
-          document.getElementById("isRoundChk").onchange = (e) => { formState.round_off_auto = e.target.checked; draw(); };
-          document.getElementById("isTaxIncChk").onchange = (e) => { formState.tax_inclusive = e.target.checked; draw(); };
-          document.getElementById("isSigChk").onchange = (e) => { formState.include_signature = e.target.checked; draw(); };
-        }
-      });
-    };
+
     ov.querySelectorAll(".is-tpl-card").forEach(btn => {
       btn.onclick = () => {
         activeTpl = btn.dataset.tpl;
@@ -1084,6 +1198,63 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
         draw();
       };
     });
+
+    ov.querySelectorAll(".is-sec-toggle").forEach(btn => {
+      btn.onclick = () => { openSec[btn.dataset.sec] = !openSec[btn.dataset.sec]; draw(); };
+    });
+
+    ov.querySelectorAll(".is-cfg-chk").forEach(chk => {
+      chk.onchange = (e) => {
+        const key = chk.dataset.cfg;
+        const val = e.target.checked;
+        saveInvoicePdfSettings({ [key]: val });
+        if (key === "doc_round_off") formState.round_off_auto = val;
+        if (key === "doc_tax_inclusive") formState.tax_inclusive = val;
+        if (key === "show_signature") formState.include_signature = val;
+        draw();
+      };
+    });
+
+    const addFldBtn = ov.querySelector("#isAddFieldsBtn");
+    if (addFldBtn) {
+      addFldBtn.onclick = () => {
+        const lbl = window.prompt("Custom Field Name (e.g. PO Number)");
+        if (!lbl) return;
+        const val = window.prompt(`Default value for ${lbl}:`) || "";
+        formState.extra.additional_fields.push({ label: lbl.trim(), value: val.trim() });
+        toast(`Added field ${lbl}`);
+      };
+    }
+
+    ov.querySelectorAll(".is-prim-row").forEach(btn => {
+      btn.onclick = () => {
+        const act = btn.dataset.act;
+        if (act === "company") return openEditBusinessOverlay(ctx, () => draw());
+        if (act === "party") return openPartyListsOverlay(ctx, () => draw());
+        if (act === "items") return openProductListOverlay(ctx, formState.items, (picked) => { formState.items = picked; draw(); });
+        toast("Configured in Invoice Form");
+      };
+    });
+
+    ov.querySelectorAll(".is-edit-pdf-txt").forEach(btn => {
+      btn.onclick = () => {
+        const ek = btn.dataset.ek;
+        const cur = cfg[ek] || "";
+        const next = window.prompt(`Edit ${btn.dataset.lbl}`, cur);
+        if (next === null) return;
+        saveInvoicePdfSettings({ [ek]: next.trim() });
+        draw();
+      };
+    });
+
+    ov.querySelector("#isRenameLabelsBtn").onclick = () => toast("Custom labels follow active template");
+    ov.querySelector("#isResetDefaultBtn").onclick = () => {
+      resetInvoicePdfSettings();
+      activeTpl = "Classic";
+      localStorage.setItem("nb_invoice_template", "Classic");
+      toast("Invoice settings reset to default");
+      draw();
+    };
   }
 
   document.body.appendChild(ov);

@@ -1,0 +1,3436 @@
+(function(){const t=document.createElement("link").relList;if(t&&t.supports&&t.supports("modulepreload"))return;for(const a of document.querySelectorAll('link[rel="modulepreload"]'))i(a);new MutationObserver(a=>{for(const d of a)if(d.type==="childList")for(const l of d.addedNodes)l.tagName==="LINK"&&l.rel==="modulepreload"&&i(l)}).observe(document,{childList:!0,subtree:!0});function n(a){const d={};return a.integrity&&(d.integrity=a.integrity),a.referrerPolicy&&(d.referrerPolicy=a.referrerPolicy),a.crossOrigin==="use-credentials"?d.credentials="include":a.crossOrigin==="anonymous"?d.credentials="omit":d.credentials="same-origin",d}function i(a){if(a.ep)return;a.ep=!0;const d=n(a);fetch(a.href,d)}})();const Ye="modulepreload",Ze=function(e,t){return new URL(e,t).href},ge={},ut=function(t,n,i){let a=Promise.resolve();if(n&&n.length>0){const l=document.getElementsByTagName("link"),c=document.querySelector("meta[property=csp-nonce]"),m=(c==null?void 0:c.nonce)||(c==null?void 0:c.getAttribute("nonce"));a=Promise.allSettled(n.map(s=>{if(s=Ze(s,i),s in ge)return;ge[s]=!0;const b=s.endsWith(".css"),o=b?'[rel="stylesheet"]':"";if(!!i)for(let h=l.length-1;h>=0;h--){const u=l[h];if(u.href===s&&(!b||u.rel==="stylesheet"))return}else if(document.querySelector(`link[href="${s}"]${o}`))return;const v=document.createElement("link");if(v.rel=b?"stylesheet":Ye,b||(v.as="script"),v.crossOrigin="",v.href=s,m&&v.setAttribute("nonce",m),document.head.appendChild(v),b)return new Promise((h,u)=>{v.addEventListener("load",h),v.addEventListener("error",()=>u(new Error(`Unable to preload CSS for ${s}`)))})}))}function d(l){const c=new Event("vite:preloadError",{cancelable:!0});if(c.payload=l,window.dispatchEvent(c),!c.defaultPrevented)throw l}return a.then(l=>{for(const c of l||[])c.status==="rejected"&&d(c.reason);return t().catch(d)})};/*! Capacitor: https://capacitorjs.com/ - MIT License */const Ke=e=>{const t=new Map;t.set("web",{name:"web"});const n=e.CapacitorPlatforms||{currentPlatform:{name:"web"},platforms:t},i=(d,l)=>{n.platforms.set(d,l)},a=d=>{n.platforms.has(d)&&(n.currentPlatform=n.platforms.get(d))};return n.addPlatform=i,n.setPlatform=a,n},Xe=e=>e.CapacitorPlatforms=Ke(e),Fe=Xe(typeof globalThis<"u"?globalThis:typeof self<"u"?self:typeof window<"u"?window:typeof global<"u"?global:{});Fe.addPlatform;Fe.setPlatform;var Et;(function(e){e.Unimplemented="UNIMPLEMENTED",e.Unavailable="UNAVAILABLE"})(Et||(Et={}));class It extends Error{constructor(t,n,i){super(t),this.message=t,this.code=n,this.data=i}}const tn=e=>{var t,n;return e!=null&&e.androidBridge?"android":!((n=(t=e==null?void 0:e.webkit)===null||t===void 0?void 0:t.messageHandlers)===null||n===void 0)&&n.bridge?"ios":"web"},en=e=>{var t,n,i,a,d;const l=e.CapacitorCustomPlatform||null,c=e.Capacitor||{},m=c.Plugins=c.Plugins||{},s=e.CapacitorPlatforms,b=()=>l!==null?l.name:tn(e),o=((t=s==null?void 0:s.currentPlatform)===null||t===void 0?void 0:t.getPlatform)||b,p=()=>o()!=="web",v=((n=s==null?void 0:s.currentPlatform)===null||n===void 0?void 0:n.isNativePlatform)||p,h=$=>{const P=y.get($);return!!(P!=null&&P.platforms.has(o())||x($))},u=((i=s==null?void 0:s.currentPlatform)===null||i===void 0?void 0:i.isPluginAvailable)||h,g=$=>{var P;return(P=c.PluginHeaders)===null||P===void 0?void 0:P.find(F=>F.name===$)},x=((a=s==null?void 0:s.currentPlatform)===null||a===void 0?void 0:a.getPluginHeader)||g,k=$=>e.console.error($),B=($,P,F)=>Promise.reject(`${F} does not have an implementation of "${P}".`),y=new Map,S=($,P={})=>{const F=y.get($);if(F)return console.warn(`Capacitor plugin "${$}" already registered. Cannot register plugins twice.`),F.proxy;const A=o(),j=x($);let q;const C=async()=>(!q&&A in P?q=typeof P[A]=="function"?q=await P[A]():q=P[A]:l!==null&&!q&&"web"in P&&(q=typeof P.web=="function"?q=await P.web():q=P.web),q),E=(H,W)=>{var Q,Z;if(j){const et=j==null?void 0:j.methods.find(J=>W===J.name);if(et)return et.rtype==="promise"?J=>c.nativePromise($,W.toString(),J):(J,dt)=>c.nativeCallback($,W.toString(),J,dt);if(H)return(Q=H[W])===null||Q===void 0?void 0:Q.bind(H)}else{if(H)return(Z=H[W])===null||Z===void 0?void 0:Z.bind(H);throw new It(`"${$}" plugin is not implemented on ${A}`,Et.Unimplemented)}},z=H=>{let W;const Q=(...Z)=>{const et=C().then(J=>{const dt=E(J,H);if(dt){const ft=dt(...Z);return W=ft==null?void 0:ft.remove,ft}else throw new It(`"${$}.${H}()" is not implemented on ${A}`,Et.Unimplemented)});return H==="addListener"&&(et.remove=async()=>W()),et};return Q.toString=()=>`${H.toString()}() { [capacitor code] }`,Object.defineProperty(Q,"name",{value:H,writable:!1,configurable:!1}),Q},K=z("addListener"),it=z("removeListener"),Bt=(H,W)=>{const Q=K({eventName:H},W),Z=async()=>{const J=await Q;it({eventName:H,callbackId:J},W)},et=new Promise(J=>Q.then(()=>J({remove:Z})));return et.remove=async()=>{console.warn("Using addListener() without 'await' is deprecated."),await Z()},et},tt=new Proxy({},{get(H,W){switch(W){case"$$typeof":return;case"toJSON":return()=>({});case"addListener":return j?Bt:K;case"removeListener":return it;default:return z(W)}}});return m[$]=tt,y.set($,{name:$,proxy:tt,platforms:new Set([...Object.keys(P),...j?[A]:[]])}),tt},f=((d=s==null?void 0:s.currentPlatform)===null||d===void 0?void 0:d.registerPlugin)||S;return c.convertFileSrc||(c.convertFileSrc=$=>$),c.getPlatform=o,c.handleError=k,c.isNativePlatform=v,c.isPluginAvailable=u,c.pluginMethodNoop=B,c.registerPlugin=f,c.Exception=It,c.DEBUG=!!c.DEBUG,c.isLoggingEnabled=!!c.isLoggingEnabled,c.platform=c.getPlatform(),c.isNative=c.isNativePlatform(),c},nn=e=>e.Capacitor=en(e),jt=nn(typeof globalThis<"u"?globalThis:typeof self<"u"?self:typeof window<"u"?window:typeof global<"u"?global:{}),lt=jt.registerPlugin;jt.Plugins;class ce{constructor(t){this.listeners={},this.retainedEventArguments={},this.windowListeners={},t&&(console.warn(`Capacitor WebPlugin "${t.name}" config object was deprecated in v3 and will be removed in v4.`),this.config=t)}addListener(t,n){let i=!1;this.listeners[t]||(this.listeners[t]=[],i=!0),this.listeners[t].push(n);const d=this.windowListeners[t];d&&!d.registered&&this.addWindowListener(d),i&&this.sendRetainedArgumentsForEvent(t);const l=async()=>this.removeListener(t,n);return Promise.resolve({remove:l})}async removeAllListeners(){this.listeners={};for(const t in this.windowListeners)this.removeWindowListener(this.windowListeners[t]);this.windowListeners={}}notifyListeners(t,n,i){const a=this.listeners[t];if(!a){if(i){let d=this.retainedEventArguments[t];d||(d=[]),d.push(n),this.retainedEventArguments[t]=d}return}a.forEach(d=>d(n))}hasListeners(t){return!!this.listeners[t].length}registerWindowListener(t,n){this.windowListeners[n]={registered:!1,windowEventName:t,pluginEventName:n,handler:i=>{this.notifyListeners(n,i)}}}unimplemented(t="not implemented"){return new jt.Exception(t,Et.Unimplemented)}unavailable(t="not available"){return new jt.Exception(t,Et.Unavailable)}async removeListener(t,n){const i=this.listeners[t];if(!i)return;const a=i.indexOf(n);this.listeners[t].splice(a,1),this.listeners[t].length||this.removeWindowListener(this.windowListeners[t])}addWindowListener(t){window.addEventListener(t.windowEventName,t.handler),t.registered=!0}removeWindowListener(t){t&&(window.removeEventListener(t.windowEventName,t.handler),t.registered=!1)}sendRetainedArgumentsForEvent(t){const n=this.retainedEventArguments[t];n&&(delete this.retainedEventArguments[t],n.forEach(i=>{this.notifyListeners(t,i)}))}}const he=e=>encodeURIComponent(e).replace(/%(2[346B]|5E|60|7C)/g,decodeURIComponent).replace(/[()]/g,escape),xe=e=>e.replace(/(%[\dA-F]{2})+/gi,decodeURIComponent);class an extends ce{async getCookies(){const t=document.cookie,n={};return t.split(";").forEach(i=>{if(i.length<=0)return;let[a,d]=i.replace(/=/,"CAP_COOKIE").split("CAP_COOKIE");a=xe(a).trim(),d=xe(d).trim(),n[a]=d}),n}async setCookie(t){try{const n=he(t.key),i=he(t.value),a=`; expires=${(t.expires||"").replace("expires=","")}`,d=(t.path||"/").replace("path=",""),l=t.url!=null&&t.url.length>0?`domain=${t.url}`:"";document.cookie=`${n}=${i||""}${a}; path=${d}; ${l};`}catch(n){return Promise.reject(n)}}async deleteCookie(t){try{document.cookie=`${t.key}=; Max-Age=0`}catch(n){return Promise.reject(n)}}async clearCookies(){try{const t=document.cookie.split(";")||[];for(const n of t)document.cookie=n.replace(/^ +/,"").replace(/=.*/,`=;expires=${new Date().toUTCString()};path=/`)}catch(t){return Promise.reject(t)}}async clearAllCookies(){try{await this.clearCookies()}catch(t){return Promise.reject(t)}}}lt("CapacitorCookies",{web:()=>new an});const sn=async e=>new Promise((t,n)=>{const i=new FileReader;i.onload=()=>{const a=i.result;t(a.indexOf(",")>=0?a.split(",")[1]:a)},i.onerror=a=>n(a),i.readAsDataURL(e)}),on=(e={})=>{const t=Object.keys(e);return Object.keys(e).map(a=>a.toLocaleLowerCase()).reduce((a,d,l)=>(a[d]=e[t[l]],a),{})},ln=(e,t=!0)=>e?Object.entries(e).reduce((i,a)=>{const[d,l]=a;let c,m;return Array.isArray(l)?(m="",l.forEach(s=>{c=t?encodeURIComponent(s):s,m+=`${d}=${c}&`}),m.slice(0,-1)):(c=t?encodeURIComponent(l):l,m=`${d}=${c}`),`${i}&${m}`},"").substr(1):null,rn=(e,t={})=>{const n=Object.assign({method:e.method||"GET",headers:e.headers},t),a=on(e.headers)["content-type"]||"";if(typeof e.data=="string")n.body=e.data;else if(a.includes("application/x-www-form-urlencoded")){const d=new URLSearchParams;for(const[l,c]of Object.entries(e.data||{}))d.set(l,c);n.body=d.toString()}else if(a.includes("multipart/form-data")||e.data instanceof FormData){const d=new FormData;if(e.data instanceof FormData)e.data.forEach((c,m)=>{d.append(m,c)});else for(const c of Object.keys(e.data))d.append(c,e.data[c]);n.body=d;const l=new Headers(n.headers);l.delete("content-type"),n.headers=l}else(a.includes("application/json")||typeof e.data=="object")&&(n.body=JSON.stringify(e.data));return n};class dn extends ce{async request(t){const n=rn(t,t.webFetchExtra),i=ln(t.params,t.shouldEncodeUrlParams),a=i?`${t.url}?${i}`:t.url,d=await fetch(a,n),l=d.headers.get("content-type")||"";let{responseType:c="text"}=d.ok?t:{};l.includes("application/json")&&(c="json");let m,s;switch(c){case"arraybuffer":case"blob":s=await d.blob(),m=await sn(s);break;case"json":m=await d.json();break;case"document":case"text":default:m=await d.text()}const b={};return d.headers.forEach((o,p)=>{b[p]=o}),{data:m,headers:b,status:d.status,url:d.url}}async get(t){return this.request(Object.assign(Object.assign({},t),{method:"GET"}))}async post(t){return this.request(Object.assign(Object.assign({},t),{method:"POST"}))}async put(t){return this.request(Object.assign(Object.assign({},t),{method:"PUT"}))}async patch(t){return this.request(Object.assign(Object.assign({},t),{method:"PATCH"}))}async delete(t){return this.request(Object.assign(Object.assign({},t),{method:"DELETE"}))}}lt("CapacitorHttp",{web:()=>new dn});const ne=lt("App",{web:()=>ut(()=>import("./web-mLn04nC-.js"),[],import.meta.url).then(e=>new e.AppWeb)}),we=lt("SplashScreen",{web:()=>ut(()=>import("./web-wrGSo_yj.js"),[],import.meta.url).then(e=>new e.SplashScreenWeb)});var ae;(function(e){e.Dark="DARK",e.Light="LIGHT",e.Default="DEFAULT"})(ae||(ae={}));var $e;(function(e){e.None="NONE",e.Slide="SLIDE",e.Fade="FADE"})($e||($e={}));const _e=lt("StatusBar"),Be=lt("Network",{web:()=>ut(()=>import("./web-BnpaZOPP.js"),[],import.meta.url).then(e=>new e.NetworkWeb)}),pe=lt("Preferences",{web:()=>ut(()=>import("./web-BT600VfM.js"),[],import.meta.url).then(e=>new e.PreferencesWeb)});async function Ot(e,t){const n=t==null?"":String(t);try{await pe.set({key:e,value:n})}catch{localStorage.setItem(e,n)}}async function Lt(e,t=""){try{const{value:n}=await pe.get({key:e});return n??t}catch{return localStorage.getItem(e)??t}}async function cn(e){try{await pe.remove({key:e})}catch{localStorage.removeItem(e)}}function ue(){var e,t;return typeof window<"u"&&window.location&&/^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.)/.test(window.location.origin)&&!((t=(e=window.Capacitor)==null?void 0:e.isNativePlatform)!=null&&t.call(e))?window.location.origin.replace(/:\d+$/,":4173"):"https://nstbooks.flybirdmedia.online"}const Y={getServerUrl:()=>Lt("nb_server_url",ue()),setServerUrl:e=>Ot("nb_server_url",String(e||"").trim().replace(/\/+$/,"")),getToken:()=>Lt("nb_auth_token",""),setToken:e=>Ot("nb_auth_token",e),clearToken:()=>cn("nb_auth_token"),getBusinessId:()=>Lt("nb_business_id",""),setBusinessId:e=>Ot("nb_business_id",e?String(e):""),getLastIdentifier:()=>Lt("nb_last_identifier",""),setLastIdentifier:e=>Ot("nb_last_identifier",e||"")},M={serverUrl:ue(),token:"",businessId:"",online:!0,onUnauthorized:null,onNetworkChange:null};async function pn(){M.serverUrl=await Y.getServerUrl(),M.token=await Y.getToken(),M.businessId=await Y.getBusinessId();try{const e=await Be.getStatus();M.online=!!e.connected,Be.addListener("networkStatusChange",t=>{M.online=!!t.connected,M.onNetworkChange&&M.onNetworkChange(M.online)})}catch{M.online=typeof navigator<"u"?navigator.onLine:!0}}function Ut(e){return e?/^https?:\/\/|^data:/i.test(e)?e:`${M.serverUrl}${e.startsWith("/")?"":"/"}${e}`:""}async function w(e,t={}){const n=M.serverUrl||ue(),i={"Content-Type":"application/json","X-Client-Platform":"android","Cache-Control":"no-cache, no-store",...t.headers||{}};M.token&&(i.Authorization=`Bearer ${M.token}`),M.businessId&&(i["X-Business-Id"]=String(M.businessId));const a=Number(t.timeoutMs||15e3),d=new AbortController,l=setTimeout(()=>d.abort(),a);let c;try{c=await fetch(`${n}${e}`,{cache:"no-store",...t,headers:i,signal:d.signal})}catch(s){throw(s==null?void 0:s.name)==="AbortError"?new Error(`Server timed out (${n}). Tap Server Settings or check internet.`):new Error(`Unable to reach Nest Books server (${n}). Check internet or Server URL.`)}finally{clearTimeout(l)}const m=await c.json().catch(()=>({}));if(c.status===401&&!t.skipAuthRedirect)throw M.token="",await Y.clearToken(),M.onUnauthorized&&M.onUnauthorized(),new Error(m.error||"Session expired. Please sign in again.");if(!c.ok)throw new Error(m.error||`Request failed (${c.status})`);return m}async function un(e){const t=String(e||"").trim().replace(/\/+$/,""),n=new AbortController,i=setTimeout(()=>n.abort(),1e4);try{const a=await fetch(`${t}/api/health`,{headers:{"X-Client-Platform":"android"},signal:n.signal});if(!a.ok)throw new Error(`HTTP ${a.status}`);return a.json()}catch(a){throw(a==null?void 0:a.name)==="AbortError"?new Error("Connection timed out (10s)"):a}finally{clearTimeout(i)}}const mn=lt("Browser",{web:()=>ut(()=>import("./web-BmHo7yjN.js"),[],import.meta.url).then(e=>new e.BrowserWeb)}),bn=lt("Share",{web:()=>ut(()=>import("./web-B_RR5ZPr.js"),[],import.meta.url).then(e=>new e.ShareWeb)});var ie;(function(e){e.Documents="DOCUMENTS",e.Data="DATA",e.Library="LIBRARY",e.Cache="CACHE",e.External="EXTERNAL",e.ExternalStorage="EXTERNAL_STORAGE"})(ie||(ie={}));var ke;(function(e){e.UTF8="utf8",e.ASCII="ascii",e.UTF16="utf16"})(ke||(ke={}));const vn=lt("Filesystem",{web:()=>ut(()=>import("./web-DE9cAYfk.js"),[],import.meta.url).then(e=>new e.FilesystemWeb)});var gt;(function(e){e.Prompt="PROMPT",e.Camera="CAMERA",e.Photos="PHOTOS"})(gt||(gt={}));var At;(function(e){e.Rear="REAR",e.Front="FRONT"})(At||(At={}));var se;(function(e){e.Uri="uri",e.Base64="base64",e.DataUrl="dataUrl"})(se||(se={}));class Re extends ce{async getPhoto(t){return new Promise(async(n,i)=>{if(t.webUseInput||t.source===gt.Photos)this.fileInputExperience(t,n,i);else if(t.source===gt.Prompt){let a=document.querySelector("pwa-action-sheet");a||(a=document.createElement("pwa-action-sheet"),document.body.appendChild(a)),a.header=t.promptLabelHeader||"Photo",a.cancelable=!1,a.options=[{title:t.promptLabelPhoto||"From Photos"},{title:t.promptLabelPicture||"Take Picture"}],a.addEventListener("onSelection",async d=>{d.detail===0?this.fileInputExperience(t,n,i):this.cameraExperience(t,n,i)})}else this.cameraExperience(t,n,i)})}async pickImages(t){return new Promise(async(n,i)=>{this.multipleFileInputExperience(n,i)})}async cameraExperience(t,n,i){if(customElements.get("pwa-camera-modal")){const a=document.createElement("pwa-camera-modal");a.facingMode=t.direction===At.Front?"user":"environment",document.body.appendChild(a);try{await a.componentOnReady(),a.addEventListener("onPhoto",async d=>{const l=d.detail;l===null?i(new It("User cancelled photos app")):l instanceof Error?i(l):n(await this._getCameraPhoto(l,t)),a.dismiss(),document.body.removeChild(a)}),a.present()}catch{this.fileInputExperience(t,n,i)}}else console.error("Unable to load PWA Element 'pwa-camera-modal'. See the docs: https://capacitorjs.com/docs/web/pwa-elements."),this.fileInputExperience(t,n,i)}fileInputExperience(t,n,i){let a=document.querySelector("#_capacitor-camera-input");const d=()=>{var l;(l=a.parentNode)===null||l===void 0||l.removeChild(a)};a||(a=document.createElement("input"),a.id="_capacitor-camera-input",a.type="file",a.hidden=!0,document.body.appendChild(a),a.addEventListener("change",l=>{const c=a.files[0];let m="jpeg";if(c.type==="image/png"?m="png":c.type==="image/gif"&&(m="gif"),t.resultType==="dataUrl"||t.resultType==="base64"){const s=new FileReader;s.addEventListener("load",()=>{if(t.resultType==="dataUrl")n({dataUrl:s.result,format:m});else if(t.resultType==="base64"){const b=s.result.split(",")[1];n({base64String:b,format:m})}d()}),s.readAsDataURL(c)}else n({webPath:URL.createObjectURL(c),format:m}),d()}),a.addEventListener("cancel",l=>{i(new It("User cancelled photos app")),d()})),a.accept="image/*",a.capture=!0,t.source===gt.Photos||t.source===gt.Prompt?a.removeAttribute("capture"):t.direction===At.Front?a.capture="user":t.direction===At.Rear&&(a.capture="environment"),a.click()}multipleFileInputExperience(t,n){let i=document.querySelector("#_capacitor-camera-input-multiple");const a=()=>{var d;(d=i.parentNode)===null||d===void 0||d.removeChild(i)};i||(i=document.createElement("input"),i.id="_capacitor-camera-input-multiple",i.type="file",i.hidden=!0,i.multiple=!0,document.body.appendChild(i),i.addEventListener("change",d=>{const l=[];for(let c=0;c<i.files.length;c++){const m=i.files[c];let s="jpeg";m.type==="image/png"?s="png":m.type==="image/gif"&&(s="gif"),l.push({webPath:URL.createObjectURL(m),format:s})}t({photos:l}),a()}),i.addEventListener("cancel",d=>{n(new It("User cancelled photos app")),a()})),i.accept="image/*",i.click()}_getCameraPhoto(t,n){return new Promise((i,a)=>{const d=new FileReader,l=t.type.split("/")[1];n.resultType==="uri"?i({webPath:URL.createObjectURL(t),format:l,saved:!1}):(d.readAsDataURL(t),d.onloadend=()=>{const c=d.result;n.resultType==="dataUrl"?i({dataUrl:c,format:l,saved:!1}):i({base64String:c.split(",")[1],format:l,saved:!1})},d.onerror=c=>{a(c)})})}async checkPermissions(){if(typeof navigator>"u"||!navigator.permissions)throw this.unavailable("Permissions API not available in this browser");try{return{camera:(await window.navigator.permissions.query({name:"camera"})).state,photos:"granted"}}catch{throw this.unavailable("Camera permissions are not available in this browser")}}async requestPermissions(){throw this.unimplemented("Not implemented on web.")}async pickLimitedLibraryPhotos(){throw this.unavailable("Not implemented on web.")}async getLimitedLibraryPhotos(){throw this.unavailable("Not implemented on web.")}}new Re;const yn=lt("Camera",{web:()=>new Re}),r=e=>String(e??"").replace(/[&<>"']/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[t]),U=()=>new Date().toISOString().slice(0,10);function xt(e,t){const n=new Date(e||U());return n.setDate(n.getDate()+Number(t||0)),n.toISOString().slice(0,10)}function I(e,t="₹"){const n=Number(e||0),i=n<0?"-":"",a=new Intl.NumberFormat("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}).format(Math.abs(n));return`${i}${t}${a}`}function yt(e,t="₹"){const n=Number(e||0);return n===0?`${t}0`:I(n,t)}function L(e){if(!e)return"-";const t=String(e).match(/^(\d{4})-(\d{2})-(\d{2})/);return t?`${t[3]}-${t[2]}-${t[1]}`:String(e)}function mt(e){const t=String(e||"").toLowerCase();return["paid","active","accepted","completed","filed","synced","generated"].includes(t)?"chip chip-paid":["cancelled","overdue","rejected","void"].includes(t)?"chip chip-cancelled":["draft"].includes(t)?"chip chip-draft":"chip chip-unpaid"}let Se;function _(e){const t=document.getElementById("nbToast");t&&(t.textContent=e,t.classList.add("show"),clearTimeout(Se),Se=setTimeout(()=>t.classList.remove("show"),2600))}function V(e=3){return Array.from({length:e}).map(()=>'<div class="skeleton" style="height:86px;margin-bottom:10px"></div>').join("")}function D({title:e="",html:t="",center:n=!1,onOpen:i=null}){N();const a=document.createElement("div");a.id="nbSheetBackdrop",a.className=`sheet-backdrop ${n?"center":""}`,a.innerHTML=`
+    <div class="sheet-panel" role="dialog" aria-modal="true">
+      ${n?"":'<div class="sheet-handle"></div>'}
+      ${e?`<div class="flex-between" style="margin-bottom:12px"><h2 style="margin:0;font-size:17px">${r(e)}</h2><button type="button" id="nbSheetCloseBtn" style="font-size:20px;padding:4px 8px;color:#64748b">✕</button></div>`:""}
+      <div id="nbSheetBody">${t}</div>
+    </div>`,a.addEventListener("click",l=>{l.target===a&&N()}),document.body.appendChild(a);const d=document.getElementById("nbSheetCloseBtn");return d&&(d.onclick=N),i&&i(a),a}function N(){const e=document.getElementById("nbSheetBackdrop");e&&e.remove()}function Pt({title:e,message:t,confirmLabel:n="Confirm",danger:i=!1}){return new Promise(a=>{D({title:e,center:!0,html:`
+        <p style="margin:0 0 16px;color:#374151;line-height:1.5">${r(t)}</p>
+        <div class="row-2">
+          <button type="button" class="btn btn-outline" id="nbConfirmCancel">Cancel</button>
+          <button type="button" class="btn ${i?"btn-danger":"btn-dark"}" id="nbConfirmOk">${r(n)}</button>
+        </div>`,onOpen:()=>{document.getElementById("nbConfirmCancel").onclick=()=>{N(),a(!1)},document.getElementById("nbConfirmOk").onclick=()=>{N(),a(!0)}}})})}async function ot(e){var t;if(e)try{if(/^(tel:|mailto:|upi:)/i.test(e)){if((t=window.NestBooksNative)!=null&&t.openExternal){window.NestBooksNative.openExternal(e);return}window.location.href=e;return}await mn.open({url:e})}catch{window.open(e,"_blank")}}function bt(e,t="Nest Books Document"){var i;if((i=window.NestBooksNative)!=null&&i.printHtml){window.NestBooksNative.printHtml(e,t);return}const n=window.open("","_blank");n?(n.document.write(e),n.document.close(),setTimeout(()=>n.print(),300)):_("Print preview opened")}function $t(e="invoice",t="",n=""){return`${([e,t,n].map(d=>String(d||"").trim().replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_+|_+$/g,"")).filter(Boolean).join("_")||"invoice").slice(0,64)}.pdf`}function _t(e="",t=""){const n=String(e||t||"Customer").trim(),i=String(t||"Nest Books").trim();return`Hello ${n},
+
+Here's the recent document you created with ${i} - GST Invoice Manager.`}async function fn(e){var d;const[{jsPDF:t},n]=await Promise.all([ut(()=>import("./jspdf.es.min-BJF_6lFx.js").then(l=>l.j),[],import.meta.url),ut(()=>import("./html2canvas.esm-CBrSDip1.js"),[],import.meta.url)]),i=n.default||n,a=document.createElement("iframe");a.style.cssText="position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;opacity:0;pointer-events:none;background:#ffffff;",document.body.appendChild(a);try{await new Promise(S=>{let f=!1;const $=()=>{f||(f=!0,S())};a.onload=$;const P=a.contentDocument;P&&(P.open(),P.write(e),P.close()),setTimeout($,180)});const l=a.contentDocument,c=Array.from((l==null?void 0:l.images)||[]);c.length&&await Promise.race([Promise.all(c.map(S=>S.complete?Promise.resolve():new Promise(f=>{S.onload=f,S.onerror=f}))),new Promise(S=>setTimeout(S,1500))]),await new Promise(S=>setTimeout(S,60));const m=(l==null?void 0:l.querySelector(".sheet"))||(l==null?void 0:l.body),s=Math.max((m==null?void 0:m.scrollHeight)||1123,((d=l==null?void 0:l.body)==null?void 0:d.scrollHeight)||1123);a.style.height=`${s+40}px`;const b=await i(m,{scale:2,useCORS:!0,allowTaint:!0,backgroundColor:"#ffffff",windowWidth:794,windowHeight:s+40}),o=new t({orientation:"portrait",unit:"pt",format:"a4"}),p=o.internal.pageSize.getWidth(),v=o.internal.pageSize.getHeight(),h=16,u=p-h*2,g=v-h*2,x=Math.floor(b.width*g/u);let k=0,B=0;for(;k<b.height;){const S=Math.min(x,b.height-k),f=document.createElement("canvas");f.width=b.width,f.height=S;const $=f.getContext("2d");$.fillStyle="#ffffff",$.fillRect(0,0,f.width,f.height),$.drawImage(b,0,k,b.width,S,0,0,b.width,S),B>0&&o.addPage();const P=S*u/b.width;o.addImage(f.toDataURL("image/jpeg",.94),"JPEG",h,h,u,P,void 0,"FAST"),k+=S,B+=1}const y=o.output("datauristring");return String(y||"").split(",")[1]||""}finally{a.remove()}}async function at({html:e,filename:t="invoice.pdf",title:n="Invoice PDF",text:i="",phone:a="",preferWhatsApp:d=!1}){var l;try{_("Generating PDF...");const c=t.replace(/[^a-zA-Z0-9._-]/g,"_").replace(/(\.pdf)?$/i,".pdf"),m=await fn(e);if(!m)throw new Error("Empty PDF output");if((l=window.NestBooksNative)!=null&&l.sharePdfBase64){window.NestBooksNative.sharePdfBase64(m,c,i||"",a||"",!!d);return}try{const s=await vn.writeFile({path:c,data:m,directory:ie.Cache});await bn.share({title:n,text:i,url:s.uri,dialogTitle:d?"Send PDF via WhatsApp":n});return}catch{const s=atob(m),b=new Uint8Array(s.length);for(let h=0;h<s.length;h+=1)b[h]=s.charCodeAt(h);const o=new Blob([b],{type:"application/pdf"}),p=URL.createObjectURL(o),v=document.createElement("a");v.href=p,v.download=c,document.body.appendChild(v),v.click(),v.remove(),setTimeout(()=>URL.revokeObjectURL(p),5e3),d?Ht(i||n,a):_(`Saved ${c}`)}}catch(c){_((c==null?void 0:c.message)||"Could not create PDF, sharing text instead"),d&&Ht(i||n,a)}}function Ht(e,t=""){const n=String(t||"").replace(/\D/g,""),i=n.length===10?`91${n}`:n,a=i?`https://wa.me/${i}?text=${encodeURIComponent(e)}`:`https://wa.me/?text=${encodeURIComponent(e)}`;ot(a)}function Oe({to:e="",subject:t="",body:n=""}){const i=`mailto:${encodeURIComponent(e)}?subject=${encodeURIComponent(t)}&body=${encodeURIComponent(n)}`;ot(i)}async function me(){try{const e=await yn.getPhoto({quality:75,allowEditing:!1,resultType:se.DataUrl,source:gt.Prompt});return{dataBase64:e.dataUrl,filename:`photo_${Date.now()}.${e.format||"jpeg"}`}}catch{return new Promise(e=>{const t=document.createElement("input");t.type="file",t.accept="image/*",t.onchange=()=>{var a;const n=(a=t.files)==null?void 0:a[0];if(!n)return e(null);const i=new FileReader;i.onload=()=>e({dataBase64:i.result,filename:n.name}),i.readAsDataURL(n)},t.click()})}}function Nt(e,t){if(!t||t==="all")return!0;if(!e)return!1;const n=String(e).slice(0,10),i=U();return t==="today"?n===i:t==="month"?n.slice(0,7)===i.slice(0,7):t==="30d"?n>=xt(i,-30):!0}function ht({title:e="Select",items:t=[],labelFn:n=l=>l.name||"",subFn:i=()=>"",placeholder:a="Type to search...",onSelect:d}){const l=document.getElementById("nbPickerBackdrop");l&&l.remove();const c=document.createElement("div");c.id="nbPickerBackdrop",c.className="sheet-backdrop",c.style.zIndex="10002",c.innerHTML=`
+    <div class="sheet-panel" role="dialog" aria-modal="true" style="max-height:82vh;display:flex;flex-direction:column">
+      <div class="sheet-handle"></div>
+      <div class="flex-between" style="margin-bottom:10px">
+        <h2 style="margin:0;font-size:17px">${r(e)}</h2>
+        <button type="button" id="nbPickerCloseBtn" style="font-size:20px;padding:4px 8px;color:#64748b">✕</button>
+      </div>
+      <input class="input" id="nbPickerQuery" placeholder="${r(a)}" style="margin-bottom:10px" autofocus>
+      <div id="nbPickerList" style="overflow-y:auto;max-height:55vh;display:flex;flex-direction:column;gap:6px"></div>
+    </div>`,document.body.appendChild(c);const m=()=>c.remove();c.addEventListener("click",p=>{p.target===c&&m()}),document.getElementById("nbPickerCloseBtn").onclick=m;const s=document.getElementById("nbPickerList"),b=document.getElementById("nbPickerQuery");function o(p=""){const v=p.trim().toLowerCase(),h=t.filter(u=>v?`${n(u)} ${i(u)}`.toLowerCase().includes(v):!0).slice(0,60);s.innerHTML=h.length?h.map((u,g)=>`
+        <button type="button" class="doc-card nb-pick-item" data-idx="${g}" style="text-align:left;padding:10px 12px;margin:0;cursor:pointer">
+          <div class="fw-700" style="font-size:14px">${r(n(u))}</div>
+          ${i(u)?`<div class="text-xs muted">${r(i(u))}</div>`:""}
+        </button>`).join(""):'<div class="muted text-sm" style="padding:18px;text-align:center">No matching records found.</div>',s.querySelectorAll(".nb-pick-item").forEach(u=>{u.onclick=()=>{const g=h[Number(u.dataset.idx)];m(),g&&d&&d(g)}})}b.oninput=p=>o(p.target.value),o(""),setTimeout(()=>b.focus(),50)}const gn=""+new URL("invoices-DssB_l9d.jpg",import.meta.url).href,hn=""+new URL("retail-Dvb5nWPZ.jpg",import.meta.url).href,xn=""+new URL("quotation-BU8FAyiV.jpg",import.meta.url).href,wn=""+new URL("einvoice-0ymmk304.jpg",import.meta.url).href,$n=""+new URL("eway-B_r1vq8S.jpg",import.meta.url).href,_n=""+new URL("autosync-D6oP8ala.jpg",import.meta.url).href,Bn=""+new URL("proforma-CJyqaClW.jpg",import.meta.url).href,kn=""+new URL("receipts-DB5WGIWJ.jpg",import.meta.url).href,Sn=""+new URL("debitnote-BF1ztRYX.jpg",import.meta.url).href,In=""+new URL("creditnote-DRlniikO.jpg",import.meta.url).href,En=""+new URL("challan-DFh5tCmY.jpg",import.meta.url).href,Pn=""+new URL("purchases-CSsUlsIE.jpg",import.meta.url).href,Nn=""+new URL("payments_made-pOw1LoWU.jpg",import.meta.url).href,Cn=""+new URL("digital_sign-C_GkJQ5T.jpg",import.meta.url).href,An=""+new URL("inventory-lQeFb7FT.jpg",import.meta.url).href,Tn=""+new URL("ledgers-5QfUdc1C.jpg",import.meta.url).href,Dn=""+new URL("reports-BtPhojhE.jpg",import.meta.url).href,qn=""+new URL("expenses-C03xVR2F.jpg",import.meta.url).href,Fn=""+new URL("job_work-DpOQ6NTx.jpg",import.meta.url).href,Rn=""+new URL("pay_shop-PJdK5Yph.jpg",import.meta.url).href,On=""+new URL("pay_tax-DV82636s.jpg",import.meta.url).href,T={invoices:gn,retail:hn,quotation:xn,einvoice:wn,eway:$n,autosync:_n,proforma:Bn,receipts:kn,debitnote:Sn,creditnote:In,challan:En,purchases:Pn,paymentsMade:Nn,digitalSign:Cn,inventory:An,ledgers:Tn,reports:Dn,expenses:qn,jobWork:Fn,payShop:Rn,payTax:On};function Gt(e,t){return`<div class="tile-img-wrap"><img class="tile-img-icon" src="${e}" alt="${t}"></div>`}function Zt(e,t){return`<div class="primary-img-wrap"><img class="primary-img-icon" src="${e}" alt="${t}"></div>`}function ct(e,t="#EFF6FF",n="#2563EB",i=""){return`<div class="tile-icon ${i}" style="background:${t};color:${n}">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${e}</svg>
+  </div>`}const G={quote:'<path d="M4 4h16v12H7l-3 3V4z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/>',truck:'<rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',chart:'<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',wallet:'<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>',bank:'<path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/>',users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',trashRestore:'<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',headset:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>',mail:'<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',editBox:'<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',billPhonePre:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 9l-2 4h4l-2 4"/>',billPhonePost:'<rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="12" r="3.5"/>',bulb:'<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.6 1 1.4 1 2.3h6c0-.9.4-1.7 1-2.3A7 7 0 0 0 12 2z"/>',dish:'<path d="M4 10a10 10 0 0 1 10 10"/><path d="M4 15a5 5 0 0 1 5 5"/><path d="M12 12l5-5"/><circle cx="17" cy="7" r="1.5"/>',router:'<rect x="3" y="14" width="18" height="6" rx="2"/><line x1="7" y1="14" x2="7" y2="9"/><line x1="17" y1="14" x2="17" y2="9"/><circle cx="8" cy="17" r="1"/><circle cx="12" cy="17" r="1"/>'},oe="1.0.9",st={phoneDisplay:"+91-9876543210",phoneHref:"tel:+919876543210",whatsappUrl:"https://wa.me/919876543210",email:"support@nestbooks.in",mailtoHref:"mailto:support@nestbooks.in"},Ln=[{label:"Staging Server (HTTPS)",url:"https://nstbooks.flybirdmedia.online"},{label:"Local Wi-Fi / LAN (Device)",url:"http://192.168.1.16:4173"},{label:"Android Emulator Host",url:"http://10.0.2.2:4173"}],Ct=["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu and Kashmir","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Chandigarh","Puducherry"],Yt=["PCS","NOS","KG","GMS","LTR","MTR","BOX","SET","HRS","DOZ"],qt=[0,5,12,18,28];function zn(e,{onLoginSuccess:t}){let n="login";async function i(){const a=await Y.getLastIdentifier();e.innerHTML=`
+      <div class="app-shell no-nav" style="background:linear-gradient(180deg,#171022 0%,#241938 42%,#f3f4f6 42%)">
+        <div style="padding:calc(32px + var(--safe-top)) 18px 24px;color:#fff;text-align:center">
+          <div style="width:64px;height:64px;margin:0 auto 12px;border-radius:18px;background:#f5c518;color:#171022;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;box-shadow:0 8px 20px rgba(0,0,0,0.28)">NB</div>
+          <h1 style="margin:0;font-size:22px;font-weight:800">Nest Books</h1>
+          <p style="margin:4px 0 0;font-size:13px;color:#f5c518;font-weight:600">GST Invoice Manager</p>
+        </div>
+
+        <div style="padding:0 16px 24px">
+          <div class="section-card" style="padding:18px;border-radius:20px">
+            <div class="flex-between" style="margin-bottom:14px">
+              <div style="display:flex;gap:8px">
+                <button type="button" class="filter-chip ${n==="login"?"active":""}" id="tabLoginBtn">Sign In</button>
+                <button type="button" class="filter-chip ${n==="register"?"active":""}" id="tabRegBtn">Create Account</button>
+              </div>
+              <button type="button" id="serverCfgBtn" class="text-xs fw-700" style="color:#2563eb;padding:6px 8px">⚙ Server</button>
+            </div>
+
+            ${n==="login"?`
+              <form id="loginForm">
+                <div class="field">
+                  <label>Email or Mobile</label>
+                  <input class="input" name="identifier" value="${r(a||"admin@nestbooks.in")}" placeholder="admin@nestbooks.in or mobile" required>
+                </div>
+                <div class="field">
+                  <label>Password</label>
+                  <input class="input" name="password" type="password" placeholder="Enter password" required>
+                </div>
+                <div class="text-xs muted" style="margin-bottom:14px">
+                  Connected Server: <strong style="color:#111827">${r(M.serverUrl)}</strong><br>
+                  Default owner account: <strong>admin@nestbooks.in</strong> / <strong>NestBooks@2026</strong>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%" id="loginSubmitBtn">Sign In to Nest Books</button>
+              </form>
+            `:`
+              <form id="registerForm">
+                <div class="field"><label>Full Name</label><input class="input" name="name" placeholder="Your name" required></div>
+                <div class="field"><label>Business Name</label><input class="input" name="business_name" placeholder="Your business name" required></div>
+                <div class="row-2">
+                  <div class="field"><label>Email</label><input class="input" name="email" type="email" placeholder="you@company.in" required></div>
+                  <div class="field"><label>Mobile</label><input class="input" name="mobile" type="tel" placeholder="9876543210" required></div>
+                </div>
+                <div class="field"><label>Password (min 6 chars)</label><input class="input" name="password" type="password" minlength="6" required></div>
+                <button type="submit" class="btn btn-primary" style="width:100%" id="regSubmitBtn">Create Nest Books Account</button>
+              </form>
+            `}
+          </div>
+
+          <div style="text-align:center;margin-top:16px" class="text-xs muted">
+            Nest Books Android App v${oe} • Real-time sync with Web Dashboard
+          </div>
+        </div>
+      </div>`,document.getElementById("tabLoginBtn").onclick=()=>{n="login",i()},document.getElementById("tabRegBtn").onclick=()=>{n="register",i()},document.getElementById("serverCfgBtn").onclick=()=>Le(i);const d=document.getElementById("loginForm");d&&(d.onsubmit=async c=>{var s;c.preventDefault();const m=document.getElementById("loginSubmitBtn");m.disabled=!0,m.textContent="Signing in...";try{const b=Object.fromEntries(new FormData(d).entries()),o=await w("/api/auth/login",{method:"POST",body:JSON.stringify(b),skipAuthRedirect:!0});M.token=o.token,M.businessId=String(((s=o.user)==null?void 0:s.business_id)||""),await Y.setToken(o.token),await Y.setBusinessId(M.businessId),await Y.setLastIdentifier(b.identifier),_(`Welcome, ${o.user.name}`),await t()}catch(b){_(b.message)}finally{m.disabled=!1,m.textContent="Sign In to Nest Books"}});const l=document.getElementById("registerForm");l&&(l.onsubmit=async c=>{var s;c.preventDefault();const m=document.getElementById("regSubmitBtn");m.disabled=!0,m.textContent="Creating account...";try{const b=Object.fromEntries(new FormData(l).entries()),o=await w("/api/auth/register",{method:"POST",body:JSON.stringify(b),skipAuthRedirect:!0});M.token=o.token,M.businessId=String(((s=o.user)==null?void 0:s.business_id)||""),await Y.setToken(o.token),await Y.setBusinessId(M.businessId),await Y.setLastIdentifier(b.email||b.mobile),_("Account created"),await t()}catch(b){_(b.message)}finally{m.disabled=!1,m.textContent="Create Nest Books Account"}})}i()}function Le(e=null){D({title:"Backend Server Connection",html:`
+      <p class="text-sm muted" style="margin:0 0 12px">Point the app to your running Nest Books backend server so all invoices, customers, stock and settings stay synced with the website.</p>
+      <div class="field">
+        <label>Server Base URL</label>
+        <input class="input" id="srvUrlInput" value="${r(M.serverUrl)}" placeholder="https://nstbooks.flybirdmedia.online">
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+        ${Ln.map(t=>`<button type="button" class="filter-chip srv-preset" data-url="${r(t.url)}">${r(t.label)}</button>`).join("")}
+      </div>
+      <div id="srvPingStatus" class="text-xs muted" style="margin-bottom:12px"></div>
+      <div class="row-2">
+        <button type="button" class="btn btn-outline" id="srvTestBtn">Test Connection</button>
+        <button type="button" class="btn btn-primary" id="srvSaveBtn">Save & Apply</button>
+      </div>`,onOpen:()=>{const t=document.getElementById("srvUrlInput"),n=document.getElementById("srvPingStatus");document.querySelectorAll(".srv-preset").forEach(i=>{i.onclick=()=>{t.value=i.dataset.url}}),document.getElementById("srvTestBtn").onclick=async()=>{n.textContent="Testing...";try{const i=await un(t.value);n.innerHTML=`<span style="color:#16a34a;font-weight:700">✓ Connected (Nest Books Server v${r(i.version||"1.0.0")})</span>`}catch(i){n.innerHTML=`<span style="color:#dc2626;font-weight:700">✕ Failed: ${r(i.message)}</span>`}},document.getElementById("srvSaveBtn").onclick=async()=>{const i=t.value.trim().replace(/\/+$/,"");if(!/^https?:\/\//i.test(i))return _("Enter a valid http:// or https:// URL");M.serverUrl=i,await Y.setServerUrl(i),N(),_("Server URL saved"),e&&e()}}})}function Ft(e,t="einvoice"){var i,a;const n=((a=(i=e.boot)==null?void 0:i.business)==null?void 0:a.id)||"1";return t==="eway"?`nb_eway_linked_${n}`:`nb_einvoice_linked_${n}`}function ze(e){try{return!!localStorage.getItem(Ft(e,"einvoice"))}catch{return!1}}function Me(e){try{return!!localStorage.getItem(Ft(e,"eway"))}catch{return!1}}function Tt(){D({html:`
+      <div style="padding:6px 2px 10px;text-align:center">
+        <h3 style="margin:0 0 18px;font-size:19px;font-weight:600;color:#475569">Get help From Nest Books</h3>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <button type="button" id="portalHelpCallBtn" style="display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;font-size:16px;font-weight:700;color:#111827">
+            <span style="font-size:20px">📞</span><span>Call Us</span>
+          </button>
+          <button type="button" id="portalHelpWaBtn" style="display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;font-size:16px;font-weight:700;color:#111827">
+            <span style="width:26px;height:26px;border-radius:50%;background:#22c55e;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px">💬</span>
+            <span>WhatsApp Us</span>
+          </button>
+        </div>
+      </div>`,onOpen:()=>{document.getElementById("portalHelpCallBtn").onclick=()=>{N(),ot(st.phoneHref)},document.getElementById("portalHelpWaBtn").onclick=()=>{N(),ot(st.whatsappUrl)}}})}function je(e,{title:t,targetScreen:n}){D({html:`
+      <div style="position:relative;padding:18px 4px 8px;text-align:center">
+        <div style="position:absolute;top:-34px;left:50%;transform:translateX(-50%);background:#f87171;color:#fff;font-weight:700;font-size:15px;padding:7px 20px;border-radius:10px;box-shadow:0 4px 12px rgba(248,113,113,0.35);white-space:nowrap">
+          One-time setup
+        </div>
+
+        <h3 style="margin:6px 0 22px;font-size:19px;font-weight:600;color:#111827;line-height:1.35">
+          ${t}
+        </h3>
+
+        <div style="display:flex;align-items:center;justify-content:center;gap:0;margin:0 auto 24px;max-width:290px">
+          <div style="width:76px;height:76px;border-radius:50%;border:1px solid #e2e8f0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.05);flex-shrink:0">
+            <img src="${T.invoices}" alt="Nest Books" style="width:36px;height:36px;border-radius:50%;object-fit:cover">
+            <span style="font-size:9px;font-weight:700;color:#92400e;margin-top:2px">Nest Books</span>
+          </div>
+          <div style="flex:1;height:2px;background:linear-gradient(90deg,#f5c518 55%,#e2e8f0 55%)"></div>
+          <div style="width:76px;height:76px;border-radius:50%;border:1px solid #e2e8f0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.05);flex-shrink:0">
+            <img src="${T.eway}" alt="eWay Bills" style="width:44px;height:44px;border-radius:50%;object-fit:cover">
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="portalSetupNowBtn" style="width:100%;font-size:16px;font-weight:600;border-radius:10px;min-height:48px">
+          Setup Now
+        </button>
+      </div>`,onOpen:()=>{document.getElementById("portalSetupNowBtn").onclick=()=>{N(),e.navigate(n)}}})}function Ue(e){je(e,{title:"Link your E-invoice account with<br>Nest Books",targetScreen:"einvoice-setup"})}function He(e){je(e,{title:"Link your E-waybill account with<br>Nest Books",targetScreen:"eway-setup"})}function le(e,t,n,i){return`
+    <form class="portal-login-form" data-suffix="${e}" style="width:100%;max-width:400px;background:#fff;border-radius:18px;padding:22px 18px 20px;box-shadow:0 10px 28px rgba(0,0,0,0.12);text-align:center;margin:0 auto">
+      <div style="margin:0 auto 10px;width:54px;height:60px;display:grid;place-items:center">
+        <svg width="46" height="54" viewBox="0 0 64 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M32 6C26 6 22 11 22 17V28H42V17C42 11 38 6 32 6Z" fill="#475569"/>
+          <circle cx="24" cy="18" r="5" fill="#64748B"/>
+          <circle cx="40" cy="18" r="5" fill="#64748B"/>
+          <circle cx="32" cy="15" r="6" fill="#334155"/>
+          <rect x="16" y="30" width="32" height="6" rx="2" fill="#475569"/>
+          <rect x="20" y="38" width="24" height="6" rx="2" fill="#64748B"/>
+          <circle cx="32" cy="49" r="5" stroke="#334155" stroke-width="2" fill="#E2E8F0"/>
+          <path d="M18 62H46L43 68H21L18 62Z" fill="#334155"/>
+          <text x="32" y="74" text-anchor="middle" font-size="6.5" fill="#475569" font-weight="700">सत्यमेव जयते</text>
+        </svg>
+      </div>
+
+      <h2 style="margin:0 0 18px;font-size:20px;font-weight:800;color:#1f2937">${r(t)}</h2>
+
+      <div class="field" style="text-align:left;margin-bottom:14px">
+        <input class="input p-gstin" value="${r(n)}" placeholder="GSTIN" style="height:48px;border-radius:8px;border-color:#cbd5e1;font-size:15px" required>
+      </div>
+
+      <div class="field" style="text-align:left;margin-bottom:14px">
+        <input class="input p-user" value="${r(i)}" placeholder="Username" style="height:48px;border-radius:8px;border-color:#cbd5e1;font-size:15px" required>
+      </div>
+
+      <div class="field" style="text-align:left;margin-bottom:18px;position:relative">
+        <input class="input p-pass" type="password" placeholder="Password" style="height:48px;border-radius:8px;border-color:#cbd5e1;font-size:15px;padding-right:44px" required>
+        <button type="button" class="p-toggle-pass" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:18px;color:#31398c" aria-label="Show password">👁</button>
+      </div>
+
+      <button type="submit" class="btn" style="width:100%;height:48px;border-radius:10px;background:#3b3896;color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px">
+        <span>Login</span><span style="font-size:20px">⇒</span>
+      </button>
+
+      <button type="button" class="p-call-help" style="margin:16px auto 0;display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:#111827;text-decoration:underline">
+        <span>📞</span><span>Call Us for any help</span>
+      </button>
+    </form>`}function Ge(e,t,n,i,a){document.getElementById("portalBackBtn").onclick=()=>t.back(),document.getElementById("portalHelpBtn").onclick=()=>Tt(),e.querySelectorAll(".p-call-help").forEach(d=>{d.onclick=()=>Tt()}),e.querySelectorAll(".p-toggle-pass").forEach(d=>{d.onclick=()=>{const l=d.parentElement.querySelector(".p-pass");l&&(l.type=l.type==="password"?"text":"password")}}),e.querySelectorAll(".portal-login-form").forEach(d=>{d.onsubmit=l=>{l.preventDefault();const c=d.querySelector(".p-gstin").value.trim().toUpperCase(),m=d.querySelector(".p-user").value.trim(),s=d.querySelector(".p-pass").value;if(c.length<15)return _("Enter a valid 15-character GSTIN");if(!m||!s)return _("Enter Username and Password");localStorage.setItem(Ft(t,n),JSON.stringify({gstin:c,username:m,linkedAt:new Date().toISOString()})),_(a),t.navigate(i)}})}function Mn(e,t){var a;const n=((a=t.boot)==null?void 0:a.business)||{};let i={};try{i=JSON.parse(localStorage.getItem(Ft(t,"einvoice"))||"{}")}catch{i={}}e.innerHTML=`
+    <div style="min-height:100vh;background:linear-gradient(180deg,#ffffff 0%,#fef3c7 18%,#fde047 58%,#eab308 100%);display:flex;flex-direction:column">
+      <div style="background:#fff;height:54px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f1f5f9">
+        <button type="button" id="portalBackBtn" style="font-size:22px;color:#111827;padding:4px 8px">←</button>
+        <button type="button" id="portalHelpBtn" style="display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:600;color:#111827;line-height:1.1">
+          <span style="background:#f5c518;color:#fff;width:20px;height:20px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;margin-bottom:2px">?</span>
+          <span>Help</span>
+        </button>
+      </div>
+
+      <div style="padding:18px 20px 14px;text-align:center">
+        <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:#111827">Turnover above Rs.5Cr?</h1>
+        <p style="margin:0;font-size:14px;color:#334155;line-height:1.45">
+          Start E-Invoicing to avoid the penalties.<br>
+          Login with your eWay bill credentials to<br>
+          start using E-Invoices with Nest Books
+        </p>
+      </div>
+
+      <div style="padding:8px 22px 28px;flex:1">
+        ${le("einv","E-Invoice System Login",i.gstin||n.gstin||"",i.username||"")}
+      </div>
+    </div>`,Ge(e,t,"einvoice","module-einvoice","E-Invoice account linked with Nest Books")}function jn(e,t){var d;const n=((d=t.boot)==null?void 0:d.business)||{};let i={};try{i=JSON.parse(localStorage.getItem(Ft(t,"eway"))||"{}")}catch{i={}}const a=[["🚚","Create E-Waybill Instantly","#eff6ff"],["🔄","Easy Connect with E-Invoice & E-Way Bill","#eef2ff"],["✅","Smart Error Validations E-waybill","#ecfdf5"],["🚘","Easily Update Part B","#f1f5f9","CG 04 RE 8292"],["📅","Easily Extend Validity","#fef3c7"]];e.innerHTML=`
+    <div style="min-height:100vh;background:#faf8f0;display:flex;flex-direction:column">
+      <div style="position:sticky;top:0;z-index:20;background:#fff;height:54px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f1f5f9">
+        <button type="button" id="portalBackBtn" style="font-size:22px;color:#111827;padding:4px 8px">←</button>
+        <button type="button" id="portalHelpBtn" style="display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:600;color:#111827;line-height:1.1">
+          <span style="background:#f5c518;color:#fff;width:20px;height:20px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;margin-bottom:2px">?</span>
+          <span>Help</span>
+        </button>
+      </div>
+
+      <div style="background:linear-gradient(180deg,#fef3c7 0%,#fde047 52%,#eab308 100%);padding:18px 20px 26px;text-align:center">
+        <h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#111827;line-height:1.35">
+          Create E-Waybill in just<br>one click
+        </h1>
+        <p style="margin:0 0 18px;font-size:14px;color:#334155;line-height:1.45">
+          Login with your eWay bill credentials<br>
+          to start using E-Waybill with Nest Books
+        </p>
+        ${le("ewb1","E-way Bill System Login",i.gstin||n.gstin||"",i.username||"")}
+      </div>
+
+      <div style="padding:22px 18px 14px;text-align:center">
+        <h2 style="margin:0 0 10px;font-size:23px;font-weight:700;color:#1e293b;border-bottom:1.5px solid #cbd5e1;padding-bottom:8px;display:inline-block">
+          Demo E-Waybill
+        </h2>
+        <div style="font-size:15px;color:#475569;margin-bottom:12px">Authentic Portal E-Waybill</div>
+        <div style="background:#fff;border:6px solid #e2e8f0;border-radius:14px;padding:12px;text-align:left;font-size:10px;color:#1e293b;box-shadow:0 4px 16px rgba(0,0,0,0.06);max-width:340px;margin:0 auto">
+          <div class="flex-between" style="border-bottom:1px solid #cbd5e1;padding-bottom:6px;margin-bottom:6px">
+            <div>
+              <div style="font-weight:800">${r(n.gstin||"22AQRPA5730G1Z4")}</div>
+              <div style="font-weight:700">${r(n.name||"NEST BOOKS ENTERPRISES")}</div>
+            </div>
+            <div style="width:42px;height:42px;border:1px solid #94a3b8;display:grid;place-items:center;font-size:8px;font-weight:700;background:#f8fafc">QR CODE</div>
+          </div>
+          <div style="font-weight:700;margin-bottom:3px">1. E-Waybill Details</div>
+          <div style="color:#475569;margin-bottom:6px">E-Way Bill No: 851264643759 · Valid Till: Tomorrow</div>
+          <div style="font-weight:700;margin-bottom:3px">2. Party &amp; Goods Details</div>
+          <table style="width:100%;border-collapse:collapse;font-size:9px;margin-bottom:8px">
+            <tr style="background:#f1f5f9"><th style="border:1px solid #cbd5e1;padding:3px;text-align:left">Product</th><th style="border:1px solid #cbd5e1;padding:3px">Qty</th><th style="border:1px solid #cbd5e1;padding:3px;text-align:right">Total</th></tr>
+            <tr><td style="border:1px solid #cbd5e1;padding:3px">Standard Supply Item</td><td style="border:1px solid #cbd5e1;padding:3px;text-align:center">1</td><td style="border:1px solid #cbd5e1;padding:3px;text-align:right">₹1,180.00</td></tr>
+          </table>
+          <div style="text-align:center;letter-spacing:2px;font-family:monospace;font-size:11px;border-top:1px solid #cbd5e1;padding-top:4px">||||||||||||||||||||||</div>
+        </div>
+      </div>
+
+      <div style="padding:18px 18px 24px;text-align:center">
+        <h2 style="margin:0 0 16px;font-size:23px;font-weight:700;color:#1e293b;border-bottom:1.5px solid #cbd5e1;padding-bottom:8px">
+          Why Create E-Waybill with<br>Nest Books?
+        </h2>
+        <div style="display:flex;flex-direction:column;gap:14px;max-width:360px;margin:0 auto">
+          ${a.map(([l,c,m,s])=>`
+            <div style="background:#fff;border-radius:16px;padding:18px 16px;box-shadow:0 3px 12px rgba(0,0,0,0.06);display:flex;flex-direction:column;align-items:center;gap:10px">
+              ${s?`<div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 14px;font-weight:800;font-size:13px;background:#f8fafc;color:#111827"><span style="background:#1e3a8a;color:#fff;padding:2px 5px;border-radius:3px;font-size:9px;margin-right:6px">IND</span>${s}</div>`:`<div style="width:54px;height:54px;border-radius:14px;background:${m};display:grid;place-items:center;font-size:28px">${l}</div>`}
+              <div style="font-size:16px;font-weight:500;color:#334155">${c}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div style="background:linear-gradient(180deg,#fef3c7 0%,#fde047 52%,#eab308 100%);padding:22px 20px 28px">
+        ${le("ewb2","E-way Bill System Login",i.gstin||n.gstin||"",i.username||"")}
+      </div>
+    </div>`,Ge(e,t,"eway","module-eway-bill","E-Waybill account linked with Nest Books")}function We(e=""){return`
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <div style="width:26px;height:28px;border-radius:6px;background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px">B</div>
+      <div style="line-height:1.05">
+        <div style="font-size:15px;font-weight:800;color:#ea580c"><span style="color:#1e3a8a">Bharat</span> Connect</div>
+        ${e?`<div style="font-size:11px;font-weight:600;color:#334155;margin-top:2px">${r(e)}</div>`:""}
+      </div>
+    </div>`}function Un(e,t){const n=[["✈","One-Click Invoice Sync","Share Invoices Instantly With Businesses On The Bharat Connect Network"],["🔄","Real-Time Status Updates","Track Delivery, Views, And Payment Status Automatically"],["🛡","Secure GST-Based Exchange","Verified GST Network Ensures Authentic Transactions"]];e.innerHTML=`
+    <div style="min-height:100vh;background:#f4f5f7;display:flex;flex-direction:column">
+      <div class="sub-header yellow-top" style="justify-content:space-between">
+        <div class="sub-header-left">
+          <button type="button" class="icon-btn-circle" id="bcSyncBackBtn">←</button>
+          <h1>Bharat Connect Sync</h1>
+        </div>
+        <button type="button" id="bcSyncHelpBtn" style="font-size:21px;color:#111827;padding:4px 8px">📞</button>
+      </div>
+
+      <div style="padding:16px;flex:1">
+        <div style="background:#fff;border-radius:14px;padding:18px 16px;box-shadow:0 4px 14px rgba(0,0,0,0.06)">
+          ${We()}
+          <h2 style="margin:6px 0 6px;font-size:18px;font-weight:700;color:#111827">Bharat Connect Sync</h2>
+          <p class="text-sm muted" style="margin:0 0 18px;line-height:1.45">
+            Send Invoices Instantly and Sync Real-Time Status Updates
+          </p>
+
+          <div style="display:flex;flex-direction:column;gap:18px">
+            ${n.map(([i,a,d])=>`
+              <div style="display:flex;align-items:flex-start;gap:14px">
+                <div style="width:42px;height:42px;border-radius:50%;background:#fef9c3;border:1px solid #fde68a;display:grid;place-items:center;font-size:18px;flex-shrink:0">${i}</div>
+                <div>
+                  <div style="font-size:15px;font-weight:700;color:#111827;margin-bottom:3px">${a}</div>
+                  <div class="text-sm muted" style="line-height:1.4">${d}</div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:12px 16px 20px;background:#f4f5f7">
+        <button type="button" class="btn btn-primary" id="bcSetupNowBtn" style="width:100%;min-height:48px;font-size:16px;font-weight:600;border-radius:10px">
+          Set-Up Now
+        </button>
+      </div>
+    </div>`,document.getElementById("bcSyncBackBtn").onclick=()=>t.back(),document.getElementById("bcSyncHelpBtn").onclick=()=>Tt(),document.getElementById("bcSetupNowBtn").onclick=()=>t.navigate("autosync-integration")}function Hn(e,t){var c,m;const n=((c=t.boot)==null?void 0:c.business)||{},i=((m=t.boot)==null?void 0:m.current_user)||{},a=n.phone||i.mobile||i.email||"Business Account";e.innerHTML=`
+    <div style="min-height:100vh;background:#f4f5f7;display:flex;flex-direction:column">
+      <div class="sub-header yellow-top" style="justify-content:space-between">
+        <div class="sub-header-left">
+          <button type="button" class="icon-btn-circle" id="bcIntBackBtn">←</button>
+          <h1>Bharat Connect Integration</h1>
+        </div>
+        <button type="button" id="bcIntHelpBtn" style="font-size:21px;color:#111827;padding:4px 8px">📞</button>
+      </div>
+
+      <div style="padding:16px;flex:1">
+        <div style="background:#fff;border-radius:14px;padding:18px 16px;box-shadow:0 4px 14px rgba(0,0,0,0.06)">
+          ${We("For Business")}
+          <div style="font-size:16px;font-weight:700;color:#111827;line-height:1.35;margin-bottom:10px">
+            Before You Set Up<br>Bharat Connect Sync
+          </div>
+          <p class="text-sm muted" style="margin:0 0 12px;line-height:1.45">
+            Ensure You are Either <strong style="color:#334155">The Business Owner Or An Authorised Person</strong> To Enable Invoice Exchange For This Business
+          </p>
+          <p class="text-sm muted" style="margin:0 0 18px;line-height:1.45">
+            If You're Not The Right Person, Please Ask Someone Responsible For Compliance And Business Operations To Continue
+          </p>
+
+          <div style="font-size:15px;font-weight:700;color:#334155;margin-bottom:10px">Business Account</div>
+          <div style="border:1px solid #cbd5e1;border-radius:10px;padding:14px;display:flex;align-items:center;gap:14px;margin-bottom:16px">
+            <div style="width:44px;height:44px;border-radius:50%;background:#111827;color:#f5c518;display:grid;place-items:center;font-weight:800;font-size:16px;flex-shrink:0">
+              ${r((n.name||"NB").slice(0,2).toUpperCase())}
+            </div>
+            <div>
+              <div style="font-size:15px;font-weight:700;color:#111827">${r(a)}</div>
+              <div class="text-sm muted">${r(n.name||"Nest Books Business")}</div>
+            </div>
+          </div>
+
+          <label style="background:#eef0f3;border-radius:10px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer">
+            <input type="checkbox" id="bcAgreeChk" style="width:20px;height:20px;flex-shrink:0">
+            <span style="font-size:13px;font-weight:600;color:#111827;line-height:1.4">
+              By Clicking Proceed, You Agree To Set-Up Bharat Connect And Accept The
+              <span id="bcTermsLink" style="color:#eab308;text-decoration:underline">Terms &amp; Conditions</span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div style="padding:12px 16px 20px;background:#f4f5f7">
+        <button type="button" class="btn btn-primary" id="bcProceedBtn" disabled style="width:100%;min-height:48px;font-size:16px;font-weight:600;border-radius:10px;opacity:0.55">
+          Proceed
+        </button>
+      </div>
+    </div>`,document.getElementById("bcIntBackBtn").onclick=()=>t.back(),document.getElementById("bcIntHelpBtn").onclick=()=>Tt(),document.getElementById("bcTermsLink").onclick=s=>{s.preventDefault(),s.stopPropagation(),D({title:"Bharat Connect Terms & Conditions",html:'<p class="text-sm muted" style="line-height:1.55">By enabling Bharat Connect Autosync, Nest Books exchanges invoice metadata and real-time status updates securely for your GSTIN/business account. You can disable Autosync anytime in Tax Settings.</p><button type="button" class="btn btn-primary" style="width:100%" id="bcTermsOkBtn">Close</button>',onOpen:()=>{document.getElementById("bcTermsOkBtn").onclick=()=>N()}})};const d=document.getElementById("bcAgreeChk"),l=document.getElementById("bcProceedBtn");d.onchange=()=>{l.disabled=!d.checked,l.style.opacity=d.checked?"1":"0.55"},l.onclick=async()=>{if(d.checked){l.disabled=!0,l.textContent="Connecting...";try{await w("/api/tax-settings",{method:"PUT",body:JSON.stringify({invoice_autosync:!0})}),await t.reloadBoot(),_("Bharat Connect Autosync enabled"),t.navigate("tax-settings")}catch(s){_(s.message||"Could not enable Autosync"),l.disabled=!1,l.textContent="Proceed"}}}}async function Ie(e,t){var c,m,s,b,o;const n=((c=t.boot)==null?void 0:c.business)||{},i=!!(n.gstin||"").trim(),a=[{label:"e-Invoice",screen:"module-einvoice",img:T.einvoice},{label:"e-Way Bills",screen:"module-eway-bill",img:T.eway},{label:"Autosync Invoice",screen:"autosync-sync",img:T.autosync,badge:"New"},{label:"Proforma Invoices",screen:"module-proforma",img:T.proforma},{label:"Payment Receipts",screen:"payment-receipts",img:T.receipts},{label:"Debit Notes",screen:"module-debit-notes",img:T.debitnote},{label:"Credit Notes",screen:"module-credit-notes",img:T.creditnote},{label:"Delivery Challans",screen:"module-delivery-challans",img:T.challan}],d=[{label:"Purchases",screen:"purchases",img:T.purchases},{label:"Payments Made",screen:"payments-made",img:T.paymentsMade},{label:"Digital Signature",screen:"digital-signature",img:T.digitalSign,badge:"New"},{label:"Inventory",screen:"inventory",img:T.inventory},{label:"Ledgers",screen:"ledgers",img:T.ledgers},{label:"Reports",screen:"reports",img:T.reports},{label:"Expenses",screen:"expenses",img:T.expenses},{label:"Job Work",screen:"module-job-work",img:T.jobWork,badge:"New"}];let l=null;try{l=await w("/api/dashboard")}catch{l=null}e.innerHTML=`
+    <header class="home-header">
+      <div class="home-header-row">
+        <button type="button" class="icon-btn-flat" id="openDrawerBtn" aria-label="Open menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="20" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="10" y2="18"/></svg>
+        </button>
+
+        <button type="button" class="company-trigger" id="openCompanySwitchBtn">
+          <div class="company-title-line">
+            <span class="company-title-text">${r(n.name||"Nest Books")}</span>
+          </div>
+          <div class="gst-status-pill ${i?"reg":"unreg"}">
+            ${i?`GST · ${r(n.gstin)}`:"Unregistered"}
+          </div>
+        </button>
+
+        <button type="button" class="header-create-link" id="topCreateInvBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${G.editBox}</svg>
+          <span>Create Invoice</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <section class="primary-cards-grid">
+        <button type="button" class="primary-card" data-nav="invoices">
+          ${Zt(T.invoices,"Invoices")}
+          <div class="primary-card-footer"><span>Invoices</span><span class="arrow">→</span></div>
+        </button>
+        <button type="button" class="primary-card" data-nav="retail">
+          ${Zt(T.retail,"Retail")}
+          <div class="primary-card-footer"><span>Retail</span><span class="arrow">→</span></div>
+        </button>
+        <button type="button" class="primary-card" data-nav="quotations">
+          ${Zt(T.quotation,"Quotation")}
+          <div class="primary-card-footer"><span>Quotation</span><span class="arrow">→</span></div>
+        </button>
+      </section>
+
+      <section class="section-card">
+        <div class="section-head">
+          <h2 class="section-title" style="font-size:16px">Quick Actions</h2>
+        </div>
+        <div class="action-grid-4">
+          ${a.map(p=>`
+            <button type="button" class="action-tile" data-nav="${p.screen}">
+              ${p.badge?`<span class="badge-new">${p.badge}</span>`:""}
+              ${Gt(p.img,r(p.label))}
+              <span class="tile-label">${r(p.label)}</span>
+            </button>
+          `).join("")}
+        </div>
+      </section>
+
+      <section class="section-card">
+        <div class="section-head">
+          <h2 class="section-title" style="font-size:16px">More Options</h2>
+          <button type="button" class="section-link" data-nav="all-modules">View All</button>
+        </div>
+        <div class="action-grid-4">
+          ${d.map(p=>`
+            <button type="button" class="action-tile" data-nav="${p.screen}">
+              ${p.badge?`<span class="badge-new">${p.badge}</span>`:""}
+              ${Gt(p.img,r(p.label))}
+              <span class="tile-label">${r(p.label)}</span>
+            </button>
+          `).join("")}
+        </div>
+      </section>
+
+      <section class="overview-strip">
+        <div class="flex-between">
+          <div>
+            <div class="text-xs" style="color:#f5c518;font-weight:700">BUSINESS OVERVIEW</div>
+            <div style="font-size:15px;font-weight:800;margin-top:2px">Live Books Snapshot</div>
+          </div>
+          <button type="button" class="btn btn-sm" style="background:#f5c518;color:#171022;font-weight:800" data-nav="dashboard">View Report ›</button>
+        </div>
+        <div class="overview-kpis">
+          <div class="kpi-pill"><span>You Will Receive</span><strong>${l?yt(((m=l.kpis)==null?void 0:m.receivables)??0):"—"}</strong></div>
+          <div class="kpi-pill"><span>You Will Pay</span><strong>${l?yt(((s=l.kpis)==null?void 0:s.payables)??0):"—"}</strong></div>
+          <div class="kpi-pill"><span>Cash &amp; Bank</span><strong>${l?yt(((b=l.kpis)==null?void 0:b.cash_bank)??0):"—"}</strong></div>
+          <div class="kpi-pill"><span>GST to Pay</span><strong>${l?yt(((o=l.kpis)==null?void 0:o.gst_payable)??0):"—"}</strong></div>
+        </div>
+      </section>
+
+      <section class="section-card">
+        <div class="section-head">
+          <h2 class="section-title" style="font-size:15px">Workspace &amp; Compliance</h2>
+        </div>
+        <div class="action-grid-3">
+          <button type="button" class="action-tile" data-nav="banking">${ct(G.bank,"#EFF6FF","#1D4ED8")}<span class="tile-label">Banking</span></button>
+          <button type="button" class="action-tile" data-nav="accounting">${ct(G.chart,"#F5F3FF","#6D28D9")}<span class="tile-label">Accounting</span></button>
+          <button type="button" class="action-tile" data-nav="masters">${ct(G.users,"#ECFEFF","#0E7490")}<span class="tile-label">Masters</span></button>
+          <button type="button" class="action-tile" data-nav="staff">${ct(G.users,"#FEF3C7","#B45309")}<span class="tile-label">Manage Staff</span></button>
+          <button type="button" class="action-tile" data-nav="gst-filing">${ct(G.shield,"#ECFDF5","#059669")}<span class="tile-label">GST Filing</span></button>
+          <button type="button" class="action-tile" data-nav="restore-deleted">${ct(G.trashRestore,"#FEF2F2","#DC2626")}<span class="tile-label">Restore Deleted</span></button>
+        </div>
+      </section>
+    </div>
+
+    <button type="button" class="fab-create-invoice" id="fabCreateInvBtn">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${G.editBox}</svg>
+      <span>Create Invoice</span>
+    </button>
+  `,document.getElementById("openDrawerBtn").onclick=()=>t.openDrawer(),document.getElementById("openCompanySwitchBtn").onclick=()=>Wt(t),document.getElementById("topCreateInvBtn").onclick=()=>t.navigate("invoice-create"),document.getElementById("fabCreateInvBtn").onclick=()=>t.navigate("invoice-create"),e.querySelectorAll("[data-nav]").forEach(p=>{p.onclick=()=>{const v=p.dataset.nav;if(v==="module-einvoice"&&!ze(t)){Ue(t);return}if(v==="module-eway-bill"&&!Me(t)){He(t);return}t.navigate(v)}})}function Gn(e,t){const n=[{title:"Sales & Invoicing",items:[["Tax Invoices","invoices",T.invoices],["Retail Invoices","retail",T.retail],["Quotations","quotations",T.quotation],["Proforma Invoices","module-proforma",T.proforma],["Delivery Challans","module-delivery-challans",T.challan],["Payment Receipts","payment-receipts",T.receipts],["Credit Notes","module-credit-notes",T.creditnote],["Sales Debit Notes","module-sales-debit-note",T.debitnote],["Sales Orders","sales-orders",T.invoices],["e-Invoice","module-einvoice",T.einvoice],["e-Way Bills","module-eway-bill",T.eway],["Export Invoices","module-export-invoice",T.proforma],["Recurring Invoices","module-recurring-invoices",T.autosync],["Refund Vouchers","module-refund-vouchers",T.receipts]]},{title:"Purchases & Expenses",items:[["Purchase Invoices","purchases",T.purchases],["Purchase Orders","purchase-orders",T.purchases],["Debit Notes","module-debit-notes",T.debitnote],["Payments Made","payments-made",T.paymentsMade],["Vendor Refunds","vendor-refund-vouchers",T.paymentsMade],["Expenses","expenses",T.expenses]]},{title:"Inventory, Masters & Finance",items:[["Business Overview","dashboard",T.reports],["Inventory & Stock","inventory",T.inventory],["Party Ledgers","ledgers",T.ledgers],["Masters (Party & Item)","masters",T.retail],["Banking & Cash","banking",T.expenses],["Accounting","accounting",T.ledgers],["Financial Reports","reports",T.reports],["Job Work","module-job-work",T.jobWork],["Digital Signature","digital-signature",T.digitalSign],["Manage Staff","staff",T.paymentsMade],["GST Filing","gst-filing",T.einvoice],["Restore Deleted Docs","restore-deleted",T.autosync]]}];e.innerHTML=`
+    <div class="sub-header yellow-top">
+      <div class="sub-header-left">
+        <button type="button" class="icon-btn-circle" id="backAllModBtn">←</button>
+        <h1>All Nest Books Modules</h1>
+      </div>
+    </div>
+    <div class="page-body">
+      ${n.map(i=>`
+        <section class="section-card">
+          <h2 class="section-title" style="margin-bottom:12px">${r(i.title)}</h2>
+          <div class="action-grid-3">
+            ${i.items.map(([a,d,l])=>`
+              <button type="button" class="action-tile" data-nav="${d}">
+                ${Gt(l,r(a))}
+                <span class="tile-label">${r(a)}</span>
+              </button>
+            `).join("")}
+          </div>
+        </section>
+      `).join("")}
+    </div>
+  `,document.getElementById("backAllModBtn").onclick=()=>t.back(),e.querySelectorAll("[data-nav]").forEach(i=>{i.onclick=()=>{const a=i.dataset.nav;if(a==="module-einvoice"&&!ze(t)){Ue(t);return}if(a==="module-eway-bill"&&!Me(t)){He(t);return}t.navigate(a)}})}function Wt(e){var i,a,d;const t=((i=e.boot)==null?void 0:i.businesses)||[],n=(d=(a=e.boot)==null?void 0:a.business)==null?void 0:d.id;D({title:"Switch or Add Business",html:`
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+        ${t.map(l=>`
+          <button type="button" class="doc-card switch-biz-row" data-id="${l.id}" style="flex-direction:row;align-items:center;justify-content:space-between;border-color:${l.id===n?"#171022":"#e5e7eb"}">
+            <div>
+              <div class="fw-700">${r(l.name)}</div>
+              <div class="text-xs muted">${r(l.state||"India")} · ${l.gstin?r(l.gstin):"Unregistered"}</div>
+            </div>
+            ${l.id===n?'<span class="chip chip-paid">Active</span>':'<span class="text-xs fw-700" style="color:#2563eb">Select</span>'}
+          </button>
+        `).join("")}
+      </div>
+      <details>
+        <summary style="font-weight:700;color:#2563eb;cursor:pointer;padding:6px 0">+ Create New Company</summary>
+        <form id="addCompanyForm" style="margin-top:10px">
+          <div class="field"><label>Business Name</label><input class="input" name="name" required></div>
+          <div class="row-2">
+            <div class="field"><label>State</label><select class="select" name="state">${Ct.map(l=>`<option ${l==="Maharashtra"?"selected":""}>${r(l)}</option>`).join("")}</select></div>
+            <div class="field"><label>GSTIN (Optional)</label><input class="input" name="gstin" placeholder="27AAB..."></div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Create &amp; Switch</button>
+        </form>
+      </details>`,onOpen:()=>{document.querySelectorAll(".switch-biz-row").forEach(c=>{c.onclick=async()=>{const m=Number(c.dataset.id);await w("/api/auth/switch-business",{method:"POST",body:JSON.stringify({business_id:m})}).catch(()=>{}),M.businessId=String(m),await Y.setBusinessId(M.businessId),N(),_("Switched active business"),await e.reloadBoot(),e.rerender()}});const l=document.getElementById("addCompanyForm");l&&(l.onsubmit=async c=>{c.preventDefault();const m=Object.fromEntries(new FormData(l).entries()),s=await w("/api/businesses",{method:"POST",body:JSON.stringify(m)});M.businessId=String(s.id),await Y.setBusinessId(M.businessId),N(),_("New business created"),await e.reloadBoot(),e.rerender()})}})}async function Wn(e,t){let n="fy",i="sales",a="2026-04-01",d=U();function l(b){n=b;const o=U();b==="month"?(a=`${o.slice(0,7)}-01`,d=o):b==="30d"?(a=xt(o,-30),d=o):(a="2026-04-01",d=o),c()}async function c(){e.innerHTML=`
+      <div class="sub-header">
+        <div class="sub-header-left">
+          <button type="button" class="icon-btn-circle" style="background:rgba(255,255,255,0.12);color:#fff" id="dashBackBtn">←</button>
+          <h1>Business Overview</h1>
+        </div>
+        <button type="button" class="btn btn-sm" style="background:#f5c518;color:#171022" id="dashRefreshBtn">↻</button>
+      </div>
+      <div class="page-body">${V(4)}</div>`,document.getElementById("dashBackBtn").onclick=()=>t.back();try{const b=await w(`/api/dashboard?from=${encodeURIComponent(a)}&to=${encodeURIComponent(d)}`),o=b.kpis||{},p=b.trend||[];s(b,o,p)}catch(b){_(b.message)}}function m(b,o){const p=b.map(k=>Number(k[o]||0)),v=Math.max(1,...p),h=320,u=130,g=Math.max(12,Math.floor((h-24)/Math.max(1,b.length))-6),x=b.map((k,B)=>{const y=14+B*((h-28)/Math.max(1,b.length)),S=Math.max(3,Number(k[o]||0)/v*86),f=98-S,$=o==="sales"?"#f5c518":o==="purchases"?"#2563eb":o==="collections"?"#16a34a":"#ea580c";return`<rect x="${y.toFixed(1)}" y="${f.toFixed(1)}" width="${g}" height="${S.toFixed(1)}" rx="4" fill="${$}" />
+              <text x="${(y+g/2).toFixed(1)}" y="116" text-anchor="middle" font-size="9" fill="#64748b">${r((k.ym||"").slice(2))}</text>`}).join("");return`<svg viewBox="0 0 ${h} ${u}" style="width:100%;height:140px;display:block">${x}</svg>`}function s(b,o,p){const v=b.outstanding_receivables||[],h=b.outstanding_payables||[],u=p.reduce((B,y)=>B+Number(y.sales||0),0),g=p.reduce((B,y)=>B+Number(y.purchases||0),0),x=p.reduce((B,y)=>B+Number(y.collections||0),0),k=p.reduce((B,y)=>B+Number(y.expenses||0),0);e.innerHTML=`
+      <div class="sub-header">
+        <div class="sub-header-left">
+          <button type="button" class="icon-btn-circle" style="background:rgba(255,255,255,0.12);color:#fff" id="dashBackBtn">←</button>
+          <h1>Business Overview</h1>
+        </div>
+        <button type="button" class="btn btn-sm" style="background:#f5c518;color:#171022" id="dashRefreshBtn">↻</button>
+      </div>
+
+      <div class="page-body">
+        <div class="filter-chips">
+          <button type="button" class="filter-chip ${n==="fy"?"active":""}" data-range="fy">Current FY</button>
+          <button type="button" class="filter-chip ${n==="month"?"active":""}" data-range="month">This Month</button>
+          <button type="button" class="filter-chip ${n==="30d"?"active":""}" data-range="30d">Last 30 Days</button>
+          <span class="text-xs muted" style="align-self:center;padding:0 4px">${L(a)} → ${L(d)}</span>
+        </div>
+
+        <div class="row-2">
+          <div class="doc-card"><span class="text-xs muted">You Will Receive</span><strong style="font-size:17px;color:#16a34a">${I(o.receivables??0)}</strong></div>
+          <div class="doc-card"><span class="text-xs muted">You Will Pay</span><strong style="font-size:17px;color:#dc2626">${I(o.payables??0)}</strong></div>
+          <div class="doc-card"><span class="text-xs muted">Cash &amp; Bank</span><strong style="font-size:17px;color:#171022">${I(o.cash_bank??0)}</strong></div>
+          <div class="doc-card"><span class="text-xs muted">GST to Pay</span><strong style="font-size:17px;color:#2563eb">${I(o.gst_payable??0)}</strong></div>
+          <div class="doc-card"><span class="text-xs muted">Total Sales</span><strong style="font-size:16px">${yt(o.sales??u)}</strong></div>
+          <div class="doc-card"><span class="text-xs muted">Total Purchases</span><strong style="font-size:16px">${yt(o.purchases??g)}</strong></div>
+          <div class="doc-card"><span class="text-xs muted">Collections</span><strong style="font-size:16px;color:#16a34a">${yt(o.collections??x)}</strong></div>
+          <div class="doc-card"><span class="text-xs muted">Expenses</span><strong style="font-size:16px;color:#ea580c">${yt(o.expenses??k)}</strong></div>
+        </div>
+
+        <section class="section-card">
+          <div class="flex-between" style="margin-bottom:10px">
+            <h2 class="section-title">Monthly Trend</h2>
+          </div>
+          <div class="filter-chips" style="margin-bottom:10px">
+            ${["sales","purchases","collections","expenses"].map(B=>`<button type="button" class="filter-chip ${i===B?"active":""}" data-trend="${B}">${B[0].toUpperCase()+B.slice(1)}</button>`).join("")}
+          </div>
+          ${p.length?m(p,i):'<div class="muted text-sm" style="padding:18px;text-align:center">No monthly transactions yet in selected period</div>'}
+        </section>
+
+        <section class="section-card">
+          <h2 class="section-title" style="margin-bottom:8px">Outstanding Receivables (${v.length})</h2>
+          ${v.length?v.slice(0,6).map(B=>`
+            <div class="list-row">
+              <div><div class="fw-700">${r(B.customer_name||B.number)}</div><div class="text-xs muted">${r(B.number)} · Due ${L(B.due_date)}</div></div>
+              <strong style="color:#16a34a">${I(B.balance??B.grand_total)}</strong>
+            </div>
+          `).join(""):'<div class="muted text-sm">All customer invoices settled.</div>'}
+        </section>
+
+        <section class="section-card">
+          <h2 class="section-title" style="margin-bottom:8px">Outstanding Payables (${h.length})</h2>
+          ${h.length?h.slice(0,6).map(B=>`
+            <div class="list-row">
+              <div><div class="fw-700">${r(B.supplier_name||B.number)}</div><div class="text-xs muted">${r(B.number)} · ${L(B.purchase_date)}</div></div>
+              <strong style="color:#dc2626">${I(B.balance??B.grand_total)}</strong>
+            </div>
+          `).join(""):'<div class="muted text-sm">All supplier bills settled.</div>'}
+        </section>
+      </div>`,document.getElementById("dashBackBtn").onclick=()=>t.back(),document.getElementById("dashRefreshBtn").onclick=c,e.querySelectorAll("[data-range]").forEach(B=>{B.onclick=()=>l(B.dataset.range)}),e.querySelectorAll("[data-trend]").forEach(B=>{B.onclick=()=>{i=B.dataset.trend,s(b,o,p)}})}c()}async function Vn(e,t){let n="overview";async function i(){e.innerHTML=`
+      <div class="pay-hero-warm">
+        <div class="flex-between">
+          <div class="pay-avatar">👤</div>
+          <div style="font-size:20px;font-weight:800;color:#111827;letter-spacing:-0.3px">Nest Books Pay</div>
+          <span class="pay-pill-tag">PAY</span>
+        </div>
+      </div>
+      <div class="page-body">${V(4)}</div>`;try{const[d,l,c,m]=await Promise.all([w("/api/payments"),w("/api/invoices"),w("/api/purchases"),w("/api/dashboard")]);a(d,l,c,m)}catch(d){_(d.message)}}function a(d,l,c,m){var j,q,C;const s=((j=t.boot)==null?void 0:j.business)||{},b=d.filter(E=>E.party_type==="customer"),o=d.filter(E=>E.party_type==="supplier"),p=l.filter(E=>Number(E.grand_total)>Number(E.paid_amount||0)&&E.status!=="Cancelled"),v=c.filter(E=>Number(E.grand_total)>Number(E.paid_amount||0)),h=b.reduce((E,z)=>E+Number(z.amount||0),0),u=o.reduce((E,z)=>E+Number(z.amount||0),0),g=Number(((q=m==null?void 0:m.kpis)==null?void 0:q.gst_payable)??((C=m==null?void 0:m.cards)==null?void 0:C.gstToPay)??0),x=[["Credit Card Bill...","Business Card Bill",G.wallet],["Mobile Prepaid","Prepaid Plans",G.billPhonePre],["Mobile Postpaid","Monthly Postpaid",G.billPhonePost],["FASTag","Fleet Tolls",G.truck],["Electricity","Office Power Utility",G.bulb],["Insurance (Health /...","Business & Health Cover",G.shield],["DTH","TV Services",G.dish],["Broadband Postpaid","Internet / Leased Line",G.router]];e.innerHTML=`
+      <div class="pay-hero-warm">
+        <div class="flex-between">
+          <button type="button" class="pay-avatar" id="payProfileBtn" aria-label="Account profile">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#854d0e" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+          </button>
+          <div style="font-size:20px;font-weight:800;color:#111827;letter-spacing:-0.3px">Nest Books Pay</div>
+          <button type="button" class="pay-pill-tag" id="payAddBtn">
+            <span class="pay-tag-icon">▣</span>
+            <span>PAY</span>
+          </button>
+        </div>
+
+        <div class="flex-between" style="margin-top:16px">
+          <span style="font-size:16px;font-weight:800;color:#1f2937">Pay with Credit Card</span>
+          <div style="display:flex;align-items:center;gap:5px">
+            <span style="font-weight:900;font-size:15px;color:#1d4ed8">B</span>
+            <span style="font-size:11px;font-weight:700;color:#ea580c;line-height:1.05">Bharat<br>Connect</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-body" style="padding-top:10px">
+        ${n==="overview"?`
+          <div class="row-2">
+            <button type="button" class="pay-feature-card" id="actBizPayBtn">
+              <div style="text-align:left;width:100%">
+                <div style="font-size:16px;font-weight:800;color:#111827;line-height:1.2">Business<br>Payments</div>
+                <span class="instant-pill">⚡ INSTANT</span>
+                <div class="text-xs muted" style="margin-top:4px">Paid: ${I(u)}</div>
+              </div>
+              <img src="${T.payShop}" alt="Business Payments" style="width:100px;height:100px;object-fit:contain;margin-top:6px">
+            </button>
+
+            <button type="button" class="pay-feature-card" id="actTaxBtn">
+              <div style="text-align:left;width:100%">
+                <div style="font-size:16px;font-weight:800;color:#111827;line-height:1.2">Tax Payments</div>
+                <span class="instant-pill">⚡ INSTANT</span>
+                <div class="text-xs muted" style="margin-top:4px">GST: ${I(g)}</div>
+              </div>
+              <img src="${T.payTax}" alt="Tax Payments" style="width:100px;height:100px;object-fit:contain;margin-top:6px">
+            </button>
+          </div>
+
+          <section class="section-card" style="padding:16px 14px">
+            <div class="flex-between" style="margin-bottom:6px">
+              <div style="font-size:16px;font-weight:800;color:#111827">Recharge and Bills ›</div>
+              <div style="text-align:right">
+                <div style="font-weight:900;font-size:14px;color:#1d4ed8;line-height:1">B</div>
+                <div style="font-size:10px;color:#4b5563">Bill Payment</div>
+              </div>
+            </div>
+            <div style="margin-bottom:8px">
+              <span class="instant-pill">⚡ INSTANT</span>
+            </div>
+            <div style="margin-bottom:14px">
+              <button type="button" id="bbpsFeeInfoBtn" style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1.2px solid #eab308;background:#fefce8;font-size:12px;font-weight:700;color:#1f2937">
+                <span>₹0 Service Charge*</span>
+                <span style="width:16px;height:16px;border-radius:50%;border:1px solid #1f2937;display:inline-flex;align-items:center;justify-content:center;font-size:10px">i</span>
+              </button>
+              <span class="setup-chip" style="margin-left:6px">Setup Required</span>
+            </div>
+            <div class="action-grid-4">
+              ${x.map(([E,z,K])=>`
+                <button type="button" class="action-tile bbps-tile" data-service="${r(E)}" data-desc="${r(z)}">
+                  <div style="width:42px;height:42px;display:flex;align-items:center;justify-content:center;color:#5c5838">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${K}</svg>
+                  </div>
+                  <span class="tile-label">${r(E)}</span>
+                </button>
+              `).join("")}
+            </div>
+          </section>
+
+          <section class="section-card">
+            <div class="flex-between" style="margin-bottom:10px">
+              <div>
+                <h2 class="section-title">Collections &amp; Payment Links</h2>
+                <div class="text-xs muted">Received: ${I(h)} · Due: ${p.length} invoices</div>
+              </div>
+              <button type="button" class="section-link" id="openPayHistoryTab">History (${d.length}) ›</button>
+            </div>
+            <div class="row-2">
+              <button type="button" class="btn btn-outline btn-sm" id="actCollectBtn">+ Customer Receipt</button>
+              <button type="button" class="btn btn-primary btn-sm" id="actPayLinkBtn">Share UPI Link</button>
+            </div>
+          </section>
+
+          <section class="nb-promo-card">
+            <div style="background:#fff;border:4px solid #111827;border-radius:22px;padding:10px;max-width:250px;margin:0 auto 14px;box-shadow:0 8px 20px rgba(0,0,0,0.14);text-align:left">
+              <div class="flex-between" style="margin-bottom:8px">
+                <div><div style="font-size:11px;font-weight:800;color:#111827">${r(s.name||"Nest Books")}</div><div style="font-size:8px;background:#e5e7eb;display:inline-block;padding:1px 5px;border-radius:4px">GST Ready</div></div>
+                <span style="background:#f5c518;color:#111827;font-size:8px;font-weight:800;padding:3px 6px;border-radius:4px">+ Create</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px">
+                <div style="background:#f9fafb;border-radius:8px;padding:5px;text-align:center"><img src="${T.invoices}" style="width:22px;height:22px;border-radius:50%"><div style="font-size:8px;font-weight:700">Invoices</div></div>
+                <div style="background:#f9fafb;border-radius:8px;padding:5px;text-align:center"><img src="${T.quotation}" style="width:22px;height:22px;border-radius:50%"><div style="font-size:8px;font-weight:700">Quotation</div></div>
+                <div style="background:#f9fafb;border-radius:8px;padding:5px;text-align:center"><img src="${T.purchases}" style="width:22px;height:22px;border-radius:50%"><div style="font-size:8px;font-weight:700">Purchase</div></div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">
+                <img src="${T.eway}" style="width:22px;height:22px;border-radius:50%;margin:auto">
+                <img src="${T.proforma}" style="width:22px;height:22px;border-radius:50%;margin:auto">
+                <img src="${T.receipts}" style="width:22px;height:22px;border-radius:50%;margin:auto">
+                <img src="${T.creditnote}" style="width:22px;height:22px;border-radius:50%;margin:auto">
+              </div>
+            </div>
+            <div style="font-size:17px;font-weight:800;color:#111827">Create an Invoice in 5 sec using</div>
+            <div style="font-size:24px;font-weight:900;color:#78350f;margin:2px 0 12px">Nest Books</div>
+            <button type="button" class="btn btn-dark" style="width:100%" id="promoCreateInvBtn">+ Create Invoice Now</button>
+          </section>
+        `:""}
+
+        ${n==="history"?`
+          <div class="filter-chips">
+            <button type="button" class="filter-chip" data-tab="overview">← Back to Pay</button>
+            <button type="button" class="filter-chip active" data-tab="history">History (${d.length})</button>
+            <button type="button" class="filter-chip" data-tab="outstanding">Due (${p.length+v.length})</button>
+          </div>
+          <section class="section-card">
+            <h2 class="section-title" style="margin-bottom:8px">Recorded Payment History</h2>
+            ${d.length?d.map(E=>`
+              <div class="list-row">
+                <div>
+                  <div class="fw-700">${r(E.party_name||"-")} <span class="chip ${E.party_type==="customer"?"chip-paid":"chip-unpaid"}">${E.party_type==="customer"?"Collection":"Paid Out"}</span></div>
+                  <div class="text-xs muted">${L(E.payment_date)} · ${r(E.payment_mode||E.mode||"Bank")} ${E.reference?`· Ref: ${r(E.reference)}`:""}</div>
+                </div>
+                <strong style="color:${E.party_type==="customer"?"#16a34a":"#dc2626"}">${I(E.amount)}</strong>
+              </div>
+            `).join(""):'<div class="muted text-sm" style="padding:12px 0">No payments recorded yet.</div>'}
+          </section>
+        `:""}
+
+        ${n==="outstanding"?`
+          <div class="filter-chips">
+            <button type="button" class="filter-chip" data-tab="overview">← Back to Pay</button>
+            <button type="button" class="filter-chip" data-tab="history">History (${d.length})</button>
+            <button type="button" class="filter-chip active" data-tab="outstanding">Due (${p.length+v.length})</button>
+          </div>
+          <section class="section-card">
+            <h2 class="section-title" style="margin-bottom:8px">Pending Customer Receivables (${p.length})</h2>
+            ${p.length?p.map(E=>{const z=Number(E.grand_total)-Number(E.paid_amount||0);return`
+                <div class="list-row">
+                  <div>
+                    <div class="fw-700">${r(E.customer_name)}</div>
+                    <div class="text-xs muted">${r(E.number)} · Total ${I(E.grand_total)}</div>
+                  </div>
+                  <div style="text-align:right">
+                    <div class="fw-700" style="color:#16a34a">${I(z)}</div>
+                    <button type="button" class="text-xs fw-700 rec-inv-btn" style="color:#2563eb" data-id="${E.id}" data-cid="${E.customer_id}" data-due="${z}">Record ›</button>
+                  </div>
+                </div>`}).join(""):'<div class="muted text-sm">No pending customer invoices.</div>'}
+          </section>
+
+          <section class="section-card">
+            <h2 class="section-title" style="margin-bottom:8px">Pending Supplier Payables (${v.length})</h2>
+            ${v.length?v.map(E=>{const z=Number(E.grand_total)-Number(E.paid_amount||0);return`
+                <div class="list-row">
+                  <div>
+                    <div class="fw-700">${r(E.supplier_name)}</div>
+                    <div class="text-xs muted">${r(E.number)} · ${L(E.purchase_date)}</div>
+                  </div>
+                  <div style="text-align:right">
+                    <div class="fw-700" style="color:#dc2626">${I(z)}</div>
+                    <button type="button" class="text-xs fw-700 pay-sup-btn" style="color:#2563eb" data-sid="${E.supplier_id}" data-due="${z}" data-id="${E.id}">Pay ›</button>
+                  </div>
+                </div>`}).join(""):'<div class="muted text-sm">No pending supplier bills.</div>'}
+          </section>
+        `:""}
+      </div>`,document.getElementById("payAddBtn").onclick=()=>pt("customer",{},i,t);const k=document.getElementById("payProfileBtn");k&&(k.onclick=()=>t.switchTab("settings")),e.querySelectorAll("[data-tab]").forEach(E=>{E.onclick=()=>{n=E.dataset.tab,a(d,l,c,m)}});const B=document.getElementById("openPayHistoryTab");B&&(B.onclick=()=>{n="history",a(d,l,c,m)});const y=document.getElementById("actBizPayBtn");y&&(y.onclick=()=>pt("supplier",{},i,t));const S=document.getElementById("actCollectBtn");S&&(S.onclick=()=>pt("customer",{},i,t));const f=document.getElementById("actPayLinkBtn");f&&(f.onclick=()=>Qn(s,p));const $=document.getElementById("actTaxBtn");$&&($.onclick=()=>t.navigate("gst-filing"));const P=document.getElementById("promoCreateInvBtn");P&&(P.onclick=()=>t.navigate("invoice-create"));const F=(E,z)=>{D({title:`${E} — Setup Required`,center:!0,html:`
+          <p style="margin:0 0 10px;color:#374151;line-height:1.5">
+            <strong>${r(E)} (${r(z)})</strong> requires an authorized Bharat Connect (BBPS) / Card Payment Aggregator API integration on the Nest Books server before live payments can be processed.
+          </p>
+          <div style="background:#fef9c3;border:1px solid #fde047;border-radius:10px;padding:10px;font-size:12px;color:#713f12;margin-bottom:14px">
+            Required configuration: Authorized BBPS / Payment Aggregator API Key, Merchant Secret &amp; Webhook URL in server .env. No simulated or fake transactions are generated.
+          </div>
+          <button type="button" class="btn btn-dark" style="width:100%" onclick="document.getElementById('nbSheetBackdrop').remove()">Understood</button>`})},A=document.getElementById("bbpsFeeInfoBtn");A&&(A.onclick=()=>F("Recharge & Utility Bills","Bharat Connect / BBPS Gateway")),e.querySelectorAll(".bbps-tile").forEach(E=>{E.onclick=()=>F(E.dataset.service,E.dataset.desc)}),e.querySelectorAll(".rec-inv-btn").forEach(E=>{E.onclick=()=>pt("customer",{party_id:E.dataset.cid,document_id:E.dataset.id,amount:E.dataset.due},i,t)}),e.querySelectorAll(".pay-sup-btn").forEach(E=>{E.onclick=()=>pt("supplier",{party_id:E.dataset.sid,document_id:E.dataset.id,amount:E.dataset.due},i,t)})}i()}function pt(e,t={},n,i){var d,l;const a=e==="customer"?((d=i.boot)==null?void 0:d.customers)||[]:((l=i.boot)==null?void 0:l.suppliers)||[];D({title:e==="customer"?"Record Customer Collection":"Record Supplier Payment",html:`
+      <form id="nbRecordPayForm">
+        <div class="field">
+          <label>${e==="customer"?"Customer":"Supplier"}</label>
+          <select class="select" name="party_id" required>
+            ${a.map(c=>`<option value="${c.id}" ${String(c.id)===String(t.party_id||"")?"selected":""}>${r(c.name)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>Amount (₹)</label><input class="input" name="amount" type="number" step="0.01" min="0.01" value="${r(t.amount||"")}" required></div>
+          <div class="field"><label>Date</label><input class="input" name="payment_date" type="date" value="${U()}" required></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>Mode</label><select class="select" name="mode"><option>UPI</option><option>Bank Transfer</option><option>Cash</option><option>Cheque</option><option>Card</option></select></div>
+          <div class="field"><label>Reference / UTR</label><input class="input" name="reference" placeholder="Optional UTR"></div>
+        </div>
+        <div class="field"><label>Notes</label><input class="input" name="notes" placeholder="Payment remarks"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Save Payment</button>
+      </form>`,onOpen:()=>{const c=document.getElementById("nbRecordPayForm");c.onsubmit=async m=>{m.preventDefault();const s=Object.fromEntries(new FormData(c).entries());s.party_type=e,t.document_id&&(s.document_id=Number(t.document_id)),await w("/api/payments",{method:"POST",body:JSON.stringify(s)}),N(),_("Payment saved & synced"),n&&n()}}})}function Qn(e,t){const n=(e.upi_id||"").trim();D({title:"Share UPI Payment Request",html:n?`
+      <form id="upiLinkForm">
+        <div class="field"><label>Your Business UPI ID</label><input class="input" value="${r(n)}" readonly></div>
+        <div class="field"><label>Invoice / Purpose</label>
+          <select class="select" id="upiInvSel">
+            <option value="">Custom Amount</option>
+            ${t.map(i=>`<option value="${Number(i.grand_total)-Number(i.paid_amount||0)}" data-no="${r(i.number)}">${r(i.number)} · ${r(i.customer_name)} (${I(Number(i.grand_total)-Number(i.paid_amount||0))})</option>`).join("")}
+          </select>
+        </div>
+        <div class="field"><label>Amount (₹)</label><input class="input" name="amt" id="upiAmtInput" type="number" step="0.01" min="1" required></div>
+        <div class="row-2">
+          <button type="button" class="btn btn-outline" id="upiWaBtn">Share via WhatsApp</button>
+          <button type="button" class="btn btn-primary" id="upiOpenBtn">Open UPI App</button>
+        </div>
+      </form>`:`
+      <p style="margin:0 0 12px;color:#374151">Add your Business UPI ID in Settings → Bank &amp; Payment Settings to generate customer UPI payment requests.</p>
+      <button type="button" class="btn btn-dark" style="width:100%" id="closeUpiMissing">Close</button>
+    `,onOpen:()=>{const i=document.getElementById("closeUpiMissing");if(i){i.onclick=N;return}const a=document.getElementById("upiInvSel"),d=document.getElementById("upiAmtInput");a.onchange=()=>{a.value&&(d.value=Number(a.value).toFixed(2))};const l=()=>{const c=Number(d.value||0).toFixed(2);return`upi://pay?pa=${encodeURIComponent(n)}&pn=${encodeURIComponent(e.name||"Nest Books")}&am=${c}&cu=INR&tn=${encodeURIComponent("Invoice Payment")}`};document.getElementById("upiWaBtn").onclick=()=>{if(!d.value)return _("Enter amount");const c=l();Ht(`Hello, please pay ₹${d.value} to ${e.name} via UPI ID ${n}.
+UPI Link: ${c}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!d.value)return _("Enter amount");ot(l())}}})}async function Jn(e,t){var l,c;const n=((l=t.boot)==null?void 0:l.business)||{},i=((c=t.boot)==null?void 0:c.current_user)||{},a=Ut(n.logo_url),d=[["Invoices","invoice",T.invoices,""],["Quotations","quotation",T.quotation,""],["Purchases","purchase",T.purchases,""],["E-Invoices","einvoice",T.einvoice,"Setup"],["eWay Bills","ewaybill",T.eway,"Setup"],["Debit Note","debit-note",T.debitnote,""],["Credit Note","credit-note",T.creditnote,""],["Payment Receipts","payment-receipt",T.receipts,""],["Delivery Challan","delivery-challan",T.challan,""]];e.innerHTML=`
+    <div class="settings-hero">
+      <div class="flex-between">
+        <div>
+          <h1 style="margin:0;font-size:20px;font-weight:800">Settings</h1>
+          <div class="text-xs" style="font-weight:600;opacity:0.85">${r(i.name||"Owner")} · ${r(i.role||"Owner")}</div>
+        </div>
+        <button type="button" class="btn btn-sm" style="background:#171022;color:#fff" id="switchCompSettingsBtn">Switch Company</button>
+      </div>
+    </div>
+
+    <div class="settings-float-card">
+      <div class="company-profile-top" style="justify-content:space-between">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:17px;font-weight:800">${r(n.name||"My Company")}</div>
+          <div class="text-xs muted">${n.gstin?`GSTIN: ${r(n.gstin)}`:"GST Unregistered"}</div>
+          <div class="text-xs muted">${r(n.phone||"")} ${n.email?`· ${r(n.email)}`:""}</div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-sm" style="background:#fef3c7;color:#92400e;min-height:30px;padding:4px 10px" id="addMoreBizBtn">+ Add More Details</button>
+            <button type="button" class="btn btn-primary btn-sm" style="min-height:30px;padding:4px 10px" id="editBizProfileBtn">Edit Profile</button>
+          </div>
+        </div>
+        <button type="button" class="company-logo-box" style="border-radius:50%;width:68px;height:68px" id="uploadLogoBtn">
+          ${a?`<img src="${r(a)}" alt="${r(n.name||"Logo")}">`:'<span style="text-align:center;line-height:1.15">ADD<br>LOGO</span>'}
+        </button>
+      </div>
+      <div class="text-xs muted" style="margin-top:8px">${r(n.address||"No business address added yet")}</div>
+    </div>
+
+    <div class="page-body">
+      <section class="section-card">
+        <h2 class="section-title" style="margin-bottom:6px">Account Settings</h2>
+        <button type="button" class="list-row" id="setProfileBtn"><span class="list-row-left"><span class="row-icon">👤</span><span>Profile Settings (${r(i.email||i.mobile||"Account")})</span></span><span>›</span></button>
+        <button type="button" class="list-row" id="setPasswordBtn"><span class="list-row-left"><span class="row-icon">🔑</span><span>Change Password</span></span><span>›</span></button>
+        <button type="button" class="list-row" id="setStaffBtn"><span class="list-row-left"><span class="row-icon">👥</span><span>Manage Staff, Roles &amp; Permissions</span></span><span>›</span></button>
+        <button type="button" class="list-row" id="setCompanyBtn"><span class="list-row-left"><span class="row-icon">🏢</span><span>Company Switching</span></span><span>›</span></button>
+        <button type="button" class="list-row" id="setTemplateBtn"><span class="list-row-left"><span class="row-icon">📄</span><span>Change Template</span></span><span>›</span></button>
+        <button type="button" class="list-row" id="setPrefixBtn"><span class="list-row-left"><span class="row-icon">#</span><span>Prefix Settings</span></span><span>›</span></button>
+        <button type="button" class="list-row" id="setFyBtn"><span class="list-row-left"><span class="row-icon">📅</span><span>Financial Year &amp; Sequence Reset</span></span><span>›</span></button>
+      </section>
+
+      <section class="section-card">
+        <h2 class="section-title" style="margin-bottom:12px">Document Settings</h2>
+        <div class="action-grid-3">
+          ${d.map(([m,s,b,o])=>`
+            <button type="button" class="action-tile doc-setting-tile" data-key="${s}" data-label="${r(m)}">
+              ${o?`<span class="badge-new">${o}</span>`:""}
+              ${Gt(b,r(m))}
+              <span class="tile-label">${r(m)}</span>
+            </button>
+          `).join("")}
+        </div>
+      </section>
+
+      <section class="section-card">
+        <h2 class="section-title" style="margin-bottom:6px">Additional Settings</h2>
+        <button type="button" class="list-row" id="setPrintBtn"><span class="list-row-left"><span class="row-icon">🖨</span><span>Invoice Print &amp; Format Settings</span></span><span>›</span></button>
+        <button type="button" class="list-row" id="setBankBtn"><span class="list-row-left"><span class="row-icon">🏦</span><span>Bank &amp; Payment Settings (UPI)</span></span><span>›</span></button>
+        <button type="button" class="list-row" id="setSignBtn"><span class="list-row-left"><span class="row-icon">✍</span><span>Digital Signature</span></span><span>›</span></button>
+        <button type="button" class="list-row" id="setTaxBtn"><span class="list-row-left"><span class="row-icon">%</span><span>Tax Settings &amp; Invoice Auto-Sync</span></span><span>›</span></button>
+        <button type="button" class="list-row" id="setReminderBtn"><span class="list-row-left"><span class="row-icon">🔔</span><span>Auto Payment Reminders</span></span><span>›</span></button>
+        <button type="button" class="list-row" id="setRestoreBtn"><span class="list-row-left"><span class="row-icon">♻</span><span>Restore Deleted Documents</span></span><span>›</span></button>
+        <button type="button" class="list-row" id="setMergeBtn"><span class="list-row-left"><span class="row-icon">⇄</span><span>Merge Duplicate Records</span></span><span>›</span></button>
+        <button type="button" class="list-row" id="setServerBtn"><span class="list-row-left"><span class="row-icon">🌐</span><span>Server Connection URL</span></span><span>›</span></button>
+      </section>
+
+      <section class="section-card">
+        <h2 class="section-title" style="margin-bottom:6px">Legal &amp; Session</h2>
+        <button type="button" class="list-row" id="setPrivacyBtn"><span class="list-row-left"><span class="row-icon">🛡</span><span>Privacy Policy</span></span><span>›</span></button>
+        <button type="button" class="list-row" id="setTermsBtn"><span class="list-row-left"><span class="row-icon">📜</span><span>Terms &amp; Conditions</span></span><span>›</span></button>
+        <div class="list-row"><span class="list-row-left"><span class="row-icon">ℹ</span><span>App Version : ${oe}</span></span><span class="chip chip-paid">Auto-Update</span></div>
+        <button type="button" class="list-row" id="checkOtaUpdateBtn"><span class="list-row-left"><span class="row-icon">🔄</span><span>Check &amp; Refresh App Updates</span></span><span>›</span></button>
+        <button type="button" class="btn btn-danger" style="width:100%;margin-top:10px" id="logoutAppBtn">Logout</button>
+      </section>
+    </div>`,document.getElementById("switchCompSettingsBtn").onclick=()=>Wt(t),document.getElementById("setCompanyBtn").onclick=()=>Wt(t),document.getElementById("editBizProfileBtn").onclick=()=>Kt(t),document.getElementById("addMoreBizBtn").onclick=()=>Kt(t,!0),document.getElementById("uploadLogoBtn").onclick=async()=>{const m=await me();if(m)try{const s=await w("/api/uploads",{method:"POST",body:JSON.stringify({dataBase64:m.dataBase64,folder:"logos",filename:m.filename})});await w("/api/business",{method:"PUT",body:JSON.stringify({...n,logo_url:s.url})}),_("Company logo updated & synced"),await t.reloadBoot(),t.rerender()}catch(s){_(s.message)}},document.getElementById("setProfileBtn").onclick=()=>D({title:"Profile Settings",html:`
+      <div class="doc-card" style="margin-bottom:12px">
+        <div class="fw-700">${r(i.name||"Nest Books Owner")}</div>
+        <div class="text-sm muted">Email: ${r(i.email||"-")}</div>
+        <div class="text-sm muted">Mobile: ${r(i.mobile||"-")}</div>
+        <div class="text-sm muted">Role: ${r(i.role||"Owner")}</div>
+        <div class="text-sm muted">Active Business: ${r(n.name||"-")}</div>
+      </div>
+      <button type="button" class="btn btn-primary" style="width:100%" id="profEditBiz">Edit Company Details</button>`,onOpen:()=>{document.getElementById("profEditBiz").onclick=()=>Kt(t)}}),document.getElementById("setPasswordBtn").onclick=()=>Yn(),document.getElementById("setStaffBtn").onclick=()=>t.navigate("staff"),document.getElementById("setTemplateBtn").onclick=()=>Zn(),document.getElementById("setPrefixBtn").onclick=()=>Kn(t),document.getElementById("setFyBtn").onclick=()=>Xn(),document.getElementById("setPrintBtn").onclick=()=>ta(t),document.getElementById("setBankBtn").onclick=()=>ea(t),document.getElementById("setSignBtn").onclick=()=>t.navigate("digital-signature"),document.getElementById("setTaxBtn").onclick=()=>t.navigate("tax-settings"),document.getElementById("setReminderBtn").onclick=()=>na(),document.getElementById("setRestoreBtn").onclick=()=>t.navigate("restore-deleted"),document.getElementById("setMergeBtn").onclick=()=>ia(t),document.getElementById("setServerBtn").onclick=()=>Le(()=>t.rerender()),document.getElementById("checkOtaUpdateBtn").onclick=async()=>{var m,s;_("Checking for latest updates..."),window.__nbOtaStatus=(b,o)=>{b==="up_to_date"?_(`Already on latest version (${o||oe})`):b==="downloading"?_(`Downloading update v${o||""}...`):b==="native_apk_required"?_("New APK update available on website Settings"):b==="error"&&_(`Update check failed: ${o||"offline"}`)},(m=window.NestBooksNative)!=null&&m.checkOtaUpdate&&window.NestBooksNative.checkOtaUpdate(!0);try{await t.reloadBoot(),(s=window.NestBooksNative)!=null&&s.checkOtaUpdate||_("Refreshed latest data"),t.rerender()}catch(b){_((b==null?void 0:b.message)||"Refresh failed")}},e.querySelectorAll(".doc-setting-tile").forEach(m=>{m.onclick=()=>aa(m.dataset.key,m.dataset.label)}),document.getElementById("setPrivacyBtn").onclick=()=>D({title:"Privacy Policy — Nest Books",html:'<p class="text-sm" style="line-height:1.6;color:#374151">Nest Books stores your GST business profile, customer masters, invoices, attachments and accounting records on your configured Nest Books backend server. Passwords use salted scrypt hashing and bearer session tokens are stored securely on your device. Third-party external payment or portal integrations remain disabled until configured by your administrator.</p>'}),document.getElementById("setTermsBtn").onclick=()=>D({title:"Terms & Conditions — Nest Books",html:`<p class="text-sm" style="line-height:1.6;color:#374151">All GST invoices, e-Way Bill data, Credit/Debit Notes and accounting reports generated by Nest Books rely on master HSN/SAC rates and state codes entered by your business. Default Invoice Terms saved on your business profile: <br><br><strong>${r(n.terms_conditions||"Goods once sold will not be taken back. Subject to local jurisdiction.")}</strong></p>`}),document.getElementById("logoutAppBtn").onclick=async()=>{await Pt({title:"Logout from Nest Books",message:"Sign out of this device? Your saved business data remains safe on the server.",confirmLabel:"Logout",danger:!0})&&await t.logout()}}function Kt(e,t=!1){var i;const n=((i=e.boot)==null?void 0:i.business)||{};D({title:t?"Additional Business Details":"Edit Company Profile",html:`
+      <form id="editBizSheetForm">
+        <div class="field"><label>Business Name</label><input class="input" name="name" value="${r(n.name||"")}" required></div>
+        <div class="row-2">
+          <div class="field"><label>GSTIN</label><input class="input" name="gstin" value="${r(n.gstin||"")}" placeholder="27AAB..."></div>
+          <div class="field"><label>PAN</label><input class="input" name="pan" value="${r(n.pan||"")}"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>State</label><select class="select" name="state">${Ct.map(a=>`<option ${a===n.state?"selected":""}>${r(a)}</option>`).join("")}</select></div>
+          <div class="field"><label>Phone</label><input class="input" name="phone" value="${r(n.phone||"")}"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>Email</label><input class="input" name="email" value="${r(n.email||"")}"></div>
+          <div class="field"><label>Website</label><input class="input" name="website" value="${r(n.website||"")}"></div>
+        </div>
+        <div class="field"><label>Business Address</label><textarea class="textarea" name="address">${r(n.address||"")}</textarea></div>
+        <div class="field"><label>Default Invoice Terms &amp; Conditions</label><textarea class="textarea" name="terms_conditions">${r(n.terms_conditions||"")}</textarea></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Save Company Profile</button>
+      </form>`,onOpen:()=>{const a=document.getElementById("editBizSheetForm");a.onsubmit=async d=>{d.preventDefault();const l={...n,...Object.fromEntries(new FormData(a).entries())};await w("/api/business",{method:"PUT",body:JSON.stringify(l)}),N(),_("Company profile synced"),await e.reloadBoot(),e.rerender()}}})}function Yn(){D({title:"Change Password",html:`
+      <form id="chgPwForm">
+        <div class="field"><label>Current Password</label><input class="input" name="current_password" type="password" required></div>
+        <div class="field"><label>New Password (min 6 chars)</label><input class="input" name="new_password" type="password" minlength="6" required></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Update Password</button>
+      </form>`,onOpen:()=>{const e=document.getElementById("chgPwForm");e.onsubmit=async t=>{t.preventDefault();try{await w("/api/auth/change-password",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e).entries()))}),N(),_("Password updated")}catch(n){_(n.message)}}}})}async function Zn(){const e=await w("/api/template-settings");let t="invoice";function n(){const i=e[t]||{},a=[["classic","Classic Standard"],["modern","Modern Clean"],["latest","Latest Executive"]];D({title:"Invoice & Document Template",html:`
+        <form id="tplForm">
+          <div class="field"><label>Document Type</label>
+            <select class="select" id="tplDocSel" name="doc_type">
+              ${[["invoice","Invoice"],["quotation","Quotation"],["purchase","Purchase"]].map(([d,l])=>`<option value="${d}" ${t===d?"selected":""}>${l}</option>`).join("")}
+            </select>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Template Style</label>
+              <select class="select" name="template_key">
+                ${a.map(([d,l])=>`<option value="${d}" ${(i.template_key||"classic")===d?"selected":""}>${r(l)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field"><label>Accent Color</label><input class="input" type="color" name="accent_color" value="${r(i.accent_color||"#1d4ed8")}" style="height:42px;padding:4px"></div>
+          </div>
+          <div class="field"><label>Header Title Override</label><input class="input" name="header_label" value="${r(i.header_label||"")}" placeholder="Optional custom heading"></div>
+          <div class="list-row"><span>Show Logo</span><label class="switch"><input type="checkbox" name="show_logo" ${i.show_logo!==0?"checked":""}><span class="slider"></span></label></div>
+          <div class="list-row"><span>Show HSN / SAC</span><label class="switch"><input type="checkbox" name="show_hsn" ${i.show_hsn!==0?"checked":""}><span class="slider"></span></label></div>
+          <div class="list-row"><span>Show GST Breakup</span><label class="switch"><input type="checkbox" name="show_gst_breakup" ${i.show_gst_breakup!==0?"checked":""}><span class="slider"></span></label></div>
+          <div class="list-row"><span>Show Bank Details</span><label class="switch"><input type="checkbox" name="show_bank_details" ${i.show_bank_details!==0?"checked":""}><span class="slider"></span></label></div>
+          <div class="list-row"><span>Show Signature</span><label class="switch"><input type="checkbox" name="show_signature" ${i.show_signature!==0?"checked":""}><span class="slider"></span></label></div>
+          <div class="field" style="margin-top:8px"><label>Footer Note</label><input class="input" name="footer_note" value="${r(i.footer_note||"")}" placeholder="Thank you for your business!"></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Save Template</button>
+        </form>`,onOpen:()=>{document.getElementById("tplDocSel").onchange=l=>{t=l.target.value,n()};const d=document.getElementById("tplForm");d.onsubmit=async l=>{l.preventDefault();const c={doc_type:t,template_key:d.template_key.value,accent_color:d.accent_color.value,header_label:d.header_label.value,footer_note:d.footer_note.value,show_logo:d.show_logo.checked,show_hsn:d.show_hsn.checked,show_gst_breakup:d.show_gst_breakup.checked,show_bank_details:d.show_bank_details.checked,show_signature:d.show_signature.checked,show_terms:!0};await w("/api/template-settings",{method:"PUT",body:JSON.stringify(c)}),N(),_("Template saved & synced")}}})}n()}async function Kn(e){const t=await w("/api/prefix-settings");D({title:"Prefix Settings",html:`
+      <form id="pfxForm">
+        ${[["invoice","Invoice Prefix","INV"],["quotation","Quotation Prefix","QTN"],["purchase","Purchase Prefix","PUR"],["payment_receipt","Payment Receipt Prefix","RCPT"],["expense","Expense Prefix","EXP"],["sales_order","Sales Order Prefix","SO"],["purchase_order","Purchase Order Prefix","PO"],["proforma","Proforma Invoice Prefix","PI"],["delivery_challan","Delivery Challan Prefix","DC"],["credit_note","Credit Note Prefix","CN"],["debit_note","Debit Note Prefix","DN"]].map(([i,a,d])=>`<div class="field"><label>${r(a)}</label><input class="input" name="${i}" value="${r(t[i]??d)}" placeholder="${d}"></div>`).join("")}
+        <button type="submit" class="btn btn-primary" style="width:100%">Save Prefixes</button>
+      </form>`,onOpen:()=>{const i=document.getElementById("pfxForm");i.onsubmit=async a=>{a.preventDefault(),await w("/api/prefix-settings",{method:"PUT",body:JSON.stringify(Object.fromEntries(new FormData(i).entries()))}),N(),_("Prefix settings synced"),await e.reloadBoot()}}})}async function Xn(){const e=await w("/api/sequence-reset"),t=String(e.financial_year||"2026-2027").replace(/^FY\s+/i,"");D({title:"Financial Year & Sequence Reset",html:`
+      <form id="seqResetForm">
+        <p class="text-xs muted" style="margin:0 0 12px">Pick the financial year whose sequence number new documents should follow.</p>
+        <div class="field"><label>Active Financial Year</label>
+          <select class="select" name="financial_year">
+            <option value="2025-2026" ${t.startsWith("2025")?"selected":""}>FY 2025-26 (1 Apr 2025 - 31 Mar 2026)</option>
+            <option value="2026-2027" ${t.startsWith("2026")?"selected":""}>FY 2026-27 (1 Apr 2026 - 31 Mar 2027)</option>
+            <option value="2027-2028" ${t.startsWith("2027")?"selected":""}>FY 2027-28 (1 Apr 2027 - 31 Mar 2028)</option>
+          </select>
+        </div>
+        <div class="list-row" style="margin-bottom:12px"><span>Reset document counters to 1</span><label class="switch"><input type="checkbox" name="reset_counters"><span class="slider"></span></label></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Save Financial Year</button>
+      </form>`,onOpen:()=>{const n=document.getElementById("seqResetForm");n.onsubmit=async i=>{i.preventDefault(),await w("/api/sequence-reset",{method:"PUT",body:JSON.stringify({financial_year:n.financial_year.value,reset_counters:n.reset_counters.checked})}),N(),_("Sequence reset setting saved")}}})}async function ta(e){const t=await w("/api/format-settings");D({title:"Invoice Print & Format Settings",html:`
+      <form id="fmtForm">
+        <div class="row-2">
+          <div class="field"><label>Currency Symbol</label><select class="select" name="currency_format">${["₹","INR","Rs.","$","€"].map(n=>`<option ${t.currency_format===n?"selected":""}>${n}</option>`).join("")}</select></div>
+          <div class="field"><label>Comma Format</label><select class="select" name="comma_format"><option value="10,00,000" ${t.comma_format!=="1,000,000"?"selected":""}>10,00,000 (Indian)</option><option value="1,000,000" ${t.comma_format==="1,000,000"?"selected":""}>1,000,000 (Intl)</option></select></div>
+        </div>
+        <div class="field"><label>Date Format</label><select class="select" name="date_format">${["DD-MM-YYYY","YYYY-MM-DD","MM-DD-YYYY"].map(n=>`<option ${t.date_format===n?"selected":""}>${n}</option>`).join("")}</select></div>
+        <div class="list-row"><span>Show Company Bank Details</span><label class="switch"><input type="checkbox" name="show_bank" ${t.show_bank!==0?"checked":""}><span class="slider"></span></label></div>
+        <div class="list-row"><span>Show Signature Block</span><label class="switch"><input type="checkbox" name="show_signature" ${t.show_signature!==0?"checked":""}><span class="slider"></span></label></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:12px">Save Print Settings</button>
+      </form>`,onOpen:()=>{const n=document.getElementById("fmtForm");n.onsubmit=async i=>{i.preventDefault(),await w("/api/format-settings",{method:"PUT",body:JSON.stringify({...t,currency_format:n.currency_format.value,comma_format:n.comma_format.value,date_format:n.date_format.value,show_bank:n.show_bank.checked?1:0,show_signature:n.show_signature.checked?1:0})}),N(),_("Print format saved"),await e.reloadBoot()}}})}function ea(e){var n;const t=((n=e.boot)==null?void 0:n.business)||{};D({title:"Bank Details & UPI Payment Settings",html:`
+      <form id="bankSetForm">
+        <div class="field"><label>UPI ID (for Invoice QR &amp; Payment Links)</label><input class="input" name="upi_id" value="${r(t.upi_id||"")}" placeholder="business@okaxis"></div>
+        <div class="field"><label>Bank Account Details</label><textarea class="textarea" name="bank_details" placeholder="Account Name, Bank, A/C No., IFSC">${r(t.bank_details||"")}</textarea></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Save Bank &amp; Payment Settings</button>
+      </form>`,onOpen:()=>{const i=document.getElementById("bankSetForm");i.onsubmit=async a=>{a.preventDefault(),await w("/api/business",{method:"PUT",body:JSON.stringify({...t,...Object.fromEntries(new FormData(i).entries())})}),N(),_("Bank details synced"),await e.reloadBoot()}}})}async function na(){const e=await w("/api/auto-payment-reminder");D({title:"Auto Payment Reminders & Notifications",html:`
+      <form id="remForm">
+        <div class="list-row">
+          <div><div class="fw-700">Enable Auto Payment Reminders</div><div class="text-xs muted">Remind buyers about pending invoices around due date</div></div>
+          <label class="switch"><input type="checkbox" name="enabled" ${Number(e.enabled)?"checked":""}><span class="slider"></span></label>
+        </div>
+        <div class="row-2" style="margin-top:12px">
+          <div class="field"><label>Remind Before Due (Days)</label><input class="input" type="number" name="before_due_days" value="${r(e.before_due_days??3)}"></div>
+          <div class="field"><label>Follow-up Overdue (Days)</label><input class="input" type="number" name="after_due_days" value="${r(e.after_due_days??7)}"></div>
+        </div>
+        <div class="list-row"><span>Remind on WhatsApp</span><label class="switch"><input type="checkbox" name="send_whatsapp" ${Number(e.send_whatsapp??1)?"checked":""}><span class="slider"></span></label></div>
+        <div class="list-row"><span>Remind on Email</span><label class="switch"><input type="checkbox" name="send_email" ${Number(e.send_email??1)?"checked":""}><span class="slider"></span></label></div>
+        <div class="list-row"><span>Remind on Due Date</span><label class="switch"><input type="checkbox" name="on_due_date" ${Number(e.on_due_date??1)?"checked":""}><span class="slider"></span></label></div>
+        <div class="field" style="margin-top:10px"><label>Message Template</label><textarea class="textarea" name="message_template">${r(e.message_template||"")}</textarea></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Save Reminder Settings</button>
+      </form>`,onOpen:()=>{const t=document.getElementById("remForm");t.onsubmit=async n=>{n.preventDefault(),await w("/api/auto-payment-reminder",{method:"PUT",body:JSON.stringify({enabled:t.enabled.checked,send_whatsapp:t.send_whatsapp.checked,send_email:t.send_email.checked,on_due_date:t.on_due_date.checked,before_due_days:Number(t.before_due_days.value||3),after_due_days:Number(t.after_due_days.value||7),message_template:t.message_template.value})}),N(),_("Reminder settings saved")}}})}async function aa(e,t){const i=(await w("/api/document-settings"))[e]||{};D({title:`${t} Settings`,html:`
+      <form id="singleDocSetForm">
+        ${e==="invoice"?`
+          <div class="list-row"><span>Show Receive Payment Now</span><label class="switch"><input type="checkbox" name="receive_payment" ${i.receive_payment!==!1?"checked":""}><span class="slider"></span></label></div>
+          <div class="list-row"><span>Show Party Balance Alert</span><label class="switch"><input type="checkbox" name="party_balance" ${i.party_balance!==!1?"checked":""}><span class="slider"></span></label></div>
+        `:""}
+        <div class="list-row"><span>Show Cash Discount</span><label class="switch"><input type="checkbox" name="cash_discount" ${i.cash_discount?"checked":""}><span class="slider"></span></label></div>
+        <div class="list-row"><span>Show Additional Charges</span><label class="switch"><input type="checkbox" name="additional_charges" ${i.additional_charges!==!1?"checked":""}><span class="slider"></span></label></div>
+        <div class="list-row"><span>Auto Round-Off Total</span><label class="switch"><input type="checkbox" name="round_off" ${i.round_off!==!1?"checked":""}><span class="slider"></span></label></div>
+        <div class="list-row" style="margin-bottom:12px"><span>Include Authorised Signature</span><label class="switch"><input type="checkbox" name="show_signature" ${i.show_signature!==!1?"checked":""}><span class="slider"></span></label></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Save ${r(t)} Settings</button>
+      </form>`,onOpen:()=>{const a=document.getElementById("singleDocSetForm");a.onsubmit=async d=>{d.preventDefault();const l={...i,cash_discount:a.cash_discount.checked,additional_charges:a.additional_charges.checked,round_off:a.round_off.checked,show_signature:a.show_signature.checked};a.receive_payment&&(l.receive_payment=a.receive_payment.checked),a.party_balance&&(l.party_balance=a.party_balance.checked),await w("/api/document-settings",{method:"PUT",body:JSON.stringify({doc_type:e,settings:l})}),N(),_(`${t} settings synced`)}}})}function ia(e){let t="customers";function n(){var d,l,c;const a=(t==="customers"?((d=e.boot)==null?void 0:d.customers)||[]:t==="suppliers"?((l=e.boot)==null?void 0:l.suppliers)||[]:((c=e.boot)==null?void 0:c.products)||[]).map(m=>`<option value="${m.id}">${r(m.name)}</option>`).join("");D({title:"Merge Duplicate Records",html:`
+        <div class="filter-chips" style="margin-bottom:12px">
+          <button type="button" class="filter-chip ${t==="customers"?"active":""}" data-mt="customers">Buyers</button>
+          <button type="button" class="filter-chip ${t==="suppliers"?"active":""}" data-mt="suppliers">Sellers</button>
+          <button type="button" class="filter-chip ${t==="products"?"active":""}" data-mt="products">Products</button>
+        </div>
+        <form id="mergeForm">
+          <div class="field"><label>Duplicate Record (Will be Merged &amp; Removed)</label><select class="select" name="source_id" required>${a}</select></div>
+          <div class="field"><label>Primary Record (Keep &amp; Transfer Transactions)</label><select class="select" name="target_id" required>${a}</select></div>
+          <p class="text-xs muted">All existing invoices/purchases linked to the duplicate record will be reassigned cleanly to the primary record.</p>
+          <button type="submit" class="btn btn-danger" style="width:100%">Confirm &amp; Merge</button>
+        </form>`,onOpen:()=>{document.querySelectorAll("[data-mt]").forEach(s=>{s.onclick=()=>{t=s.dataset.mt,n()}});const m=document.getElementById("mergeForm");m.onsubmit=async s=>{s.preventDefault();const b=Number(m.source_id.value),o=Number(m.target_id.value);if(!b||!o||b===o)return _("Select two different records to merge");await Pt({title:"Confirm Merge",message:"This moves all linked documents to the primary record and removes the duplicate. Continue?",confirmLabel:"Merge Now",danger:!0})&&(await w(`/api/${t}/merge`,{method:"POST",body:JSON.stringify({source_id:b,target_id:o,duplicate_id:b,primary_id:o})}),N(),_("Records merged & synced"),await e.reloadBoot())}}})}n()}const sa=[["How do I switch between Tax Invoices and Retail Invoices?","Open Invoices or Retail from the Home screen, or toggle Invoice Type inside Create Invoice between Tax Invoice and Retail Invoice."],["How does website & Android synchronization work?","Both the Nest Books Web App and Android App connect directly to the same Nest Books database server. Saved invoices, customers, stock, and company settings reflect immediately."],["Why do Bharat Connect / Utility Bill options show Setup Required?","Live utility bill payments and credit card gateways require authorized BBPS / Payment Aggregator API credentials configured on the server."],["How can I restore an accidentally deleted invoice or quotation?","Open Settings → Restore Deleted Documents (or Home → Core Management → Restore Deleted) to restore or permanently remove archived documents."]],oa=[["Creating Your First GST Invoice","Select a customer, add items with HSN/SAC & GST %, choose CGST+SGST or IGST via Place of Supply, preview PDF and share via WhatsApp or Email."],["Recording Payments & Collections","Open any invoice → Record Payment or visit the Nest Books Pay tab to log UPI/Bank/Cash receipts and auto-update invoice status."],["GST Filing & GSTR-2A / 2B Reconciliation","Use Home → Core Management → GST Filing to review GSTR summaries and match vendor bills against portal records."]];function be(e){D({title:"Talk To Our Expert",center:!0,html:`
+      <p style="margin:0 0 14px;color:#4b5563;font-size:13px;line-height:1.5">
+        Need help getting started or have questions about features, setup, or business support?
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button type="button" class="doc-card" id="supCallBtn" style="flex-direction:row;align-items:center;gap:12px">
+          ${ct(G.phone,"#EFF6FF","#2563EB")}
+          <div><div class="fw-700">Speak With Expert</div><div class="text-xs muted">${st.phoneDisplay}</div></div>
+        </button>
+
+        <button type="button" class="doc-card" id="supWaBtn" style="flex-direction:row;align-items:center;gap:12px">
+          ${ct(G.quote,"#ECFDF5","#16A34A")}
+          <div><div class="fw-700">Chat With Expert</div><div class="text-xs muted">Official Nest Books WhatsApp Support</div></div>
+        </button>
+
+        <button type="button" class="doc-card" id="supEmailBtn" style="flex-direction:row;align-items:center;gap:12px">
+          ${ct(G.mail,"#FEFCE8","#CA8A04")}
+          <div><div class="fw-700">Email Support</div><div class="text-xs muted">${st.email}</div></div>
+        </button>
+
+        <div class="row-2">
+          <button type="button" class="btn btn-outline btn-sm" id="supHelpCenterBtn">Help Center</button>
+          <button type="button" class="btn btn-outline btn-sm" id="supVideosBtn">How-to Guides</button>
+        </div>
+        <button type="button" class="btn btn-dark btn-sm" id="supFaqBtn">Frequently Asked Questions</button>
+      </div>`,onOpen:()=>{document.getElementById("supCallBtn").onclick=()=>ot(st.phoneHref),document.getElementById("supWaBtn").onclick=()=>ot(st.whatsappUrl),document.getElementById("supEmailBtn").onclick=()=>ot(`${st.mailtoHref}?subject=${encodeURIComponent("Nest Books Support Request")}`),document.getElementById("supHelpCenterBtn").onclick=()=>{N(),e.navigate("help-center")},document.getElementById("supVideosBtn").onclick=()=>{N(),e.navigate("help-center")},document.getElementById("supFaqBtn").onclick=()=>{N(),e.navigate("help-center")}}})}function la(e,t){e.innerHTML=`
+    <div class="sub-header">
+      <div class="sub-header-left">
+        <button type="button" class="icon-btn-circle" style="background:rgba(255,255,255,0.12);color:#fff" id="helpBackBtn">←</button>
+        <h1>Help Center &amp; Support</h1>
+      </div>
+      <button type="button" class="btn btn-sm" style="background:#f5c518;color:#171022" id="helpCallExpertBtn">Expert</button>
+    </div>
+
+    <div class="page-body">
+      <section class="section-card">
+        <h2 class="section-title" style="margin-bottom:8px">Official Support Channels</h2>
+        <div class="row-2">
+          <button type="button" class="btn btn-outline btn-sm" id="hcPhone">Call ${st.phoneDisplay}</button>
+          <button type="button" class="btn btn-outline btn-sm" id="hcEmail">Email Support</button>
+        </div>
+        <button type="button" class="btn btn-primary" style="width:100%;margin-top:8px" id="hcWa">Chat on WhatsApp</button>
+      </section>
+
+      <section class="section-card">
+        <h2 class="section-title" style="margin-bottom:8px">How-to Walkthrough Guides</h2>
+        ${oa.map(([n,i])=>`
+          <div class="list-row" style="flex-direction:column;align-items:flex-start">
+            <div class="fw-700">${r(n)}</div>
+            <div class="text-xs muted" style="line-height:1.5">${r(i)}</div>
+          </div>
+        `).join("")}
+      </section>
+
+      <section class="section-card">
+        <h2 class="section-title" style="margin-bottom:8px">Frequently Asked Questions</h2>
+        ${sa.map(([n,i])=>`
+          <details style="padding:10px 0;border-bottom:1px solid #f1f5f9">
+            <summary style="font-weight:700;cursor:pointer">${r(n)}</summary>
+            <p class="text-xs muted" style="margin:6px 0 0;line-height:1.55">${r(i)}</p>
+          </details>
+        `).join("")}
+      </section>
+    </div>`,document.getElementById("helpBackBtn").onclick=()=>t.back(),document.getElementById("helpCallExpertBtn").onclick=()=>be(t),document.getElementById("hcPhone").onclick=()=>ot(st.phoneHref),document.getElementById("hcEmail").onclick=()=>ot(st.mailtoHref),document.getElementById("hcWa").onclick=()=>ot(st.whatsappUrl)}const Xt={"Jammu and Kashmir":"01","Himachal Pradesh":"02",Punjab:"03",Chandigarh:"04",Uttarakhand:"05",Haryana:"06",Delhi:"07",Rajasthan:"08","Uttar Pradesh":"09",Bihar:"10",Sikkim:"11","Arunachal Pradesh":"12",Nagaland:"13",Manipur:"14",Mizoram:"15",Tripura:"16",Meghalaya:"17",Assam:"18","West Bengal":"19",Jharkhand:"20",Odisha:"21",Chhattisgarh:"22","Madhya Pradesh":"23",Gujarat:"24",Maharashtra:"27",Karnataka:"29",Goa:"30",Kerala:"32","Tamil Nadu":"33",Puducherry:"34",Telangana:"36","Andhra Pradesh":"37"};function Ee(e="",t=""){if(t&&/^\d{2}/.test(t))return t.slice(0,2);const n=String(e||"").replace(/\s*\(New\)$/i,"").trim();return Xt[n]||Xt[Object.keys(Xt).find(i=>i.toLowerCase()===n.toLowerCase())]||"-"}function ra(e){const t=Math.round(Math.abs(Number(e||0)));if(t===0)return"Zero Rupees Only";const n=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"],i=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"],a=o=>o<20?n[o]:`${i[Math.floor(o/10)]}${o%10?" "+n[o%10]:""}`,d=o=>{const p=Math.floor(o/100),v=o%100;return`${p?n[p]+" Hundred":""}${p&&v?" ":""}${v?a(v):""}`.trim()};let l=[];const c=Math.floor(t/1e7),m=Math.floor(t%1e7/1e5),s=Math.floor(t%1e5/1e3),b=t%1e3;return c&&l.push(`${a(c)} Crore`),m&&l.push(`${a(m)} Lakh`),s&&l.push(`${a(s)} Thousand`),b&&l.push(d(b)),`${l.join(" ")} Rupees Only`}function te(e){return new Intl.NumberFormat("en-IN",{minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(e||0))}function da(e="",t=""){if(!e)return{holder:t||"-",acc:"-",ifsc:"-",bank:"-",branch:"-"};if(typeof e=="object")return{holder:e.holder||t||"-",acc:e.account_no||e.acc||"-",ifsc:e.ifsc||"-",bank:e.bank_name||e.bank||"-",branch:e.branch||"-"};const n=String(e),i=n.match(/(?:A\/C|Account(?:\s*No\.?)?|Acc)[:\s-]*([A-Z0-9]+)/i),a=n.match(/IFSC[:\s-]*([A-Z0-9]{11})/i),d=n.match(/Bank(?:\s*Name)?[:\s-]*([^\n,|]+)/i),l=n.match(/Branch[:\s-]*([^\n,|]+)/i),c=n.match(/Holder(?:\s*Name)?[:\s-]*([^\n,|]+)/i);return{holder:c?c[1].trim():t||"-",acc:i?i[1].trim():n.trim(),ifsc:a?a[1].trim():"-",bank:d?d[1].trim():"-",branch:l?l[1].trim():"-"}}const re={show_bank_upi:!0,show_signature:!0,show_terms:!0,opt_export:!0,opt_transport:!0,opt_other:!0,opt_additional:!0,doc_receive_payment:!0,doc_cash_discount:!0,doc_additional_charges:!0,doc_round_off:!0,doc_party_balance:!1,doc_party_limit:!1,doc_auto_eway:!1,doc_tcs:!1,doc_tax_inclusive:!1,doc_notes:!1,receiver_signature:!1,show_business_slogan:!0,business_slogan:"Thank you for doing business with us",show_bottom_slogan:!0,bottom_slogan:"Thank you for your business",show_header:!0,show_copy_box:!0,show_watermark:!1,watermark:"ORIGINAL"};function ve(){try{const e=JSON.parse(localStorage.getItem("nb_invoice_settings")||"{}");return{...re,...e}}catch{return{...re}}}function Pe(e={}){const t={...ve(),...e};try{localStorage.setItem("nb_invoice_settings",JSON.stringify(t))}catch{}return t}function ca(){try{localStorage.removeItem("nb_invoice_settings")}catch{}return{...re}}function nt(e,t={},n="Tax Invoice",i=""){const a=ve();let d=i;if(!d)try{d=n==="Quotation"?localStorage.getItem("nb_quotation_template")||"Classic":localStorage.getItem("nb_invoice_template")||"Classic"}catch{d="Classic"}const l=String(d||"Classic").toLowerCase(),c=Ut(t.logo_url),m=Ut(e.signature_url||""),s=e.items||[],b=Number(e.igst_total||0)>0,o=s.reduce((z,K)=>z+Number(K.quantity||0),0),p=Number(e.cgst_total||0)+Number(e.sgst_total||0)+Number(e.igst_total||0),v=typeof e.extra_details=="object"&&e.extra_details?e.extra_details:{},h=da(v.bank||t.bank_details,t.name),u=t.state||"",g=e.place_of_supply||e.customer_state||u,x=Ee(u,t.gstin),k=Ee(g,e.customer_gstin),B=e.terms_conditions||t.terms_conditions||`1. This is an electronically generated document.
+2. All disputes are subject to seller city jurisdiction.`,y=String(B).split(/\r?\n/).filter(Boolean).map(z=>`<div>${r(z)}</div>`).join(""),S=Math.max(0,6-s.length),f=s.map((z,K)=>{const it=Number(z.quantity||0),Bt=Number(z.rate||0),tt=Number(z.gst_rate||0),H=Number(z.taxable_amount??it*Bt),W=Number(z.cgst??(b?0:H*tt/200)),Q=Number(z.sgst??(b?0:H*tt/200)),Z=Number(z.igst??(b?H*tt/100:0)),et=Number(z.total??H+W+Q+Z);return`
+      <tr>
+        <td class="c">${K+1}</td>
+        <td><strong>${r(z.product_name||z.description||"Item")}</strong>${z.description&&z.product_name?`<br><span class="muted">${r(z.description)}</span>`:""}</td>
+        <td class="c">${r(z.hsn_sac||"-")}</td>
+        <td class="r">${te(it)}</td>
+        <td class="c">${r(z.unit||"PCS")}</td>
+        <td class="r">${te(Bt)}</td>
+        <td class="r">${I(H)}</td>
+        ${b?`
+          <td class="r">${tt.toFixed(2)}%</td>
+          <td class="r">${I(Z)}</td>
+        `:`
+          <td class="r">${(tt/2).toFixed(2)}%</td>
+          <td class="r">${I(W)}</td>
+          <td class="r">${(tt/2).toFixed(2)}%</td>
+          <td class="r">${I(Q)}</td>
+        `}
+        <td class="r"><strong>${I(et)}</strong></td>
+      </tr>`}).join("")+Array.from({length:S}).map(()=>`
+    <tr class="blank-row">
+      <td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td>
+      ${b?"<td></td><td></td>":"<td></td><td></td><td></td><td></td>"}
+      <td></td>
+    </tr>`).join(""),$=l==="tally",P=l==="clean",F=l==="detailed"||l==="modern",A=l==="minimal",j=$?"#f8fafc":"#dbeafe",q=P||A?"#cbd5e1":"#1e293b",C=`
+    * { box-sizing: border-box; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 14px; font-size: 11px; line-height: 1.35; }
+    .sheet { border: ${P||A?"none":`1.5px solid ${q}`}; width: 100%; }
+    .top-banner { display: flex; align-items: center; padding: 10px 12px; border-bottom: ${P?"2px solid #1e3a8a":`1.5px solid ${q}`}; gap: 12px; }
+    .logo-wrap { width: 72px; height: 72px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .logo-wrap img { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; border: 1px solid #cbd5e1; }
+    .biz-center { flex: 1; text-align: ${P||F?"left":"center"}; }
+    .biz-name { font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 2px; }
+    .title-strip { display: flex; align-items: stretch; border-bottom: 1.5px solid ${q}; background: ${j}; }
+    .title-main { flex: 1; text-align: center; font-size: 15px; font-weight: 800; letter-spacing: 0.5px; padding: 5px 8px; }
+    .copy-box { width: 170px; border-left: 1px solid ${q}; background: ${$?"#fff":"#eff6ff"}; font-size: 9.5px; }
+    .copy-row { display: flex; align-items: center; border-bottom: 1px solid #94a3b8; }
+    .copy-row:last-child { border-bottom: none; }
+    .copy-chk { width: 22px; text-align: center; font-weight: 700; border-right: 1px solid #94a3b8; padding: 2px 0; }
+    .copy-lbl { padding: 2px 6px; }
+    .grid-2 { display: table; width: 100%; border-collapse: collapse; border-bottom: 1.5px solid ${q}; }
+    .col-2 { display: table-cell; width: 50%; vertical-align: top; padding: 6px 8px; }
+    .col-2 + .col-2 { border-left: 1.5px solid ${q}; }
+    .kv-row { display: flex; margin-bottom: 2px; }
+    .kv-k { width: 112px; color: #1e293b; }
+    .kv-v { flex: 1; font-weight: 600; }
+    .subhead { background: ${j}; font-weight: 800; text-align: ${P?"left":"center"}; padding: 4px 6px; border-bottom: 1px solid ${q}; font-size: 11px; }
+    table.items { width: 100%; border-collapse: collapse; }
+    table.items th { background: ${$?"#fff":"#dbeafe"}; border: ${P?"none":`1px solid ${q}`}; border-bottom: 1.5px solid ${P?"#1e3a8a":q}; padding: 4px 5px; font-size: 10px; text-align: center; }
+    table.items td { border-left: ${P?"none":`1px solid ${q}`}; border-right: ${P?"none":`1px solid ${q}`}; ${P?"border-bottom: 1px solid #e2e8f0;":""} padding: 4px 5px; vertical-align: top; }
+    ${F?"table.items td:nth-child(7), table.items th:nth-child(7) { background: #dbeafe; }":""}
+    table.items tr.blank-row td { height: 18px; }
+    table.items tfoot td { border-top: 1.5px solid ${q}; border-bottom: 1.5px solid ${q}; background: ${$||P?"#f8fafc":"#dbeafe"}; font-weight: 800; padding: 5px; }
+    .c { text-align: center; }
+    .r { text-align: right; }
+    .muted { color: #475569; font-size: 10px; }
+    .bottom-grid { display: table; width: 100%; border-collapse: collapse; }
+    .b-left { display: table-cell; width: 58%; vertical-align: top; border-right: ${P?"none":`1.5px solid ${q}`}; }
+    .b-right { display: table-cell; width: 42%; vertical-align: top; }
+    .b-block { padding: 6px 8px; border-bottom: 1px solid ${q}; }
+    .b-block:last-child { border-bottom: none; }
+    .tot-line { display: flex; justify-content: space-between; padding: 3px 8px; border-bottom: 1px solid #cbd5e1; }
+    .tot-line.hi { background: ${$?"#f8fafc":"#dbeafe"}; font-weight: 800; font-size: 12px; border-top: 1px solid ${q}; border-bottom: 1.5px solid ${q}; }
+    .sign-box { padding: 8px; text-align: center; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; }
+    .meta-cell { display: table-cell; border: 1px solid ${q}; padding: 3px 6px; font-size: 10px; }
+  `;let E=`
+    <div class="top-banner">
+      ${c?`<div class="logo-wrap"><img src="${r(c)}" alt="Logo"></div>`:""}
+      <div class="biz-center">
+        <div class="biz-name">${r(t.name||"Nest Books Business")}</div>
+        <div><strong>${r(t.address||"")}</strong></div>
+        <div><strong>${r(t.phone||"")}</strong></div>
+        ${t.email?`<div><strong>${r(t.email)}</strong></div>`:""}
+        ${t.gstin?`<div><strong>GSTIN : ${r(t.gstin)}</strong></div>`:""}
+      </div>
+      ${P?`<div style="text-align:right"><div style="font-size:17px;font-weight:800;color:#1e3a8a">${r(n.toUpperCase())}</div><div class="muted">Original For Recipient</div></div>`:""}
+    </div>`;return $?E=`
+      <div style="text-align:center;font-size:15px;font-weight:800;padding:6px;border-bottom:1.5px solid #1e293b;letter-spacing:0.5px">${r(n.toUpperCase())}</div>
+      <div class="grid-2">
+        <div class="col-2">
+          <div class="biz-name">${r(t.name||"Nest Books Business")}</div>
+          <div>${r(t.address||"")}</div>
+          <div>${r(t.phone||"")}${t.email?` · ${r(t.email)}`:""}</div>
+          ${t.gstin?`<div><strong>GSTIN: ${r(t.gstin)}</strong> &nbsp; State Code: ${r(x)}</div>`:""}
+          <div style="margin-top:8px;padding-top:6px;border-top:1px solid #cbd5e1">
+            <div style="font-weight:800;margin-bottom:2px">Buyer (Billed To): ${r(e.customer_name||"-")}</div>
+            <div>${r(e.billing_address||e.customer_address||"-")}</div>
+            <div>GSTIN: ${r(e.customer_gstin||"-")} · State: ${r(g||"-")} (${r(k)})</div>
+          </div>
+        </div>
+        <div class="col-2" style="padding:0">
+          <div style="display:table;width:100%;border-collapse:collapse">
+            <div style="display:table-row"><div class="meta-cell"><strong>${n==="Quotation"?"Quotation No":"Invoice No"}</strong><br>${r(e.number||"-")}</div><div class="meta-cell"><strong>Date</strong><br>${L(e.invoice_date||e.quotation_date)}</div></div>
+            <div style="display:table-row"><div class="meta-cell"><strong>${n==="Quotation"?"Valid Until":"Due Date"}</strong><br>${L(e.valid_until||e.due_date||e.invoice_date)}</div><div class="meta-cell"><strong>Place of Supply</strong><br>${r(g||"-")}</div></div>
+            <div style="display:table-row"><div class="meta-cell"><strong>Challan No</strong><br>${r(v.challan_no||"-")}</div><div class="meta-cell"><strong>Vehicle No</strong><br>${r(v.vehicle_no||"-")}</div></div>
+            <div style="display:table-row"><div class="meta-cell"><strong>Reverse Charge</strong><br>${r(v.reverse_charge||"No")}</div><div class="meta-cell"><strong>Date of Supply</strong><br>${L(v.supply_date||e.invoice_date||e.quotation_date)}</div></div>
+          </div>
+        </div>
+      </div>`:F&&(E=`
+      <div style="text-align:center;font-size:15px;font-weight:800;padding:5px;border-bottom:1.5px solid #1e293b;background:#eff6ff">${r(n.toUpperCase())}</div>
+      <div class="grid-2">
+        <div class="col-2" style="display:flex;gap:10px;align-items:center">
+          ${c?`<div class="logo-wrap"><img src="${r(c)}" alt="Logo"></div>`:""}
+          <div>
+            <div class="biz-name">${r(t.name||"Nest Books Business")}</div>
+            <div>${r(t.address||"")}</div>
+            <div>${r(t.phone||"")} ${t.email?`· ${r(t.email)}`:""}</div>
+            ${t.gstin?`<div><strong>GSTIN: ${r(t.gstin)}</strong> (Code: ${r(x)})</div>`:""}
+          </div>
+        </div>
+        <div class="col-2" style="padding:0">
+          <div style="display:table;width:100%;border-collapse:collapse">
+            <div style="display:table-row"><div class="meta-cell"><strong>${n==="Quotation"?"Quotation No":"Invoice Number"}</strong><br>${r(e.number||"-")}</div><div class="meta-cell"><strong>Date</strong><br>${L(e.invoice_date||e.quotation_date)}</div><div class="meta-cell"><strong>Due / Valid</strong><br>${L(e.valid_until||e.due_date)}</div></div>
+            <div style="display:table-row"><div class="meta-cell"><strong>Place of Supply</strong><br>${r(g||"-")}</div><div class="meta-cell"><strong>Supply Date</strong><br>${L(v.supply_date||e.invoice_date)}</div><div class="meta-cell"><strong>Rev. Charge</strong><br>${r(v.reverse_charge||"No")}</div></div>
+            <div style="display:table-row"><div class="meta-cell"><strong>Challan No</strong><br>${r(v.challan_no||"-")}</div><div class="meta-cell"><strong>Vehicle No</strong><br>${r(v.vehicle_no||"-")}</div><div class="meta-cell"><strong>State Code</strong><br>${r(x)}</div></div>
+          </div>
+        </div>
+      </div>
+      <div style="padding:5px 8px;border-bottom:1.5px solid #1e293b;font-size:10px;background:#f8fafc">
+        <strong>Dispatch From (Consignor):</strong> ${r(t.name||"-")} · ${r(t.address||"-")} · State: ${r(u||"-")} (Code: ${r(x)})
+      </div>`),`<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>${r(n)} - ${r(e.number||"")}</title>
+<style>${C}</style>
+</head>
+<body>
+  <div class="sheet" style="position:relative">
+    ${a.show_watermark&&a.watermark?`<div style="position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-28deg);font-size:46px;font-weight:900;color:rgba(15,23,42,0.06);letter-spacing:6px;pointer-events:none;white-space:nowrap">${r(a.watermark)}</div>`:""}
+    ${a.show_business_slogan&&a.business_slogan?`<div style="text-align:center;font-size:9px;color:#475569;padding:3px 6px;border-bottom:1px solid #e2e8f0">▲ ${r(a.business_slogan)}</div>`:""}
+    ${a.show_header?E:""}
+
+    ${!$&&!P&&!F?`
+    <div class="title-strip">
+      <div class="title-main">${r(n.toUpperCase())}</div>
+      ${a.show_copy_box?`
+      <div class="copy-box">
+        <div class="copy-row"><div class="copy-chk">✓</div><div class="copy-lbl">Original for Recipient</div></div>
+        <div class="copy-row"><div class="copy-chk"></div><div class="copy-lbl">Duplicate for Transporter</div></div>
+        <div class="copy-row"><div class="copy-chk"></div><div class="copy-lbl">Triplicate for Supplier</div></div>
+      </div>`:""}
+    </div>
+
+    <div class="grid-2">
+      <div class="col-2">
+        <div class="kv-row"><span class="kv-k">Reverse Charge</span><span class="kv-v">: ${r(v.reverse_charge||"No")}</span></div>
+        <div class="kv-row"><span class="kv-k">${n==="Quotation"?"Quotation No.":"Invoice No."}</span><span class="kv-v">: ${r(e.number||"-")}</span></div>
+        <div class="kv-row"><span class="kv-k">${n==="Quotation"?"Quotation Date":"Invoice Date"}</span><span class="kv-v">: ${L(e.invoice_date||e.quotation_date)}</span></div>
+        <div class="kv-row"><span class="kv-k">State</span><span class="kv-v">: ${r(u||"-")} &nbsp; State Code : ${r(x)}</span></div>
+      </div>
+      <div class="col-2">
+        <div class="kv-row"><span class="kv-k">${n==="Quotation"?"Valid Until":"Challan No."}</span><span class="kv-v">: ${n==="Quotation"?L(e.valid_until):r(v.challan_no||"-")}</span></div>
+        <div class="kv-row"><span class="kv-k">Vehicle No.</span><span class="kv-v">: ${r(v.vehicle_no||"-")}</span></div>
+        <div class="kv-row"><span class="kv-k">Date of Supply</span><span class="kv-v">: ${L(v.supply_date||e.invoice_date||e.quotation_date)}</span></div>
+        <div class="kv-row"><span class="kv-k">Place of Supply</span><span class="kv-v">: ${r(g||"-")}</span></div>
+      </div>
+    </div>
+    `:""}
+
+    ${P?`
+    <div style="display:table;width:100%;border-bottom:1.5px solid #cbd5e1;padding:6px 0">
+      <div style="display:table-cell;width:34%;padding:6px 8px;vertical-align:top">
+        <div style="font-weight:800;color:#1e3a8a;margin-bottom:3px">Details of Receiver | Billed to:</div>
+        <div><strong>${r(e.customer_name||"-")}</strong></div>
+        <div>${r(e.billing_address||e.customer_address||"-")}</div>
+        <div>GSTIN: ${r(e.customer_gstin||"-")}</div>
+      </div>
+      <div style="display:table-cell;width:33%;padding:6px 8px;vertical-align:top;border-left:1px solid #e2e8f0">
+        <div style="font-weight:800;color:#1e3a8a;margin-bottom:3px">Consignee | Shipped to:</div>
+        <div><strong>${r(e.customer_name||"-")}</strong></div>
+        <div>${r(e.shipping_address||e.billing_address||e.customer_address||"-")}</div>
+        <div>State: ${r(g||"-")} (${r(k)})</div>
+      </div>
+      <div style="display:table-cell;width:33%;padding:6px 8px;vertical-align:top;border-left:1px solid #e2e8f0">
+        <div class="kv-row"><span class="kv-k" style="width:85px">Number</span><span class="kv-v">: ${r(e.number||"-")}</span></div>
+        <div class="kv-row"><span class="kv-k" style="width:85px">Date</span><span class="kv-v">: ${L(e.invoice_date||e.quotation_date)}</span></div>
+        <div class="kv-row"><span class="kv-k" style="width:85px">Supply</span><span class="kv-v">: ${r(g||"-")}</span></div>
+      </div>
+    </div>
+    `:$?"":`
+    <div class="grid-2">
+      <div class="col-2" style="padding:0">
+        <div class="subhead">Details of Receiver | ${n==="Quotation"?"Quotation To:":"Billed to:"}</div>
+        <div style="padding:6px 8px">
+          <div class="kv-row"><span class="kv-k" style="width:65px">Name</span><span class="kv-v">: ${r(e.customer_name||"-")}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:65px">Address</span><span class="kv-v">: ${r(e.billing_address||e.customer_address||"-")}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:65px">GSTIN</span><span class="kv-v">: ${r(e.customer_gstin||"-")}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:65px">MOBILE</span><span class="kv-v">: ${r(e.customer_phone||"-")}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:65px">State</span><span class="kv-v">: ${r(g||"-")} &nbsp; State Code : ${r(k)}</span></div>
+        </div>
+      </div>
+      <div class="col-2" style="padding:0">
+        <div class="subhead">Details of Consignee | Shipped to:</div>
+        <div style="padding:6px 8px">
+          <div class="kv-row"><span class="kv-k" style="width:65px">Name</span><span class="kv-v">: ${r(e.customer_name||"-")}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:65px">Address</span><span class="kv-v">: ${r(e.shipping_address||e.billing_address||e.customer_address||"-")}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:65px">GSTIN</span><span class="kv-v">: ${r(e.customer_gstin||"-")}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:65px">MOBILE</span><span class="kv-v">: ${r(e.customer_phone||"-")}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:65px">State</span><span class="kv-v">: ${r(g||"-")} &nbsp; State Code : ${r(k)}</span></div>
+        </div>
+      </div>
+    </div>
+    `}
+
+    <table class="items">
+      <thead>
+        <tr>
+          <th rowspan="2">Sr.<br>No.</th>
+          <th rowspan="2" style="width:28%">Name of product</th>
+          <th rowspan="2">HSN/SAC</th>
+          <th rowspan="2">QTY</th>
+          <th rowspan="2">Unit</th>
+          <th rowspan="2">Rate</th>
+          <th rowspan="2">Taxable<br>Value</th>
+          ${b?'<th colspan="2">IGST</th>':'<th colspan="2">CGST</th><th colspan="2">SGST</th>'}
+          <th rowspan="2">Total</th>
+        </tr>
+        <tr>
+          ${b?"<th>Rate</th><th>Amount</th>":"<th>Rate</th><th>Amount</th><th>Rate</th><th>Amount</th>"}
+        </tr>
+      </thead>
+      <tbody>${f}</tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" class="c">Total Quantity</td>
+          <td class="r">${te(o)}</td>
+          <td colspan="2"></td>
+          <td class="r">${I(e.taxable_total)}</td>
+          ${b?`
+            <td></td><td class="r">${I(e.igst_total)}</td>
+          `:`
+            <td></td><td class="r">${I(e.cgst_total)}</td>
+            <td></td><td class="r">${I(e.sgst_total)}</td>
+          `}
+          <td class="r">${I(e.grand_total)}</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="bottom-grid">
+      <div class="b-left">
+        <div class="b-block" style="text-align:center">
+          <div style="font-weight:800;margin-bottom:4px">Total Invoice Amount in words</div>
+          <div style="font-size:11.5px;font-weight:600">${r(ra(e.grand_total))}</div>
+        </div>
+        ${a.show_bank_upi?`
+        <div class="b-block">
+          <div style="font-weight:800;text-align:center;margin-bottom:4px">Bank &amp; Payment Details</div>
+          <div class="kv-row"><span class="kv-k" style="width:130px">Account Holder Name</span><span class="kv-v">: ${r(h.holder)}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:130px">Bank Account Number</span><span class="kv-v">: ${r(h.acc)}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:130px">Bank IFSC Code</span><span class="kv-v">: ${r(h.ifsc)}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:130px">Bank Name</span><span class="kv-v">: ${r(h.bank)}</span></div>
+          ${t.upi_id?`<div class="kv-row"><span class="kv-k" style="width:130px">UPI ID</span><span class="kv-v">: ${r(t.upi_id)}</span></div>`:""}
+        </div>`:""}
+        ${a.show_terms?`
+        <div class="b-block">
+          <div style="font-weight:800;margin-bottom:3px">Terms And Conditions</div>
+          ${y}
+          ${e.notes?`<div style="margin-top:4px"><strong>Note:</strong> ${r(e.notes)}</div>`:""}
+        </div>`:""}
+      </div>
+
+      <div class="b-right">
+        <div class="tot-line hi" style="border-top:none"><span>Total Amount Before Tax</span><span>${I(e.taxable_total)}</span></div>
+        ${b?`
+          <div class="tot-line"><span>Add : IGST</span><span>${I(e.igst_total)}</span></div>
+        `:`
+          <div class="tot-line"><span>Add : CGST</span><span>${I(e.cgst_total)}</span></div>
+          <div class="tot-line"><span>Add : SGST</span><span>${I(e.sgst_total)}</span></div>
+        `}
+        ${Number(e.cash_discount||0)?`<div class="tot-line"><span>Less : Cash Discount</span><span>-${I(e.cash_discount)}</span></div>`:""}
+        ${Number(e.additional_charges||0)?`<div class="tot-line"><span>Add : Other Charges</span><span>${I(e.additional_charges)}</span></div>`:""}
+        <div class="tot-line hi"><span>Tax Amount : GST</span><span>${I(p)}</span></div>
+        <div class="tot-line"><span>Round Off Value</span><span>${I(e.round_off||0)}</span></div>
+        <div class="tot-line hi"><span>Amount With Tax</span><span>${I(e.grand_total)}</span></div>
+        ${a.show_signature?`
+        <div class="sign-box">
+          <div style="font-size:10px">Certified that the particular given above are true and correct<br><strong>For, ${r(t.name||"Nest Books")}</strong></div>
+          <div>${m?`<img src="${r(m)}" alt="Sign" style="max-height:42px;object-fit:contain">`:'<div style="height:28px"></div>'}</div>
+          <div style="font-size:10px">Authorised Signatory${a.receiver_signature?" &nbsp; | &nbsp; Receiver Signature":""}</div>
+        </div>`:""}
+      </div>
+    </div>
+    ${a.show_bottom_slogan&&a.bottom_slogan?`<div style="text-align:center;font-size:9px;color:#475569;padding:4px;border-top:1px solid #cbd5e1">${r(a.bottom_slogan)} · Document Made From Nest Books</div>`:""}
+  </div>
+</body>
+</html>`}const Rt=[{id:"all",label:"All Dates"},{id:"today",label:"Today"},{id:"month",label:"This Month"},{id:"30d",label:"30 Days"}];async function Ne(e,t,n="all"){const i=`invoices:${n}`,a=t.getScreenState?t.getScreenState(i,{activeChip:"All",dateRange:"all",searchQ:""}):{};let d=a.activeChip||"All",l=a.dateRange||"all",c=a.searchQ||"",m=25;const s=()=>{var v;return(v=t.setScreenState)==null?void 0:v.call(t,i,{activeChip:d,dateRange:l,searchQ:c})};async function b(){e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left">
+          <button type="button" class="icon-btn-circle" id="invListBackBtn">←</button>
+          <h1>${n==="retail"?"Retail Invoices":"Invoices"}</h1>
+        </div>
+        <button type="button" class="ref-rec-pay-btn" style="color:#111827;font-size:15px" id="invListCreateBtn">📝 Create New</button>
+      </div>
+      <div class="page-body">${V(4)}</div>`,document.getElementById("invListBackBtn").onclick=()=>t.back();try{const h=await w(n==="retail"?"/api/invoices?type=Retail":"/api/invoices");p(h)}catch(v){_(v.message)}}function o(v){const h=String(v||"").toLowerCase();return h==="paid"?"ref-badge-status paid":h==="partial"?"ref-badge-status partial":h==="draft"||h==="cancelled"?"ref-badge-status draft":"ref-badge-status"}function p(v){const h=v.filter(x=>{if(d==="E-Invoices"&&!String(x.invoice_type||"").toLowerCase().includes("e-invoice")&&!x.irn||d==="Export Invoices"&&!String(x.invoice_type||"").toLowerCase().includes("export")||["Unpaid","Partial","Paid","Draft","Cancelled"].includes(d)&&String(x.status)!==d||!Nt(x.invoice_date,l))return!1;if(c.trim()){const k=c.toLowerCase();return String(x.number||"").toLowerCase().includes(k)||String(x.customer_name||"").toLowerCase().includes(k)}return!0}),u=h.slice(0,m);if(n==="retail"&&!v.length){e.innerHTML=`
+        <div class="sub-header yellow-top">
+          <div class="sub-header-left">
+            <button type="button" class="icon-btn-circle" id="invListBackBtn">←</button>
+            <h1>Retail Invoices</h1>
+          </div>
+          <button type="button" style="color:#111827;font-size:15px;font-weight:500" id="invListCreateBtn">Create New</button>
+        </div>
+        <div class="ret-empty-state" id="retEmptyTapArea">
+          <div><strong id="retTapHereBtn" style="color:#111827;cursor:pointer">Tap here</strong> to create your<br>first Retail Invoice<br>or<br>Use <strong style="color:#111827">Create New</strong> button in<br>the top</div>
+        </div>`,document.getElementById("invListBackBtn").onclick=()=>t.back(),document.getElementById("invListCreateBtn").onclick=()=>t.navigate("invoice-create",{invoiceType:"Retail"}),document.getElementById("retTapHereBtn").onclick=()=>t.navigate("invoice-create",{invoiceType:"Retail"}),document.getElementById("retEmptyTapArea").onclick=()=>t.navigate("invoice-create",{invoiceType:"Retail"});return}e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left">
+          <button type="button" class="icon-btn-circle" id="invListBackBtn">←</button>
+          <h1>${n==="retail"?"Retail Invoices":"Invoices"}</h1>
+        </div>
+        <button type="button" class="ref-rec-pay-btn" style="color:#111827;font-size:14px;font-weight:700" id="invListCreateBtn">${n==="retail"?"Create New":"📝 Create New"}</button>
+      </div>
+
+      <div class="page-body">
+        <div class="ref-search-row">
+          <div class="ref-search-box">
+            <span style="color:#94a3b8;font-size:16px">🔍</span>
+            <input id="invSearchInput" value="${r(c)}" placeholder="Search">
+          </div>
+          <button type="button" class="ref-filter-icon-btn" id="invFilterSlidersBtn" aria-label="Filters">🎛</button>
+        </div>
+
+        <div class="ref-chip-row">
+          ${["All","E-Invoices","Export Invoices","Unpaid","Paid","Partial","Draft"].map(x=>`<button type="button" class="ref-chip ${d===x?"active":""}" data-ichip="${x}">${x}</button>`).join("")}
+        </div>
+
+        ${u.length?u.map(x=>{const k=Math.max(0,Number(x.grand_total)-Number(x.paid_amount||0));return`
+          <div class="ref-inv-card" data-id="${x.id}">
+            <div class="flex-between" style="align-items:flex-start">
+              <div style="font-size:16px;font-weight:600;color:#111827;flex:1;line-height:1.3">${r(x.customer_name||"Customer")}</div>
+              <div style="font-size:16px;font-weight:700;color:#111827;white-space:nowrap">₹ ${new Intl.NumberFormat("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(x.grand_total||0))}</div>
+            </div>
+            <div class="flex-between" style="align-items:center">
+              <div>
+                <div style="font-size:14px;font-weight:700;color:#111827">${r(x.number)}</div>
+                <div class="text-xs muted" style="margin-top:2px">${L(x.invoice_date)}</div>
+              </div>
+              <span class="${o(x.status)}">${r(x.status||"Unpaid")}</span>
+            </div>
+            <div class="ref-inv-card-foot">
+              <button type="button" class="ref-rec-pay-btn inv-card-pay" data-id="${x.id}" data-cid="${x.customer_id}" data-bal="${k}">
+                <span>🧾</span>
+                <span>${k<=0&&x.status==="Paid"?"View Receipt / PDF":"Record Payment"}</span>
+              </button>
+              <button type="button" class="inv-card-more" data-id="${x.id}" style="font-size:20px;padding:2px 8px;color:#334155">⋮</button>
+            </div>
+          </div>`}).join(""):'<div class="section-card muted" style="text-align:center;padding:28px">No invoices yet. Tap <strong>Create New</strong> above.</div>'}
+
+        ${h.length>u.length?`<button type="button" class="btn btn-outline" id="loadMoreInvBtn">Load More (${h.length-u.length} remaining)</button>`:""}
+      </div>`,document.getElementById("invListBackBtn").onclick=()=>t.back(),document.getElementById("invListCreateBtn").onclick=()=>t.navigate("invoice-create",{invoiceType:n==="retail"?"Retail":"Tax"}),document.getElementById("invSearchInput").oninput=x=>{c=x.target.value,s(),p(v)},document.querySelectorAll("[data-ichip]").forEach(x=>{x.onclick=()=>{d=x.dataset.ichip,s(),p(v)}});const g=document.getElementById("loadMoreInvBtn");g&&(g.onclick=()=>{m+=25,p(v)}),document.getElementById("invFilterSlidersBtn").onclick=()=>{D({title:"Filter Invoices",html:`
+          <div class="field"><label>Date Range</label>
+            <div class="filter-chips">
+              ${Rt.map(x=>`<button type="button" class="filter-chip ${l===x.id?"active":""}" data-fdr="${x.id}">${x.label}</button>`).join("")}
+            </div>
+          </div>
+          <div class="field"><label>Status</label>
+            <div class="filter-chips">
+              ${["All","Unpaid","Partial","Paid","Draft","Cancelled"].map(x=>`<button type="button" class="filter-chip ${d===x?"active":""}" data-fst="${x}">${x}</button>`).join("")}
+            </div>
+          </div>`,onOpen:()=>{document.querySelectorAll("[data-fdr]").forEach(x=>{x.onclick=()=>{l=x.dataset.fdr,s(),N(),p(v)}}),document.querySelectorAll("[data-fst]").forEach(x=>{x.onclick=()=>{d=x.dataset.fst,s(),N(),p(v)}})}})},document.querySelectorAll(".ref-inv-card").forEach(x=>{x.onclick=k=>{k.target.closest(".inv-card-pay")||k.target.closest(".inv-card-more")||Vt(Number(x.dataset.id),t,{onDone:b})}}),document.querySelectorAll(".inv-card-pay").forEach(x=>{x.onclick=k=>{k.stopPropagation();const B=Number(x.dataset.bal||0);if(B<=0){Vt(Number(x.dataset.id),t,{onDone:b});return}pt("customer",{party_id:Number(x.dataset.cid),document_id:Number(x.dataset.id),amount:B},b,t)}}),document.querySelectorAll(".inv-card-more").forEach(x=>{x.onclick=k=>{k.stopPropagation(),Ve(Number(x.dataset.id),b,t)}})}b()}async function Vt(e,t,{onDone:n}={}){var h;const i=document.getElementById("nbDraftOverlay");i&&i.remove();const a=await w(`/api/invoices/${e}`),d=((h=t.boot)==null?void 0:h.business)||{},l=a.invoice_type==="Retail"?"Retail Invoice":a.invoice_type==="Proforma"?"Proforma Invoice":"Tax Invoice",c=nt(a,d,l);Math.max(0,Number(a.grand_total)-Number(a.paid_amount||0));const m=document.createElement("div");m.id="nbDraftOverlay",m.className="ref-overlay-page",m.innerHTML=`
+    <div class="sub-header yellow-top">
+      <div class="sub-header-left">
+        <button type="button" class="icon-btn-circle" id="draftCloseBtn">←</button>
+        <h1>${r(a.number)} (${r(a.status||"Draft")})</h1>
+      </div>
+      <button type="button" class="btn btn-sm btn-dark" id="draftEditTopBtn">Edit</button>
+    </div>
+    <div class="ref-overlay-body" style="background:#e2e8f0;padding:10px">
+      <iframe id="draftPdfFrame" title="Invoice PDF Preview" style="width:100%;height:calc(100vh - 210px);border:1px solid #cbd5e1;border-radius:10px;background:#fff"></iframe>
+    </div>
+    <div class="ref-sticky-footer">
+      <div class="row-2" style="margin-bottom:8px">
+        <button type="button" class="btn btn-outline btn-sm" id="draftPrintBtn">Download / Print PDF</button>
+        <button type="button" class="btn btn-dark btn-sm" id="draftWaBtn">WhatsApp</button>
+      </div>
+      <div class="row-2">
+        <button type="button" class="btn btn-primary" id="draftSharePdfBtn">Send PDF</button>
+        <button type="button" class="btn btn-outline" id="draftDoneBtn">Done</button>
+      </div>
+    </div>`,document.body.appendChild(m);const s=document.getElementById("draftPdfFrame");s.srcdoc=c;const b=()=>{m.remove(),n&&n()};document.getElementById("draftCloseBtn").onclick=b,document.getElementById("draftDoneBtn").onclick=b,document.getElementById("draftEditTopBtn").onclick=()=>{m.remove(),t.navigate("invoice-create",{editId:a.id})},document.getElementById("draftPrintBtn").onclick=()=>bt(c,a.number);const o=a.invoice_type==="Retail"?"retail_invoice":a.invoice_type==="Proforma"?"proforma_invoice":"invoice",p=$t(o,a.number,a.customer_name||d.name),v=_t(a.customer_name||d.name,d.name);document.getElementById("draftSharePdfBtn").onclick=()=>at({html:c,filename:p,title:`${l} ${a.number}`,text:v,phone:a.customer_phone||""}),document.getElementById("draftWaBtn").onclick=()=>at({html:c,filename:p,title:`${l} ${a.number}`,text:v,phone:a.customer_phone||"",preferWhatsApp:!0})}async function Ve(e,t,n){var m;const i=await w(`/api/invoices/${e}`),a=((m=n.boot)==null?void 0:m.business)||{},d=Math.max(0,Number(i.grand_total)-Number(i.paid_amount||0)),l=i.invoice_type==="Retail"?"Retail Invoice":i.invoice_type==="Proforma"?"Proforma Invoice":"Tax Invoice",c=i.payments||[];D({title:`${i.number} (${i.status})`,html:`
+      <div class="doc-card" style="background:#f8fafc;margin-bottom:10px">
+        <div class="fw-700" style="font-size:15px">${r(i.customer_name)}</div>
+        <div class="text-xs muted">Date: ${L(i.invoice_date)} · Due: ${L(i.due_date)} · ${r(i.invoice_type||"Tax")}</div>
+        <div class="text-xs muted" style="margin-top:4px">Grand Total: <strong>${I(i.grand_total)}</strong> · Paid: <strong>${I(i.paid_amount||0)}</strong> · Balance: <strong style="color:#dc2626">${I(d)}</strong></div>
+      </div>
+
+      ${(i.items||[]).length?`
+        <div style="margin-bottom:10px;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;background:#fff">
+          <div class="text-xs fw-700 muted" style="margin-bottom:4px">ITEMS (${i.items.length})</div>
+          ${i.items.slice(0,5).map(s=>`
+            <div class="flex-between text-xs" style="padding:2px 0">
+              <span>${r(s.product_name||s.description||"Item")} × ${s.quantity} ${r(s.unit||"")}</span>
+              <strong>${I(s.total)}</strong>
+            </div>`).join("")}
+        </div>`:""}
+
+      ${c.length?`
+        <div style="margin-bottom:10px;border:1px solid #dcfce7;border-radius:10px;padding:8px 10px;background:#f0fdf4">
+          <div class="text-xs fw-700" style="color:#15803d;margin-bottom:4px">PAYMENTS RECORDED (${c.length})</div>
+          ${c.map(s=>`
+            <div class="flex-between text-xs" style="padding:2px 0">
+              <span>${L(s.payment_date)} · ${r(s.payment_mode||s.mode||"UPI")}</span>
+              <strong style="color:#15803d">${I(s.amount)}</strong>
+            </div>`).join("")}
+        </div>`:""}
+
+      <div class="row-2" style="margin-bottom:8px">
+        <button type="button" class="btn btn-primary btn-sm" id="actInvPrint">Preview / PDF</button>
+        <button type="button" class="btn btn-dark btn-sm" id="actInvEdit">Edit Invoice</button>
+      </div>
+      <div class="row-2" style="margin-bottom:8px">
+        <button type="button" class="btn btn-outline btn-sm" id="actInvWa">WhatsApp Share</button>
+        <button type="button" class="btn btn-outline btn-sm" id="actInvEmail">Email Share</button>
+      </div>
+      <div class="row-2" style="margin-bottom:8px">
+        <button type="button" class="btn btn-outline btn-sm" id="actInvPay" ${d<=0?"disabled":""}>${d<=0?"Fully Paid":"Record Payment"}</button>
+        <button type="button" class="btn btn-outline btn-sm" id="actInvDup">Duplicate</button>
+      </div>
+      <div class="row-2">
+        <button type="button" class="btn btn-outline btn-sm" id="actInvShareFile">Share File</button>
+        <button type="button" class="btn btn-danger btn-sm" id="actInvDel">Delete</button>
+      </div>
+      ${i.status!=="Cancelled"?'<button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-top:8px" id="actInvCancel">Cancel Invoice</button>':""}`,onOpen:()=>{const s=nt(i,a,l),b=i.invoice_type==="Retail"?"retail_invoice":i.invoice_type==="Proforma"?"proforma_invoice":"invoice",o=$t(b,i.number,i.customer_name||a.name),p=_t(i.customer_name||a.name,a.name);document.getElementById("actInvPrint").onclick=()=>bt(s,i.number),document.getElementById("actInvShareFile").onclick=()=>at({html:s,filename:o,title:`${l} ${i.number}`,text:p,phone:i.customer_phone||""}),document.getElementById("actInvEdit").onclick=()=>{N(),n.navigate("invoice-create",{editId:i.id})},document.getElementById("actInvWa").onclick=()=>at({html:s,filename:o,title:`${l} ${i.number}`,text:p,phone:i.customer_phone||"",preferWhatsApp:!0}),document.getElementById("actInvEmail").onclick=()=>{Oe({to:i.customer_email||"",subject:`${l} ${i.number} - ${a.name||"Nest Books"}`,body:`Dear ${i.customer_name},
+
+Please find ${l} ${i.number} (${L(i.invoice_date)}).
+Grand Total: ${I(i.grand_total)}
+Balance Due: ${I(d)}
+
+Regards,
+${a.name||"Nest Books"}`})},document.getElementById("actInvPay").onclick=()=>{N(),pt("customer",{party_id:i.customer_id,document_id:i.id,amount:d||i.grand_total},t,n)},document.getElementById("actInvDup").onclick=async()=>{const h=await w(`/api/invoices/${i.id}/duplicate`,{method:"POST",body:"{}"});N(),_(`Duplicated as ${h.number}`),t()};const v=document.getElementById("actInvCancel");v&&(v.onclick=async()=>{await Pt({title:"Cancel Invoice",message:`Mark ${i.number} as Cancelled?`,confirmLabel:"Cancel Invoice",danger:!0})&&(await w(`/api/invoices/${i.id}/cancel`,{method:"POST",body:"{}"}),N(),_("Invoice cancelled"),t())}),document.getElementById("actInvDel").onclick=async()=>{await Pt({title:"Delete Invoice",message:`Move ${i.number} to Restore Deleted Documents? Stock quantities will be restored.`,confirmLabel:"Delete",danger:!0})&&(await w(`/api/invoices/${i.id}`,{method:"DELETE"}),N(),_("Invoice moved to Restore Deleted Docs"),await n.reloadBoot(),t())}}})}async function pa(e,t){const n=t.getScreenState?t.getScreenState("quotations",{qSearch:"",qStatus:"All",dateRange:"all",showFilters:!1}):{};let i=n.qSearch||"",a=n.qStatus||"All",d=n.dateRange||"all",l=!!n.showFilters;const c=()=>{var o;return(o=t.setScreenState)==null?void 0:o.call(t,"quotations",{qSearch:i,qStatus:a,dateRange:d,showFilters:l})};async function m(){e.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="qBackBtn">←</button><h1>Quotations</h1></div><button type="button" id="qCreateBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button></div><div class="page-body">${V(3)}</div>`,document.getElementById("qBackBtn").onclick=()=>t.back();const o=await w("/api/quotations");b(o)}function s(o,p){const v=String(o||"Pending");return p==="All"?!0:p==="Pending"?v==="Pending"||v==="Draft"||v==="Sent":p==="Accepted"?v==="Accepted"||v==="Converted":p==="Cancelled"?v==="Cancelled"||v==="Rejected":v===p}function b(o){const p=o.filter(g=>!(!s(g.status,a)||!Nt(g.quotation_date,d)||i&&!String((g.number||"")+(g.customer_name||"")).toLowerCase().includes(i.toLowerCase()))),v=!o.length&&!i&&a==="All"&&d==="all";e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="qBackBtn">←</button><h1>Quotations</h1></div>
+        <button type="button" id="qCreateBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
+      </div>
+      <div class="page-body">
+        <div class="ref-search-row">
+          <div class="ref-search-box">
+            <span>🔍</span>
+            <input id="qSearchInp" value="${r(i)}" placeholder="Search">
+          </div>
+          <button type="button" class="ref-filter-icon-btn" id="qToggleFilterBtn" title="Date filter">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="10" cy="18" r="2" fill="#fff"/></svg>
+          </button>
+        </div>
+
+        ${l?`
+          <div class="filter-chips" style="margin-bottom:8px">
+            ${Rt.map(g=>`<button type="button" class="filter-chip ${d===g.id?"active":""}" data-qdr="${g.id}">${g.label}</button>`).join("")}
+          </div>
+        `:""}
+
+        <div class="ref-chip-row">
+          ${["All","Pending","Accepted","Cancelled"].map(g=>`<button type="button" class="ref-chip ${a===g?"active":""}" data-qst="${g}">${g}</button>`).join("")}
+        </div>
+
+        ${v?`
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 16px 24px;text-align:center">
+            <svg width="132" height="120" viewBox="0 0 140 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="70" cy="60" r="46" fill="#EFE4D2"/>
+              <rect x="28" y="88" width="76" height="14" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+              <path d="M52 72H59V88H52V72Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+              <path d="M59 75C62 75 62 82 59 82" stroke="#94A3B8" stroke-width="1.2"/>
+              <path d="M55 68C54 62 58 60 56 54" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M78 30L94 30L91 52H81L78 30Z" fill="#FFFFFF"/>
+              <path d="M80 52L76 72L84 72L87 52Z" fill="#1E40AF"/>
+              <path d="M87 52L90 72L96 72L92 52Z" fill="#1D4ED8"/>
+              <circle cx="86" cy="23" r="6" fill="#FDBA74"/>
+              <path d="M62 86L95 26L101 29L68 89L60 92L62 86Z" fill="#F5B82E" stroke="#B45309" stroke-width="1.2"/>
+            </svg>
+            <div style="font-size:20px;font-weight:500;color:#111827;margin-top:8px">Create your first Quotation</div>
+            <svg width="70" height="110" viewBox="0 0 70 110" fill="none" style="margin:8px 0">
+              <path d="M18 6 C 48 26, 48 68, 22 66 C 12 65, 16 48, 30 56 C 42 63, 44 82, 42 100" stroke="#F5C518" stroke-width="3.5" stroke-dasharray="5 5" stroke-linecap="round" fill="none"/>
+              <path d="M35 92 L42 103 L49 92" stroke="#F5C518" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            <button type="button" class="btn btn-primary" id="qEmptyCreateBtn" style="padding:12px 24px;border-radius:10px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(245,197,24,0.35)">
+              <span>📝</span><span>Create Quotation</span>
+            </button>
+          </div>
+        `:p.length?p.map(g=>`
+          <div class="ref-inv-card q-card" data-id="${g.id}">
+            <div class="flex-between" style="align-items:flex-start">
+              <div>
+                <div class="fw-700" style="font-size:15px;color:#111827">${r(g.customer_name)}</div>
+                <div class="text-xs muted" style="margin-top:3px">#${r(g.number)} · ${L(g.quotation_date)}${g.valid_until?` · Valid till ${L(g.valid_until)}`:""}</div>
+              </div>
+              <div style="text-align:right">
+                <div class="fw-700" style="font-size:15px;color:#111827">${I(g.grand_total)}</div>
+                <span class="${mt(g.status)}" style="margin-top:4px;display:inline-block">${r(g.status)}</span>
+              </div>
+            </div>
+          </div>
+        `).join(""):'<div class="section-card muted" style="text-align:center">No quotations match current filter.</div>'}
+      </div>`,document.getElementById("qBackBtn").onclick=()=>t.back();const h=()=>t.navigate("quotation-create");document.getElementById("qCreateBtn").onclick=h;const u=document.getElementById("qEmptyCreateBtn");u&&(u.onclick=h),document.getElementById("qToggleFilterBtn").onclick=()=>{l=!l,c(),b(o)},document.getElementById("qSearchInp").oninput=g=>{i=g.target.value,c(),b(o)},document.querySelectorAll("[data-qdr]").forEach(g=>{g.onclick=()=>{d=g.dataset.qdr,c(),b(o)}}),document.querySelectorAll("[data-qst]").forEach(g=>{g.onclick=()=>{a=g.dataset.qst,c(),b(o)}}),document.querySelectorAll(".q-card").forEach(g=>{g.onclick=()=>ma(Number(g.dataset.id),m,t)})}m()}async function ua(e,t,n={}){var p;const{onDone:i}=n,a=await w(`/api/quotations/${e}`),d=((p=t.boot)==null?void 0:p.business)||{},l=nt(a,d,"Quotation"),c=document.createElement("div");c.className="ref-overlay-page",c.innerHTML=`
+    <div class="ref-overlay-header" style="background:#f5c518">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button type="button" id="qDraftCloseBtn" style="font-size:22px;color:#111827">←</button>
+        <h2 style="margin:0;font-size:18px;font-weight:700">Quotation ${r(a.number)}</h2>
+      </div>
+      <button type="button" id="qDraftEditTopBtn" style="font-size:14px;font-weight:600;color:#111827">Edit</button>
+    </div>
+    <div style="flex:1;overflow:auto;background:#e5e7eb;padding:10px">
+      <iframe id="qDraftPdfFrame" style="width:100%;height:76vh;border:0;background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,0.08)"></iframe>
+    </div>
+    <div class="ref-sticky-footer">
+      <div class="row-2" style="margin-bottom:8px">
+        <button type="button" class="btn btn-outline btn-sm" id="qDraftPrintBtn">Download / Print PDF</button>
+        <button type="button" class="btn btn-dark btn-sm" id="qDraftWaBtn">WhatsApp</button>
+      </div>
+      <div class="row-2">
+        <button type="button" class="btn btn-primary" id="qDraftSharePdfBtn">Send PDF</button>
+        <button type="button" class="btn btn-outline" id="qDraftDoneBtn">Done</button>
+      </div>
+    </div>`,document.body.appendChild(c);const m=document.getElementById("qDraftPdfFrame");m.srcdoc=l;const s=()=>{c.remove(),i&&i()};document.getElementById("qDraftCloseBtn").onclick=s,document.getElementById("qDraftDoneBtn").onclick=s,document.getElementById("qDraftEditTopBtn").onclick=()=>{c.remove(),t.navigate("quotation-create",{editId:a.id})},document.getElementById("qDraftPrintBtn").onclick=()=>bt(l,a.number);const b=$t("quotation",a.number,a.customer_name||d.name),o=_t(a.customer_name||d.name,d.name);document.getElementById("qDraftSharePdfBtn").onclick=()=>at({html:l,filename:b,title:`Quotation ${a.number}`,text:o,phone:a.customer_phone||""}),document.getElementById("qDraftWaBtn").onclick=()=>at({html:l,filename:b,title:`Quotation ${a.number}`,text:o,phone:a.customer_phone||"",preferWhatsApp:!0})}async function ma(e,t,n){var d;const i=await w(`/api/quotations/${e}`),a=((d=n.boot)==null?void 0:d.business)||{};D({title:`Quotation ${i.number}`,html:`
+      <div class="doc-card" style="background:#f8fafc;margin-bottom:10px">
+        <div class="fw-700">${r(i.customer_name)}</div>
+        <div class="text-xs muted">Date: ${L(i.quotation_date)} · Valid: ${L(i.valid_until)} · Total: <strong>${I(i.grand_total)}</strong></div>
+      </div>
+      ${(i.items||[]).length?`
+        <div style="margin-bottom:10px;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;background:#fff">
+          <div class="text-xs fw-700 muted" style="margin-bottom:4px">ITEMS (${i.items.length})</div>
+          ${i.items.map(l=>`<div class="flex-between text-xs" style="padding:2px 0"><span>${r(l.product_name||"Item")} × ${l.quantity}</span><strong>${I(l.total)}</strong></div>`).join("")}
+        </div>`:""}
+      <div class="row-2" style="margin-bottom:8px">
+        <button type="button" class="btn btn-primary btn-sm" id="qPrintBtn">Preview / PDF</button>
+        <button type="button" class="btn btn-dark btn-sm" id="qConvertBtn">${i.converted_invoice_id?"Converted":"Convert to Invoice"}</button>
+      </div>
+      <div class="row-2" style="margin-bottom:8px">
+        <button type="button" class="btn btn-outline btn-sm" id="qWaBtn">WhatsApp</button>
+        <button type="button" class="btn btn-outline btn-sm" id="qMailBtn">Email</button>
+      </div>
+      <div class="row-2">
+        <button type="button" class="btn btn-outline btn-sm" id="qEditBtn">Edit</button>
+        <button type="button" class="btn btn-danger btn-sm" id="qDelBtn">Delete</button>
+      </div>`,onOpen:()=>{document.getElementById("qPrintBtn").onclick=()=>bt(nt(i,a,"Quotation"),i.number);const l=document.getElementById("qConvertBtn");i.converted_invoice_id&&(l.disabled=!0),l.onclick=async()=>{const c=await w(`/api/quotations/${i.id}/convert`,{method:"POST",body:"{}"});N(),_(`Converted to Invoice ${c.number}`),await n.reloadBoot(),t()},document.getElementById("qWaBtn").onclick=()=>at({html:nt(i,a,"Quotation"),filename:$t("quotation",i.number,i.customer_name||a.name),title:`Quotation ${i.number}`,text:_t(i.customer_name||a.name,a.name),phone:i.customer_phone||"",preferWhatsApp:!0}),document.getElementById("qMailBtn").onclick=()=>{Oe({subject:`Quotation ${i.number} - ${a.name||"Nest Books"}`,body:`Dear ${i.customer_name},
+
+Please find Quotation ${i.number} for ${I(i.grand_total)}.
+
+Regards,
+${a.name||"Nest Books"}`})},document.getElementById("qEditBtn").onclick=()=>{N(),n.navigate("quotation-create",{editId:i.id})},document.getElementById("qDelBtn").onclick=async()=>{await Pt({title:"Delete Quotation",message:`Archive ${i.number}?`,confirmLabel:"Delete",danger:!0})&&(await w(`/api/quotations/${i.id}`,{method:"DELETE"}),N(),_("Quotation moved to Restore Deleted Docs"),t())}}})}async function ba(e,t){const n=t.getScreenState?t.getScreenState("proforma",{q:"",dateRange:"all",showFilters:!1}):{};let i=n.q||"",a=n.dateRange||"all",d=!!n.showFilters;const l=()=>{var s;return(s=t.setScreenState)==null?void 0:s.call(t,"proforma",{q:i,dateRange:a,showFilters:d})};async function c(){e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left">
+          <button type="button" class="icon-btn-circle" id="pfBackBtn">←</button>
+          <h1>Proforma Invoices</h1>
+        </div>
+        <button type="button" id="pfCreateTopBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
+      </div>
+      <div class="page-body">${V(3)}</div>`,document.getElementById("pfBackBtn").onclick=()=>t.back();const s=await w("/api/invoices?type=Proforma");m(s)}function m(s){const b=s.filter(h=>!(!Nt(h.invoice_date,a)||i&&!String((h.number||"")+(h.customer_name||"")).toLowerCase().includes(i.toLowerCase()))),o=!s.length&&!i&&a==="all";e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left">
+          <button type="button" class="icon-btn-circle" id="pfBackBtn">←</button>
+          <h1>Proforma Invoices</h1>
+        </div>
+        <button type="button" id="pfCreateTopBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
+      </div>
+      <div class="page-body">
+        <div class="ref-search-row">
+          <div class="ref-search-box">
+            <span>🔍</span>
+            <input id="pfSearchInp" value="${r(i)}" placeholder="Search">
+          </div>
+          <button type="button" class="ref-filter-icon-btn" id="pfFilterBtn" title="Date filter">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="10" cy="18" r="2" fill="#fff"/></svg>
+          </button>
+        </div>
+
+        ${d?`
+          <div class="filter-chips" style="margin-bottom:8px">
+            ${Rt.map(h=>`<button type="button" class="filter-chip ${a===h.id?"active":""}" data-pfdr="${h.id}">${h.label}</button>`).join("")}
+          </div>
+        `:""}
+
+        ${o?`
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:38px 16px 24px;text-align:center">
+            <svg width="132" height="120" viewBox="0 0 140 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="70" cy="60" r="46" fill="#EFE4D2"/>
+              <rect x="28" y="88" width="76" height="14" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+              <path d="M52 72H59V88H52V72Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+              <path d="M59 75C62 75 62 82 59 82" stroke="#94A3B8" stroke-width="1.2"/>
+              <path d="M55 68C54 62 58 60 56 54" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M78 30L94 30L91 52H81L78 30Z" fill="#FFFFFF"/>
+              <path d="M80 52L76 72L84 72L87 52Z" fill="#1E40AF"/>
+              <path d="M87 52L90 72L96 72L92 52Z" fill="#1D4ED8"/>
+              <circle cx="86" cy="23" r="6" fill="#FDBA74"/>
+              <path d="M62 86L95 26L101 29L68 89L60 92L62 86Z" fill="#F5B82E" stroke="#B45309" stroke-width="1.2"/>
+            </svg>
+            <div style="font-size:20px;font-weight:500;color:#111827;margin-top:8px;line-height:1.35">Create your first Proforma<br>Invoice</div>
+            <svg width="70" height="110" viewBox="0 0 70 110" fill="none" style="margin:8px 0">
+              <path d="M18 6 C 48 26, 48 68, 22 66 C 12 65, 16 48, 30 56 C 42 63, 44 82, 42 100" stroke="#F5C518" stroke-width="3.5" stroke-dasharray="5 5" stroke-linecap="round" fill="none"/>
+              <path d="M35 92 L42 103 L49 92" stroke="#F5C518" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            <button type="button" class="btn btn-primary" id="pfEmptyCreateBtn" style="padding:12px 22px;border-radius:10px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(245,197,24,0.35)">
+              <span>📝</span><span>Create Proforma Invoice</span>
+            </button>
+          </div>
+        `:b.length?b.map(h=>`
+          <div class="ref-inv-card pf-card" data-id="${h.id}">
+            <div class="flex-between" style="align-items:flex-start">
+              <div>
+                <div class="fw-700" style="font-size:15px;color:#111827">${r(h.customer_name)}</div>
+                <div class="text-xs muted" style="margin-top:3px">#${r(h.number)} · ${L(h.invoice_date)}</div>
+              </div>
+              <div style="text-align:right">
+                <div class="fw-700" style="font-size:15px;color:#111827">${I(h.grand_total)}</div>
+                <span class="${mt(h.status)}" style="margin-top:4px;display:inline-block">${r(h.status||"Unpaid")}</span>
+              </div>
+            </div>
+          </div>
+        `).join(""):'<div class="section-card muted" style="text-align:center">No Proforma Invoices match current filter.</div>'}
+      </div>`,document.getElementById("pfBackBtn").onclick=()=>t.back();const p=()=>t.navigate("invoice-create",{invoiceType:"Proforma"});document.getElementById("pfCreateTopBtn").onclick=p;const v=document.getElementById("pfEmptyCreateBtn");v&&(v.onclick=p),document.getElementById("pfFilterBtn").onclick=()=>{d=!d,l(),m(s)},document.getElementById("pfSearchInp").oninput=h=>{i=h.target.value,l(),m(s)},document.querySelectorAll("[data-pfdr]").forEach(h=>{h.onclick=()=>{a=h.dataset.pfdr,l(),m(s)}}),document.querySelectorAll(".pf-card").forEach(h=>{h.onclick=()=>Ve(Number(h.dataset.id),c,t)})}c()}async function va(e,t,{moduleKey:n,title:i}){if(n==="proforma")return ba(e,t);let a="",d="all";async function l(){e.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="modBackBtn">←</button><h1>${r(i)}</h1></div><button type="button" class="btn btn-sm btn-dark" id="modAddBtn">+ New</button></div><div class="page-body">${V(3)}</div>`,document.getElementById("modBackBtn").onclick=()=>t.back();const s=await w(`/api/module-records?module=${encodeURIComponent(n)}`);c(s)}function c(s){const b=s.filter(o=>!(!Nt(o.record_date,d)||a&&!String((o.title||"")+(o.party_name||"")+(o.doc_number||"")).toLowerCase().includes(a.toLowerCase())));e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="modBackBtn">←</button><h1>${r(i)} (${b.length})</h1></div>
+        <button type="button" class="btn btn-sm btn-dark" id="modAddBtn">+ New</button>
+      </div>
+      <div class="page-body">
+        <input class="input" id="modSearchInp" value="${r(a)}" placeholder="Search ${r(i)}...">
+        <div class="filter-chips">
+          ${Rt.map(o=>`<button type="button" class="filter-chip ${d===o.id?"active":""}" data-mdr="${o.id}">${o.label}</button>`).join("")}
+        </div>
+        ${b.length?b.map(o=>{var p;return`
+          <div class="doc-card mod-rec-card" data-id="${o.id}">
+            <div class="doc-card-top">
+              <div><div class="fw-700">${r(o.title||o.doc_number||i)}</div><div class="text-xs muted">${r(o.party_name||((p=o.data)==null?void 0:p.party)||"-")} · ${L(o.record_date)}${o.doc_number?` · ${r(o.doc_number)}`:""}</div></div>
+              <div style="text-align:right"><div class="fw-700">${I(o.amount)}</div><span class="${mt(o.status)}">${r(o.status)}</span></div>
+            </div>
+            ${o.notes?`<div class="text-xs muted">${r(o.notes)}</div>`:""}
+          </div>
+        `}).join(""):`<div class="section-card muted" style="text-align:center">No ${r(i)} records yet. Tap + New to add one.</div>`}
+      </div>`,document.getElementById("modBackBtn").onclick=()=>t.back(),document.getElementById("modSearchInp").oninput=o=>{a=o.target.value,c(s)},document.querySelectorAll("[data-mdr]").forEach(o=>{o.onclick=()=>{d=o.dataset.mdr,c(s)}}),document.getElementById("modAddBtn").onclick=()=>m(null),document.querySelectorAll(".mod-rec-card").forEach(o=>{o.onclick=()=>{const p=s.find(v=>String(v.id)===o.dataset.id);p&&m(p)}})}async function m(s){var u,g;const b=((u=t.boot)==null?void 0:u.business)||{},o=typeof(s==null?void 0:s.data)=="string"?(()=>{try{return JSON.parse(s.data)}catch{return{}}})():(s==null?void 0:s.data)||{};let p=[];try{p=await w("/api/invoices")}catch{}const v=((g=t.boot)==null?void 0:g.customers)||[],h=()=>n==="e-invoice"?`<div class="row-2"><div class="field"><label>IRN</label><input class="input" name="irn" value="${r(o.irn||"")}" placeholder="64-char IRN hash"></div><div class="field"><label>Ack No.</label><input class="input" name="ack_no" value="${r(o.ack_no||"")}"></div></div>`:n==="eway-bills"?`<div class="row-2"><div class="field"><label>e-Way Bill No.</label><input class="input" name="ewb_no" value="${r(o.ewb_no||"")}"></div><div class="field"><label>Vehicle No.</label><input class="input" name="vehicle_no" value="${r(o.vehicle_no||"")}" placeholder="MH12AB1234"></div></div>
+          <div class="row-2"><div class="field"><label>Transporter</label><input class="input" name="transporter" value="${r(o.transporter||"")}"></div><div class="field"><label>Distance (km)</label><input class="input" name="distance_km" type="number" value="${r(o.distance_km||"")}"></div></div>`:n==="debit-notes"||n==="credit-notes"?`<div class="row-2"><div class="field"><label>Linked Invoice No.</label><input class="input" name="linked_invoice" value="${r(o.linked_invoice||"")}"></div><div class="field"><label>Reason</label><input class="input" name="reason" value="${r(o.reason||"Sales/Purchase Return")}"></div></div>`:n==="delivery-challans"||n==="job-work"?`<div class="row-2"><div class="field"><label>Vehicle / Dispatch Ref</label><input class="input" name="vehicle_no" value="${r(o.vehicle_no||"")}"></div><div class="field"><label>Challan Purpose</label><input class="input" name="purpose" value="${r(o.purpose||(n==="job-work"?"Job Work":"Supply on Approval"))}"></div></div>`:n==="proforma-invoices"?`<div class="field"><label>Valid Until</label><input class="input" type="date" name="valid_until" value="${r(o.valid_until||xt(U(),15))}"></div>`:"";D({title:s?`Edit ${i}`:`New ${i}`,html:`
+        <form id="modRecForm">
+          <div class="row-2" style="margin-bottom:8px">
+            <button type="button" class="btn btn-outline btn-sm" id="modLinkCustBtn">Pick Customer</button>
+            <button type="button" class="btn btn-outline btn-sm" id="modLinkInvBtn">Link Invoice</button>
+          </div>
+          <div class="field"><label>Title / Reference</label><input class="input" name="title" id="modTitleInp" value="${r((s==null?void 0:s.title)||"")}" required></div>
+          <div class="row-2">
+            <div class="field"><label>Document No.</label><input class="input" name="doc_number" id="modDocNoInp" value="${r((s==null?void 0:s.doc_number)||"")}" placeholder="Auto or custom"></div>
+            <div class="field"><label>Date</label><input class="input" type="date" name="record_date" value="${r((s==null?void 0:s.record_date)||U())}" required></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Party Name</label><input class="input" name="party_name" id="modPartyInp" value="${r((s==null?void 0:s.party_name)||"")}"></div>
+            <div class="field"><label>Amount (₹)</label><input class="input" type="number" step="0.01" name="amount" id="modAmtInp" value="${Number((s==null?void 0:s.amount)||0)}"></div>
+          </div>
+          ${h()}
+          <div class="field"><label>Status</label><select class="select" name="status">${["Draft","Active","Pending","Generated","Completed","Cancelled"].map(x=>`<option ${((s==null?void 0:s.status)||"Active")===x?"selected":""}>${x}</option>`).join("")}</select></div>
+          <div class="field"><label>Notes</label><textarea class="textarea" name="notes" id="modNotesInp">${r((s==null?void 0:s.notes)||"")}</textarea></div>
+          ${s?`
+            <div class="row-2" style="margin-bottom:8px">
+              <button type="button" class="btn btn-outline btn-sm" id="modPrintBtn">Preview / PDF</button>
+              <button type="button" class="btn btn-outline btn-sm" id="modWaBtn">WhatsApp</button>
+            </div>
+            ${n==="proforma-invoices"?'<button type="button" class="btn btn-dark btn-sm" style="width:100%;margin-bottom:8px" id="modConvertProformaBtn">Convert to Tax Invoice</button>':""}
+          `:""}
+          <div class="row-2">
+            ${s?'<button type="button" class="btn btn-danger" id="modDelBtn">Delete</button>':'<button type="button" class="btn btn-outline" id="modCancelBtn">Cancel</button>'}
+            <button type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </form>`,onOpen:()=>{const x=document.getElementById("modCancelBtn");if(x&&(x.onclick=N),document.getElementById("modLinkCustBtn").onclick=()=>ht({title:"Pick Customer",items:v,labelFn:y=>y.name,subFn:y=>y.gstin||y.phone||y.state||"",onSelect:y=>{document.getElementById("modPartyInp").value=y.name}}),document.getElementById("modLinkInvBtn").onclick=()=>ht({title:"Link Existing Invoice",items:p,labelFn:y=>`${y.number} · ${y.customer_name||"Customer"}`,subFn:y=>`${L(y.invoice_date)} · ${I(y.grand_total)}`,onSelect:y=>{document.getElementById("modTitleInp").value||(document.getElementById("modTitleInp").value=`${i} - ${y.number}`),document.getElementById("modPartyInp").value=y.customer_name||"",document.getElementById("modAmtInp").value=Number(y.grand_total||0),document.getElementById("modDocNoInp").value||(document.getElementById("modDocNoInp").value=y.number);const S=document.querySelector('#modRecForm input[name="linked_invoice"]');S&&(S.value=y.number)}}),s){document.getElementById("modPrintBtn").onclick=()=>{const S={number:s.doc_number||`${n.toUpperCase()}-${s.id}`,invoice_date:s.record_date,customer_name:s.party_name||"Party",taxable_total:s.amount,grand_total:s.amount,notes:s.notes,items:[{product_name:s.title||i,quantity:1,unit:"NOS",rate:s.amount,total:s.amount}]};bt(nt(S,b,i),S.number)},document.getElementById("modWaBtn").onclick=()=>{Ht(`${i}: ${s.title||s.doc_number}
+Party: ${s.party_name||"-"}
+Date: ${L(s.record_date)}
+Amount: ${I(s.amount)}
+- ${b.name||"Nest Books"}`)};const y=document.getElementById("modConvertProformaBtn");y&&(y.onclick=async()=>{var P,F;const S=v.find(A=>(A.name||"").toLowerCase()===(s.party_name||"").toLowerCase())||v[0],f=(F=(P=t.boot)==null?void 0:P.products)==null?void 0:F[0];if(!S||!f)return _("Ensure at least 1 customer and 1 product exist");const $=await w("/api/invoices",{method:"POST",body:JSON.stringify({customer_id:S.id,invoice_type:"Tax",invoice_date:U(),notes:`Converted from Proforma ${s.doc_number||s.title}`,items:[{product_id:f.id,quantity:1,rate:Number(s.amount||f.sale_price||0),gst_rate:Number(f.gst_rate??18)}]})});await w(`/api/module-records/${s.id}`,{method:"PUT",body:JSON.stringify({...s,status:"Completed"})}),N(),_(`Converted to Tax Invoice ${$.number}`),l()})}const k=document.getElementById("modRecForm");k.onsubmit=async y=>{y.preventDefault();const S=Object.fromEntries(new FormData(k).entries()),f=["title","doc_number","record_date","party_name","amount","status","notes"],$={};Object.entries(S).forEach(([F,A])=>{f.includes(F)||($[F]=A)});const P={module_key:n,title:S.title,doc_number:S.doc_number,record_date:S.record_date,party_name:S.party_name,amount:Number(S.amount||0),status:S.status,notes:S.notes,data:$};s?await w(`/api/module-records/${s.id}`,{method:"PUT",body:JSON.stringify(P)}):await w("/api/module-records",{method:"POST",body:JSON.stringify(P)}),N(),_(`${i} saved`),l()};const B=document.getElementById("modDelBtn");B&&(B.onclick=async()=>{await w(`/api/module-records/${s.id}`,{method:"DELETE"}),N(),_("Moved to Restore Deleted Docs"),l()})}})}l()}async function Ce(e,t,n="customer",i="Payment Receipts"){const a=n==="customer",d=a?"Payment Receipt":i,l=t.getScreenState?t.getScreenState(`pay:${n}`,{q:"",dateRange:"all",showFilters:!1}):{};let c=l.q||"",m=l.dateRange||"all",s=!!l.showFilters;const b=()=>{var v;return(v=t.setScreenState)==null?void 0:v.call(t,`pay:${n}`,{q:c,dateRange:m,showFilters:s})};async function o(){e.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="pBackBtn">←</button><h1>${r(d)}</h1></div><button type="button" id="pAddBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button></div><div class="page-body">${V(3)}</div>`,document.getElementById("pBackBtn").onclick=()=>t.back();const v=await w(`/api/payments?party_type=${n}`);p(v)}function p(v){const h=v.filter(k=>!(!Nt(k.payment_date,m)||c&&!String((k.party_name||"")+(k.reference||"")+(k.payment_mode||k.mode||"")).toLowerCase().includes(c.toLowerCase()))),u=!v.length&&!c&&m==="all";e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="pBackBtn">←</button><h1>${r(d)}</h1></div>
+        <button type="button" id="pAddBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
+      </div>
+      <div class="page-body">
+        <div class="ref-search-row">
+          <div class="ref-search-box">
+            <span>🔍</span>
+            <input id="paySearchInp" value="${r(c)}" placeholder="Search">
+          </div>
+          <button type="button" class="ref-filter-icon-btn" id="payFilterToggleBtn" title="Date filter">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="10" cy="18" r="2" fill="#fff"/></svg>
+          </button>
+        </div>
+
+        ${s?`
+          <div class="filter-chips" style="margin-bottom:8px">
+            ${Rt.map(k=>`<button type="button" class="filter-chip ${m===k.id?"active":""}" data-pdr="${k.id}">${k.label}</button>`).join("")}
+          </div>
+        `:""}
+
+        ${u?`
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:74px 16px 24px;text-align:center">
+            <svg width="110" height="96" viewBox="0 0 110 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M16 24C16 19.58 19.58 16 24 16H42L48 24H86C90.42 24 94 27.58 94 32V74C94 78.42 90.42 82 86 82H24C19.58 82 16 78.42 16 74V24Z" fill="#D1D5DB"/>
+              <rect x="26" y="10" width="58" height="44" rx="4" fill="#F8FAFC" stroke="#CBD5E1"/>
+              <line x1="36" y1="22" x2="74" y2="22" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+              <line x1="36" y1="32" x2="74" y2="32" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+              <line x1="36" y1="42" x2="62" y2="42" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+              <path d="M12 38H98L92 80C91.5 83 89 85 86 85H24C21 85 18.5 83 18 80L12 38Z" fill="#CBD5E1"/>
+              <rect x="38" y="58" width="34" height="8" rx="4" fill="#9CA3AF"/>
+            </svg>
+            <div style="font-size:18px;font-weight:500;color:#475569;margin-top:14px">There are currently no files</div>
+            <div style="font-size:14px;color:#64748b;margin-top:4px">${a?"Create New Payment Receipt":"Record New Payment"}</div>
+            <button type="button" class="btn btn-primary" id="payEmptyCreateBtn" style="margin-top:20px;padding:12px 26px;border-radius:999px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(245,197,24,0.35)">
+              <span>+</span><span>${a?"Create New Receipt":"Create New Payment"}</span>
+            </button>
+          </div>
+        `:h.length?h.map(k=>`
+          <div class="ref-inv-card pay-row-card" data-id="${k.id}">
+            <div class="flex-between" style="align-items:flex-start">
+              <div>
+                <div class="fw-700" style="font-size:15px;color:#111827">${r(k.party_name||"-")}</div>
+                <div class="text-xs muted" style="margin-top:3px">${k.reference?`#${r(k.reference)} · `:""}${L(k.payment_date)} · ${r(k.payment_mode||k.mode||"Cash")}</div>
+              </div>
+              <strong style="font-size:15px;color:${a?"#16a34a":"#dc2626"}">${I(k.amount)}</strong>
+            </div>
+          </div>
+        `).join(""):'<div class="section-card muted" style="text-align:center">No records match filter.</div>'}
+      </div>`,document.getElementById("pBackBtn").onclick=()=>t.back();const g=()=>a?t.navigate("receipt-create"):pt(n,{},o,t);document.getElementById("pAddBtn").onclick=g;const x=document.getElementById("payEmptyCreateBtn");x&&(x.onclick=g),document.getElementById("payFilterToggleBtn").onclick=()=>{s=!s,b(),p(v)},document.getElementById("paySearchInp").oninput=k=>{c=k.target.value,b(),p(v)},document.querySelectorAll("[data-pdr]").forEach(k=>{k.onclick=()=>{m=k.dataset.pdr,b(),p(v)}}),document.querySelectorAll(".pay-row-card").forEach(k=>{k.onclick=()=>{var P;const B=h.find(F=>String(F.id)===k.dataset.id);if(!B)return;const y=B.payment_mode||B.mode||"Cash",S=((P=t.boot)==null?void 0:P.business)||{},f={number:B.reference||`REC-${B.id}`,invoice_date:B.payment_date,customer_name:B.party_name,taxable_total:B.amount,grand_total:B.amount,items:[{product_name:`${a?"Payment Receipt":"Payment"} (${y})${B.reference?` · ${B.reference}`:""}`,quantity:1,unit:"NOS",rate:B.amount,total:B.amount}]},$=nt(f,S,d);D({title:`${a?"Payment Receipt":"Payment Voucher"} #${B.reference||B.id}`,html:`
+            <div class="doc-card" style="background:#f8fafc;margin-bottom:10px">
+              <div class="fw-700">${r(B.party_name||"-")}</div>
+              <div class="text-xs muted">${L(B.payment_date)} · Mode: ${r(y)}</div>
+              <div class="fw-700" style="font-size:16px;margin-top:4px">${I(B.amount)}</div>
+            </div>
+            <div class="row-2">
+              <button type="button" class="btn btn-primary btn-sm" id="pRecPrintBtn">Print Receipt</button>
+              <button type="button" class="btn btn-outline btn-sm" id="pRecWaBtn">WhatsApp PDF</button>
+            </div>`,onOpen:()=>{document.getElementById("pRecPrintBtn").onclick=()=>bt($,f.number),document.getElementById("pRecWaBtn").onclick=()=>at({html:$,filename:$t("payment_receipt",f.number,B.party_name||S.name),title:`${d} ${f.number}`,text:_t(B.party_name||S.name,S.name),preferWhatsApp:!0})}})}})}o()}async function ya(e,t){async function n(){e.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="soBackBtn">←</button><h1>Sales Orders</h1></div><button type="button" class="btn btn-sm btn-dark" id="soAddBtn">+ New</button></div><div class="page-body">${V(3)}</div>`,document.getElementById("soBackBtn").onclick=()=>t.back();const i=await w("/api/sales-orders");e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="soBackBtn">←</button><h1>Sales Orders (${i.length})</h1></div>
+        <button type="button" class="btn btn-sm btn-dark" id="soAddBtn">+ New</button>
+      </div>
+      <div class="page-body">
+        ${i.length?i.map(a=>`
+          <div class="doc-card">
+            <div class="doc-card-top">
+              <div><div class="fw-700">${r(a.customer_name)}</div><div class="text-xs muted">${r(a.number)} · ${L(a.order_date)}</div></div>
+              <div style="text-align:right"><div class="fw-700">${I(a.grand_total)}</div><span class="${mt(a.status)}">${r(a.status)}</span></div>
+            </div>
+            <div class="doc-actions-row">
+              ${a.converted_invoice_id?"":`<button type="button" class="btn btn-primary btn-sm so-conv" data-id="${a.id}">Convert to Invoice</button>`}
+              <button type="button" class="btn btn-danger btn-sm so-del" data-id="${a.id}">Delete</button>
+            </div>
+          </div>
+        `).join(""):'<div class="section-card muted" style="text-align:center">No Sales Orders yet.</div>'}
+      </div>`,document.getElementById("soBackBtn").onclick=()=>t.back(),document.getElementById("soAddBtn").onclick=()=>fa(n,t),e.querySelectorAll(".so-conv").forEach(a=>{a.onclick=async()=>{await w(`/api/sales-orders/${a.dataset.id}/convert`,{method:"POST",body:"{}"}),_("Converted to Invoice"),await t.reloadBoot(),n()}}),e.querySelectorAll(".so-del").forEach(a=>{a.onclick=async()=>{await w(`/api/sales-orders/${a.dataset.id}`,{method:"DELETE"}),_("Moved to trash"),n()}})}n()}function fa(e,t){var l,c,m;const n=((l=t.boot)==null?void 0:l.customers)||[],i=((c=t.boot)==null?void 0:c.products)||[],a={customer_id:((m=n[0])==null?void 0:m.id)||"",order_date:U(),due_date:xt(U(),10),items:i[0]?[{product_id:i[0].id,product_name:i[0].name,quantity:1,rate:Number(i[0].sale_price||100),gst_rate:Number(i[0].gst_rate??18)}]:[]};function d(){D({title:"Create Sales Order",html:`
+        <form id="soForm">
+          <div class="field"><label>Customer</label><select class="select" id="soCustSel">${n.map(s=>`<option value="${s.id}" ${String(s.id)===String(a.customer_id)?"selected":""}>${r(s.name)}</option>`).join("")}</select></div>
+          <div class="row-2"><div class="field"><label>Order Date</label><input class="input" type="date" id="soDate" value="${a.order_date}"></div><div class="field"><label>Due Date</label><input class="input" type="date" id="soDue" value="${a.due_date}"></div></div>
+          <div class="flex-between" style="margin:6px 0"><strong class="text-sm">Order Items (${a.items.length})</strong><button type="button" class="section-link" id="soAddItemBtn">+ Add Item</button></div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
+            ${a.items.map((s,b)=>`
+              <div class="doc-card" style="background:#f8fafc;margin:0;padding:8px">
+                <div class="flex-between" style="margin-bottom:4px">
+                  <strong class="text-xs">${r(s.product_name)}</strong>
+                  <button type="button" class="text-xs fw-700 so-rem" data-idx="${b}" style="color:#dc2626">Remove</button>
+                </div>
+                <div class="row-2">
+                  <div class="field" style="margin:0"><label>Qty</label><input class="input so-qty" data-idx="${b}" type="number" step="0.01" min="0.01" value="${s.quantity}"></div>
+                  <div class="field" style="margin:0"><label>Rate</label><input class="input so-rate" data-idx="${b}" type="number" step="0.01" min="0" value="${s.rate}"></div>
+                </div>
+              </div>`).join("")}
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Save Sales Order</button>
+        </form>`,onOpen:()=>{document.getElementById("soCustSel").onchange=s=>{a.customer_id=s.target.value},document.getElementById("soDate").onchange=s=>{a.order_date=s.target.value},document.getElementById("soDue").onchange=s=>{a.due_date=s.target.value},document.getElementById("soAddItemBtn").onclick=()=>ht({title:"Add Product",items:i,labelFn:s=>s.name,subFn:s=>`${I(s.sale_price||0)} · Stock ${Number(s.current_stock??0)}`,onSelect:s=>{a.items.push({product_id:s.id,product_name:s.name,quantity:1,rate:Number(s.sale_price||0),gst_rate:Number(s.gst_rate??18)}),d()}}),document.querySelectorAll(".so-rem").forEach(s=>{s.onclick=()=>{a.items.length>1&&(a.items.splice(Number(s.dataset.idx),1),d())}}),document.querySelectorAll(".so-qty").forEach(s=>{s.oninput=()=>{a.items[Number(s.dataset.idx)].quantity=Number(s.value||1)}}),document.querySelectorAll(".so-rate").forEach(s=>{s.oninput=()=>{a.items[Number(s.dataset.idx)].rate=Number(s.value||0)}}),document.getElementById("soForm").onsubmit=async s=>{s.preventDefault(),await w("/api/sales-orders",{method:"POST",body:JSON.stringify({customer_id:Number(a.customer_id),order_date:a.order_date,due_date:a.due_date,items:a.items.map(b=>({product_id:Number(b.product_id),quantity:Number(b.quantity),rate:Number(b.rate),gst_rate:Number(b.gst_rate||18)}))})}),N(),_("Sales Order saved"),e()}}})}d()}function ga(e=""){const t=String(e||"").split(",").map(a=>a.trim()).filter(Boolean);let n="",i="";if(t.length&&/\b\d{6}\b/.test(t[t.length-1])){const a=t[t.length-1].match(/(\d{6})/);a&&(n=a[1])}return t.length>=2&&(i=t[t.length-1].replace(/[-\s]*\d{6}/,"").trim()||t[t.length-2]||""),{city:i,pincode:n}}async function ha(e,t,n={}){var B;const i=((B=t.boot)==null?void 0:B.business)||{},a=n.editId||null,d=n.invoiceType||"Tax";let l=`mob_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,c=!1,m=!0,s=null;const b={reverse_charge:"No",challan_no:"",vehicle_no:"",transporter:"",supply_date:U(),po_number:"",bank:null,additional_fields:[],opt_f1:"",opt_v1:"",opt_f2:"",opt_v2:""};let o={invoice_type:d,retail_prefix:"",customer_id:"",number:"",invoice_date:U(),due_date:d==="Retail"?U():xt(U(),15),place_of_supply:i.state||"Andhra Pradesh",billing_address:"",shipping_address:"",customer_gstin:"",tax_inclusive:!1,cash_discount:0,additional_charges:0,round_off_auto:!0,terms_conditions:d==="Retail"?"This is an electronically generated document.":i.terms_conditions||`1. This is an electronically generated document.
+2. All disputes are subject to seller city jurisdiction.`,notes:"",include_signature:!0,attachment_url:"",payment_status:d==="Retail"?"Paid":"Unpaid",record_payment_amount:"",record_payment_mode:d==="Retail"?"Cash":"UPI",extra:b,items:[]};function p(y){var f,$,P;const S=(((f=t.boot)==null?void 0:f.customers)||[]).find(F=>String(F.id)===String(y));S&&(o.customer_gstin=S.gstin||"",o.billing_address=S.billing_address||"",o.shipping_address=S.shipping_address||S.billing_address||"",o.place_of_supply=S.state||((P=($=t.boot)==null?void 0:$.business)==null?void 0:P.state)||"Andhra Pradesh")}if(a)try{const y=await w(`/api/invoices/${a}`);o={...o,invoice_type:y.invoice_type||"Tax",customer_id:y.customer_id,number:y.number||"",invoice_date:y.invoice_date||U(),due_date:y.due_date||xt(U(),15),place_of_supply:y.place_of_supply||i.state||"Andhra Pradesh",billing_address:y.billing_address||y.customer_address||"",shipping_address:y.shipping_address||"",customer_gstin:y.customer_gstin||"",cash_discount:Number(y.cash_discount||0),additional_charges:Number(y.additional_charges||0),round_off_auto:Number(y.round_off||0)!==0,terms_conditions:y.terms_conditions||i.terms_conditions||o.terms_conditions,notes:y.notes||"",include_signature:y.include_signature!==0,attachment_url:y.attachment_url||"",payment_status:y.status||"Unpaid",items:(y.items||[]).map(S=>({product_id:S.product_id,name:S.product_name||"",hsn_sac:S.hsn_sac||"",quantity:Number(S.quantity||1),unit:S.unit||"PCS",rate:Number(S.rate||0),discount_rate:Number(S.discount_rate||0),gst_rate:Number(S.gst_rate||0)}))}}catch(y){_(y.message)}function v(){var K;const y=((K=t.boot)==null?void 0:K.business)||i,S=(o.place_of_supply||y.state)&&y.state&&o.place_of_supply!==y.state;let f=0,$=0,P=0,F=0,A=0,j=0;const q=o.items.map(it=>{const Bt=Number(it.quantity||0),tt=Number(it.rate||0),H=Number(it.discount_rate||0),W=Number(it.gst_rate||0),Q=o.tax_inclusive&&W>0?tt/(1+W/100):tt,Z=Bt*Q,et=Z*(H/100),J=Math.max(0,Z-et),dt=J*(W/100),ft=S?dt:0,ye=S?0:dt/2,fe=S?0:dt/2;return f+=Z,$+=et,P+=J,F+=ye,A+=fe,j+=ft,{...it,effective_rate:Number(Q.toFixed(4)),taxable_amount:J,cgst:ye,sgst:fe,igst:ft,total:J+dt}}),C=P+F+A+j-Number(o.cash_discount||0)+Number(o.additional_charges||0),E=o.round_off_auto?Math.round(C)-C:0,z=Math.max(0,C+E);return{interState:S,subtotal:f,discountTotal:$,taxable:P,cgst:F,sgst:A,igst:j,roundOff:E,grand:z,computedItems:q}}function h(y){const S=o.items[y];S&&D({title:`Edit ${S.name}`,html:`
+        <form id="editLineForm">
+          <div class="row-2">
+            <div class="field"><label>Quantity</label><input class="input" type="number" step="0.001" min="0.001" name="quantity" value="${S.quantity}" required></div>
+            <div class="field"><label>Unit</label><select class="select" name="unit">${Yt.map(f=>`<option ${f===S.unit?"selected":""}>${f}</option>`).join("")}</select></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Rate (₹)</label><input class="input" type="number" step="0.01" min="0" name="rate" value="${S.rate}" required></div>
+            <div class="field"><label>Disc %</label><input class="input" type="number" step="0.01" min="0" max="100" name="discount_rate" value="${S.discount_rate||0}"></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>GST %</label><select class="select" name="gst_rate">${qt.map(f=>`<option value="${f}" ${Number(S.gst_rate)===f?"selected":""}>${f}%</option>`).join("")}</select></div>
+            <div class="field"><label>HSN / SAC</label><input class="input" name="hsn_sac" value="${r(S.hsn_sac||"")}"></div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Update Item</button>
+        </form>`,onOpen:()=>{document.getElementById("editLineForm").onsubmit=f=>{f.preventDefault();const $=Object.fromEntries(new FormData(f.target).entries());o.items[y]={...S,quantity:Number($.quantity||1),unit:$.unit,rate:Number($.rate||0),discount_rate:Number($.discount_rate||0),gst_rate:Number($.gst_rate||0),hsn_sac:$.hsn_sac},N(),u()}}})}function u(){var A,j;if(o.invoice_type==="Retail"){x();return}const y=((A=t.boot)==null?void 0:A.business)||{},S=((j=t.boot)==null?void 0:j.customers)||[],f=v(),$=S.find(q=>String(q.id)===String(o.customer_id)),P=o.invoice_type==="Retail"?"Retail Invoice":o.invoice_type==="Proforma"?"Proforma Invoice":o.invoice_type==="Export"?"Export Invoice":"Tax Invoice/E-Invoice",F=o.invoice_type==="Proforma";e.innerHTML=`
+      <div class="sub-header yellow-top" style="padding-bottom:8px">
+        <div class="sub-header-left">
+          <button type="button" class="icon-btn-circle" id="invFormBackBtn">←</button>
+          <h1>${a?F?"Edit Proforma Invoice":"Edit Invoice":F?"Create Proforma Invoice":"Create Invoice"}</h1>
+        </div>
+        <button type="button" id="invGearBtn" style="font-size:22px;padding:4px 8px;color:#111827" aria-label="Invoice Settings">⚙</button>
+      </div>
+
+      <div class="ref-type-bar">
+        <button type="button" class="ref-type-select-btn" id="invTypePickBtn">
+          <span>${r(P)}</span>
+          <span style="font-size:13px">▾</span>
+        </button>
+      </div>
+
+      <div class="ref-create-scroll">
+        <!-- Block 1: Invoice No & Date -->
+        <button type="button" class="ref-block" id="invMetaBlockBtn" style="text-align:left;cursor:pointer">
+          <div class="flex-between" style="width:100%">
+            <div>
+              <div style="font-size:15px;color:#111827">Invoice No: <strong style="color:#31398c">${r(o.number||"Auto")}</strong></div>
+              <div class="text-sm muted" style="margin-top:4px;display:flex;align-items:center;gap:6px">
+                <span>📅</span><span>${L(o.invoice_date)}</span>
+              </div>
+            </div>
+            <span style="font-size:20px;color:#475569">›</span>
+          </div>
+        </button>
+
+        <!-- Block 2: Firm / Company Details + Dispatch Address -->
+        <div class="ref-block">
+          <button type="button" id="invEditBizRowBtn" class="flex-between" style="width:100%;text-align:left;padding:2px 0">
+            <div>
+              <div style="font-size:16px;font-weight:600;color:#111827">${r(y.name||"My Company")}</div>
+              ${y.gstin?`<div class="text-xs muted">GSTIN: ${r(y.gstin)} · ${r(y.state||"")}</div>`:""}
+            </div>
+            <span style="font-size:20px;color:#475569">›</span>
+          </button>
+          <div style="display:flex;justify-content:flex-end">
+            <button type="button" class="btn-pill-indigo" id="invDispatchBtn">
+              ${o.shipping_address?"✓ Dispatch Address":"+ Dispatch Address"}
+            </button>
+          </div>
+        </div>
+
+        <!-- Block 3: Buyer Details -->
+        <div class="ref-block">
+          <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#111827">
+            <span>👤</span><span>Buyer Details</span>
+          </div>
+          ${$?`
+            <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#fffbeb">
+              <div class="flex-between">
+                <strong style="font-size:15px;color:#111827">${r($.name)}</strong>
+                <button type="button" class="btn-pill-indigo" id="selectBuyerBtn">Change</button>
+              </div>
+              ${$.gstin?`<div class="text-xs muted" style="margin-top:2px">GSTIN: ${r($.gstin)}</div>`:""}
+              ${o.billing_address?`<div class="text-xs muted" style="margin-top:2px">${r(o.billing_address)}</div>`:""}
+              <div class="text-xs muted" style="margin-top:2px">Place of Supply: ${r(o.place_of_supply)}</div>
+            </div>
+          `:`
+            <button type="button" class="btn-soft-yellow" id="selectBuyerBtn" style="width:100%">+ Select Buyer</button>
+          `}
+        </div>
+
+        <!-- Block 4: Items / Services -->
+        <div class="ref-block">
+          <div class="flex-between">
+            <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#111827">
+              <span>📦</span><span>Items / Services ${o.items.length?`(${o.items.length})`:""}</span>
+            </div>
+            ${o.items.length?`<label class="text-xs muted" style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="invTaxIncChk" ${o.tax_inclusive?"checked":""}> Tax Incl.</label>`:""}
+          </div>
+
+          ${f.computedItems.map((q,C)=>`
+            <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#f8fafc">
+              <div class="flex-between">
+                <strong style="font-size:14px;color:#111827">${r(q.name)}</strong>
+                <strong style="font-size:14px;color:#111827">${I(q.total)}</strong>
+              </div>
+              <div class="flex-between text-xs muted" style="margin-top:4px">
+                <span>${q.quantity} ${r(q.unit)} × ${I(q.rate)} · GST ${q.gst_rate}%</span>
+                <div style="display:flex;gap:10px">
+                  <button type="button" class="fw-700 edit-line-btn" data-idx="${C}" style="color:#31398c">Edit</button>
+                  <button type="button" class="fw-700 rem-line-btn" data-idx="${C}" style="color:#dc2626">Remove</button>
+                </div>
+              </div>
+            </div>
+          `).join("")}
+
+          <button type="button" class="btn-soft-yellow" id="addItemOverlayBtn" style="width:100%">+ Add Item</button>
+        </div>
+
+        <!-- Receive Payment Pill Row -->
+        ${a?"":`
+          <div style="padding:4px 16px;display:flex;justify-content:flex-end">
+            <button type="button" class="btn-soft-yellow" id="recPaySheetBtn" style="min-height:38px;padding:6px 14px;font-size:13px">
+              ${Number(o.record_payment_amount||0)>0?`✓ Received ${I(o.record_payment_amount)} (${r(o.record_payment_mode)})`:"+ Receive Payment"}
+            </button>
+          </div>
+        `}
+
+        <!-- Collapsible Optional Details (Images 3, 8, 9) -->
+        <div class="ref-block" style="padding-top:10px;padding-bottom:10px">
+          <button type="button" id="toggleOptionalBtn" style="display:flex;align-items:center;gap:6px;font-size:15px;font-weight:500;color:#111827;width:100%;text-align:left">
+            <span>Optional Details</span>
+            <span>${m?"▾":"▸"}</span>
+          </button>
+
+          ${m?`
+            <div class="ref-opt-row">
+              <div style="display:flex;align-items:center;gap:10px"><span>🚚</span><span style="font-size:15px">Transport Details</span></div>
+              <button type="button" class="btn-pill-indigo" id="optTransportBtn">${o.extra.vehicle_no||o.extra.challan_no?"Edit":"+ Add"}</button>
+            </div>
+
+            <div style="padding:8px 0;border-bottom:1px solid #f1f5f9">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span>📑</span><span style="font-size:15px">Additional Fields</span></div>
+              ${o.extra.additional_fields.map((q,C)=>`
+                <div class="flex-between text-xs" style="background:#f8fafc;padding:6px 10px;border-radius:8px;margin-bottom:6px">
+                  <span><strong>${r(q.label)}:</strong> ${r(q.value)}</span>
+                  <button type="button" class="rem-add-field" data-i="${C}" style="color:#dc2626">✕</button>
+                </div>
+              `).join("")}
+              <button type="button" id="optAddFieldBtn" style="display:inline-flex;align-items:center;gap:6px;color:#31398c;font-weight:600;font-size:13px;padding-left:6px">
+                <span style="background:#31398c;color:#fff;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px">+</span>
+                <span>Add Fields</span>
+              </button>
+            </div>
+
+            <div class="ref-opt-row">
+              <div style="display:flex;align-items:center;gap:10px"><span>📄</span><span style="font-size:15px">Other Details</span></div>
+              <button type="button" class="btn-pill-indigo" id="optOtherBtn">${o.cash_discount||o.additional_charges||o.notes?"Edit":"+ Add"}</button>
+            </div>
+
+            <div class="ref-opt-row">
+              <div style="display:flex;align-items:center;gap:10px"><span>🏦</span><span style="font-size:15px">Bank Details</span></div>
+              <button type="button" class="btn-pill-indigo" id="optBankBtn">${y.bank_details?"Edit":"+ Add"}</button>
+            </div>
+
+            <div style="padding:8px 0;border-bottom:1px solid #f1f5f9">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span>📋</span><span style="font-size:15px">Terms and Conditions</span></div>
+              <button type="button" class="ref-terms-box" id="optTermsBoxBtn" style="width:100%;text-align:left">
+                <span style="flex:1;white-space:pre-line">${r(o.terms_conditions.split(`
+`).slice(0,2).join(`
+`))}</span>
+                <span>▾</span>
+              </button>
+            </div>
+
+            <div class="ref-opt-row">
+              <div style="display:flex;align-items:center;gap:10px"><span>✍</span><span style="font-size:15px">Signature and Stamp</span></div>
+              <button type="button" class="btn-pill-indigo" id="optSigBtn">${o.include_signature?"Enabled":"+ Add"}</button>
+            </div>
+          `:""}
+        </div>
+      </div>
+
+      <!-- Sticky Bottom Amount & Save Bar -->
+      <div class="ref-sticky-footer">
+        <button type="button" id="totBreakupBtn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;font-size:15px;color:#111827">
+          <span>Total Invoice Amount</span>
+          <span style="color:#16a34a">↙</span>
+          <strong style="font-size:16px">₹ ${new Intl.NumberFormat("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}).format(f.grand)}</strong>
+        </button>
+        <button type="button" class="btn btn-primary" id="saveInvoiceBtn" style="width:100%;font-size:16px;min-height:48px;border-radius:10px">
+          ${a?F?"Update Proforma Invoice":"Update Invoice":F?"Save Proforma Invoice":"Save Invoice"}
+        </button>
+      </div>
+    `,g()}function g(){document.getElementById("invFormBackBtn").onclick=()=>t.back(),document.getElementById("invGearBtn").onclick=()=>{var F;const f=v(),$=(((F=t.boot)==null?void 0:F.customers)||[]).find(A=>String(A.id)===String(o.customer_id)),P={number:o.number||"INV1",invoice_date:o.invoice_date,due_date:o.due_date,invoice_type:o.invoice_type,customer_name:($==null?void 0:$.name)||"Sample Buyer",billing_address:o.billing_address||($==null?void 0:$.billing_address)||"",customer_gstin:o.customer_gstin||($==null?void 0:$.gstin)||"",customer_phone:($==null?void 0:$.phone)||"",customer_state:o.place_of_supply,taxable_total:f.taxable,cgst_total:f.cgst,sgst_total:f.sgst,igst_total:f.igst,grand_total:f.grand,terms_conditions:o.terms_conditions,include_signature:o.include_signature?1:0,items:f.computedItems.map(A=>({product_name:A.name,hsn_sac:A.hsn_sac,quantity:A.quantity,unit:A.unit,rate:A.rate,discount_rate:A.discount_rate,gst_rate:A.gst_rate,total:A.total}))};xa(t,P,o,()=>u())},document.getElementById("invTypePickBtn").onclick=()=>{D({title:"Select Invoice Type",html:`
+          <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:8px" data-picktype="Tax">Tax Invoice / E-Invoice</button>
+          <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:8px" data-picktype="Proforma">Proforma Invoice</button>
+          <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:8px" data-picktype="Retail">Retail Invoice (POS / Cash)</button>
+          <button type="button" class="btn btn-outline" style="width:100%" data-picktype="Export">Export Invoice</button>`,onOpen:()=>{document.querySelectorAll("[data-picktype]").forEach(f=>{f.onclick=()=>{var $;if(o.invoice_type=f.dataset.picktype,o.invoice_type==="Retail"){const P=((($=t.boot)==null?void 0:$.customers)||[]).find(F=>/cash|walk[-\s]?in/i.test(F.name||""));P&&!o.customer_id&&(o.customer_id=P.id,p(P.id)),o.payment_status="Paid"}N(),u()}})}})},document.getElementById("invMetaBlockBtn").onclick=()=>{D({title:"Invoice Number & Date",html:`
+          <form id="metaSheetForm">
+            <div class="row-2">
+              <div class="field"><label>Invoice No.</label><input class="input" name="number" value="${r(o.number)}" placeholder="Auto-generated"></div>
+              <div class="field"><label>Status</label><select class="select" name="payment_status">${["Unpaid","Paid","Partial","Draft"].map(f=>`<option ${o.payment_status===f?"selected":""}>${f}</option>`).join("")}</select></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Invoice Date</label><input class="input" type="date" name="invoice_date" value="${r(o.invoice_date)}"></div>
+              <div class="field"><label>Due Date</label><input class="input" type="date" name="due_date" value="${r(o.due_date)}"></div>
+            </div>
+            <div class="field"><label>Place of Supply</label><select class="select" name="place_of_supply">${Ct.map(f=>`<option ${f===o.place_of_supply?"selected":""}>${r(f)}</option>`).join("")}</select></div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Apply</button>
+          </form>`,onOpen:()=>{document.getElementById("metaSheetForm").onsubmit=f=>{f.preventDefault();const $=Object.fromEntries(new FormData(f.target).entries());o.number=$.number,o.payment_status=$.payment_status,o.invoice_date=$.invoice_date,o.due_date=$.due_date,o.place_of_supply=$.place_of_supply,N(),u()}}})},document.getElementById("invEditBizRowBtn").onclick=()=>wt(t,()=>u()),document.getElementById("invDispatchBtn").onclick=()=>{D({title:"Dispatch / Shipping Address",html:`
+          <form id="dispForm">
+            <div class="field"><label>Billing Address</label><textarea class="textarea" name="billing">${r(o.billing_address)}</textarea></div>
+            <div class="field"><label>Dispatch / Shipping Address</label><textarea class="textarea" name="shipping">${r(o.shipping_address)}</textarea></div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Save Address</button>
+          </form>`,onOpen:()=>{document.getElementById("dispForm").onsubmit=f=>{f.preventDefault(),o.billing_address=f.target.billing.value,o.shipping_address=f.target.shipping.value,N(),u()}}})},document.getElementById("selectBuyerBtn").onclick=()=>Dt(t,f=>{o.customer_id=f.id,p(f.id),u()}),document.getElementById("addItemOverlayBtn").onclick=()=>Qt(t,o.items,f=>{o.items=f,u()});const y=document.getElementById("invTaxIncChk");y&&(y.onchange=f=>{o.tax_inclusive=f.target.checked,u()}),document.querySelectorAll(".edit-line-btn").forEach(f=>{f.onclick=()=>h(Number(f.dataset.idx))}),document.querySelectorAll(".rem-line-btn").forEach(f=>{f.onclick=()=>{o.items.splice(Number(f.dataset.idx),1),u()}});const S=document.getElementById("recPaySheetBtn");S&&(S.onclick=()=>{const f=v().grand;D({title:"Receive Payment",html:`
+            <form id="invPaySheetForm">
+              <div class="row-2">
+                <div class="field"><label>Amount Received (₹)</label><input class="input" type="number" step="0.01" min="0" name="amount" value="${r(o.record_payment_amount||(f?f.toFixed(2):""))}" required></div>
+                <div class="field"><label>Mode</label><select class="select" name="mode">${["Cash","UPI","Bank Transfer","Card","Cheque"].map($=>`<option ${o.record_payment_mode===$?"selected":""}>${$}</option>`).join("")}</select></div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%">Apply Payment</button>
+            </form>`,onOpen:()=>{document.getElementById("invPaySheetForm").onsubmit=$=>{$.preventDefault();const P=Number($.target.amount.value||0);o.record_payment_amount=P>0?String(P):"",o.record_payment_mode=$.target.mode.value,P>=f&&f>0?o.payment_status="Paid":P>0&&(o.payment_status="Partial"),N(),u()}}})}),document.getElementById("toggleOptionalBtn").onclick=()=>{m=!m,u()},m&&(document.getElementById("optTransportBtn").onclick=()=>{D({title:"Transport Details",html:`<form id="trpForm">
+            <div class="row-2"><div class="field"><label>Challan No.</label><input class="input" name="challan_no" value="${r(o.extra.challan_no)}"></div><div class="field"><label>Vehicle No.</label><input class="input" name="vehicle_no" value="${r(o.extra.vehicle_no)}" placeholder="AP31AB1234"></div></div>
+            <div class="row-2"><div class="field"><label>Date of Supply</label><input class="input" type="date" name="supply_date" value="${r(o.extra.supply_date)}"></div><div class="field"><label>Reverse Charge</label><select class="select" name="reverse_charge"><option ${o.extra.reverse_charge==="No"?"selected":""}>No</option><option ${o.extra.reverse_charge==="Yes"?"selected":""}>Yes</option></select></div></div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Save Transport</button>
+          </form>`,onOpen:()=>{document.getElementById("trpForm").onsubmit=f=>{f.preventDefault();const $=Object.fromEntries(new FormData(f.target).entries());o.extra={...o.extra,...$},N(),u()}}})},document.getElementById("optAddFieldBtn").onclick=()=>{D({title:"Add Custom Field",html:'<form id="afForm"><div class="field"><label>Label (e.g. PO No)</label><input class="input" name="label" required></div><div class="field"><label>Value</label><input class="input" name="value" required></div><button type="submit" class="btn btn-primary" style="width:100%">Add</button></form>',onOpen:()=>{document.getElementById("afForm").onsubmit=f=>{f.preventDefault(),o.extra.additional_fields.push({label:f.target.label.value,value:f.target.value.value}),N(),u()}}})},document.querySelectorAll(".rem-add-field").forEach(f=>{f.onclick=()=>{o.extra.additional_fields.splice(Number(f.dataset.i),1),u()}}),document.getElementById("optOtherBtn").onclick=()=>{D({title:"Other Details & Charges",html:`<form id="othForm">
+            <div class="row-2"><div class="field"><label>Cash Discount (₹)</label><input class="input" type="number" step="0.01" name="cash_discount" value="${o.cash_discount}"></div><div class="field"><label>Additional Charges (₹)</label><input class="input" type="number" step="0.01" name="additional_charges" value="${o.additional_charges}"></div></div>
+            <div class="list-row"><span>Auto Round-Off Total</span><label class="switch"><input type="checkbox" name="round_off" ${o.round_off_auto?"checked":""}><span class="slider"></span></label></div>
+            <div class="field" style="margin-top:8px"><label>Notes / Remarks</label><textarea class="textarea" name="notes">${r(o.notes)}</textarea></div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Save</button>
+          </form>`,onOpen:()=>{document.getElementById("othForm").onsubmit=f=>{f.preventDefault(),o.cash_discount=Number(f.target.cash_discount.value||0),o.additional_charges=Number(f.target.additional_charges.value||0),o.round_off_auto=f.target.round_off.checked,o.notes=f.target.notes.value,N(),u()}}})},document.getElementById("optBankBtn").onclick=()=>{var $;const f=(($=t.boot)==null?void 0:$.business)||{};D({title:"Bank Details for Invoice",html:`<form id="bnkInvForm">
+            <div class="field"><label>Bank Details (Holder, A/c No, IFSC, Bank, Branch)</label><textarea class="textarea" name="bank_details" placeholder="Holder Name: ...&#10;A/C: ...&#10;IFSC: ...&#10;Bank: ...&#10;Branch: ...">${r(f.bank_details||"")}</textarea></div>
+            <div class="field"><label>UPI ID (for QR / Link)</label><input class="input" name="upi_id" value="${r(f.upi_id||"")}"></div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Save Bank Details</button>
+          </form>`,onOpen:()=>{document.getElementById("bnkInvForm").onsubmit=async P=>{P.preventDefault(),await w("/api/business",{method:"PUT",body:JSON.stringify({...f,bank_details:P.target.bank_details.value,upi_id:P.target.upi_id.value})}),await t.reloadBoot(),N(),_("Bank details saved"),u()}}})},document.getElementById("optTermsBoxBtn").onclick=()=>{D({title:"Terms and Conditions",html:`<form id="trmForm"><textarea class="textarea" name="terms" style="min-height:110px">${r(o.terms_conditions)}</textarea><button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px">Update Terms</button></form>`,onOpen:()=>{document.getElementById("trmForm").onsubmit=f=>{f.preventDefault(),o.terms_conditions=f.target.terms.value,N(),u()}}})},document.getElementById("optSigBtn").onclick=()=>{D({title:"Signature and Stamp",html:`<div class="list-row"><span>Show Authorised Signature on PDF</span><label class="switch"><input type="checkbox" id="sigModChk" ${o.include_signature?"checked":""}><span class="slider"></span></label></div>`,onOpen:()=>{document.getElementById("sigModChk").onchange=f=>{o.include_signature=f.target.checked,u()}}})}),document.getElementById("totBreakupBtn").onclick=()=>{const f=v();D({title:"Invoice Tax & Amount Summary",html:`
+          <div class="list-row"><span>Subtotal</span><strong>${I(f.subtotal)}</strong></div>
+          <div class="list-row"><span>Taxable Value</span><strong>${I(f.taxable)}</strong></div>
+          ${f.interState?`<div class="list-row"><span>IGST</span><strong>${I(f.igst)}</strong></div>`:`<div class="list-row"><span>CGST</span><strong>${I(f.cgst)}</strong></div><div class="list-row"><span>SGST</span><strong>${I(f.sgst)}</strong></div>`}
+          <div class="list-row"><span>Round Off</span><strong>${I(f.roundOff)}</strong></div>
+          <div class="list-row" style="font-size:16px"><strong>Total Invoice Amount</strong><strong style="color:#16a34a">${I(f.grand)}</strong></div>`})},document.getElementById("saveInvoiceBtn").onclick=()=>k()}function x(){var j,q;const y=((j=t.boot)==null?void 0:j.business)||{},S=((q=t.boot)==null?void 0:q.customers)||[],f=v(),$=S.find(C=>String(C.id)===String(o.customer_id)),P=Number((f.cgst+f.sgst+f.igst).toFixed(2)),F=C=>Number(C||0).toFixed(2),A=C=>Number(C||0)%1===0?String(Number(C||0)):Number(C||0).toFixed(2);if(e.innerHTML=`
+      <div class="sub-header yellow-top" style="padding-bottom:6px">
+        <div class="sub-header-left">
+          <button type="button" class="icon-btn-circle" id="invFormBackBtn">←</button>
+          <h1>${s?"Retail Invoice":a?"Edit Retail Invoice":"Create Retail Invoice"}</h1>
+        </div>
+        <button type="button" id="saveInvoiceBtn" style="color:#111827;font-size:15px;font-weight:700;padding:6px 4px">
+          ${s?"Update":a?"Save":"Create"}
+        </button>
+      </div>
+
+      <div class="ret-meta-strip">
+        <div class="ret-meta-col">
+          <label>Invoice Date</label>
+          <input type="date" id="retDateInp" value="${r(o.invoice_date)}">
+        </div>
+        <div class="ret-meta-col">
+          <label>Invoice Prefix</label>
+          <input id="retPrefixInp" value="${r(o.retail_prefix)}" placeholder="">
+        </div>
+        <div class="ret-meta-col">
+          <label>Invoice No.</label>
+          <input id="retNoInp" value="${r(o.number)}" placeholder="Auto" style="text-align:right">
+        </div>
+      </div>
+
+      <div style="background:#fff;padding-bottom:${s?"86px":"24px"}">
+        <div class="ret-sec-bar">Supplier Details</div>
+        <div class="ret-white-row" style="align-items:flex-start">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:16px;color:#111827;font-weight:500">${r(y.name||"Flybirdmedia")}</div>
+            ${y.address?`<div class="text-sm muted" style="margin-top:3px;line-height:1.4">${r(y.address)}</div>`:""}
+            ${y.state?`<div class="text-sm muted">${r(y.state)}</div>`:""}
+          </div>
+          <button type="button" class="ret-circle-icon-btn" id="retEditBizBtn" aria-label="Edit Business">✏️</button>
+        </div>
+
+        <div class="ret-sec-bar">Buyer Details</div>
+        <div class="ret-white-row">
+          <button type="button" id="retAddBuyerBtn" style="display:flex;align-items:center;gap:12px;flex:1;text-align:left">
+            <span style="font-size:22px;color:#e0bc3d">👤+</span>
+            ${$?`
+              <div>
+                <div style="font-size:15px;font-weight:600;color:#111827">${r($.name)}</div>
+                ${$.phone||$.email?`<div class="text-xs muted">${r($.phone||$.email)}</div>`:""}
+              </div>
+            `:'<span style="font-size:16px;color:#dcc05a">Add Buyer</span>'}
+          </button>
+          <button type="button" class="ret-circle-icon-btn" id="retPickBuyerListBtn" aria-label="Party Lists">☰+</button>
+        </div>
+
+        <div class="ret-sec-bar">Product Details</div>
+        ${o.items.map((C,E)=>{const z=Number(C.quantity||0)*Number(C.rate||0)*(1-Number(C.discount_rate||0)/100);return`
+            <div class="ret-line-row">
+              <div class="flex-between">
+                <div style="font-size:15px;color:#111827;font-weight:500">${r(C.name)}</div>
+                <div style="display:flex;align-items:center;gap:12px">
+                  <button type="button" class="edit-line-btn" data-idx="${E}" style="font-size:15px">✏️</button>
+                  <button type="button" class="rem-line-btn" data-idx="${E}" style="width:22px;height:22px;border-radius:50%;background:#b91c1c;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center">✕</button>
+                </div>
+              </div>
+              <div class="flex-between" style="margin-top:6px">
+                <span class="text-sm muted">${A(C.quantity)} x ${A(C.rate)}</span>
+                <strong style="color:#4d9e3d;font-size:14px">${A(z)}</strong>
+              </div>
+            </div>`}).join("")}
+
+        <button type="button" class="ret-add-row-btn" id="retAddProdBtn">
+          <span style="display:flex;align-items:center;gap:12px">
+            <span style="font-size:18px;color:#e0bc3d">☰+</span>
+            <span>Add Product</span>
+          </span>
+        </button>
+
+        ${o.items.length>0||s?`
+          <div class="ret-sec-bar" style="display:flex;justify-content:space-between;align-items:center">
+            <span>Amount</span>
+            <strong style="color:#111827">${F(f.subtotal)}</strong>
+          </div>
+          <div style="background:#fff;padding:10px 14px;display:flex;flex-direction:column;gap:8px;font-size:14px;color:#475569">
+            <div class="flex-between"><span>Taxable amount</span><span>${F(f.taxable)}</span></div>
+            <div class="flex-between"><span>GST</span><span>${F(P)}</span></div>
+            <div class="flex-between"><span>CESS</span><span>0.00</span></div>
+            <div class="flex-between" style="padding-bottom:6px;border-bottom:1px solid #e5e7eb"><span>Total Tax</span><span>${F(P)}</span></div>
+            <div class="flex-between" style="color:#111827;font-size:15px;font-weight:700;padding-top:2px"><span>Total Amount</span><span>${F(f.grand)}</span></div>
+          </div>
+        `:""}
+
+        <div class="ret-sec-bar">Other Details ( Optional )</div>
+        <div style="background:#fff;padding:10px 14px;display:flex;flex-direction:column;gap:10px">
+          <div class="row-2">
+            <input class="ret-underline-inp" id="retOptF1" value="${r(o.extra.opt_f1)}" placeholder="Optional Field 1">
+            <input class="ret-underline-inp" id="retOptV1" value="${r(o.extra.opt_v1)}" placeholder="Optional Value 1">
+          </div>
+          <div class="row-2">
+            <input class="ret-underline-inp" id="retOptF2" value="${r(o.extra.opt_f2)}" placeholder="Optional Field 2">
+            <input class="ret-underline-inp" id="retOptV2" value="${r(o.extra.opt_v2)}" placeholder="Optional Value 2">
+          </div>
+        </div>
+
+        <div class="ret-sec-bar">Terms and Conditions</div>
+        <div style="background:#fff;padding:10px 14px 20px">
+          <input class="ret-underline-inp" id="retTermsInp" value="${r(o.terms_conditions)}">
+        </div>
+      </div>
+
+      ${s?`
+        <div class="ret-bottom-bar5">
+          <button type="button" class="ret-bar-item" id="retBarPreview"><span style="font-size:18px">📄</span><span>Preview</span></button>
+          <button type="button" class="ret-bar-item" id="retBarSend"><span style="font-size:18px">✉️</span><span>Send</span></button>
+          <button type="button" class="ret-bar-item" id="retBarShare"><span style="font-size:18px">🔗</span><span>Share</span></button>
+          <button type="button" class="ret-bar-item" id="retBarDownload"><span style="font-size:18px">⬇️</span><span>Download</span></button>
+          <button type="button" class="ret-bar-item" id="retBarPrint"><span style="font-size:18px">🖨</span><span>Print</span></button>
+        </div>
+      `:""}
+    `,document.getElementById("invFormBackBtn").onclick=()=>t.back(),document.getElementById("retDateInp").onchange=C=>{o.invoice_date=C.target.value},document.getElementById("retPrefixInp").oninput=C=>{o.retail_prefix=C.target.value},document.getElementById("retNoInp").oninput=C=>{o.number=C.target.value},document.getElementById("retEditBizBtn").onclick=()=>wt(t,()=>u()),document.getElementById("retAddBuyerBtn").onclick=()=>wa(t,C=>{o.customer_id=C.id,p(C.id),u()}),document.getElementById("retPickBuyerListBtn").onclick=()=>Dt(t,C=>{o.customer_id=C.id,p(C.id),u()}),document.getElementById("retAddProdBtn").onclick=()=>Qt(t,o.items,C=>{o.items=C,u()},{defaultGstZero:!0}),document.querySelectorAll(".edit-line-btn").forEach(C=>{C.onclick=()=>h(Number(C.dataset.idx))}),document.querySelectorAll(".rem-line-btn").forEach(C=>{C.onclick=()=>{o.items.splice(Number(C.dataset.idx),1),u()}}),document.getElementById("retOptF1").oninput=C=>{o.extra.opt_f1=C.target.value},document.getElementById("retOptV1").oninput=C=>{o.extra.opt_v1=C.target.value},document.getElementById("retOptF2").oninput=C=>{o.extra.opt_f2=C.target.value},document.getElementById("retOptV2").oninput=C=>{o.extra.opt_v2=C.target.value},document.getElementById("retTermsInp").oninput=C=>{o.terms_conditions=C.target.value},document.getElementById("saveInvoiceBtn").onclick=()=>k(),s){const C=s,E=nt(C,y,"Retail Invoice"),z=$t("retail_invoice",C.number,C.customer_name||y.name),K=_t(C.customer_name||y.name,y.name);document.getElementById("retBarPreview").onclick=()=>Vt(C.id,t),document.getElementById("retBarSend").onclick=()=>at({html:E,filename:z,title:`Retail Invoice ${C.number}`,text:K,phone:C.customer_phone||"",preferWhatsApp:!0}),document.getElementById("retBarShare").onclick=()=>at({html:E,filename:z,title:`Retail Invoice ${C.number}`,text:K,phone:C.customer_phone||"",preferWhatsApp:!1}),document.getElementById("retBarDownload").onclick=()=>at({html:E,filename:z,title:`Retail Invoice ${C.number}`,text:""}),document.getElementById("retBarPrint").onclick=()=>bt(E,C.number)}}async function k(){var S,f;if(c)return;if(!o.customer_id&&o.invoice_type==="Retail"){const $=((S=t.boot)==null?void 0:S.customers)||[],P=$.find(F=>/cash|walk[-\s]?in/i.test(F.name||""))||$[0];P&&(o.customer_id=P.id)}if(!o.customer_id){_("Select a Buyer first");return}if(!o.items.length){_("Add at least one item");return}c=!0;const y=document.getElementById("saveInvoiceBtn");y&&(y.disabled=!0,y.textContent="Saving...");try{const $=v(),P=[o.extra.opt_f1&&o.extra.opt_v1?`${o.extra.opt_f1}: ${o.extra.opt_v1}`:"",o.extra.opt_f2&&o.extra.opt_v2?`${o.extra.opt_f2}: ${o.extra.opt_v2}`:""].filter(Boolean),F=[o.notes,o.extra.vehicle_no?`Vehicle: ${o.extra.vehicle_no}`:"",o.extra.challan_no?`Challan: ${o.extra.challan_no}`:"",...P,...o.extra.additional_fields.map(E=>`${E.label}: ${E.value}`)].filter(Boolean).join(" | ");let A=o.number.trim();A&&o.retail_prefix.trim()&&!A.startsWith(o.retail_prefix.trim())&&(A=`${o.retail_prefix.trim()}${A}`);const j={customer_id:Number(o.customer_id),number:A||void 0,invoice_date:o.invoice_date,due_date:o.due_date,place_of_supply:o.place_of_supply,invoice_type:o.invoice_type,billing_address:o.billing_address,shipping_address:o.shipping_address,customer_gstin:o.customer_gstin,cash_discount:Number(o.cash_discount||0),additional_charges:Number(o.additional_charges||0),round_off:Number($.roundOff.toFixed(2)),terms_conditions:o.terms_conditions,notes:F,attachment_url:o.attachment_url||null,include_signature:o.include_signature?1:0,status:o.payment_status,client_request_id:l,record_payment_amount:o.record_payment_amount?Number(o.record_payment_amount):0,record_payment_mode:o.record_payment_mode,items:$.computedItems.map(E=>({product_id:Number(E.product_id),hsn_sac:E.hsn_sac,quantity:Number(E.quantity||1),unit:E.unit,rate:Number(E.effective_rate||0),discount_rate:Number(E.discount_rate||0),gst_rate:Number(E.gst_rate||0)}))},q=a||(s==null?void 0:s.id)||null;let C=q;if(q)await w(`/api/invoices/${q}`,{method:"PUT",body:JSON.stringify(j)}),_("Invoice updated");else{const E=await w("/api/invoices",{method:"POST",body:JSON.stringify(j)});C=E.id,E.number&&(o.number=E.number)}if(await t.reloadBoot(),o.invoice_type==="Retail"&&C)s=await w(`/api/invoices/${C}`),u(),$a(s,((f=t.boot)==null?void 0:f.business)||{});else if(C){_("Invoice saved — opening PDF Draft");const E=o.invoice_type==="Proforma"?"module-proforma":"invoices";await Vt(C,t,{onDone:()=>t.navigate(E)})}else t.navigate(o.invoice_type==="Proforma"?"module-proforma":"invoices")}catch($){_($.message)}finally{c=!1,y&&(y.disabled=!1,y.textContent=o.invoice_type==="Retail"?s?"Update":a?"Save":"Create":a?"Update Invoice":"Save Invoice")}}u()}function xa(e,t,n,i){var b;const a=((b=e.boot)==null?void 0:b.business)||{};let d=localStorage.getItem("nb_invoice_template")||"Classic";const l={optional:!0,primary:!0,doc:!0,pdf:!0},c=document.createElement("div");c.className="ref-overlay-page";function m(o,p){return`<label class="switch"><input type="checkbox" class="is-cfg-chk" data-cfg="${o}" ${p?"checked":""}><span class="slider"></span></label>`}function s(){const o=ve(),p=t.invoice_type==="Proforma"?"Proforma Invoice":t.invoice_type==="Retail"?"Retail Invoice":"Tax Invoice",v={...t,include_signature:o.show_signature?1:0},h=nt(v,a,p,d);c.innerHTML=`
+      <div class="ref-overlay-header">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button type="button" id="isBackBtn" style="font-size:22px;color:#111827">←</button>
+          <h2 style="margin:0;font-size:19px;font-weight:500">Invoice Settings</h2>
+        </div>
+        <button type="button" id="isHelpBtn" style="font-size:20px;color:#111827">📞</button>
+      </div>
+
+      <div class="ref-overlay-body" style="background:#f1f3f6;padding:68px 12px 28px">
+        <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:24px">🖌️</span>
+            <span style="background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px">New</span>
+            <div style="font-size:13px;font-weight:600;color:#111827;line-height:1.3">Customise your own<br>Invoice Format?</div>
+          </div>
+          <button type="button" id="isGetItBtn" class="btn btn-primary btn-sm" style="border-radius:8px;white-space:nowrap">Get it Now</button>
+        </div>
+
+        <div style="background:#fff;border-radius:10px;padding:8px;box-shadow:0 2px 10px rgba(0,0,0,0.06);margin-bottom:16px">
+          <div id="isPreviewScaler" style="position:relative;width:100%;height:360px;overflow:hidden;background:#fff">
+            <iframe id="isPreviewFrame" style="position:absolute;top:0;left:0;width:794px;height:1050px;border:0;background:#fff;transform-origin:top left;pointer-events:none"></iframe>
+          </div>
+        </div>
+
+        <div style="background:#fff;border-radius:12px;padding:14px 12px;margin-bottom:12px">
+          <div class="flex-between" style="margin-bottom:12px">
+            <span style="display:inline-flex;align-items:center;gap:6px;color:#31398c;font-weight:700;font-size:15px"><span>🎨</span><span>Customise</span></span>
+            <strong style="font-size:16px;color:#1e293b">Invoice PDF</strong>
+          </div>
+
+          <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:6px">
+            ${[["Classic","#dbeafe","1px solid #1e293b","TAX INVOICE"],["Tally","#fff","1px solid #111827","TALLY GRID"],["Clean","#fff","none","CLEAN"],["Detailed","#dbeafe","1px solid #1e3a8a","DETAILED"]].map(([k,B,y,S])=>`
+              <button type="button" class="is-tpl-card" data-tpl="${k}" style="text-align:center;background:#fff;border:2px solid ${d===k?"#31398c":"#e2e8f0"};border-radius:10px;padding:6px;min-width:96px;flex-shrink:0">
+                <div style="height:106px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;padding:6px;font-size:6.5px;color:#334155;text-align:left">
+                  <div style="font-weight:800;color:#111827;background:${B};padding:3px 4px;border-bottom:${y==="none"?"1.5px solid #1e3a8a":y}">${S}</div>
+                  <div style="display:flex;gap:3px;height:40px">
+                    <div style="flex:1;border:${y==="none"?"none":"1px solid #cbd5e1"};border-bottom:1px solid #cbd5e1"></div>
+                    ${k==="Tally"||k==="Detailed"?`<div style="flex:1;border:1px solid #cbd5e1;background:${k==="Detailed"?"#dbeafe":"#fff"}"></div>`:""}
+                  </div>
+                  <div style="font-weight:700;text-align:right;border-top:1px solid #cbd5e1;padding-top:2px">Total ₹</div>
+                </div>
+                <div style="margin-top:6px;font-size:13px;font-weight:700;color:${d===k?"#31398c":"#334155"}">${k}</div>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+
+        <!-- 3 Quick Toggle Cards -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px">
+          ${[["🏛","Bank & UPI","show_bank_upi"],["✍","Signature","show_signature"],["📋","Terms & Conditions","show_terms"]].map(([k,B,y])=>`
+            <div style="background:#fff;border-radius:10px;padding:10px 8px;display:flex;flex-direction:column;gap:10px">
+              <div class="flex-between">
+                <span style="font-size:18px">${k}</span>
+                ${m(y,o[y])}
+              </div>
+              <div style="font-size:12px;font-weight:600;color:#1e293b;line-height:1.25">${B}</div>
+            </div>
+          `).join("")}
+        </div>
+
+        <!-- Optional Details -->
+        <div style="background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px">
+          <button type="button" class="flex-between is-sec-toggle" data-sec="optional" style="width:100%;font-size:16px;font-weight:700;color:#334155">
+            <span>Optional Details</span><span>${l.optional?"⌃":"⌄"}</span>
+          </button>
+          ${l.optional?`
+            <div style="margin-top:10px">
+              ${[["📦","Export Details","opt_export"],["🚚","Transport Details","opt_transport"],["📄","Other Details","opt_other"],["⊞","Additional Fields","opt_additional"]].map(([k,B,y])=>`
+                <div class="list-row" style="padding:10px 0">
+                  <span class="list-row-left"><span style="font-size:18px">${k}</span><span>${B}</span></span>
+                  ${m(y,o[y])}
+                </div>
+              `).join("")}
+              <button type="button" id="isAddFieldsBtn" style="margin-top:8px;display:inline-flex;align-items:center;gap:8px;color:#31398c;font-weight:600;font-size:14px">
+                <span style="font-size:18px">+</span><span>Add Fields to Invoice</span>
+              </button>
+            </div>
+          `:""}
+        </div>
+
+        <!-- Primary Details -->
+        <div style="background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px">
+          <button type="button" class="flex-between is-sec-toggle" data-sec="primary" style="width:100%;font-size:16px;font-weight:700;color:#334155">
+            <span>Primary Details</span><span>${l.primary?"⌃":"⌄"}</span>
+          </button>
+          ${l.primary?`
+            <div style="margin-top:8px">
+              <button type="button" class="list-row is-prim-row" data-act="voucher"><span class="list-row-left"><span>📋</span><span>Voucher &amp; E-Invoice Details</span></span><span>›</span></button>
+              <button type="button" class="list-row is-prim-row" data-act="company"><span class="list-row-left"><span>💼</span><span>Manage Company Details</span></span><span>›</span></button>
+              <button type="button" class="list-row is-prim-row" data-act="party"><span class="list-row-left"><span>👥</span><span>Manage Party Fields</span></span><span>›</span></button>
+              <button type="button" class="list-row is-prim-row" data-act="items" style="border-bottom:none"><span class="list-row-left"><span>📦</span><span>Manage Item Column</span></span><span>›</span></button>
+            </div>
+          `:""}
+        </div>
+
+        <!-- Document Settings -->
+        <div style="background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px">
+          <button type="button" class="flex-between is-sec-toggle" data-sec="doc" style="width:100%;font-size:16px;font-weight:700;color:#334155">
+            <span>Document Settings</span><span>${l.doc?"⌃":"⌄"}</span>
+          </button>
+          ${l.doc?`
+            <div style="margin-top:8px">
+              ${[["Receive Payment When Creating Invoice","doc_receive_payment"],["Enable Cash Discount","doc_cash_discount"],["Enable Additional Charges","doc_additional_charges"],["Enable Round off","doc_round_off"],["Enable Party Balance","doc_party_balance"],["Enable Party-wise Limit","doc_party_limit"],["Auto Generate E-waybill","doc_auto_eway"],["Enable TCS For All Buyers","doc_tcs"],["Tax Inclusive Rates","doc_tax_inclusive"]].map(([k,B])=>`
+                <div class="list-row" style="padding:10px 0"><span>${k}</span>${m(B,o[B])}</div>
+              `).join("")}
+              <button type="button" class="list-row is-prim-row" data-act="prefix" style="padding:10px 0"><span>Prefix Management</span><span>›</span></button>
+              <div class="list-row" style="padding:10px 0"><span>Notes</span>${m("doc_notes",o.doc_notes)}</div>
+              <div class="list-row" style="padding:10px 0;border-bottom:none"><span>Receiver Signature</span>${m("receiver_signature",o.receiver_signature)}</div>
+            </div>
+          `:""}
+        </div>
+
+        <!-- PDF Settings -->
+        <div style="background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px">
+          <button type="button" class="flex-between is-sec-toggle" data-sec="pdf" style="width:100%;font-size:16px;font-weight:700;color:#334155">
+            <span>PDF Settings</span><span>${l.pdf?"⌃":"⌄"}</span>
+          </button>
+          ${l.pdf?`
+            <div style="margin-top:8px">
+              ${[["Business Slogan","show_business_slogan","business_slogan"],["Bottom Slogan","show_bottom_slogan","bottom_slogan"],["Document Header","show_header",""],["Original / Duplicate / Triplicate","show_copy_box",""],["Watermark","show_watermark","watermark"]].map(([k,B,y])=>`
+                <div class="list-row" style="padding:10px 0">
+                  <span style="display:inline-flex;align-items:center;gap:8px">
+                    <span>${k}</span>
+                    ${y?`<button type="button" class="is-edit-pdf-txt" data-ek="${y}" data-lbl="${k}" style="color:#31398c;font-size:14px">✎</button>`:""}
+                  </span>
+                  ${m(B,o[B])}
+                </div>
+              `).join("")}
+            </div>
+          `:""}
+        </div>
+
+        <button type="button" id="isRenameLabelsBtn" style="width:100%;background:#fff;border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;color:#111827;margin-bottom:10px">
+          <span>📝</span><span>Rename Labels</span>
+        </button>
+
+        <button type="button" id="isResetDefaultBtn" style="width:100%;background:#fff;border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;color:#dc2626">
+          <span>↺</span><span>Reset to default</span>
+        </button>
+      </div>`;const u=c.querySelector("#isPreviewScaler"),g=c.querySelector("#isPreviewFrame");if(g&&u){const k=u.clientWidth||window.innerWidth-40,B=Math.min(.48,k/794);g.style.transform=`scale(${B})`,u.style.height=`${Math.round(920*B)}px`,g.srcdoc=h}c.querySelector("#isBackBtn").onclick=()=>{c.remove(),i&&i()},c.querySelector("#isHelpBtn").onclick=()=>Tt(),c.querySelector("#isGetItBtn").onclick=()=>wt(e,()=>s()),c.querySelectorAll(".is-tpl-card").forEach(k=>{k.onclick=()=>{d=k.dataset.tpl,localStorage.setItem("nb_invoice_template",d),_(`${d} Invoice template selected`),s()}}),c.querySelectorAll(".is-sec-toggle").forEach(k=>{k.onclick=()=>{l[k.dataset.sec]=!l[k.dataset.sec],s()}}),c.querySelectorAll(".is-cfg-chk").forEach(k=>{k.onchange=B=>{const y=k.dataset.cfg,S=B.target.checked;Pe({[y]:S}),y==="doc_round_off"&&(n.round_off_auto=S),y==="doc_tax_inclusive"&&(n.tax_inclusive=S),y==="show_signature"&&(n.include_signature=S),s()}});const x=c.querySelector("#isAddFieldsBtn");x&&(x.onclick=()=>{const k=window.prompt("Custom Field Name (e.g. PO Number)");if(!k)return;const B=window.prompt(`Default value for ${k}:`)||"";n.extra.additional_fields.push({label:k.trim(),value:B.trim()}),_(`Added field ${k}`)}),c.querySelectorAll(".is-prim-row").forEach(k=>{k.onclick=()=>{const B=k.dataset.act;if(B==="company")return wt(e,()=>s());if(B==="party")return Dt(e,()=>s());if(B==="items")return Qt(e,n.items,y=>{n.items=y,s()});_("Configured in Invoice Form")}}),c.querySelectorAll(".is-edit-pdf-txt").forEach(k=>{k.onclick=()=>{const B=k.dataset.ek,y=o[B]||"",S=window.prompt(`Edit ${k.dataset.lbl}`,y);S!==null&&(Pe({[B]:S.trim()}),s())}}),c.querySelector("#isRenameLabelsBtn").onclick=()=>_("Custom labels follow active template"),c.querySelector("#isResetDefaultBtn").onclick=()=>{ca(),d="Classic",localStorage.setItem("nb_invoice_template","Classic"),_("Invoice settings reset to default"),s()}}document.body.appendChild(c),s()}function wt(e,t){var m;const n={...((m=e.boot)==null?void 0:m.business)||{}},i=ga(n.address||"");let a=n.logo_url||"",d=[];const l=document.createElement("div");l.className="ref-overlay-page";function c(){const s=Ut(a);l.innerHTML=`
+      <div class="ref-overlay-header">
+        <div class="flex-between" style="gap:12px">
+          <button type="button" id="bizOvCloseBtn" style="font-size:22px;color:#111827">✕</button>
+          <h2 style="margin:0;font-size:19px;font-weight:500">Edit Business Details</h2>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="bizOvSaveBtn" style="border-radius:8px;padding:6px 18px">Save</button>
+      </div>
+      <div class="ref-overlay-body">
+        <div class="ref-outline-field"><label>GST Number</label><input id="bzGstin" value="${r(n.gstin||"")}" placeholder="27AABCU9603R1ZM"></div>
+        <div class="ref-outline-field"><label>Firm Name</label><input id="bzName" value="${r(n.name||"")}" required></div>
+        <div class="ref-outline-field"><label>Mobile Number</label><input id="bzPhone" type="tel" value="${r(n.phone||"")}"></div>
+        <div class="ref-outline-field"><label>Address</label><input id="bzAddr" value="${r(n.address||"")}" placeholder="Street, Building"></div>
+        <div class="ref-outline-field"><label>City</label><input id="bzCity" value="${r(i.city||"")}" placeholder="Visakhapatnam"></div>
+        <div class="ref-outline-field"><label>State</label>
+          <select id="bzState">${Ct.map(b=>`<option ${b===(n.state||"Andhra Pradesh")?"selected":""}>${r(b)}</option>`).join("")}</select>
+        </div>
+        <div class="ref-outline-field"><label>Pincode</label><input id="bzPin" value="${r(i.pincode||"")}" placeholder="531011"></div>
+        <div class="ref-outline-field"><label>PAN Number</label><input id="bzPan" value="${r(n.pan||"")}"></div>
+        <div class="ref-outline-field"><label>E-mail</label><input id="bzEmail" type="email" value="${r(n.email||"")}"></div>
+
+        <div style="display:flex;align-items:center;gap:14px">
+          <button type="button" class="ref-logo-tile" id="bzLogoBtn">
+            ${s?`<img src="${r(s)}" alt="Logo" style="width:100%;height:100%;object-fit:cover">`:'<span style="font-size:20px">🖼</span><span>Add Photo</span>'}
+          </button>
+          <span style="font-size:15px;color:#475569">Company logo</span>
+        </div>
+
+        <div style="border-top:1px solid #eef0f3;padding-top:12px">
+          <div style="display:flex;align-items:center;gap:8px;font-size:15px;color:#475569;margin-bottom:8px"><span>📑</span><span>Additional Fields</span></div>
+          ${d.map((b,o)=>`<div class="flex-between text-xs" style="background:#f8fafc;padding:6px 10px;border-radius:8px;margin-bottom:6px"><span><strong>${r(b.label)}:</strong> ${r(b.value)}</span><button type="button" data-re="${o}">✕</button></div>`).join("")}
+          <button type="button" id="bzAddFieldBtn" style="display:inline-flex;align-items:center;gap:8px;color:#31398c;font-weight:600;font-size:14px">
+            <span style="background:#31398c;color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center">+</span>
+            <span>Add Fields</span>
+          </button>
+        </div>
+      </div>`,document.getElementById("bizOvCloseBtn").onclick=()=>l.remove(),document.getElementById("bzLogoBtn").onclick=async()=>{const b=await me();if(!b)return;a=(await w("/api/uploads",{method:"POST",body:JSON.stringify({dataBase64:b.dataBase64,folder:"logos",filename:b.filename})})).url,_("Logo uploaded"),c()},document.getElementById("bzAddFieldBtn").onclick=()=>{const b=window.prompt("Field Name (e.g. MSME / Udyam No)");if(!b)return;const o=window.prompt(`Value for ${b}`)||"";d.push({label:b,value:o}),c()},document.getElementById("bizOvSaveBtn").onclick=async()=>{const b=document.getElementById("bzAddr").value.trim(),o=document.getElementById("bzCity").value.trim(),p=document.getElementById("bzPin").value.trim();let v=b;o&&!b.toLowerCase().includes(o.toLowerCase())&&(v=[v,o].filter(Boolean).join(", ")),p&&!v.includes(p)&&(v=[v,p].filter(Boolean).join(" - ")),await w("/api/business",{method:"PUT",body:JSON.stringify({...n,gstin:document.getElementById("bzGstin").value.trim(),name:document.getElementById("bzName").value.trim()||n.name,phone:document.getElementById("bzPhone").value.trim(),address:v,state:document.getElementById("bzState").value,pan:document.getElementById("bzPan").value.trim(),email:document.getElementById("bzEmail").value.trim(),logo_url:a})}),await e.reloadBoot(),l.remove(),_("Business details saved"),t&&t()}}document.body.appendChild(l),c()}function Dt(e,t){let n="",i=!1,a="all",d=[];try{d=JSON.parse(localStorage.getItem("nb_fav_parties")||"[]")}catch{d=[]}const l=document.createElement("div");l.className="ref-overlay-page";function c(){var b;const m=((b=e.boot)==null?void 0:b.customers)||[],s=m.filter(o=>{if(i&&!d.includes(o.id)||a==="gst"&&!o.gstin||a==="unreg"&&o.gstin)return!1;if(n.trim()){const p=n.toLowerCase();return((o.name||"")+" "+(o.gstin||"")+" "+(o.phone||"")).toLowerCase().includes(p)}return!0});l.innerHTML=`
+      <div class="ref-overlay-header">
+        <div class="flex-between" style="gap:10px">
+          <button type="button" id="plBackBtn" style="font-size:20px;color:#111827">←</button>
+          <h2 style="margin:0;font-size:18px;font-weight:600">Party Lists</h2>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="plNewBtn" style="border-radius:8px">+ Create New</button>
+      </div>
+      <div class="ref-overlay-body">
+        <div class="ref-search-box" style="width:100%">
+          <span style="color:#94a3b8;font-size:16px">🔍</span>
+          <input id="plSearchInp" value="${r(n)}" placeholder="Search Party by Name, GST#, Phone No">
+        </div>
+
+        <div class="ref-pill-bar-3">
+          <button type="button" class="ref-pill-btn" id="plFavBtn" style="${i?"border-color:#ecc533;background:#fefce8":""}">⭐ Favourites</button>
+          <button type="button" class="ref-pill-btn" id="plViewBtn">🎛 ${a==="gst"?"GST Only":a==="unreg"?"Non-GST":"View"}</button>
+          <button type="button" class="ref-pill-btn" id="plImportBtn">⬇ Import</button>
+        </div>
+
+        ${s.length?s.map(o=>{const p=d.includes(o.id),v=[o.billing_address,o.city,o.state,o.pincode].filter(Boolean).join(", ");return`
+          <div class="ref-party-card" data-cid="${o.id}">
+            <div class="ref-party-card-head">
+              <span>${r(o.name)}</span>
+              <button type="button" class="pl-star-btn" data-cid="${o.id}" style="font-size:16px">${p?"⭐":"☆"}</button>
+            </div>
+            <div class="ref-party-card-body">
+              ${v?r(v):"<span>⭐ No address available</span>"}
+              ${o.gstin?`<div class="text-xs muted" style="margin-top:4px">GSTIN: ${r(o.gstin)}</div>`:""}
+            </div>
+          </div>`}).join(""):'<div class="muted" style="text-align:center;padding:30px">No parties match. Tap <strong>+ Create New</strong> above.</div>'}
+      </div>`,document.getElementById("plBackBtn").onclick=()=>l.remove(),document.getElementById("plSearchInp").oninput=o=>{n=o.target.value,c()},document.getElementById("plFavBtn").onclick=()=>{i=!i,c()},document.getElementById("plViewBtn").onclick=()=>{a=a==="all"?"gst":a==="gst"?"unreg":"all",c()},document.getElementById("plImportBtn").onclick=()=>de(e,()=>c()),document.getElementById("plNewBtn").onclick=()=>de(e,o=>{var v;const p=(((v=e.boot)==null?void 0:v.customers)||[]).find(h=>String(h.id)===String(o));p?(l.remove(),t(p)):c()}),l.querySelectorAll(".pl-star-btn").forEach(o=>{o.onclick=p=>{p.stopPropagation();const v=Number(o.dataset.cid);d=d.includes(v)?d.filter(h=>h!==v):[...d,v],localStorage.setItem("nb_fav_parties",JSON.stringify(d)),c()}}),l.querySelectorAll(".ref-party-card").forEach(o=>{o.onclick=()=>{const p=m.find(v=>String(v.id)===o.dataset.cid);l.remove(),p&&t&&t(p)}})}document.body.appendChild(l),c()}function wa(e,t){const n=document.createElement("div");n.className="ref-overlay-page",n.innerHTML=`
+    <div class="sub-header yellow-top">
+      <div class="sub-header-left">
+        <button type="button" id="rabCloseBtn" style="font-size:20px;color:#111827;padding:4px 8px">⌄</button>
+        <h1 style="flex:1;text-align:center;font-size:19px">Add Buyer</h1>
+      </div>
+      <button type="button" id="rabSaveBtn" style="font-size:22px;color:#111827;font-weight:700;padding:4px 10px">✓</button>
+    </div>
+    <div class="ref-overlay-body" style="padding:18px 16px;gap:22px">
+      <div>
+        <div class="text-xs muted" style="margin-bottom:4px">Buyer Name <span style="color:#dc2626">*</span></div>
+        <input class="ret-underline-inp" id="rabName" placeholder="e.g. MANASA ENTERPRISES" autofocus>
+      </div>
+      <div>
+        <div class="text-xs muted" style="margin-bottom:4px">E-Mail</div>
+        <input class="ret-underline-inp" type="email" id="rabEmail" placeholder="name@example.com">
+      </div>
+      <div>
+        <div class="text-xs muted" style="margin-bottom:4px">Mobile Number</div>
+        <input class="ret-underline-inp" type="tel" id="rabPhone" placeholder="10-digit mobile number">
+      </div>
+    </div>`,document.body.appendChild(n),document.getElementById("rabCloseBtn").onclick=()=>n.remove(),document.getElementById("rabSaveBtn").onclick=async()=>{var m,s,b;const i=document.getElementById("rabName").value.trim();if(!i)return _("Enter Buyer Name");const a=document.getElementById("rabEmail").value.trim(),d=document.getElementById("rabPhone").value.trim(),l=await w("/api/customers",{method:"POST",body:JSON.stringify({name:i,email:a,phone:d,state:((s=(m=e.boot)==null?void 0:m.business)==null?void 0:s.state)||"Andhra Pradesh"})});await e.reloadBoot(),n.remove(),_("Buyer added");const c=(((b=e.boot)==null?void 0:b.customers)||[]).find(o=>String(o.id)===String(l.id))||{id:l.id,name:i,email:a,phone:d};t&&t(c)}}function $a(e,t={}){D({html:`
+      <div style="text-align:center;padding:8px 6px 14px;position:relative">
+        <button type="button" id="waSentCloseBtn" style="position:absolute;top:0;right:4px;font-size:22px;color:#111827">✕</button>
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin:10px auto 16px">
+          <div style="width:68px;height:68px;border-radius:50%;background:#dbeafe;display:flex;align-items:center;justify-content:center;font-size:38px">🧑‍💼</div>
+          <div style="width:46px;height:46px;border-radius:50%;background:#22c55e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;margin-left:-14px;margin-top:-24px;box-shadow:0 4px 10px rgba(34,197,94,0.35)">💬</div>
+        </div>
+        <h3 style="margin:0 0 10px;font-size:18px;font-weight:700;color:#111827;text-align:left">We've sent this document to the party on WhatsApp</h3>
+        <p class="text-sm muted" style="margin:0 0 16px;text-align:left;line-height:1.5">
+          By default, We send all the documents that you create to the buyer or seller on WhatsApp. To disable this, you can change the setting from the WhatsApp Settings section.
+        </p>
+        <button type="button" class="btn btn-primary" id="waOpenShareNowBtn" style="width:100%">Send PDF on WhatsApp</button>
+      </div>`,onOpen:()=>{document.getElementById("waSentCloseBtn").onclick=()=>N(),document.getElementById("waOpenShareNowBtn").onclick=()=>{N();const n=e.invoice_type==="Retail"?"Retail Invoice":"Tax Invoice",i=e.invoice_type==="Retail"?"retail_invoice":"invoice",a=nt(e,t,n);at({html:a,filename:$t(i,e.number,e.customer_name||t.name),title:`${n} ${e.number}`,text:_t(e.customer_name||t.name,t.name),phone:e.customer_phone||"",preferWhatsApp:!0})}}})}function Qt(e,t,n,i={}){const a=i.defaultGstZero?0:null;let d="",l=!1,c=[];try{c=JSON.parse(localStorage.getItem("nb_fav_products")||"[]")}catch{c=[]}const m=t.map(o=>({...o})),s=document.createElement("div");s.className="ref-overlay-page";function b(){var h;const o=((h=e.boot)==null?void 0:h.products)||[],p=o.filter(u=>l&&!c.includes(u.id)?!1:d.trim()?((u.name||"")+" "+(u.hsn_sac||"")).toLowerCase().includes(d.toLowerCase()):!0),v=m.reduce((u,g)=>u+Number(g.quantity||0)*Number(g.rate||0)*(1+Number(g.gst_rate||0)/100),0);s.innerHTML=`
+      <div class="ref-overlay-header">
+        <div class="flex-between" style="gap:10px">
+          <button type="button" id="prlBackBtn" style="font-size:20px;color:#111827">←</button>
+          <h2 style="margin:0;font-size:18px;font-weight:600">Product List</h2>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="prlNewBtn" style="border-radius:8px">+ Create New</button>
+      </div>
+      <div class="ref-overlay-body" style="padding-bottom:96px">
+        <div class="ref-search-box" style="width:100%">
+          <span style="color:#94a3b8;font-size:16px">🔍</span>
+          <input id="prlSearchInp" value="${r(d)}" placeholder="Search Product by Name">
+        </div>
+
+        <div class="ref-pill-bar-3">
+          <button type="button" class="ref-pill-btn" id="prlFavBtn" style="${l?"border-color:#ecc533;background:#fefce8":""}">⭐ Favourites</button>
+          <button type="button" class="ref-pill-btn" id="prlViewBtn">🎛 View (${p.length})</button>
+          <button type="button" class="ref-pill-btn" id="prlImportBtn">⬇ Import</button>
+        </div>
+
+        <div>
+          ${p.length?p.map(u=>{const g=m.find(x=>String(x.product_id)===String(u.id));return`
+            <div class="ref-prod-row">
+              <div style="flex:1;min-width:0">
+                <div style="font-size:15px;font-weight:500;color:#111827">${r(u.name)}</div>
+                <div class="text-xs muted">Rate: ${I(u.sale_price||0)} · GST ${Number(u.gst_rate??18)}% · Stock ${Number(u.current_stock??0)}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                ${g?`
+                  <div style="display:flex;align-items:center;gap:6px;background:#fbf1c7;border:1px solid #ebd26b;border-radius:10px;padding:4px 8px">
+                    <button type="button" class="prl-dec fw-700" data-pid="${u.id}" style="padding:2px 6px">−</button>
+                    <strong style="font-size:13px">${g.quantity}</strong>
+                    <button type="button" class="prl-inc fw-700" data-pid="${u.id}" style="padding:2px 6px">+</button>
+                  </div>
+                `:`<button type="button" class="ref-add-btn prl-add-btn" data-pid="${u.id}">ADD</button>`}
+                <button type="button" class="prl-more-btn" data-pid="${u.id}" style="font-size:18px;padding:4px;color:#475569">⋮</button>
+              </div>
+            </div>`}).join(""):'<div class="muted" style="text-align:center;padding:30px">No products found. Tap + Create New above.</div>'}
+        </div>
+      </div>
+      <div class="ref-sticky-footer">
+        <button type="button" class="btn btn-primary" id="prlDoneBtn" style="width:100%;font-size:15px;border-radius:10px">
+          Done (${m.length} ${m.length===1?"Item":"Items"} · ${I(v)})
+        </button>
+      </div>`,document.getElementById("prlBackBtn").onclick=()=>s.remove(),document.getElementById("prlDoneBtn").onclick=()=>{s.remove(),n(m)},document.getElementById("prlSearchInp").oninput=u=>{d=u.target.value,b()},document.getElementById("prlFavBtn").onclick=()=>{l=!l,b()},document.getElementById("prlImportBtn").onclick=()=>Jt(e,()=>b()),document.getElementById("prlNewBtn").onclick=()=>Jt(e,u=>{m.push({product_id:u.id,name:u.name,hsn_sac:u.hsn_sac||"",quantity:1,unit:u.primary_unit||"PCS",rate:Number(u.sale_price||0),discount_rate:0,gst_rate:a!==null?a:Number(u.gst_rate??18)}),b()}),s.querySelectorAll(".prl-add-btn").forEach(u=>{u.onclick=()=>{const g=o.find(x=>String(x.id)===u.dataset.pid);g&&(m.push({product_id:g.id,name:g.name,hsn_sac:g.hsn_sac||"",quantity:1,unit:g.primary_unit||"PCS",rate:Number(g.sale_price||0),discount_rate:0,gst_rate:a!==null?a:Number(g.gst_rate??18)}),b())}}),s.querySelectorAll(".prl-inc").forEach(u=>{u.onclick=()=>{const g=m.find(x=>String(x.product_id)===u.dataset.pid);g&&(g.quantity=Number(g.quantity||0)+1,b())}}),s.querySelectorAll(".prl-dec").forEach(u=>{u.onclick=()=>{const g=m.findIndex(x=>String(x.product_id)===u.dataset.pid);g!==-1&&(m[g].quantity>1?m[g].quantity-=1:m.splice(g,1),b())}}),s.querySelectorAll(".prl-more-btn").forEach(u=>{u.onclick=()=>{const g=Number(u.dataset.pid);c=c.includes(g)?c.filter(x=>x!==g):[...c,g],localStorage.setItem("nb_fav_products",JSON.stringify(c)),_(c.includes(g)?"Marked Favourite":"Removed from Favourites")}})}document.body.appendChild(s),b()}function de(e,t){D({title:"Add New Customer",html:`
+      <form id="qcForm">
+        <div class="field"><label>Customer / Business Name</label><input class="input" name="name" required></div>
+        <div class="row-2">
+          <div class="field"><label>Phone</label><input class="input" name="phone" type="tel"></div>
+          <div class="field"><label>GSTIN</label><input class="input" name="gstin" placeholder="Optional"></div>
+        </div>
+        <div class="field"><label>State</label><select class="select" name="state">${Ct.map(n=>{var i,a;return`<option ${n===(((a=(i=e.boot)==null?void 0:i.business)==null?void 0:a.state)||"Andhra Pradesh")?"selected":""}>${r(n)}</option>`}).join("")}</select></div>
+        <div class="field"><label>Billing Address</label><input class="input" name="billing_address" placeholder="Street, City"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Save Customer</button>
+      </form>`,onOpen:()=>{const n=document.getElementById("qcForm");n.onsubmit=async i=>{i.preventDefault();const a=await w("/api/customers",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(n).entries()))});await e.reloadBoot(),N(),_("Customer added"),t&&t(a.id)}}})}function Jt(e,t){D({title:"Add New Product / Service",html:`
+      <form id="qpForm">
+        <div class="field"><label>Item Name</label><input class="input" name="name" required></div>
+        <div class="row-2">
+          <div class="field"><label>Sale Price (₹)</label><input class="input" name="sale_price" type="number" step="0.01" required></div>
+          <div class="field"><label>Purchase Price (₹)</label><input class="input" name="purchase_price" type="number" step="0.01" value="0"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>GST Rate %</label><select class="select" name="gst_rate">${qt.map(n=>`<option value="${n}" ${n===18?"selected":""}>${n}%</option>`).join("")}</select></div>
+          <div class="field"><label>Unit</label><select class="select" name="primary_unit">${Yt.map(n=>`<option>${n}</option>`).join("")}</select></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>HSN / SAC</label><input class="input" name="hsn_sac"></div>
+          <div class="field"><label>Opening Stock</label><input class="input" name="opening_stock" type="number" value="0"></div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Save Product</button>
+      </form>`,onOpen:()=>{const n=document.getElementById("qpForm");n.onsubmit=async i=>{i.preventDefault();const a=Object.fromEntries(new FormData(n).entries()),d=await w("/api/products",{method:"POST",body:JSON.stringify(a)});await e.reloadBoot(),N(),_("Product added"),t&&t({id:d.id,...a})}}})}function _a(e=[]){const t=e.map(n=>Number(String(n.number||"").replace(/\D+/g,""))).filter(n=>Number.isFinite(n)&&n>0);return String((t.length?Math.max(...t):0)+1)}async function Ba(e,t,n={}){var v,h;const i=((v=t.boot)==null?void 0:v.business)||{},a=n.editId||null;let d=null;if(a)try{d=await w(`/api/quotations/${a}`)}catch(u){_(u.message||"Could not load quotation")}let l=!0,c=!1;const s={prefix:"",number:(d==null?void 0:d.number)||_a(((h=t.boot)==null?void 0:h.quotations)||[]),quotation_date:(d==null?void 0:d.quotation_date)||U(),valid_until:(d==null?void 0:d.valid_until)||"",status:(d==null?void 0:d.status)||"Pending",customer_id:(d==null?void 0:d.customer_id)||"",place_of_supply:(d==null?void 0:d.customer_state)||i.state||"",notes:(d==null?void 0:d.notes)||"",terms_conditions:(d==null?void 0:d.terms_conditions)||i.terms_conditions||`1. This is an electronically generated document.
+2. All disputes are subject to seller city jurisdiction.`,include_signature:!0,contact_person:"",contact_phone:"",show_bank_details:!!(i.bank_name||i.upi_id),additional_fields:[],items:((d==null?void 0:d.items)||[]).map(u=>({product_id:u.product_id,name:u.product_name||u.name||"Item",hsn_sac:u.hsn_sac||"",quantity:Number(u.quantity||1),unit:u.unit||"PCS",rate:Number(u.rate||0),discount_rate:Number(u.discount_rate||0),gst_rate:Number(u.gst_rate??18)}))};function b(){var f,$;const u=(((f=t.boot)==null?void 0:f.customers)||[]).find(P=>String(P.id)===String(s.customer_id)),g=(($=t.boot)==null?void 0:$.business)||i,x=s.place_of_supply&&g.state&&s.place_of_supply!==g.state;let k=0,B=0;const y=s.items.map(P=>{const F=Number(P.quantity||0),A=Number(P.rate||0),j=Number(P.discount_rate||0),q=Math.max(0,F*A*(1-j/100)),C=q*(Number(P.gst_rate||0)/100);return k+=q,B+=C,{...P,taxable:k,gst:C,total:q+C,isInter:x}}),S=k+B;return{taxable:k,gstTotal:B,grand:S,computedItems:y,cust:u}}function o(){const{cust:u,taxable:g,gstTotal:x,grand:k}=b();return{number:s.number||"1",quotation_date:s.quotation_date,valid_until:s.valid_until,status:s.status,customer_name:(u==null?void 0:u.name)||"Sample Buyer",billing_address:(u==null?void 0:u.billing_address)||"",customer_gstin:(u==null?void 0:u.gstin)||"",customer_phone:(u==null?void 0:u.phone)||"",customer_state:s.place_of_supply||(u==null?void 0:u.state)||"",taxable_total:g,cgst_total:x/2,sgst_total:x/2,igst_total:0,grand_total:k,notes:s.notes,terms_conditions:s.terms_conditions,include_signature:s.include_signature?1:0,items:s.items.map(B=>({product_name:B.name,hsn_sac:B.hsn_sac,quantity:B.quantity,unit:B.unit,rate:B.rate,discount_rate:B.discount_rate,gst_rate:B.gst_rate,total:Number(B.quantity||0)*Number(B.rate||0)*(1-Number(B.discount_rate||0)/100)*(1+Number(B.gst_rate||0)/100)}))}}function p(){var B;const u=((B=t.boot)==null?void 0:B.business)||i,{grand:g,cust:x}=b();e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left">
+          <button type="button" class="icon-btn-circle" id="qFormBackBtn">←</button>
+          <h1>${a?"Edit Quotation":"Create Quotation"}</h1>
+        </div>
+        <button type="button" class="icon-btn-circle" id="qSettingsGearBtn" title="Quotation Settings">⚙</button>
+      </div>
+
+      <div class="ref-create-scroll">
+        <!-- Block 1: Quotation Number & Date -->
+        <div class="ref-block">
+          <button type="button" class="flex-between" id="qMetaRowBtn" style="width:100%;text-align:left">
+            <div>
+              <div style="font-weight:700;color:#1e3a8a;font-size:15px">${r((s.prefix||"")+(s.number||"1"))}</div>
+              <div class="text-xs muted" style="display:flex;align-items:center;gap:6px;margin-top:4px">
+                <span>📅</span><span>${L(s.quotation_date)}</span>
+              </div>
+            </div>
+            <span style="font-size:20px;color:#475569">›</span>
+          </button>
+        </div>
+
+        <!-- Block 2: Business Name -->
+        <div class="ref-block">
+          <button type="button" class="flex-between" id="qBizRowBtn" style="width:100%;text-align:left">
+            <div>
+              <div style="font-size:16px;font-weight:600;color:#111827">${r(u.name||"Nest Books Business")}</div>
+              ${u.gstin?`<div class="text-xs muted">GSTIN: ${r(u.gstin)} · ${r(u.state||"")}</div>`:""}
+            </div>
+            <span style="font-size:20px;color:#475569">›</span>
+          </button>
+        </div>
+
+        <!-- Block 3: Buyer Details -->
+        <div class="ref-block">
+          <div class="flex-between">
+            <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#111827">
+              <span>👤</span><span>Buyer Details</span>
+            </div>
+            ${x?'<button type="button" class="section-link" id="qClearBuyerBtn">Clear</button>':""}
+          </div>
+          ${x?`
+            <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#fffbeb">
+              <div class="flex-between">
+                <strong style="font-size:15px;color:#111827">${r(x.name)}</strong>
+                <button type="button" class="btn-pill-indigo" id="qSelectBuyerBtn">Change</button>
+              </div>
+              ${x.gstin?`<div class="text-xs muted" style="margin-top:2px">GSTIN: ${r(x.gstin)}</div>`:""}
+              ${x.billing_address?`<div class="text-xs muted" style="margin-top:2px">${r(x.billing_address)}</div>`:""}
+              ${x.phone?`<div class="text-xs muted" style="margin-top:2px">${r(x.phone)}</div>`:""}
+            </div>
+          `:`
+            <button type="button" class="btn-soft-yellow" id="qSelectBuyerBtn" style="width:100%">+ &nbsp; Select Buyer</button>
+          `}
+        </div>
+
+        <!-- Block 4: Items / Services -->
+        <div class="ref-block">
+          <div class="flex-between">
+            <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#111827">
+              <span>📦</span><span>Items / Services ${s.items.length?`(${s.items.length})`:""}</span>
+            </div>
+          </div>
+          ${s.items.map((y,S)=>{const f=Number(y.quantity||0)*Number(y.rate||0)*(1-Number(y.discount_rate||0)/100)*(1+Number(y.gst_rate||0)/100);return`
+              <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#f8fafc">
+                <div class="flex-between">
+                  <strong class="q-edit-item" data-idx="${S}" style="font-size:14px;color:#111827;cursor:pointer">${r(y.name)}</strong>
+                  <strong style="font-size:14px;color:#111827">${I(f)}</strong>
+                </div>
+                <div class="flex-between text-xs muted" style="margin-top:4px">
+                  <span>${y.quantity} ${r(y.unit)} × ${I(y.rate)} · GST ${y.gst_rate}%${y.discount_rate?` · Disc ${y.discount_rate}%`:""}</span>
+                  <div style="display:flex;gap:10px">
+                    <button type="button" class="fw-700 q-edit-item" data-idx="${S}" style="color:#31398c">Edit</button>
+                    <button type="button" class="fw-700 q-rem-item" data-idx="${S}" style="color:#dc2626">Remove</button>
+                  </div>
+                </div>
+              </div>`}).join("")}
+          <button type="button" class="btn-soft-yellow" id="qAddItemBtn" style="width:100%">+ &nbsp; Add Item</button>
+        </div>
+
+        <!-- Block 5: Collapsible Optional Details -->
+        <div class="ref-block" style="padding-top:12px;padding-bottom:16px">
+          <button type="button" id="qOptToggleBtn" style="display:flex;align-items:center;gap:6px;font-size:15px;font-weight:500;color:#111827;width:100%;text-align:left">
+            <span>Optional Details</span>
+            <span>${l?"⌃":"⌄"}</span>
+          </button>
+
+          ${l?`
+            <div style="padding:8px 0;border-bottom:1px solid #f1f5f9">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span>🧾</span><span style="font-size:15px">Additional Fields</span></div>
+              ${s.additional_fields.map((y,S)=>`
+                <div class="flex-between text-xs" style="background:#f8fafc;padding:6px 10px;border-radius:8px;margin-bottom:6px">
+                  <span><strong>${r(y.label)}:</strong> ${r(y.value)}</span>
+                  <button type="button" class="q-del-af" data-idx="${S}" style="color:#dc2626;font-weight:700">✕</button>
+                </div>
+              `).join("")}
+              <button type="button" id="qAddFieldBtn" style="display:inline-flex;align-items:center;gap:8px;color:#31398c;font-weight:600;font-size:14px;padding-left:4px">
+                <span style="background:#31398c;color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center">+</span>
+                <span>Add Fields</span>
+              </button>
+            </div>
+
+            <div class="ref-opt-row">
+              <div style="flex:1;padding-right:10px">
+                <div style="display:flex;align-items:center;gap:10px"><span style="font-size:16px">📋</span><span style="font-size:15px">Notes</span></div>
+                ${s.notes?`<div class="text-xs muted" style="margin-top:3px">${r(s.notes)}</div>`:""}
+              </div>
+              <button type="button" class="btn-pill-indigo" id="qEditNotesBtn">${s.notes?"Edit":"+ Add"}</button>
+            </div>
+
+            <div class="ref-opt-row">
+              <div style="flex:1;padding-right:10px">
+                <div style="display:flex;align-items:center;gap:10px"><span style="font-size:16px">🏦</span><span style="font-size:15px">Bank Details</span></div>
+                ${s.show_bank_details&&(u.bank_name||u.upi_id)?`<div class="text-xs muted" style="margin-top:3px">${r(u.bank_name||"")}${u.upi_id?` · UPI: ${r(u.upi_id)}`:""}</div>`:""}
+              </div>
+              <button type="button" class="btn-pill-indigo" id="qBankBtn">${s.show_bank_details?"Edit":"+ Add"}</button>
+            </div>
+
+            <div style="padding:10px 0;border-bottom:1px solid #f1f5f9">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span>📋</span><span style="font-size:15px">Terms and Conditions</span></div>
+              <textarea class="input" id="qTermsInp" rows="3" style="background:#f8fafc;border-color:#cbd5e1;font-size:13px;line-height:1.45">${r(s.terms_conditions)}</textarea>
+            </div>
+
+            <div class="ref-opt-row">
+              <div style="flex:1;padding-right:10px">
+                <div style="display:flex;align-items:center;gap:10px"><span style="font-size:16px">✍</span><span style="font-size:15px">Signature and Stamp</span></div>
+                <div class="text-xs muted" style="margin-top:2px">${s.include_signature?u.signature_url?"Business signature included":"Signature block enabled":"Hidden"}</div>
+              </div>
+              <button type="button" class="btn-pill-indigo" id="qSignBtn">${s.include_signature?"Change":"+ Add"}</button>
+            </div>
+
+            <div class="ref-opt-row">
+              <div style="flex:1;padding-right:10px">
+                <div style="display:flex;align-items:center;gap:10px"><span style="font-size:16px">👤</span><span style="font-size:15px">Contact Person</span></div>
+                ${s.contact_person?`<div class="text-xs muted" style="margin-top:3px">${r(s.contact_person)}${s.contact_phone?` (${r(s.contact_phone)})`:""}</div>`:""}
+              </div>
+              <button type="button" class="btn-pill-indigo" id="qContactBtn">${s.contact_person?"Edit":"+ Add"}</button>
+            </div>
+          `:""}
+        </div>
+      </div>
+
+      <div class="ref-sticky-footer">
+        <div style="display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:8px;font-size:15px">
+          <span style="color:#475569">Total Quotation Amount</span>
+          <strong style="color:#15803d;font-size:16px">↙ ${I(g)}</strong>
+        </div>
+        <button type="button" class="btn btn-primary" id="saveQuotationBtn" style="width:100%;font-size:15px;border-radius:10px">
+          ${a?"Update Quotation":"Save Quotation"}
+        </button>
+      </div>
+    `,document.getElementById("qFormBackBtn").onclick=()=>t.back(),document.getElementById("qSettingsGearBtn").onclick=()=>ka(t,o(),()=>p()),document.getElementById("qMetaRowBtn").onclick=()=>D({title:"Voucher Details",html:`
+        <form id="qMetaForm">
+          <div style="font-size:13px;font-weight:600;color:#475569;margin-bottom:6px">Quotation Number</div>
+          <div class="row-2" style="margin-bottom:12px">
+            <select class="select" id="qmPrefix">
+              <option value="" ${s.prefix?"":"selected"}>Ex: QTN</option>
+              <option value="QTN-" ${s.prefix==="QTN-"?"selected":""}>QTN-</option>
+              <option value="EST-" ${s.prefix==="EST-"?"selected":""}>EST-</option>
+              <option value="REC-" ${s.prefix==="REC-"?"selected":""}>REC-</option>
+            </select>
+            <input class="input" id="qmNum" value="${r(s.number)}" placeholder="1" required>
+          </div>
+          <div class="field">
+            <label>Quotation Date</label>
+            <input class="input" type="date" id="qmDate" value="${r(s.quotation_date)}" required>
+          </div>
+          <div class="field">
+            <label>Validity Date</label>
+            <input class="input" type="date" id="qmValid" value="${r(s.valid_until||"")}" placeholder="Set Validity Date">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;font-size:15px;border-radius:10px;margin-top:6px">Save</button>
+        </form>`,onOpen:()=>{document.getElementById("qMetaForm").onsubmit=y=>{y.preventDefault(),s.prefix=document.getElementById("qmPrefix").value,s.number=document.getElementById("qmNum").value.trim()||s.number,s.quotation_date=document.getElementById("qmDate").value||s.quotation_date,s.valid_until=document.getElementById("qmValid").value||"",N(),p()}}}),document.getElementById("qBizRowBtn").onclick=()=>wt(t,()=>p()),document.getElementById("qSelectBuyerBtn").onclick=()=>Dt(t,y=>{s.customer_id=y.id,s.place_of_supply=y.state||s.place_of_supply,p()});const k=document.getElementById("qClearBuyerBtn");k&&(k.onclick=()=>{s.customer_id="",p()}),document.getElementById("qAddItemBtn").onclick=()=>Qt(t,s.items,y=>{s.items=y,p()}),e.querySelectorAll(".q-rem-item").forEach(y=>{y.onclick=()=>{s.items.splice(Number(y.dataset.idx),1),p()}}),e.querySelectorAll(".q-edit-item").forEach(y=>{y.onclick=()=>{const S=Number(y.dataset.idx),f=s.items[S];D({title:`Edit ${f.name}`,html:`
+            <form id="qEdItemForm">
+              <div class="row-2">
+                <div class="field"><label>Qty</label><input class="input" type="number" step="0.01" min="0.01" id="qiQty" value="${f.quantity}"></div>
+                <div class="field"><label>Rate (₹)</label><input class="input" type="number" step="0.01" min="0" id="qiRate" value="${f.rate}"></div>
+              </div>
+              <div class="row-2">
+                <div class="field"><label>Discount %</label><input class="input" type="number" step="0.01" min="0" max="100" id="qiDisc" value="${f.discount_rate}"></div>
+                <div class="field"><label>GST %</label><select class="select" id="qiGst">${qt.map($=>`<option value="${$}" ${Number(f.gst_rate)===$?"selected":""}>${$}%</option>`).join("")}</select></div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%">Update Item</button>
+            </form>`,onOpen:()=>{document.getElementById("qEdItemForm").onsubmit=$=>{$.preventDefault(),f.quantity=Number(document.getElementById("qiQty").value||1),f.rate=Number(document.getElementById("qiRate").value||0),f.discount_rate=Number(document.getElementById("qiDisc").value||0),f.gst_rate=Number(document.getElementById("qiGst").value||0),N(),p()}}})}}),document.getElementById("qOptToggleBtn").onclick=()=>{l=!l,p()},l&&(document.getElementById("qAddFieldBtn").onclick=()=>D({title:"Add Additional Field",html:`
+          <form id="qAfForm">
+            <div class="field"><label>Field Name</label><input class="input" id="qAfLabel" placeholder="e.g. Delivery Time" required></div>
+            <div class="field"><label>Field Value</label><input class="input" id="qAfVal" placeholder="e.g. 7 Working Days" required></div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Add Field</button>
+          </form>`,onOpen:()=>{document.getElementById("qAfForm").onsubmit=y=>{y.preventDefault(),s.additional_fields.push({label:document.getElementById("qAfLabel").value.trim(),value:document.getElementById("qAfVal").value.trim()}),N(),p()}}}),e.querySelectorAll(".q-del-af").forEach(y=>{y.onclick=()=>{s.additional_fields.splice(Number(y.dataset.idx),1),p()}}),document.getElementById("qEditNotesBtn").onclick=()=>D({title:"Quotation Notes",html:`
+          <form id="qNoteForm">
+            <div class="field"><label>Notes</label><textarea class="input" id="qNoteText" rows="3" placeholder="Delivery schedule, validity notes...">${r(s.notes)}</textarea></div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Save Notes</button>
+          </form>`,onOpen:()=>{document.getElementById("qNoteForm").onsubmit=y=>{y.preventDefault(),s.notes=document.getElementById("qNoteText").value.trim(),N(),p()}}}),document.getElementById("qBankBtn").onclick=()=>D({title:"Bank Details on Quotation",html:`
+          <form id="qBankForm">
+            <div class="field"><label>Bank Name</label><input class="input" id="qbBank" value="${r(u.bank_name||"")}"></div>
+            <div class="field"><label>Account Number</label><input class="input" id="qbAcc" value="${r(u.bank_account||"")}"></div>
+            <div class="row-2">
+              <div class="field"><label>IFSC</label><input class="input" id="qbIfsc" value="${r(u.ifsc||"")}"></div>
+              <div class="field"><label>UPI ID</label><input class="input" id="qbUpi" value="${r(u.upi_id||"")}"></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Save Bank Details</button>
+          </form>`,onOpen:()=>{document.getElementById("qBankForm").onsubmit=async y=>{y.preventDefault(),await w("/api/business",{method:"PUT",body:JSON.stringify({...u,bank_name:document.getElementById("qbBank").value.trim(),bank_account:document.getElementById("qbAcc").value.trim(),ifsc:document.getElementById("qbIfsc").value.trim(),upi_id:document.getElementById("qbUpi").value.trim()})}),s.show_bank_details=!0,await t.reloadBoot(),N(),_("Bank details saved"),p()}}}),document.getElementById("qTermsInp").oninput=y=>{s.terms_conditions=y.target.value},document.getElementById("qSignBtn").onclick=()=>D({title:"Signature & Stamp",html:`
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <label class="flex-between" style="padding:10px;border:1px solid #e2e8f0;border-radius:10px">
+              <span class="fw-700 text-sm">Show Signature on PDF</span>
+              <input type="checkbox" id="qSigToggle" ${s.include_signature?"checked":""}>
+            </label>
+            <button type="button" class="btn btn-outline" id="qSigUploadBtn">Upload Signature / Stamp Image</button>
+            <button type="button" class="btn btn-primary" id="qSigDoneBtn">Done</button>
+          </div>`,onOpen:()=>{document.getElementById("qSigToggle").onchange=y=>{s.include_signature=y.target.checked},document.getElementById("qSigUploadBtn").onclick=async()=>{const y=await me();if(!y)return;const S=await w("/api/uploads",{method:"POST",body:JSON.stringify({dataBase64:y.dataBase64,folder:"signatures",filename:y.filename})});await w("/api/business",{method:"PUT",body:JSON.stringify({...u,signature_url:S.url})}),await t.reloadBoot(),_("Signature updated")},document.getElementById("qSigDoneBtn").onclick=()=>{N(),p()}}}),document.getElementById("qContactBtn").onclick=()=>D({title:"Contact Person",html:`
+          <form id="qCpForm">
+            <div class="field"><label>Contact Person Name</label><input class="input" id="qCpName" value="${r(s.contact_person)}" required></div>
+            <div class="field"><label>Phone Number</label><input class="input" type="tel" id="qCpPhone" value="${r(s.contact_phone)}"></div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Save Contact Person</button>
+          </form>`,onOpen:()=>{document.getElementById("qCpForm").onsubmit=y=>{y.preventDefault(),s.contact_person=document.getElementById("qCpName").value.trim(),s.contact_phone=document.getElementById("qCpPhone").value.trim(),N(),p()}}})),document.getElementById("saveQuotationBtn").onclick=async()=>{if(c)return;if(!s.customer_id)return _("Select a Buyer first");if(!s.items.length)return _("Add at least one item");c=!0;const y=document.getElementById("saveQuotationBtn");y&&(y.disabled=!0,y.textContent="Saving...");try{const S=[s.notes,s.contact_person?`Contact: ${s.contact_person}${s.contact_phone?` (${s.contact_phone})`:""}`:"",...s.additional_fields.map(F=>`${F.label}: ${F.value}`)].filter(Boolean).join(" | ");let f=s.number.trim();f&&s.prefix&&!f.startsWith(s.prefix)&&(f=`${s.prefix}${f}`);const $={customer_id:Number(s.customer_id),number:f||void 0,quotation_date:s.quotation_date,valid_until:s.valid_until||xt(s.quotation_date,15),place_of_supply:s.place_of_supply,status:s.status||"Pending",notes:S,terms_conditions:s.terms_conditions,items:s.items.map(F=>({product_id:Number(F.product_id),quantity:Number(F.quantity||1),unit:F.unit||"PCS",rate:Number(F.rate||0),discount_rate:Number(F.discount_rate||0),gst_rate:Number(F.gst_rate??18)}))};let P=a;a?(await w(`/api/quotations/${a}`,{method:"PUT",body:JSON.stringify($)}),_("Quotation updated")):(P=(await w("/api/quotations",{method:"POST",body:JSON.stringify($)})).id,_("Quotation saved — opening PDF Draft")),await t.reloadBoot(),await ua(P,t,{onDone:()=>t.navigate("quotations")})}catch(S){_(S.message||"Could not save quotation")}finally{c=!1,y&&(y.disabled=!1,y.textContent=a?"Update Quotation":"Save Quotation")}}}p()}function ka(e,t,n){var c;const i=((c=e.boot)==null?void 0:c.business)||{};let a=localStorage.getItem("nb_quotation_template")||"Classic";const d=document.createElement("div");d.className="ref-overlay-page";function l(){const m=nt(t,i,"Quotation",a);d.innerHTML=`
+      <div class="ref-overlay-header">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button type="button" id="qsBackBtn" style="font-size:22px;color:#111827">←</button>
+          <h2 style="margin:0;font-size:19px;font-weight:500">Quotation Settings</h2>
+        </div>
+        <button type="button" id="qsHelpBtn" style="font-size:20px;color:#111827">📞</button>
+      </div>
+      <div class="ref-overlay-body" style="background:#f4f5f7;padding:68px 12px 18px">
+        <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:24px">🖌️</span>
+            <span style="background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px">New</span>
+            <div style="font-size:13px;font-weight:600;color:#111827;line-height:1.3">Customise your own<br>Invoice Format?</div>
+          </div>
+          <button type="button" id="qsGetItBtn" class="btn btn-primary btn-sm" style="border-radius:8px;white-space:nowrap">Get it Now</button>
+        </div>
+
+        <div style="background:#fff;border-radius:10px;padding:8px;box-shadow:0 2px 10px rgba(0,0,0,0.06);margin-bottom:16px">
+          <div id="qsPreviewScaler" style="position:relative;width:100%;height:360px;overflow:hidden;background:#fff">
+            <iframe id="qsPreviewFrame" style="position:absolute;top:0;left:0;width:794px;height:1050px;border:0;background:#fff;transform-origin:top left;pointer-events:none"></iframe>
+          </div>
+        </div>
+
+        <div class="flex-between" style="margin-bottom:12px">
+          <button type="button" id="qsCustomiseBtn" style="display:inline-flex;align-items:center;gap:6px;color:#31398c;font-weight:700;font-size:15px">
+            <span>🎨</span><span>Customise</span>
+          </button>
+          <strong style="font-size:16px;color:#1e293b">Quotation PDF</strong>
+        </div>
+
+        <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:8px">
+          ${["Classic","Modern","Minimal"].map(o=>`
+            <button type="button" class="qs-tpl-card" data-tpl="${o}" style="text-align:center;background:#fff;border:2px solid ${a===o?"#31398c":"#e2e8f0"};border-radius:10px;padding:6px;min-width:104px">
+              <div style="height:110px;background:#f8fafc;border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;padding:8px;font-size:8px;color:#475569;text-align:left">
+                <div style="font-weight:700;color:#111827;border-bottom:1px solid #cbd5e1;padding-bottom:3px">QUOTATION</div>
+                <div style="height:32px;border:1px solid #cbd5e1"></div>
+                <div style="font-weight:700;text-align:right">Total ₹</div>
+              </div>
+              <div style="margin-top:6px;font-size:13px;font-weight:700;color:${a===o?"#31398c":"#334155"}">${o}</div>
+            </button>
+          `).join("")}
+        </div>
+      </div>`;const s=d.querySelector("#qsPreviewScaler"),b=d.querySelector("#qsPreviewFrame");if(b&&s){const o=s.clientWidth||window.innerWidth-40,p=Math.min(.48,o/794);b.style.transform=`scale(${p})`,s.style.height=`${Math.round(920*p)}px`,b.srcdoc=m}d.querySelector("#qsBackBtn").onclick=()=>{d.remove(),n&&n()},d.querySelector("#qsHelpBtn").onclick=()=>{d.remove(),e.navigate("help-center")},d.querySelector("#qsGetItBtn").onclick=()=>wt(e,()=>l()),d.querySelector("#qsCustomiseBtn").onclick=()=>wt(e,()=>l()),d.querySelectorAll(".qs-tpl-card").forEach(o=>{o.onclick=()=>{a=o.dataset.tpl,localStorage.setItem("nb_quotation_template",a),_(`${a} Quotation template selected`),l()}})}document.body.appendChild(d),l()}function Qe(e={}){let t=[];try{t=JSON.parse(localStorage.getItem("nb_bank_accounts")||"[]")}catch{t=[]}return!t.length&&(e.bank_name||e.bank_details||e.upi_id)&&t.push({id:"default_biz",bank_name:e.bank_name||"Primary Business Account",account_holder:e.name||"",account_no:e.bank_account||"",ifsc:e.ifsc||"",upi_id:e.upi_id||"",branch:""}),t}function Sa(e,t){const n=Qe(t).filter(i=>i.id!=="default_biz");return n.unshift({id:`acc_${Date.now()}`,...e}),localStorage.setItem("nb_bank_accounts",JSON.stringify(n)),n}function Ia(e,t){var a;const n=((a=e.boot)==null?void 0:a.business)||{},i=document.createElement("div");i.className="ref-overlay-page",i.innerHTML=`
+    <div class="ref-overlay-header">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button type="button" id="abBackBtn" style="font-size:22px;color:#111827">←</button>
+        <h2 style="margin:0;font-size:19px;font-weight:500">Add Bank Account</h2>
+      </div>
+    </div>
+    <div class="ref-overlay-body" style="padding:70px 16px 96px;background:#fff">
+      <div style="font-size:15px;font-weight:600;color:#64748b;margin-bottom:14px">Account Details</div>
+      <form id="addBankForm" style="display:flex;flex-direction:column;gap:14px">
+        <input class="input" id="abIfsc" placeholder="IFSC Code" style="height:50px;border-radius:8px">
+        <input class="input" id="abBankName" placeholder="Bank name *" style="height:50px;border-radius:8px" required>
+        <input class="input" id="abHolder" value="${r(n.name||"")}" placeholder="Account Holder Name" style="height:50px;border-radius:8px">
+        <input class="input" id="abAccNo" placeholder="Account Number" style="height:50px;border-radius:8px">
+        <div>
+          <input class="input" id="abUpi" placeholder="Enter UPI ID" style="height:50px;border-radius:8px">
+          <div class="text-xs muted" style="margin-top:6px;line-height:1.4">
+            Enter UPI ID to show UPI Payment QR Code in Invoice PDF
+          </div>
+        </div>
+        <input class="input" id="abBranch" placeholder="Branch Name" style="height:50px;border-radius:8px">
+        <div class="flex-between" style="padding:6px 0;font-size:16px;font-weight:600;color:#111827">
+          <span>Additional Details</span><span>⌄</span>
+        </div>
+      </form>
+    </div>
+    <div class="ref-sticky-footer">
+      <button type="button" class="btn btn-primary" id="abSaveBtn" style="width:100%;min-height:48px;font-size:16px;font-weight:700;border-radius:10px">Save</button>
+    </div>`,document.body.appendChild(i),i.querySelector("#abBackBtn").onclick=()=>i.remove(),i.querySelector("#abSaveBtn").onclick=async()=>{const d=i.querySelector("#abBankName").value.trim();if(!d)return _("Bank name is required");const l={ifsc:i.querySelector("#abIfsc").value.trim().toUpperCase(),bank_name:d,account_holder:i.querySelector("#abHolder").value.trim(),account_no:i.querySelector("#abAccNo").value.trim(),upi_id:i.querySelector("#abUpi").value.trim(),branch:i.querySelector("#abBranch").value.trim()};Sa(l,n);try{const c=`Bank: ${l.bank_name}${l.account_no?` | A/C: ${l.account_no}`:""}${l.ifsc?` | IFSC: ${l.ifsc}`:""}`;await w("/api/business",{method:"PUT",body:JSON.stringify({...n,bank_details:c,upi_id:l.upi_id||n.upi_id||""})}),await e.reloadBoot()}catch{}i.remove(),_("Bank account saved"),t&&t(l)}}async function Ea(e,t){var b;const n=((b=t.boot)==null?void 0:b.business)||{};let i=[],a=[];try{const[o,p]=await Promise.all([w("/api/payments?party_type=customer"),w("/api/invoices")]);i=o||[],a=p||[]}catch{}const l={prefix:"",number:String((i.length||0)+1),payment_date:U(),customer_id:"",amount:"",mode:"Cash",account:"",notes:""};let c=!1;function m(o){return o?a.filter(p=>String(p.customer_id)===String(o)&&p.status!=="Cancelled").reduce((p,v)=>p+Math.max(0,Number(v.grand_total||0)-Number(v.paid_amount||0)),0):0}function s(){var P,F;const o=((P=t.boot)==null?void 0:P.business)||n,v=(((F=t.boot)==null?void 0:F.customers)||[]).find(A=>String(A.id)===String(l.customer_id)),h=m(l.customer_id),u=Math.max(0,Number(l.amount||0)),g=Math.max(0,u-h),x=h-u,k=Qe(o),B=`${l.prefix||""}${l.number||"1"}`,y=[["Cash","💵"],["Cheque","🏛"],["Net Banking","🏛"],["UPI","📱"],["Card","💳"]];e.innerHTML=`
+      <div class="sub-header yellow-top" style="justify-content:space-between">
+        <div class="sub-header-left">
+          <button type="button" class="icon-btn-circle" id="recBackBtn">←</button>
+          <h1>Create Receipt</h1>
+        </div>
+        ${v&&u>0?'<button type="button" id="recTopSaveBtn" style="font-size:15px;font-weight:700;color:#111827;padding:4px 8px">Save</button>':""}
+      </div>
+
+      <div class="ref-create-scroll" style="padding-bottom:128px">
+        <!-- Voucher No & Date -->
+        <div class="ref-block">
+          <button type="button" class="flex-between" id="recMetaBtn" style="width:100%;text-align:left">
+            <div>
+              <div style="font-weight:700;color:#1e3a8a;font-size:15px">${r(B)}</div>
+              <div class="text-xs muted" style="display:flex;align-items:center;gap:6px;margin-top:4px">
+                <span>📅</span><span>${L(l.payment_date)}</span>
+              </div>
+            </div>
+            <span style="font-size:20px;color:#475569">›</span>
+          </button>
+        </div>
+
+        <!-- Buyer Details -->
+        <div class="ref-block">
+          <div class="flex-between">
+            <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#111827">
+              <span>👤</span><span>Buyer Details</span>
+            </div>
+            ${v?'<button type="button" class="btn-pill-indigo" id="recPickBuyerBtn">🔄 Change</button>':""}
+          </div>
+          ${v?`
+            <div style="margin-top:4px">
+              <div class="fw-700" style="font-size:16px;color:#111827">${r(v.name)}</div>
+              <div class="text-sm muted" style="margin-top:4px">
+                Party Balance: <strong style="color:#15803d">↙ ${I(h)}</strong>
+              </div>
+            </div>
+          `:`
+            <button type="button" class="btn-soft-yellow" id="recPickBuyerBtn" style="width:100%">+ &nbsp; Select Buyer</button>
+          `}
+        </div>
+
+        <!-- Amount Collected & Mode -->
+        <div class="ref-block">
+          <div style="position:relative">
+            <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;font-weight:700;color:#111827">₹</span>
+            <input class="input" id="recAmountInp" type="number" step="0.01" min="0" value="${r(l.amount)}" placeholder="Amount Collected" style="height:50px;padding-left:34px;border-radius:8px;border-color:#94a3b8;font-size:15px;font-weight:600">
+          </div>
+
+          <div style="display:flex;gap:10px;overflow-x:auto;padding:4px 0">
+            ${y.map(([A,j])=>{const q=l.mode===A;return`
+                <button type="button" class="rec-mode-pill" data-mode="${A}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1.5px solid ${q?"#31398c":"#cbd5e1"};background:${q?"#eef2ff":"#fff"};color:#111827;font-weight:${q?"700":"500"};font-size:13px;white-space:nowrap;flex-shrink:0">
+                  <span>${j}</span><span>${A}</span>
+                </button>`}).join("")}
+          </div>
+
+          <select class="select" id="recAccountSel" style="height:50px;border-radius:8px;border-color:#94a3b8;font-size:15px">
+            <option value="">Account</option>
+            ${k.map(A=>{const j=`${A.bank_name}${A.account_no?` (${A.account_no.slice(-4)})`:""}`;return`<option value="${r(j)}" ${l.account===j?"selected":""}>${r(j)}</option>`}).join("")}
+            <option value="__ADD_NEW__">+ Add Bank Account</option>
+          </select>
+        </div>
+
+        <!-- Totals & Notes -->
+        <div style="padding:8px 16px;display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+          ${u>0?`
+            ${g>0?`<div style="display:flex;gap:18px;font-size:14px;color:#475569"><span>Advance Amount:</span><span>${I(g)}</span></div>`:""}
+            <div style="display:flex;gap:18px;font-size:15px;font-weight:700;color:#111827"><span>Total Payment:</span><span>${I(u)}</span></div>
+          `:""}
+          <button type="button" id="recAddNotesBtn" style="color:#31398c;font-weight:600;font-size:14px;margin-top:4px">
+            ${l.notes?`📝 ${r(l.notes)}`:"+ Add Notes/Remarks"}
+          </button>
+        </div>
+      </div>
+
+      ${v||u>0?`
+        <div class="ref-sticky-footer">
+          <div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:8px;font-size:14px">
+            <span style="color:#475569">New Party Balance</span>
+            <strong style="color:${x<0?"#dc2626":"#15803d"}">${x<0?"↗":"↙"} ${I(Math.abs(x))}</strong>
+          </div>
+          <button type="button" class="btn btn-primary" id="recSaveBtn" style="width:100%;min-height:48px;font-size:15px;font-weight:600;border-radius:10px">
+            Save Receipt
+          </button>
+        </div>
+      `:""}
+    `,document.getElementById("recBackBtn").onclick=()=>t.back(),document.getElementById("recPickBuyerBtn").onclick=()=>Dt(t,A=>{l.customer_id=A.id,s()}),document.getElementById("recMetaBtn").onclick=()=>D({title:"Voucher Details",html:`
+        <form id="recMetaForm">
+          <div style="font-size:13px;font-weight:600;color:#475569;margin-bottom:6px">Receipt Number</div>
+          <div class="row-2" style="margin-bottom:12px">
+            <select class="select" id="rmPrefix">
+              <option value="" ${l.prefix?"":"selected"}>Ex: REC</option>
+              <option value="REC-" ${l.prefix==="REC-"?"selected":""}>REC-</option>
+              <option value="PR-" ${l.prefix==="PR-"?"selected":""}>PR-</option>
+            </select>
+            <input class="input" id="rmNum" value="${r(l.number)}" required>
+          </div>
+          <div class="field">
+            <label>Receipt Date</label>
+            <input class="input" type="date" id="rmDate" value="${r(l.payment_date)}" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;min-height:46px;font-size:15px;border-radius:10px">Save</button>
+        </form>`,onOpen:()=>{document.getElementById("recMetaForm").onsubmit=A=>{A.preventDefault(),l.prefix=document.getElementById("rmPrefix").value,l.number=document.getElementById("rmNum").value.trim()||l.number,l.payment_date=document.getElementById("rmDate").value||l.payment_date,N(),s()}}}),document.getElementById("recAmountInp").oninput=A=>{l.amount=A.target.value},document.getElementById("recAmountInp").onblur=()=>s(),e.querySelectorAll(".rec-mode-pill").forEach(A=>{A.onclick=()=>{l.mode=A.dataset.mode,s()}}),document.getElementById("recAccountSel").onchange=A=>{if(A.target.value==="__ADD_NEW__"){A.target.value=l.account,Ia(t,j=>{l.account=`${j.bank_name}${j.account_no?` (${j.account_no.slice(-4)})`:""}`,s()});return}l.account=A.target.value},document.getElementById("recAddNotesBtn").onclick=()=>D({title:"Notes / Remarks",html:`
+        <form id="recNoteForm">
+          <div class="field"><textarea class="input" id="recNoteInp" rows="3" placeholder="Cheque no, transaction ID, remarks...">${r(l.notes)}</textarea></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Save Notes</button>
+        </form>`,onOpen:()=>{document.getElementById("recNoteForm").onsubmit=A=>{A.preventDefault(),l.notes=document.getElementById("recNoteInp").value.trim(),N(),s()}}});const S=async()=>{var j;if(c)return;if(!l.customer_id)return _("Select a Buyer first");const A=Number(((j=document.getElementById("recAmountInp"))==null?void 0:j.value)||l.amount||0);if(!(A>0))return _("Enter Amount Collected");c=!0;try{const q=a.find(E=>String(E.customer_id)===String(l.customer_id)&&Number(E.grand_total||0)-Number(E.paid_amount||0)>0),C={party_type:"customer",party_id:Number(l.customer_id),amount:A,payment_date:l.payment_date,mode:l.mode,reference:`${l.prefix||""}${l.number||"1"}`,notes:[l.notes,l.account?`Account: ${l.account}`:""].filter(Boolean).join(" | "),document_id:q?Number(q.id):void 0};await w("/api/payments",{method:"POST",body:JSON.stringify(C)}),await t.reloadBoot(),_("Payment Receipt saved"),t.navigate("payment-receipts")}catch(q){_(q.message||"Could not save receipt")}finally{c=!1}},f=document.getElementById("recTopSaveBtn");f&&(f.onclick=S);const $=document.getElementById("recSaveBtn");$&&($.onclick=S)}s()}const Pa=[{id:"all",label:"All Dates"},{id:"today",label:"Today"},{id:"month",label:"This Month"},{id:"30d",label:"30 Days"}];async function Na(e,t){let n="",i="All",a="all";async function d(){e.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="purBackBtn">←</button><h1>Purchases</h1></div><button type="button" class="btn btn-sm btn-dark" id="purAddBtn">+ New</button></div><div class="page-body">${V(3)}</div>`,document.getElementById("purBackBtn").onclick=()=>t.back();const c=await w("/api/purchases");l(c)}function l(c){const m=c.filter(o=>!(i!=="All"&&String(o.status)!==i||!Nt(o.purchase_date,a)||n&&!String((o.number||"")+(o.supplier_name||"")+(o.supplier_invoice_number||"")).toLowerCase().includes(n.toLowerCase()))),s=m.reduce((o,p)=>o+Number(p.grand_total||0),0),b=m.reduce((o,p)=>o+Number(p.paid_amount||0),0);e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="purBackBtn">←</button><h1>Purchases (${m.length})</h1></div>
+        <button type="button" class="btn btn-sm btn-dark" id="purAddBtn">+ New</button>
+      </div>
+      <div class="page-body">
+        <section class="section-card" style="background:#171022;color:#fff;padding:12px 14px">
+          <div class="flex-between text-xs" style="color:#cbd5e1"><span>Total Purchases</span><span>Balance Payable</span></div>
+          <div class="flex-between" style="margin-top:4px">
+            <strong style="font-size:17px;color:#f5c518">${I(s)}</strong>
+            <strong style="font-size:15px;color:#f87171">${I(Math.max(0,s-b))}</strong>
+          </div>
+        </section>
+        <input class="input" id="purSearchInp" value="${r(n)}" placeholder="Search bill no. or supplier...">
+        <div class="filter-chips">
+          ${Pa.map(o=>`<button type="button" class="filter-chip ${a===o.id?"active":""}" data-pudr="${o.id}">${o.label}</button>`).join("")}
+        </div>
+        <div class="filter-chips">
+          ${["All","Unpaid","Partial","Paid"].map(o=>`<button type="button" class="filter-chip ${i===o?"active":""}" data-pust="${o}">${o}</button>`).join("")}
+        </div>
+        ${m.length?m.map(o=>`
+          <div class="doc-card pur-row-card" data-id="${o.id}">
+            <div class="doc-card-top">
+              <div><div class="fw-700">${r(o.supplier_name)}</div><div class="text-xs muted">${r(o.number)}${o.supplier_invoice_number?` · Ref ${r(o.supplier_invoice_number)}`:""} · ${L(o.purchase_date)}</div></div>
+              <div style="text-align:right"><div class="fw-700">${I(o.grand_total)}</div><span class="${mt(o.status)}">${r(o.status)}</span></div>
+            </div>
+            <div class="flex-between text-xs muted">
+              <span>Paid: ${I(o.paid_amount||0)}</span>
+              <span>Due: ${I(Math.max(0,Number(o.grand_total)-Number(o.paid_amount||0)))}</span>
+            </div>
+          </div>
+        `).join(""):'<div class="section-card muted" style="text-align:center">No purchase invoices match filter.</div>'}
+      </div>`,document.getElementById("purBackBtn").onclick=()=>t.back(),document.getElementById("purSearchInp").oninput=o=>{n=o.target.value,l(c)},document.querySelectorAll("[data-pudr]").forEach(o=>{o.onclick=()=>{a=o.dataset.pudr,l(c)}}),document.querySelectorAll("[data-pust]").forEach(o=>{o.onclick=()=>{i=o.dataset.pust,l(c)}}),document.getElementById("purAddBtn").onclick=()=>Aa(d,t),document.querySelectorAll(".pur-row-card").forEach(o=>{o.onclick=()=>{const p=m.find(v=>String(v.id)===o.dataset.id);p&&Ca(p,d,t)}})}d()}function Ca(e,t,n){const i=Math.max(0,Number(e.grand_total)-Number(e.paid_amount||0));D({title:`Purchase ${e.number}`,html:`
+      <div class="doc-card" style="background:#f8fafc;margin-bottom:12px">
+        <div class="fw-700">${r(e.supplier_name)}</div>
+        <div class="text-xs muted">Date: ${L(e.purchase_date)} · Vendor Ref: ${r(e.supplier_invoice_number||"-")}</div>
+        <div class="text-xs muted" style="margin-top:4px">Total: <strong>${I(e.grand_total)}</strong> · Due: <strong style="color:#dc2626">${I(i)}</strong></div>
+      </div>
+      <div class="row-2" style="margin-bottom:8px">
+        <button type="button" class="btn btn-primary btn-sm" id="purDetPay" ${i<=0?"disabled":""}>${i<=0?"Fully Paid":"Record Payment"}</button>
+        <button type="button" class="btn btn-dark btn-sm" id="purDetPrint">Print Bill</button>
+      </div>
+      <button type="button" class="btn btn-danger btn-sm" style="width:100%" id="purDetDel">Delete Purchase</button>`,onOpen:()=>{document.getElementById("purDetPay").onclick=()=>{N(),pt("supplier",{party_id:e.supplier_id,document_id:e.id,amount:i||e.grand_total},t,n)},document.getElementById("purDetPrint").onclick=()=>{var d;const a={number:e.number,invoice_date:e.purchase_date,customer_name:e.supplier_name,taxable_total:e.taxable_total||e.grand_total,cgst_total:e.cgst_total||0,sgst_total:e.sgst_total||0,igst_total:e.igst_total||0,grand_total:e.grand_total,notes:e.notes,items:[{product_name:`Purchase Bill (${e.supplier_invoice_number||e.number})`,quantity:1,unit:"NOS",rate:e.taxable_total||e.grand_total,total:e.grand_total}]};bt(nt(a,(d=n.boot)==null?void 0:d.business,"Purchase Invoice"),e.number)},document.getElementById("purDetDel").onclick=async()=>{await Pt({title:"Delete Purchase",message:`Archive ${e.number}? Stock change will be reversed.`,confirmLabel:"Delete",danger:!0})&&(await w(`/api/purchases/${e.id}`,{method:"DELETE"}),N(),_("Purchase moved to Restore Deleted Docs"),await n.reloadBoot(),t())}}})}function Aa(e,t){var c,m,s;const n=((c=t.boot)==null?void 0:c.suppliers)||[],i=((m=t.boot)==null?void 0:m.products)||[],a={supplier_id:((s=n[0])==null?void 0:s.id)||"",purchase_date:U(),supplier_invoice_number:"",notes:"",pay_now:"",payment_mode:"Bank Transfer",items:i[0]?[{product_id:i[0].id,product_name:i[0].name,quantity:1,unit:i[0].primary_unit||"PCS",rate:Number(i[0].purchase_price||i[0].sale_price||100),gst_rate:Number(i[0].gst_rate??18)}]:[]};function d(){return a.items.reduce((b,o)=>b+Number(o.quantity||0)*Number(o.rate||0)*(1+Number(o.gst_rate||0)/100),0)}function l(){D({title:"Record Purchase Invoice",html:!n.length||!i.length?`
+        <p class="text-sm muted">Add a Vendor and Product in Masters first before recording a Purchase bill.</p>
+      `:`
+        <form id="purForm">
+          <div class="flex-between" style="margin-bottom:4px">
+            <label class="text-xs fw-700 muted">Supplier / Vendor</label>
+            <button type="button" class="section-link" id="purPickSupBtn">Search</button>
+          </div>
+          <div class="field"><select class="select" id="purSupSel">${n.map(b=>`<option value="${b.id}" ${String(b.id)===String(a.supplier_id)?"selected":""}>${r(b.name)}</option>`).join("")}</select></div>
+          <div class="row-2">
+            <div class="field"><label>Purchase Date</label><input class="input" type="date" id="purDateInp" value="${a.purchase_date}" required></div>
+            <div class="field"><label>Vendor Inv No.</label><input class="input" id="purRefInp" value="${r(a.supplier_invoice_number)}" placeholder="Supplier bill ref"></div>
+          </div>
+
+          <div class="flex-between" style="margin:6px 0">
+            <strong class="text-sm">Purchase Items (${a.items.length})</strong>
+            <button type="button" class="section-link" id="purAddItemBtn">+ Add Item</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
+            ${a.items.map((b,o)=>`
+              <div class="doc-card" style="background:#f8fafc;margin:0;padding:8px">
+                <div class="flex-between" style="margin-bottom:4px">
+                  <button type="button" class="text-xs fw-700 pur-pick-item" data-idx="${o}">${r(b.product_name)} ▾</button>
+                  <button type="button" class="text-xs fw-700 pur-rem-item" data-idx="${o}" style="color:#dc2626">Remove</button>
+                </div>
+                <div class="row-2">
+                  <div class="field" style="margin:0"><label>Qty</label><input class="input pur-qty" data-idx="${o}" type="number" step="0.001" min="0.001" value="${b.quantity}"></div>
+                  <div class="field" style="margin:0"><label>Unit</label><select class="select pur-unit" data-idx="${o}">${Yt.map(p=>`<option ${p===b.unit?"selected":""}>${p}</option>`).join("")}</select></div>
+                </div>
+                <div class="row-2">
+                  <div class="field" style="margin:0"><label>Buy Rate (₹)</label><input class="input pur-rate" data-idx="${o}" type="number" step="0.01" min="0" value="${b.rate}"></div>
+                  <div class="field" style="margin:0"><label>GST %</label><select class="select pur-gst" data-idx="${o}">${qt.map(p=>`<option value="${p}" ${Number(b.gst_rate)===p?"selected":""}>${p}%</option>`).join("")}</select></div>
+                </div>
+              </div>`).join("")}
+          </div>
+
+          <div class="row-2">
+            <div class="field"><label>Pay Now (₹ Optional)</label><input class="input" type="number" step="0.01" min="0" id="purPayNow" value="${r(a.pay_now)}" placeholder="0.00"></div>
+            <div class="field"><label>Payment Mode</label><select class="select" id="purPayMode"><option>Bank Transfer</option><option>UPI</option><option>Cash</option></select></div>
+          </div>
+          <div class="field"><label>Notes</label><input class="input" id="purNotesInp" value="${r(a.notes)}"></div>
+          <div class="flex-between" style="margin-bottom:10px;padding:8px 12px;background:#171022;color:#fff;border-radius:10px">
+            <span class="text-sm">Total Bill</span>
+            <strong id="purTotalSpan" style="color:#f5c518">${I(d())}</strong>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Save Purchase Bill</button>
+        </form>`,onOpen:()=>{const b=document.getElementById("purForm");if(!b)return;document.getElementById("purPickSupBtn").onclick=()=>ht({title:"Pick Supplier",items:n,labelFn:p=>p.name,subFn:p=>p.phone||p.state||"",onSelect:p=>{a.supplier_id=p.id,l()}}),document.getElementById("purSupSel").onchange=p=>{a.supplier_id=p.target.value},document.getElementById("purDateInp").onchange=p=>{a.purchase_date=p.target.value},document.getElementById("purRefInp").oninput=p=>{a.supplier_invoice_number=p.target.value},document.getElementById("purPayNow").oninput=p=>{a.pay_now=p.target.value},document.getElementById("purPayMode").onchange=p=>{a.payment_mode=p.target.value},document.getElementById("purNotesInp").oninput=p=>{a.notes=p.target.value},document.getElementById("purAddItemBtn").onclick=()=>ht({title:"Add Purchase Product",items:i,labelFn:p=>p.name,subFn:p=>`Buy: ${I(p.purchase_price||p.sale_price||0)} · Stock ${Number(p.current_stock??0)}`,onSelect:p=>{a.items.push({product_id:p.id,product_name:p.name,quantity:1,unit:p.primary_unit||"PCS",rate:Number(p.purchase_price||p.sale_price||100),gst_rate:Number(p.gst_rate??18)}),l()}}),document.querySelectorAll(".pur-pick-item").forEach(p=>{p.onclick=()=>{const v=Number(p.dataset.idx);ht({title:"Select Product",items:i,labelFn:h=>h.name,subFn:h=>`Buy: ${I(h.purchase_price||h.sale_price||0)}`,onSelect:h=>{a.items[v]={...a.items[v],product_id:h.id,product_name:h.name,unit:h.primary_unit||"PCS",rate:Number(h.purchase_price||h.sale_price||100),gst_rate:Number(h.gst_rate??18)},l()}})}}),document.querySelectorAll(".pur-rem-item").forEach(p=>{p.onclick=()=>{a.items.length>1&&(a.items.splice(Number(p.dataset.idx),1),l())}});const o=()=>{const p=document.getElementById("purTotalSpan");p&&(p.textContent=I(d()))};document.querySelectorAll(".pur-qty").forEach(p=>{p.oninput=()=>{a.items[Number(p.dataset.idx)].quantity=Number(p.value||0),o()}}),document.querySelectorAll(".pur-unit").forEach(p=>{p.onchange=()=>{a.items[Number(p.dataset.idx)].unit=p.value}}),document.querySelectorAll(".pur-rate").forEach(p=>{p.oninput=()=>{a.items[Number(p.dataset.idx)].rate=Number(p.value||0),o()}}),document.querySelectorAll(".pur-gst").forEach(p=>{p.onchange=()=>{a.items[Number(p.dataset.idx)].gst_rate=Number(p.value||0),o()}}),b.onsubmit=async p=>{p.preventDefault();const v=await w("/api/purchases",{method:"POST",body:JSON.stringify({supplier_id:Number(a.supplier_id),supplier_invoice_number:a.supplier_invoice_number||void 0,purchase_date:a.purchase_date,notes:a.notes,items:a.items.map(u=>({product_id:Number(u.product_id),quantity:Number(u.quantity),unit:u.unit,rate:Number(u.rate),gst_rate:Number(u.gst_rate)}))})}),h=Number(a.pay_now||0);h>0&&(v!=null&&v.id)&&await w("/api/payments",{method:"POST",body:JSON.stringify({party_type:"supplier",party_id:Number(a.supplier_id),document_id:v.id,amount:h,payment_date:a.purchase_date,payment_mode:a.payment_mode,notes:`Paid with bill ${v.number||""}`})}),N(),_("Purchase saved & stock increased"),await t.reloadBoot(),e()}}})}l()}async function Ta(e,t){async function n(){e.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="poBackBtn">←</button><h1>Purchase Orders</h1></div><button type="button" class="btn btn-sm btn-dark" id="poAddBtn">+ New</button></div><div class="page-body">${V(3)}</div>`,document.getElementById("poBackBtn").onclick=()=>t.back();const i=await w("/api/purchase-orders");e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="poBackBtn">←</button><h1>Purchase Orders (${i.length})</h1></div>
+        <button type="button" class="btn btn-sm btn-dark" id="poAddBtn">+ New</button>
+      </div>
+      <div class="page-body">
+        ${i.length?i.map(a=>`
+          <div class="doc-card">
+            <div class="doc-card-top">
+              <div><div class="fw-700">${r(a.supplier_name)}</div><div class="text-xs muted">${r(a.number)} · ${L(a.order_date)}</div></div>
+              <div style="text-align:right"><div class="fw-700">${I(a.grand_total)}</div><span class="${mt(a.status)}">${r(a.status)}</span></div>
+            </div>
+            <div class="doc-actions-row">
+              ${a.converted_purchase_id?"":`<button type="button" class="btn btn-primary btn-sm po-conv" data-id="${a.id}">Convert to Purchase</button>`}
+              <button type="button" class="btn btn-danger btn-sm po-del" data-id="${a.id}">Delete</button>
+            </div>
+          </div>
+        `).join(""):'<div class="section-card muted" style="text-align:center">No Purchase Orders yet.</div>'}
+      </div>`,document.getElementById("poBackBtn").onclick=()=>t.back(),document.getElementById("poAddBtn").onclick=()=>Da(n,t),e.querySelectorAll(".po-conv").forEach(a=>{a.onclick=async()=>{await w(`/api/purchase-orders/${a.dataset.id}/convert`,{method:"POST",body:"{}"}),_("Converted to Purchase & stock increased"),await t.reloadBoot(),n()}}),e.querySelectorAll(".po-del").forEach(a=>{a.onclick=async()=>{await w(`/api/purchase-orders/${a.dataset.id}`,{method:"DELETE"}),_("Moved to trash"),n()}})}n()}function Da(e,t){var l,c,m;const n=((l=t.boot)==null?void 0:l.suppliers)||[],i=((c=t.boot)==null?void 0:c.products)||[],a={supplier_id:((m=n[0])==null?void 0:m.id)||"",order_date:U(),items:i[0]?[{product_id:i[0].id,product_name:i[0].name,quantity:1,rate:Number(i[0].purchase_price||100),gst_rate:Number(i[0].gst_rate??18)}]:[]};function d(){D({title:"Create Purchase Order",html:`
+        <form id="poForm">
+          <div class="field"><label>Supplier</label><select class="select" id="poSupSel">${n.map(s=>`<option value="${s.id}" ${String(s.id)===String(a.supplier_id)?"selected":""}>${r(s.name)}</option>`).join("")}</select></div>
+          <div class="field"><label>Order Date</label><input class="input" type="date" id="poDateInp" value="${a.order_date}"></div>
+          <div class="flex-between" style="margin:6px 0"><strong class="text-sm">Order Items (${a.items.length})</strong><button type="button" class="section-link" id="poAddItemBtn">+ Add Item</button></div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
+            ${a.items.map((s,b)=>`
+              <div class="doc-card" style="background:#f8fafc;margin:0;padding:8px">
+                <div class="flex-between" style="margin-bottom:4px">
+                  <strong class="text-xs">${r(s.product_name)}</strong>
+                  <button type="button" class="text-xs fw-700 po-rem" data-idx="${b}" style="color:#dc2626">Remove</button>
+                </div>
+                <div class="row-2">
+                  <div class="field" style="margin:0"><label>Qty</label><input class="input po-qty" data-idx="${b}" type="number" step="0.01" min="1" value="${s.quantity}"></div>
+                  <div class="field" style="margin:0"><label>Rate</label><input class="input po-rate" data-idx="${b}" type="number" step="0.01" min="0" value="${s.rate}"></div>
+                </div>
+              </div>`).join("")}
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Save Purchase Order</button>
+        </form>`,onOpen:()=>{document.getElementById("poSupSel").onchange=s=>{a.supplier_id=s.target.value},document.getElementById("poDateInp").onchange=s=>{a.order_date=s.target.value},document.getElementById("poAddItemBtn").onclick=()=>ht({title:"Add PO Product",items:i,labelFn:s=>s.name,subFn:s=>`Buy: ${I(s.purchase_price||0)}`,onSelect:s=>{a.items.push({product_id:s.id,product_name:s.name,quantity:1,rate:Number(s.purchase_price||0),gst_rate:Number(s.gst_rate??18)}),d()}}),document.querySelectorAll(".po-rem").forEach(s=>{s.onclick=()=>{a.items.length>1&&(a.items.splice(Number(s.dataset.idx),1),d())}}),document.querySelectorAll(".po-qty").forEach(s=>{s.oninput=()=>{a.items[Number(s.dataset.idx)].quantity=Number(s.value||1)}}),document.querySelectorAll(".po-rate").forEach(s=>{s.oninput=()=>{a.items[Number(s.dataset.idx)].rate=Number(s.value||0)}}),document.getElementById("poForm").onsubmit=async s=>{s.preventDefault(),await w("/api/purchase-orders",{method:"POST",body:JSON.stringify({supplier_id:Number(a.supplier_id),order_date:a.order_date,items:a.items.map(b=>({product_id:Number(b.product_id),quantity:Number(b.quantity),rate:Number(b.rate),gst_rate:Number(b.gst_rate||18)}))})}),N(),_("Purchase Order saved"),e()}}})}d()}async function qa(e,t){async function n(){e.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="vrBackBtn">←</button><h1>Vendor Refunds</h1></div><button type="button" class="btn btn-sm btn-dark" id="vrAddBtn">+ New</button></div><div class="page-body">${V(2)}</div>`,document.getElementById("vrBackBtn").onclick=()=>t.back();const i=await w("/api/vendor-refund-vouchers");e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="vrBackBtn">←</button><h1>Vendor Refunds (${i.length})</h1></div>
+        <button type="button" class="btn btn-sm btn-dark" id="vrAddBtn">+ New</button>
+      </div>
+      <div class="page-body">
+        ${i.length?i.map(a=>`
+          <div class="doc-card">
+            <div class="doc-card-top">
+              <div><div class="fw-700">${r(a.supplier_name||"-")}</div><div class="text-xs muted">${r(a.voucher_number)} · ${L(a.refund_date)} · ${r(a.payment_mode||"Bank Transfer")}</div></div>
+              <div style="text-align:right"><div class="fw-700">${I(a.amount)}</div><span class="${mt(a.status)}">${r(a.status||"Recorded")}</span></div>
+            </div>
+            <div class="flex-between text-xs muted">
+              <span>${r(a.notes||"")}</span>
+              <button type="button" class="text-xs fw-700 vr-del-btn" data-id="${a.id}" style="color:#dc2626">Delete</button>
+            </div>
+          </div>
+        `).join(""):'<div class="section-card muted" style="text-align:center">No vendor refund vouchers yet.</div>'}
+      </div>`,document.getElementById("vrBackBtn").onclick=()=>t.back(),e.querySelectorAll(".vr-del-btn").forEach(a=>{a.onclick=async()=>{await w(`/api/vendor-refund-vouchers/${a.dataset.id}`,{method:"DELETE"}),_("Deleted"),n()}}),document.getElementById("vrAddBtn").onclick=()=>{var d;const a=((d=t.boot)==null?void 0:d.suppliers)||[];D({title:"New Vendor Refund Voucher",html:`<form id="vrForm">
+          <div class="field"><label>Supplier</label><select class="select" name="supplier_id">${a.map(l=>`<option value="${l.id}">${r(l.name)}</option>`).join("")}</select></div>
+          <div class="row-2"><div class="field"><label>Date</label><input class="input" type="date" name="refund_date" value="${U()}"></div><div class="field"><label>Amount</label><input class="input" type="number" step="0.01" name="amount" required></div></div>
+          <div class="field"><label>Mode</label><select class="select" name="payment_mode"><option>Bank Transfer</option><option>UPI</option><option>Cash</option></select></div>
+          <div class="field"><label>Notes</label><input class="input" name="notes"></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Save Refund</button>
+        </form>`,onOpen:()=>{document.getElementById("vrForm").onsubmit=async l=>{l.preventDefault();const c=Object.fromEntries(new FormData(l.target).entries()),m=a.find(s=>String(s.id)===String(c.supplier_id));await w("/api/vendor-refund-vouchers",{method:"POST",body:JSON.stringify({...c,supplier_name:(m==null?void 0:m.name)||""})}),N(),_("Vendor refund saved"),n()}}})}}n()}async function Fa(e,t){let n="All",i=[];async function a(){e.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="expBackBtn">←</button><h1>Expenses</h1></div><button type="button" class="btn btn-sm btn-dark" id="expAddBtn">+ Add</button></div><div class="page-body">${V(3)}</div>`,document.getElementById("expBackBtn").onclick=()=>t.back();const[l,c]=await Promise.all([w("/api/expenses"),w("/api/expense-categories").catch(()=>[])]);i=(c||[]).map(m=>m.name),i.length||(i=["Office","Rent","Travel","Utilities","Salary","Freight","General"]),d(l)}function d(l){const c=l.filter(s=>n==="All"||s.category===n),m=c.reduce((s,b)=>s+Number(b.amount||0),0);e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="expBackBtn">←</button><h1>Expenses (${c.length})</h1></div>
+        <button type="button" class="btn btn-sm btn-dark" id="expAddBtn">+ Add</button>
+      </div>
+      <div class="page-body">
+        <section class="section-card" style="background:#171022;color:#fff;padding:12px 14px">
+          <div class="flex-between"><span class="text-xs" style="color:#cbd5e1">Total Expenses</span><strong style="font-size:17px;color:#fb923c">${I(m)}</strong></div>
+        </section>
+        <div class="filter-chips">
+          ${["All",...i].map(s=>`<button type="button" class="filter-chip ${n===s?"active":""}" data-ecat="${r(s)}">${r(s)}</button>`).join("")}
+        </div>
+        ${c.length?c.map(s=>`
+          <div class="doc-card exp-row-card" data-id="${s.id}">
+            <div class="doc-card-top">
+              <div><div class="fw-700">${r(s.name||s.category)}</div><div class="text-xs muted">${r(s.category)} · ${L(s.expense_date)} ${s.vendor?`· ${r(s.vendor)}`:""}</div></div>
+              <div style="text-align:right"><div class="fw-700" style="color:#ea580c">${I(s.amount)}</div><span class="${mt(s.status||"Paid")}">${r(s.status||"Paid")}</span></div>
+            </div>
+            <div class="flex-between text-xs muted">
+              <span>${r(s.payment_mode||"Cash")}</span>
+              <button type="button" class="text-xs fw-700 exp-del-btn" style="color:#dc2626" data-id="${s.id}">Delete</button>
+            </div>
+          </div>
+        `).join(""):'<div class="section-card muted" style="text-align:center">No expenses match filter.</div>'}
+      </div>`,document.getElementById("expBackBtn").onclick=()=>t.back(),document.getElementById("expAddBtn").onclick=()=>Ae(null,i,a),document.querySelectorAll("[data-ecat]").forEach(s=>{s.onclick=()=>{n=s.dataset.ecat,d(l)}}),e.querySelectorAll(".exp-row-card").forEach(s=>{s.onclick=b=>{if(b.target.closest(".exp-del-btn"))return;const o=c.find(p=>String(p.id)===s.dataset.id);o&&Ae(o,i,a)}}),e.querySelectorAll(".exp-del-btn").forEach(s=>{s.onclick=async()=>{await w(`/api/expenses/${s.dataset.id}`,{method:"DELETE"}),_("Moved to Restore Deleted Docs"),a()}})}a()}function Ae(e,t,n){const i=[...new Set([...t||[],e==null?void 0:e.category].filter(Boolean))];D({title:e?"Edit Business Expense":"Add Business Expense",html:`
+      <form id="expForm">
+        <div class="field"><label>Expense Title</label><input class="input" name="name" value="${r((e==null?void 0:e.name)||"")}" placeholder="e.g. Office Rent, Freight" required></div>
+        <div class="row-2">
+          <div class="field"><label>Category</label><select class="select" name="category">${i.map(a=>`<option ${(e==null?void 0:e.category)===a?"selected":""}>${r(a)}</option>`).join("")}</select></div>
+          <div class="field"><label>Amount (₹)</label><input class="input" type="number" step="0.01" min="0.01" name="amount" value="${e?Number(e.amount||0):""}" required></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>Date</label><input class="input" type="date" name="expense_date" value="${r((e==null?void 0:e.expense_date)||U())}" required></div>
+          <div class="field"><label>Payment Mode</label><select class="select" name="payment_mode">${["UPI","Bank Transfer","Cash","Card"].map(a=>`<option ${(e==null?void 0:e.payment_mode)===a?"selected":""}>${a}</option>`).join("")}</select></div>
+        </div>
+        <div class="field"><label>Vendor / Paid To</label><input class="input" name="vendor" value="${r((e==null?void 0:e.vendor)||"")}"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">${e?"Update Expense":"Save Expense"}</button>
+      </form>`,onOpen:()=>{document.getElementById("expForm").onsubmit=async a=>{a.preventDefault();const d=JSON.stringify(Object.fromEntries(new FormData(a.target).entries()));e?await w(`/api/expenses/${e.id}`,{method:"PUT",body:d}):await w("/api/expenses",{method:"POST",body:d}),N(),_(e?"Expense updated":"Expense saved & synced"),n()}}})}async function Ra(e,t){let n="",i="items";async function a(){e.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="invtBackBtn">←</button><h1>Inventory &amp; Stock</h1></div></div><div class="page-body">${V(3)}</div>`,document.getElementById("invtBackBtn").onclick=()=>t.back();const[l,c]=await Promise.all([w("/api/products").catch(()=>{var m;return((m=t.boot)==null?void 0:m.products)||[]}),w("/api/inventory").catch(()=>[])]);d(Array.isArray(l)?l:[],Array.isArray(c)?c:[])}function d(l,c){const m=l.filter(p=>Number(p.current_stock||0)<=Number(p.minimum_stock||0)).length,s=l.reduce((p,v)=>p+Math.max(0,Number(v.current_stock||0))*Number(v.purchase_price||v.sale_price||0),0),b=l.filter(p=>!(i==="low"&&Number(p.current_stock||0)>Number(p.minimum_stock||0)||n&&!String((p.name||"")+(p.sku||"")+(p.hsn_sac||"")).toLowerCase().includes(n.toLowerCase())));e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="invtBackBtn">←</button><h1>Inventory (${l.length})</h1></div>
+        <button type="button" class="btn btn-sm btn-dark" id="invtAddProdBtn">+ Item</button>
+      </div>
+      <div class="page-body">
+        <section class="section-card" style="background:#171022;color:#fff;padding:12px 14px">
+          <div class="flex-between text-xs" style="color:#cbd5e1"><span>Stock Value</span><span>Low Stock Alerts</span></div>
+          <div class="flex-between" style="margin-top:4px">
+            <strong style="font-size:17px;color:#f5c518">${I(s)}</strong>
+            <strong style="font-size:15px;color:${m?"#f87171":"#4ade80"}">${m} items</strong>
+          </div>
+        </section>
+
+        <div class="filter-chips">
+          <button type="button" class="filter-chip ${i==="items"?"active":""}" data-itab="items">All Items (${l.length})</button>
+          <button type="button" class="filter-chip ${i==="low"?"active":""}" data-itab="low">Low Stock (${m})</button>
+          <button type="button" class="filter-chip ${i==="moves"?"active":""}" data-itab="moves">Movements (${c.length})</button>
+        </div>
+
+        ${i!=="moves"?`
+          <input class="input" id="invtSearch" value="${r(n)}" placeholder="Search item, SKU or HSN...">
+          ${b.length?b.map(p=>`
+            <div class="doc-card">
+              <div class="doc-card-top">
+                <div><div class="fw-700">${r(p.name)}</div><div class="text-xs muted">HSN: ${r(p.hsn_sac||"-")} · GST ${Number(p.gst_rate||0)}% · Sale ${I(p.sale_price||0)}</div></div>
+                <div style="text-align:right">
+                  <div class="fw-700" style="color:${Number(p.current_stock||0)<=Number(p.minimum_stock||0)?"#dc2626":"#16a34a"}">${Number(p.current_stock||0)} ${r(p.primary_unit||"PCS")}</div>
+                  <button type="button" class="text-xs fw-700 adj-stock-btn" style="color:#2563eb" data-id="${p.id}" data-name="${r(p.name)}">Adjust Stock</button>
+                </div>
+              </div>
+            </div>
+          `).join(""):'<div class="section-card muted" style="text-align:center">No items match filter.</div>'}
+        `:`
+          ${c.length?c.slice(0,40).map(p=>`
+            <div class="doc-card">
+              <div class="doc-card-top">
+                <div><div class="fw-700">${r(p.product_name||"Item")}</div><div class="text-xs muted">${r(p.transaction_type||"Adjustment")} · ${L(p.transaction_date)} ${p.reference_number?`· ${r(p.reference_number)}`:""}</div></div>
+                <strong style="color:${Number(p.quantity_change)>=0?"#16a34a":"#dc2626"}">${Number(p.quantity_change)>=0?"+":""}${Number(p.quantity_change||0)}</strong>
+              </div>
+            </div>
+          `).join(""):'<div class="section-card muted" style="text-align:center">No stock movements recorded yet.</div>'}
+        `}
+      </div>`,document.getElementById("invtBackBtn").onclick=()=>t.back(),e.querySelectorAll("[data-itab]").forEach(p=>{p.onclick=()=>{i=p.dataset.itab,d(l,c)}});const o=document.getElementById("invtSearch");o&&(o.oninput=p=>{n=p.target.value,d(l,c)}),document.getElementById("invtAddProdBtn").onclick=()=>Jt(t,a),e.querySelectorAll(".adj-stock-btn").forEach(p=>{p.onclick=()=>{D({title:`Adjust Stock — ${p.dataset.name}`,html:`<form id="adjForm">
+            <div class="field"><label>Quantity (+ Add / - Reduce)</label><input class="input" type="number" step="0.01" name="qty" required placeholder="e.g. 10 or -2"></div>
+            <div class="field"><label>Reason</label><input class="input" name="reason" value="Manual Stock Adjustment"></div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Apply Adjustment</button>
+          </form>`,onOpen:()=>{document.getElementById("adjForm").onsubmit=async v=>{v.preventDefault();const h=Object.fromEntries(new FormData(v.target).entries());await w("/api/inventory/adjust",{method:"POST",body:JSON.stringify({product_id:Number(p.dataset.id),quantity_change:Number(h.qty),notes:h.reason})}),N(),_("Stock updated"),await t.reloadBoot(),a()}}})}})}a()}async function Oa(e,t){var l;let n="customer";const i=()=>{var c,m;return n==="customer"?((c=t.boot)==null?void 0:c.customers)||[]:((m=t.boot)==null?void 0:m.suppliers)||[]};let a=((l=i()[0])==null?void 0:l.id)||"";async function d(){e.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="ledBackBtn">←</button><h1>Party Ledgers</h1></div></div><div class="page-body">${V(3)}</div>`,document.getElementById("ledBackBtn").onclick=()=>t.back();const c=a?await w(`/api/ledger?party_type=${n}&party_id=${a}`).catch(()=>({entries:[]})):{entries:[]},m=c.entries||c.rows||(Array.isArray(c)?c:[]),s=i(),b=s.find(u=>String(u.id)===String(a)),o=m.reduce((u,g)=>u+Number(g.debit_amount??g.debit??0),0),p=m.reduce((u,g)=>u+Number(g.credit_amount??g.credit??0),0),v=c.closing_balance??(m.length?m[m.length-1].balance:0);e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="ledBackBtn">←</button><h1>Party Ledgers</h1></div>
+        ${m.length?'<button type="button" class="btn btn-sm btn-dark" id="ledPrintBtn">Print</button>':""}
+      </div>
+      <div class="page-body">
+        <div class="filter-chips">
+          <button type="button" class="filter-chip ${n==="customer"?"active":""}" data-pt="customer">Customers</button>
+          <button type="button" class="filter-chip ${n==="supplier"?"active":""}" data-pt="supplier">Suppliers</button>
+        </div>
+        <select class="select" id="ledPartySel">
+          ${s.length?s.map(u=>`<option value="${u.id}" ${String(u.id)===String(a)?"selected":""}>${r(u.name)}</option>`).join(""):`<option value="">No ${n}s found</option>`}
+        </select>
+
+        ${m.length?`
+          <section class="section-card" style="background:#171022;color:#fff;padding:12px 14px">
+            <div class="flex-between text-xs" style="color:#cbd5e1"><span>Total Debit</span><span>Total Credit</span><span>Closing Bal</span></div>
+            <div class="flex-between" style="margin-top:4px">
+              <strong>${I(o)}</strong>
+              <strong>${I(p)}</strong>
+              <strong style="color:#f5c518">${I(v||0)}</strong>
+            </div>
+          </section>`:""}
+
+        ${m.length?m.map(u=>{const g=Number(u.debit_amount??u.debit??0),x=Number(u.credit_amount??u.credit??0),k=u.transaction_type||u.particulars||u.description||u.type||"Entry",B=u.entry_date||u.date,y=u.voucher_no||u.ref||"";return`
+          <div class="doc-card">
+            <div class="doc-card-top">
+              <div><div class="fw-700">${r(k)}</div><div class="text-xs muted">${L(B)} ${y?`· ${r(y)}`:""}</div></div>
+              <div style="text-align:right">
+                ${g?`<div class="text-xs" style="color:#16a34a">Dr ${I(g)}</div>`:""}
+                ${x?`<div class="text-xs" style="color:#dc2626">Cr ${I(x)}</div>`:""}
+                ${u.balance!==void 0?`<div class="fw-700 text-xs">Bal ${I(u.balance)}</div>`:""}
+              </div>
+            </div>
+          </div>`}).join(""):'<div class="section-card muted" style="text-align:center">No ledger entries for selected party.</div>'}
+      </div>`,document.getElementById("ledBackBtn").onclick=()=>t.back(),e.querySelectorAll("[data-pt]").forEach(u=>{u.onclick=()=>{var g;n=u.dataset.pt,a=((g=i()[0])==null?void 0:g.id)||"",d()}}),document.getElementById("ledPartySel").onchange=u=>{a=u.target.value,d()};const h=document.getElementById("ledPrintBtn");h&&(h.onclick=()=>{var g;const u={number:`LEDGER-${a}`,invoice_date:U(),customer_name:(b==null?void 0:b.name)||"Party Ledger",taxable_total:v||0,grand_total:v||0,items:m.map(x=>({product_name:`${L(x.entry_date||x.date)} · ${x.transaction_type||x.particulars||"Entry"} (${x.voucher_no||x.ref||""})`,quantity:1,unit:"-",rate:Number(x.debit_amount??x.debit??0)||Number(x.credit_amount??x.credit??0),total:Number(x.balance??0)}))};bt(nt(u,(g=t.boot)==null?void 0:g.business,"Party Ledger Statement"),`Ledger-${(b==null?void 0:b.name)||""}`)})}d()}async function La(e,t){let n="customers",i="";async function a(){var c,m,s,b,o,p;const d=n==="customers"?((c=t.boot)==null?void 0:c.customers)||[]:n==="suppliers"?((m=t.boot)==null?void 0:m.suppliers)||[]:((s=t.boot)==null?void 0:s.products)||[],l=d.filter(v=>!i||String((v.name||"")+(v.phone||"")+(v.gstin||"")+(v.hsn_sac||"")).toLowerCase().includes(i.toLowerCase()));e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="masBackBtn">←</button><h1>Masters</h1></div>
+        <button type="button" class="btn btn-sm btn-dark" id="masAddBtn">+ Add</button>
+      </div>
+      <div class="page-body">
+        <div class="filter-chips">
+          <button type="button" class="filter-chip ${n==="customers"?"active":""}" data-mtab="customers">Customers (${(((b=t.boot)==null?void 0:b.customers)||[]).length})</button>
+          <button type="button" class="filter-chip ${n==="suppliers"?"active":""}" data-mtab="suppliers">Vendors (${(((o=t.boot)==null?void 0:o.suppliers)||[]).length})</button>
+          <button type="button" class="filter-chip ${n==="products"?"active":""}" data-mtab="products">Products (${(((p=t.boot)==null?void 0:p.products)||[]).length})</button>
+        </div>
+        <input class="input" id="masSearchInp" value="${r(i)}" placeholder="Search ${n}...">
+        ${l.length?l.map(v=>`
+          <div class="doc-card mas-row-card" data-id="${v.id}">
+            <div class="doc-card-top">
+              <div><div class="fw-700">${r(v.name)}</div><div class="text-xs muted">${r(v.gstin||v.hsn_sac||v.state||"-")}</div></div>
+              ${n==="products"?`<div style="text-align:right"><strong>${I(v.sale_price)}</strong><div class="text-xs muted">Stock ${Number(v.current_stock??0)}</div></div>`:`<span class="text-xs muted">${r(v.phone||"")}</span>`}
+            </div>
+          </div>
+        `).join(""):`<div class="section-card muted" style="text-align:center">No ${n} match search.</div>`}
+      </div>`,document.getElementById("masBackBtn").onclick=()=>t.back(),document.getElementById("masSearchInp").oninput=v=>{i=v.target.value,a()},e.querySelectorAll("[data-mtab]").forEach(v=>{v.onclick=()=>{n=v.dataset.mtab,i="",a()}}),e.querySelectorAll(".mas-row-card").forEach(v=>{v.onclick=()=>{const h=d.find(u=>String(u.id)===v.dataset.id);h&&Te(n,h,t,a)}}),document.getElementById("masAddBtn").onclick=()=>{if(n==="customers")return de(t,a);if(n==="products")return Jt(t,a);Te("suppliers",null,t,a)}}a()}function Te(e,t,n,i){if(e==="products"){D({title:t?`Edit ${t.name}`:"Add Product",html:`<form id="masProdForm">
+        <div class="field"><label>Name</label><input class="input" name="name" value="${r((t==null?void 0:t.name)||"")}" required></div>
+        <div class="row-2"><div class="field"><label>Sale Price</label><input class="input" type="number" step="0.01" name="sale_price" value="${Number((t==null?void 0:t.sale_price)||0)}" required></div><div class="field"><label>Purchase Price</label><input class="input" type="number" step="0.01" name="purchase_price" value="${Number((t==null?void 0:t.purchase_price)||0)}"></div></div>
+        <div class="row-2"><div class="field"><label>GST %</label><select class="select" name="gst_rate">${qt.map(l=>`<option value="${l}" ${Number((t==null?void 0:t.gst_rate)??18)===l?"selected":""}>${l}%</option>`).join("")}</select></div><div class="field"><label>Unit</label><select class="select" name="primary_unit">${Yt.map(l=>`<option ${(t==null?void 0:t.primary_unit)===l?"selected":""}>${l}</option>`).join("")}</select></div></div>
+        <div class="field"><label>HSN / SAC</label><input class="input" name="hsn_sac" value="${r((t==null?void 0:t.hsn_sac)||"")}"></div>
+        <div class="row-2">
+          ${t?'<button type="button" class="btn btn-danger" id="masDelBtn">Delete</button>':'<button type="button" class="btn btn-outline" id="masCanBtn">Cancel</button>'}
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>`,onOpen:()=>{const l=document.getElementById("masCanBtn");l&&(l.onclick=N);const c=document.getElementById("masDelBtn");c&&(c.onclick=async()=>{await w(`/api/products/${t.id}`,{method:"DELETE"}),await n.reloadBoot(),N(),_("Product deleted"),i()}),document.getElementById("masProdForm").onsubmit=async m=>{m.preventDefault();const s=JSON.stringify(Object.fromEntries(new FormData(m.target).entries()));t?await w(`/api/products/${t.id}`,{method:"PUT",body:s}):await w("/api/products",{method:"POST",body:s}),await n.reloadBoot(),N(),_("Product saved"),i()}}});return}const a=e==="customers"?"/api/customers":"/api/suppliers",d=e==="customers"?"Customer":"Vendor";D({title:t?`Edit ${d}`:`Add New ${d}`,html:`<form id="masPartyForm">
+      <div class="field"><label>Name</label><input class="input" name="name" value="${r((t==null?void 0:t.name)||"")}" required></div>
+      <div class="row-2"><div class="field"><label>Phone</label><input class="input" name="phone" value="${r((t==null?void 0:t.phone)||"")}"></div><div class="field"><label>GSTIN</label><input class="input" name="gstin" value="${r((t==null?void 0:t.gstin)||"")}"></div></div>
+      <div class="field"><label>Email</label><input class="input" type="email" name="email" value="${r((t==null?void 0:t.email)||"")}"></div>
+      <div class="field"><label>State</label><select class="select" name="state">${Ct.map(l=>{var c,m;return`<option ${l===((t==null?void 0:t.state)||((m=(c=n.boot)==null?void 0:c.business)==null?void 0:m.state)||"Maharashtra")?"selected":""}>${r(l)}</option>`}).join("")}</select></div>
+      <div class="field"><label>Billing Address</label><input class="input" name="billing_address" value="${r((t==null?void 0:t.billing_address)||"")}"></div>
+      <div class="row-2">
+        ${t?'<button type="button" class="btn btn-danger" id="masDelBtn">Delete</button>':'<button type="button" class="btn btn-outline" id="masCanBtn">Cancel</button>'}
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>`,onOpen:()=>{const l=document.getElementById("masCanBtn");l&&(l.onclick=N);const c=document.getElementById("masDelBtn");c&&(c.onclick=async()=>{await w(`${a}/${t.id}`,{method:"DELETE"}),await n.reloadBoot(),N(),_(`${d} deleted`),i()}),document.getElementById("masPartyForm").onsubmit=async m=>{m.preventDefault();const s=JSON.stringify(Object.fromEntries(new FormData(m.target).entries()));t?await w(`${a}/${t.id}`,{method:"PUT",body:s}):await w(a,{method:"POST",body:s}),await n.reloadBoot(),N(),_(`${d} saved`),i()}}})}async function za(e,t){let n="sales";async function i(){e.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="repBackBtn">←</button><h1>Reports</h1></div></div><div class="page-body">${V(3)}</div>`,document.getElementById("repBackBtn").onclick=()=>t.back();const a=await w(`/api/reports/${n}`);let d=[];if(n==="gst"&&a&&!Array.isArray(a)&&(a.outward||a.inward)){const c=a.outward||{},m=a.inward||{},s=Number(c.cgst||0)+Number(c.sgst||0)+Number(c.igst||0)+Number(c.cess||0),b=Number(m.cgst||0)+Number(m.sgst||0)+Number(m.igst||0)+Number(m.cess||0);d=[{label:"Outward CGST (Sales)",status:"GSTR-1",amount:Number(c.cgst||0)},{label:"Outward SGST (Sales)",status:"GSTR-1",amount:Number(c.sgst||0)},{label:"Outward IGST (Sales)",status:"GSTR-1",amount:Number(c.igst||0)},{label:"Inward CGST (Purchases)",status:"GSTR-2B ITC",amount:Number(m.cgst||0)},{label:"Inward SGST (Purchases)",status:"GSTR-2B ITC",amount:Number(m.sgst||0)},{label:"Inward IGST (Purchases)",status:"GSTR-2B ITC",amount:Number(m.igst||0)},{label:"Net GST Payable (Outward - Input)",status:"GSTR-3B",amount:Number((s-b).toFixed(2))}]}else d=Array.isArray(a)?a:a.rows||[];const l=n==="gst"&&d.length?Number(d[d.length-1].amount||0):d.reduce((c,m)=>c+Number(m.grand_total??m.amount??m.balance??m.stock_value??m.profit??0),0);e.innerHTML=`
+      <div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="repBackBtn">←</button><h1>Reports</h1></div></div>
+      <div class="page-body">
+        <div class="filter-chips">
+          ${[["sales","Sales"],["purchases","Purchases"],["gst","GST"],["stock","Stock"],["profit","Profit"],["outstanding","Outstanding"]].map(([c,m])=>`
+            <button type="button" class="filter-chip ${n===c?"active":""}" data-rtype="${c}">${m}</button>
+          `).join("")}
+        </div>
+        <section class="section-card" style="background:#171022;color:#fff;padding:12px 14px">
+          <div class="flex-between"><span class="text-xs" style="color:#cbd5e1">${n.toUpperCase()} (${d.length} rows)</span><strong style="color:#f5c518">${I(l)}</strong></div>
+        </section>
+        ${d.length?d.slice(0,50).map(c=>`
+          <div class="doc-card">
+            <div class="doc-card-top">
+              <div><div class="fw-700">${r(c.name||c.number||c.customer_name||c.supplier_name||c.month||c.label||"Record")}</div><div class="text-xs muted">${r(c.invoice_date||c.purchase_date||c.status||c.hsn_sac||"")}</div></div>
+              <strong>${I(c.grand_total??c.amount??c.balance??c.stock_value??c.profit??0)}</strong>
+            </div>
+          </div>
+        `).join(""):'<div class="section-card muted" style="text-align:center">No rows in this report.</div>'}
+      </div>`,document.getElementById("repBackBtn").onclick=()=>t.back(),e.querySelectorAll("[data-rtype]").forEach(c=>{c.onclick=()=>{n=c.dataset.rtype,i()}})}i()}async function Ma(e,t){async function n(){e.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="bnkBackBtn">←</button><h1>Banking &amp; Cash</h1></div><button type="button" class="btn btn-sm btn-dark" id="bnkAddBtn">+ Account</button></div><div class="page-body">${V(3)}</div>`,document.getElementById("bnkBackBtn").onclick=()=>t.back();const i=await w("/api/banking"),a=i.accounts||[],d=i.transactions||[];e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="bnkBackBtn">←</button><h1>Banking &amp; Cash</h1></div>
+        <button type="button" class="btn btn-sm btn-dark" id="bnkAddBtn">+ Account</button>
+      </div>
+      <div class="page-body">
+        <section class="section-card">
+          <h2 class="section-title" style="margin-bottom:8px">Accounts (${a.length})</h2>
+          ${a.map(l=>`
+            <div class="list-row">
+              <div><div class="fw-700">${r(l.account_name||l.bank_name)}</div><div class="text-xs muted">${r(l.account_type||"Bank")} ${l.ifsc?`· ${r(l.ifsc)}`:""}</div></div>
+              <strong>${I(l.current_balance??l.opening_balance??0)}</strong>
+            </div>
+          `).join("")}
+        </section>
+        <section class="section-card">
+          <div class="flex-between" style="margin-bottom:8px"><h2 class="section-title">Recent Transactions (${d.length})</h2><button type="button" class="section-link" id="bnkTxnBtn">+ Add Entry</button></div>
+          ${d.slice(0,20).map(l=>`
+            <div class="list-row">
+              <div><div class="fw-700">${r(l.party_name||l.description||l.txn_type)}</div><div class="text-xs muted">${L(l.txn_date)} · ${r(l.txn_type)}</div></div>
+              <strong style="color:${l.txn_type==="Deposit"?"#16a34a":"#dc2626"}">${I(l.amount)}</strong>
+            </div>
+          `).join("")}
+        </section>
+      </div>`,document.getElementById("bnkBackBtn").onclick=()=>t.back(),document.getElementById("bnkAddBtn").onclick=()=>{D({title:"Add Bank / Cash Account",html:`<form id="bnkAccForm">
+          <div class="field"><label>Account Name</label><input class="input" name="account_name" required></div>
+          <div class="row-2"><div class="field"><label>Bank Name</label><input class="input" name="bank_name"></div><div class="field"><label>Opening Balance</label><input class="input" type="number" step="0.01" name="opening_balance" value="0"></div></div>
+          <div class="row-2"><div class="field"><label>Account Number</label><input class="input" name="account_number"></div><div class="field"><label>IFSC</label><input class="input" name="ifsc"></div></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Save Account</button>
+        </form>`,onOpen:()=>{document.getElementById("bnkAccForm").onsubmit=async l=>{l.preventDefault(),await w("/api/banking/accounts",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(l.target).entries()))}),N(),_("Account saved"),n()}}})},document.getElementById("bnkTxnBtn").onclick=()=>{if(!a.length)return _("Add an account first");D({title:"Record Bank Transaction",html:`<form id="bnkTxnForm">
+          <div class="field"><label>Account</label><select class="select" name="account_id">${a.map(l=>`<option value="${l.id}">${r(l.account_name||l.bank_name)}</option>`).join("")}</select></div>
+          <div class="row-2"><div class="field"><label>Type</label><select class="select" name="txn_type"><option>Deposit</option><option>Withdrawal</option></select></div><div class="field"><label>Amount</label><input class="input" type="number" step="0.01" name="amount" required></div></div>
+          <div class="row-2"><div class="field"><label>Date</label><input class="input" type="date" name="txn_date" value="${U()}"></div><div class="field"><label>Description</label><input class="input" name="description"></div></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Save Transaction</button>
+        </form>`,onOpen:()=>{document.getElementById("bnkTxnForm").onsubmit=async l=>{l.preventDefault(),await w("/api/banking/transactions",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(l.target).entries()))}),N(),_("Transaction saved"),n()}}})}}n()}async function ja(e,t){let n="coa";async function i(){e.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="accBackBtn">←</button><h1>Accounting</h1></div></div><div class="page-body">${V(3)}</div>`,document.getElementById("accBackBtn").onclick=()=>t.back();const[d,l,c,m]=await Promise.all([w("/api/chart-of-accounts").catch(()=>[]),w("/api/journal-entries").catch(()=>[]),w("/api/accounting-reports").catch(()=>[]),w("/api/reports/profit").catch(()=>[])]);a(Array.isArray(d)?d:d.rows||[],Array.isArray(l)?l:l.rows||[],Array.isArray(c)?c:[],Array.isArray(m)?m:[])}function a(d,l,c,m){const s=u=>d.filter(g=>String(g.account_type||g.type||"").toLowerCase()===u).reduce((g,x)=>g+Number(x.closing_balance??x.balance??0),0),b=s("asset"),o=s("liability")+s("equity"),p=s("income"),v=s("expense"),h=m.reduce((u,g)=>u+Number(g.profit||0),0)||p-v;e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="accBackBtn">←</button><h1>Accounting</h1></div>
+        <button type="button" class="btn btn-sm btn-dark" id="accTopAddBtn">${n==="journal"?"+ Journal":n==="coa"?"+ Account":"+ Snapshot"}</button>
+      </div>
+      <div class="page-body">
+        <div class="filter-chips">
+          <button type="button" class="filter-chip ${n==="coa"?"active":""}" data-at="coa">Chart of Accounts (${d.length})</button>
+          <button type="button" class="filter-chip ${n==="journal"?"active":""}" data-at="journal">Journal (${l.length})</button>
+          <button type="button" class="filter-chip ${n==="summary"?"active":""}" data-at="summary">P&amp;L / Balance Sheet</button>
+        </div>
+        ${n==="coa"?d.length?d.slice(0,60).map(u=>`
+          <div class="doc-card"><div class="flex-between"><div><div class="fw-700">${r(u.account_name||u.name)}</div><div class="text-xs muted">${r(u.account_group||u.type||"")} · ${r(u.account_type||"")}</div></div><strong>${I(u.closing_balance??u.balance??0)}</strong></div></div>
+        `).join(""):'<div class="section-card muted" style="text-align:center">No ledger accounts yet. Tap + Account to create one.</div>':""}
+        ${n==="journal"?l.length?l.slice(0,50).map(u=>`
+          <div class="doc-card"><div class="flex-between"><div><div class="fw-700">${r(u.entry_name||u.journal_no||u.narration||"Journal")}</div><div class="text-xs muted">${r(u.journal_no||"")} · ${L(u.entry_date)}${u.debit_account_name?` · ${r(u.debit_account_name)} → ${r(u.credit_account_name||"")}`:""}</div></div><strong>${I(u.amount||u.total_debit||0)}</strong></div></div>
+        `).join(""):'<div class="section-card muted" style="text-align:center">No journal entries yet. Tap + Journal to post one.</div>':""}
+        ${n==="summary"?`
+          <section class="section-card">
+            <h2 class="section-title" style="margin-bottom:8px">Balance Sheet &amp; P&amp;L Overview</h2>
+            <div class="list-row"><span>Total Assets</span><strong>${I(b)}</strong></div>
+            <div class="list-row"><span>Liabilities &amp; Capital</span><strong>${I(o)}</strong></div>
+            <div class="list-row"><span>Total Income</span><strong style="color:#16a34a">${I(p)}</strong></div>
+            <div class="list-row"><span>Total Expenses</span><strong style="color:#dc2626">${I(v)}</strong></div>
+            <div class="list-row"><span>Net Profit (Invoices - Expenses)</span><strong style="color:${h>=0?"#16a34a":"#dc2626"}">${I(h)}</strong></div>
+          </section>
+          <section class="section-card">
+            <h2 class="section-title" style="margin-bottom:8px">Saved Report Snapshots (${c.length})</h2>
+            ${c.length?c.map(u=>`
+              <div class="list-row">
+                <div><div class="fw-700">${r(u.report_name)}</div><div class="text-xs muted">${r(u.reference_no)} · ${r(u.date_range)}</div></div>
+                <span class="chip chip-paid">${r(u.status||"Generated")}</span>
+              </div>
+            `).join(""):'<div class="muted text-sm">No snapshots generated yet. Tap + Snapshot above.</div>'}
+          </section>
+        `:""}
+      </div>`,document.getElementById("accBackBtn").onclick=()=>t.back(),e.querySelectorAll("[data-at]").forEach(u=>{u.onclick=()=>{n=u.dataset.at,a(d,l,c,m)}}),document.getElementById("accTopAddBtn").onclick=async()=>{n==="coa"?D({title:"New Ledger Account",html:`<form id="coaAddForm">
+            <div class="field"><label>Account Name</label><input class="input" name="account_name" required></div>
+            <div class="row-2">
+              <div class="field"><label>Type</label><select class="select" name="account_type"><option>Asset</option><option>Liability</option><option>Equity</option><option>Income</option><option>Expense</option></select></div>
+              <div class="field"><label>Group</label><input class="input" name="account_group" value="General"></div>
+            </div>
+            <div class="field"><label>Opening Balance (₹)</label><input class="input" type="number" step="0.01" name="opening_balance" value="0"></div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Create Account</button>
+          </form>`,onOpen:()=>{document.getElementById("coaAddForm").onsubmit=async u=>{u.preventDefault(),await w("/api/chart-of-accounts",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(u.target).entries()))}),N(),_("Account added"),i()}}}):n==="journal"?D({title:"Post Journal Entry",html:`<form id="jvAddForm">
+            <div class="field"><label>Entry Title</label><input class="input" name="entry_name" value="Adjustment Entry" required></div>
+            <div class="row-2">
+              <div class="field"><label>Debit Account</label><select class="select" name="debit_account_id">${d.map(u=>`<option value="${u.id}">${r(u.account_name||u.name)}</option>`).join("")}</select></div>
+              <div class="field"><label>Credit Account</label><select class="select" name="credit_account_id">${d.map(u=>`<option value="${u.id}">${r(u.account_name||u.name)}</option>`).join("")}</select></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Amount (₹)</label><input class="input" type="number" step="0.01" min="0.01" name="amount" required></div>
+              <div class="field"><label>Date</label><input class="input" type="date" name="entry_date" value="${U()}"></div>
+            </div>
+            <div class="field"><label>Narration</label><input class="input" name="narration"></div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Post Journal Entry</button>
+          </form>`,onOpen:()=>{document.getElementById("jvAddForm").onsubmit=async u=>{u.preventDefault(),await w("/api/journal-entries",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(u.target).entries()))}),N(),_("Journal posted"),i()}}}):(await w("/api/accounting-reports",{method:"POST",body:JSON.stringify({report_name:`Financial Statement (${U()})`,date_range:`${U()} to ${U()}`,data:{assets:b,liabilities:o,income:p,expense:v,profitNet:h}})}),_("Accounting snapshot saved"),i())}}i()}async function Ua(e,t){var a;const n=((a=t.boot)==null?void 0:a.business)||{},i=await w("/api/digital-signature/profile").catch(()=>({}));e.innerHTML=`
+    <div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="dsBackBtn">←</button><h1>Digital Signature</h1></div></div>
+    <div class="page-body">
+      <section class="section-card">
+        <h2 class="section-title" style="margin-bottom:8px">Authorised Signatory Profile</h2>
+        <form id="dsForm">
+          <div class="field"><label>Authorised Signatory Name</label><input class="input" name="signer_name" value="${r(i.signer_name||n.name||"")}" required></div>
+          <div class="row-2">
+            <div class="field"><label>Designation</label><input class="input" name="designation" value="${r(i.designation||"Proprietor / Director")}"></div>
+            <div class="field"><label>Verification Type</label><select class="select" name="id_type"><option ${i.id_type==="Aadhaar eSign"?"selected":""}>Aadhaar eSign</option><option ${i.id_type==="Class-3 USB DSC"?"selected":""}>Class-3 USB DSC</option><option ${i.id_type==="Authorised Stamp"?"selected":""}>Authorised Stamp</option></select></div>
+          </div>
+          <div class="field"><label>Certificate / Reference ID (Masked)</label><input class="input" name="masked_id" value="${r(i.masked_id||"")}" placeholder="e.g. XXXX-1234"></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Save Signatory Profile</button>
+        </form>
+        <p class="text-xs muted" style="margin:10px 0 0;line-height:1.5">Authorised signatory details appear automatically in PDF invoice footers when signature is enabled.</p>
+      </section>
+    </div>`,document.getElementById("dsBackBtn").onclick=()=>t.back(),document.getElementById("dsForm").onsubmit=async d=>{d.preventDefault(),await w("/api/digital-signature/profile",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(d.target).entries()))}),_("Signatory profile saved")}}async function Ha(e,t){async function n(){e.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="stfBackBtn">←</button><h1>Manage Staff</h1></div><button type="button" class="btn btn-sm btn-dark" id="stfAddBtn">+ Add</button></div><div class="page-body">${V(3)}</div>`,document.getElementById("stfBackBtn").onclick=()=>t.back();const a=(await w("/api/staff")).rows||[];e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="stfBackBtn">←</button><h1>Manage Staff (${a.length})</h1></div>
+        <button type="button" class="btn btn-sm btn-dark" id="stfAddBtn">+ Add</button>
+      </div>
+      <div class="page-body">
+        ${a.length?a.map(l=>`
+          <div class="doc-card">
+            <div class="doc-card-top">
+              <div><div class="fw-700">${r(l.name)}</div><div class="text-xs muted">${r(l.mobile)} ${l.email?`· ${r(l.email)}`:""}</div></div>
+              <div style="text-align:right"><span class="chip chip-paid">${r(l.role)}</span></div>
+            </div>
+            <div class="doc-actions-row">
+              <button type="button" class="btn btn-outline btn-sm stf-edit-btn" data-id="${l.id}">Edit / Role</button>
+              <button type="button" class="btn btn-danger btn-sm stf-del-btn" data-id="${l.id}">Remove</button>
+            </div>
+          </div>
+        `).join(""):'<div class="section-card muted" style="text-align:center">No staff members added yet.</div>'}
+      </div>`,document.getElementById("stfBackBtn").onclick=()=>t.back();const d=(l=null)=>{D({title:l?`Edit ${l.name}`:"Add Staff & Login Access",html:`<form id="stfForm">
+          <div class="field"><label>Name</label><input class="input" name="name" value="${r((l==null?void 0:l.name)||"")}" required></div>
+          <div class="row-2"><div class="field"><label>Mobile</label><input class="input" name="mobile" value="${r((l==null?void 0:l.mobile)||"")}" required></div><div class="field"><label>Email</label><input class="input" name="email" type="email" value="${r((l==null?void 0:l.email)||"")}"></div></div>
+          <div class="field"><label>Role</label><select class="select" name="role">${["Staff","Accountant","Manager","Viewer","Owner"].map(c=>`<option ${((l==null?void 0:l.role)||"Staff")===c?"selected":""}>${c}</option>`).join("")}</select></div>
+          <div class="field"><label>${l?"New Password (Optional)":"App Login Password (Optional, min 6 chars)"}</label><input class="input" name="password" type="password" minlength="6" placeholder="Leave blank to keep unchanged"></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Save Staff Member</button>
+        </form>`,onOpen:()=>{document.getElementById("stfForm").onsubmit=async c=>{c.preventDefault();const m=Object.fromEntries(new FormData(c.target).entries());m.password||delete m.password,l?await w(`/api/staff/${l.id}`,{method:"PUT",body:JSON.stringify(m)}):await w("/api/staff",{method:"POST",body:JSON.stringify(m)}),N(),_("Staff saved"),n()}}})};document.getElementById("stfAddBtn").onclick=()=>d(null),e.querySelectorAll(".stf-edit-btn").forEach(l=>{l.onclick=()=>{const c=a.find(m=>String(m.id)===l.dataset.id);c&&d(c)}}),e.querySelectorAll(".stf-del-btn").forEach(l=>{l.onclick=async()=>{await w(`/api/staff/${l.dataset.id}`,{method:"DELETE"}),_("Staff removed"),n()}})}n()}async function Ga(e,t){let n="records";async function i(){e.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="gstBackBtn">←</button><h1>GST Filing</h1></div></div><div class="page-body">${V(3)}</div>`,document.getElementById("gstBackBtn").onclick=()=>t.back();const[d,l,c]=await Promise.all([w("/api/gst-filing/session").catch(()=>null),w("/api/gst-filing/records").catch(()=>[]),w("/api/gst-filing/reconcile").catch(()=>({summary:{},rows:[]}))]);a(d,Array.isArray(l)?l:[],c)}function a(d,l,c){var s,b,o,p,v,h;const m=c.rows||[];e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="gstBackBtn">←</button><h1>GST Filing &amp; Reconciliation</h1></div>
+        <button type="button" class="btn btn-sm btn-dark" id="gstAddRecBtn">+ GSTR Row</button>
+      </div>
+      <div class="page-body">
+        <section class="section-card">
+          <div class="flex-between">
+            <div><div class="fw-700">GST Portal Session</div><div class="text-xs muted">${d!=null&&d.gstin?`GSTIN ${r(d.gstin)} · User: ${r(d.username)}`:"Connect GST Portal Credentials"}</div></div>
+            <button type="button" class="btn btn-outline btn-sm" id="gstConnBtn">${d!=null&&d.connected?"Connected ✓":"Link Portal"}</button>
+          </div>
+          <p class="text-xs muted" style="margin:6px 0 0">Note: Live GSTN OTP API requires an authorized GSP provider credential. Local GSTR-2A/2B records reconcile directly against your Purchases.</p>
+        </section>
+        <div class="filter-chips">
+          <button type="button" class="filter-chip ${n==="records"?"active":""}" data-gt="records">GSTR-2A / 2B (${l.length})</button>
+          <button type="button" class="filter-chip ${n==="reconcile"?"active":""}" data-gt="reconcile">Reconciliation (${m.length})</button>
+        </div>
+        ${n==="records"?l.length?l.map(u=>`
+          <div class="doc-card">
+            <div class="doc-card-top">
+              <div><div class="fw-700">${r(u.supplier_name||u.supplier_gstin)}</div><div class="text-xs muted">${r(u.return_type)} · ${r(u.invoice_number)} · ${L(u.invoice_date)}</div></div>
+              <div style="text-align:right"><strong>${I(u.taxable_amount??u.taxable_value??0)}</strong><div class="text-xs muted">Tax ${I(u.total_tax??0)}</div></div>
+            </div>
+            <div style="text-align:right"><button type="button" class="text-xs fw-700 gst-del-rec" data-id="${u.id}" style="color:#dc2626">Remove</button></div>
+          </div>
+        `).join(""):'<div class="section-card muted" style="text-align:center">No GSTR-2A/2B portal rows saved yet. Tap + GSTR Row to add.</div>':`
+          <section class="section-card">
+            <h2 class="section-title" style="margin-bottom:8px">ITC Match Summary</h2>
+            <div class="list-row"><span>Matched Bills</span><strong style="color:#16a34a">${((s=c.summary)==null?void 0:s.matched)??0}</strong></div>
+            <div class="list-row"><span>Mismatch / Review</span><strong style="color:#d97706">${((b=c.summary)==null?void 0:b.mismatch)??((o=c.summary)==null?void 0:o.mismatched)??0}</strong></div>
+            <div class="list-row"><span>Missing in Books / Portal</span><strong style="color:#dc2626">${((p=c.summary)==null?void 0:p.missing)??(((v=c.summary)==null?void 0:v.missing_in_books)??0)+(((h=c.summary)==null?void 0:h.missing_in_portal)??0)}</strong></div>
+          </section>
+          ${m.slice(0,40).map(u=>`
+            <div class="doc-card">
+              <div class="doc-card-top">
+                <div><div class="fw-700">${r(u.supplier_name||u.supplier_gstin||"-")}</div><div class="text-xs muted">${r(u.invoice_number)} · Portal ${I(u.portal_tax||0)} vs Books ${I(u.books_tax||0)}</div></div>
+                <span class="${mt(u.status==="Matched"?"Paid":"Cancelled")}">${r(u.status)}</span>
+              </div>
+            </div>`).join("")}
+        `}
+      </div>`,document.getElementById("gstBackBtn").onclick=()=>t.back(),e.querySelectorAll("[data-gt]").forEach(u=>{u.onclick=()=>{n=u.dataset.gt,a(d,l,c)}}),document.getElementById("gstConnBtn").onclick=()=>{var u,g;D({title:"GST Portal Session Details",html:`<form id="gstSessForm">
+          <div class="field"><label>GSTIN</label><input class="input" name="gstin" value="${r((d==null?void 0:d.gstin)||((g=(u=t.boot)==null?void 0:u.business)==null?void 0:g.gstin)||"")}" required></div>
+          <div class="field"><label>GST Portal Username</label><input class="input" name="username" value="${r((d==null?void 0:d.username)||"")}" required></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Save Portal Session</button>
+        </form>`,onOpen:()=>{document.getElementById("gstSessForm").onsubmit=async x=>{x.preventDefault(),await w("/api/gst-filing/session",{method:"POST",body:JSON.stringify({...Object.fromEntries(new FormData(x.target).entries()),connected:!0})}),N(),_("GST session saved"),i()}}})},document.getElementById("gstAddRecBtn").onclick=()=>{D({title:"Add GSTR-2A / 2B Record",html:`<form id="gstRecForm">
+          <div class="row-2"><div class="field"><label>Return Type</label><select class="select" name="return_type"><option>GSTR2B</option><option>GSTR2A</option></select></div><div class="field"><label>Period (YYYY-MM)</label><input class="input" name="period" value="${U().slice(0,7)}"></div></div>
+          <div class="row-2"><div class="field"><label>Supplier Name</label><input class="input" name="supplier_name" required></div><div class="field"><label>Supplier GSTIN</label><input class="input" name="supplier_gstin"></div></div>
+          <div class="row-2"><div class="field"><label>Invoice Number</label><input class="input" name="invoice_number" required></div><div class="field"><label>Invoice Date</label><input class="input" type="date" name="invoice_date" value="${U()}"></div></div>
+          <div class="row-2"><div class="field"><label>Taxable Amount</label><input class="input" type="number" step="0.01" name="taxable_amount" required></div><div class="field"><label>Total Tax (ITC)</label><input class="input" type="number" step="0.01" name="total_tax" required></div></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Save Record &amp; Reconcile</button>
+        </form>`,onOpen:()=>{document.getElementById("gstRecForm").onsubmit=async u=>{u.preventDefault(),await w("/api/gst-filing/records",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(u.target).entries()))}),N(),_("Record added"),i()}}})},e.querySelectorAll(".gst-del-rec").forEach(u=>{u.onclick=async()=>{await w(`/api/gst-filing/records/${u.dataset.id}`,{method:"DELETE"}),_("Removed"),i()}})}i()}async function Wa(e,t){const n=await w("/api/tax-settings");e.innerHTML=`
+    <div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="taxBackBtn">←</button><h1>Tax &amp; Auto-Sync Settings</h1></div></div>
+    <div class="page-body">
+      <section class="section-card">
+        <form id="mobTaxForm">
+          <div class="field"><label>GSTIN</label><input class="input" name="gstin" value="${r(n.gstin||"")}" placeholder="27AAB..."></div>
+          <div class="field"><label>PAN</label><input class="input" name="pan" value="${r(n.pan||"")}"></div>
+          <div class="list-row"><span>Tax-Inclusive Pricing Default</span><label class="switch"><input type="checkbox" name="tax_inclusive_default" ${Number(n.tax_inclusive_default)?"checked":""}><span class="slider"></span></label></div>
+          <div class="list-row"><span>Invoice Auto-Sync Enabled</span><label class="switch"><input type="checkbox" name="invoice_autosync" ${Number(n.invoice_autosync)?"checked":""}><span class="slider"></span></label></div>
+          <div class="field" style="margin-top:10px"><label>Default Invoice Terms</label><textarea class="textarea" name="terms_conditions">${r(n.terms_conditions||"")}</textarea></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Save Tax Settings</button>
+        </form>
+      </section>
+    </div>`,document.getElementById("taxBackBtn").onclick=()=>t.back(),document.getElementById("mobTaxForm").onsubmit=async i=>{i.preventDefault();const a=i.target;await w("/api/tax-settings",{method:"PUT",body:JSON.stringify({gstin:a.gstin.value.trim(),pan:a.pan.value.trim(),tax_inclusive_default:a.tax_inclusive_default.checked?1:0,invoice_autosync:a.invoice_autosync.checked?1:0,terms_conditions:a.terms_conditions.value})}),_("Tax settings synced"),await t.reloadBoot()}}async function Va(e,t){async function n(){e.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="resBackBtn">←</button><h1>Restore Deleted Docs</h1></div></div><div class="page-body">${V(3)}</div>`,document.getElementById("resBackBtn").onclick=()=>t.back();const i=await w("/api/deleted-documents");e.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="resBackBtn">←</button><h1>Restore Deleted Docs (${i.length})</h1></div>
+        ${i.length?'<button type="button" class="btn btn-sm btn-dark" id="resAllBtn">Restore All</button>':""}
+      </div>
+      <div class="page-body">
+        ${i.length?i.map(d=>`
+          <div class="doc-card">
+            <div class="doc-card-top">
+              <div><div class="fw-700">${r(d.doc_type)} · ${r(d.doc_number)}</div><div class="text-xs muted">${r(d.party_name||"-")} · Deleted ${L(d.deleted_date)}</div></div>
+              <strong>${I(d.amount||0)}</strong>
+            </div>
+            <div class="doc-actions-row">
+              <button type="button" class="btn btn-primary btn-sm res-ok-btn" data-id="${d.id}">Restore</button>
+              <button type="button" class="btn btn-danger btn-sm res-perm-btn" data-id="${d.id}">Delete Forever</button>
+            </div>
+          </div>
+        `).join(""):'<div class="section-card muted" style="text-align:center">Trash is empty. Deleted invoices, purchases and quotations appear here.</div>'}
+      </div>`,document.getElementById("resBackBtn").onclick=()=>t.back();const a=document.getElementById("resAllBtn");a&&(a.onclick=async()=>{await w("/api/deleted-documents/restore-bulk",{method:"POST",body:JSON.stringify({ids:i.map(d=>d.id)})}),_("All documents restored"),await t.reloadBoot(),n()}),e.querySelectorAll(".res-ok-btn").forEach(d=>{d.onclick=async()=>{await w(`/api/deleted-documents/${d.dataset.id}/restore`,{method:"POST",body:"{}"}),_("Document restored & synced"),await t.reloadBoot(),n()}}),e.querySelectorAll(".res-perm-btn").forEach(d=>{d.onclick=async()=>{await w(`/api/deleted-documents/${d.dataset.id}`,{method:"DELETE"}),_("Removed permanently"),n()}})}n()}const Je=document.getElementById("app"),ee={home:{screen:"home",params:{}},pay:{screen:"pay",params:{}},settings:{screen:"settings",params:{}}},kt=new Map;let St=null,De=0;function Qa(){const e=document.querySelectorAll(".ref-overlay-page");if(!e.length)return!1;const t=e[e.length-1],n=t.querySelector("#bizOvCloseBtn, #plBackBtn, #prlBackBtn, #qsBackBtn, #isBackBtn, #abBackBtn, #draftCloseBtn, #qDraftCloseBtn, #rbCloseBtn, [data-ov-close]");return n?n.click():t.remove(),!0}const R={boot:null,activeTab:"home",screen:"home",params:{},history:[]},O={get boot(){return R.boot},getScreenState(e,t={}){return kt.has(e)||kt.set(e,{...t}),kt.get(e)},setScreenState(e,t={}){const n=kt.get(e)||{};kt.set(e,{...n,...t})},navigate(e,t={}){if(!(R.screen===e&&JSON.stringify(R.params||{})===JSON.stringify(t||{}))){const i=window.scrollY||document.documentElement.scrollTop||0;R.history.push({tab:R.activeTab,screen:R.screen,params:R.params,scrollY:i}),R.history.length>50&&R.history.shift()}["home","pay","settings"].includes(e)&&(R.activeTab=e),R.screen=e,R.params=t,ee[R.activeTab]={screen:e,params:t},St=0,rt()},switchTab(e){if(e==="contact"){be(O);return}const t=ee[e]||{screen:e,params:{}};if(e!==R.activeTab||t.screen!==R.screen){const n=window.scrollY||document.documentElement.scrollTop||0;R.history.push({tab:R.activeTab,screen:R.screen,params:R.params,scrollY:n}),R.history.length>50&&R.history.shift()}R.activeTab=e,R.screen=t.screen,R.params=t.params,St=0,rt()},back(e={}){if(X){vt();return}if(document.getElementById("nbSheetBackdrop")){N();return}if(Qa())return;const t=R.history.pop();if(t){R.activeTab=t.tab,R.screen=t.screen,R.params=t.params||{},ee[t.tab]={screen:t.screen,params:t.params||{}},St=Number(t.scrollY||0),rt();return}if(R.screen!=="home"){R.activeTab="home",R.screen="home",R.params={},St=0,rt();return}if(e.fromHardwareBack){const n=Date.now();n-De<2e3?ne.exitApp():(De=n,_("Press back again to exit"))}},rerender(){rt()},async reloadBoot(){R.boot=await w("/api/bootstrap")},openDrawer(){Ja()},async logout(){await w("/api/auth/logout",{method:"POST",body:"{}"}).catch(()=>{}),M.token="",await Y.clearToken(),R.boot=null,R.history=[],kt.clear(),Mt()}};function Mt(){vt(),N(),zn(Je,{onLoginSuccess:async()=>{await O.reloadBoot(),R.activeTab="home",R.screen="home",R.history=[],rt()}})}let X=null;function vt(){X&&(X.remove(),X=null)}function Ja(){var n,i;vt();const e=((n=R.boot)==null?void 0:n.business)||{},t=((i=R.boot)==null?void 0:i.current_user)||{};X=document.createElement("div"),X.className="drawer-backdrop",X.innerHTML=`
+    <aside class="drawer-panel">
+      <div style="padding:18px 16px;border-bottom:1px solid rgba(255,255,255,0.12)">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:40px;height:40px;border-radius:12px;background:#f5c518;color:#171022;display:grid;place-items:center;font-weight:900">NB</div>
+          <div>
+            <div style="font-weight:800;font-size:15px">Nest Books</div>
+            <div class="text-xs" style="color:#f5c518">${r(e.name||"GST Invoice Manager")}</div>
+          </div>
+        </div>
+        <div class="text-xs" style="color:#cbd5e1;margin-top:8px">${r(t.name||"")} (${r(t.role||"Owner")})</div>
+      </div>
+      <button class="drawer-item" data-dn="home"><span>Home</span><span>›</span></button>
+      <button class="drawer-item" data-dn="dashboard"><span>Business Overview Dashboard</span><span>›</span></button>
+      <button class="drawer-item" data-dn="invoices"><span>Tax &amp; Retail Invoices</span><span>›</span></button>
+      <button class="drawer-item" data-dn="quotations"><span>Quotations</span><span>›</span></button>
+      <button class="drawer-item" data-dn="purchases"><span>Purchases &amp; Expenses</span><span>›</span></button>
+      <button class="drawer-item" data-dn="inventory"><span>Inventory &amp; Stock</span><span>›</span></button>
+      <button class="drawer-item" data-dn="ledgers"><span>Party Ledgers</span><span>›</span></button>
+      <button class="drawer-item" data-dn="banking"><span>Banking &amp; Accounting</span><span>›</span></button>
+      <button class="drawer-item" data-dn="gst-filing"><span>GST Filing</span><span>›</span></button>
+      <button class="drawer-item" data-dn="restore-deleted"><span>Restore Deleted Docs</span><span>›</span></button>
+      <button class="drawer-item" id="drawerSwitchBiz"><span>Switch Company</span><span>▾</span></button>
+      <button class="drawer-item" id="drawerSupport"><span>Talk To Our Expert</span><span>›</span></button>
+      <button class="drawer-item" style="color:#fca5a5" id="drawerLogout"><span>Logout</span><span>⇥</span></button>
+    </aside>`,X.onclick=a=>{a.target===X&&vt()},document.body.appendChild(X),X.querySelectorAll("[data-dn]").forEach(a=>{a.onclick=()=>{vt(),O.navigate(a.dataset.dn)}}),X.querySelector("#drawerSwitchBiz").onclick=()=>{vt(),Wt(O)},X.querySelector("#drawerSupport").onclick=()=>{vt(),be(O)},X.querySelector("#drawerLogout").onclick=()=>{vt(),O.logout()}}function zt(e){return`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${e}</svg>`}const qe={"module-einvoice":{moduleKey:"einvoice",title:"e-Invoices"},"module-eway-bill":{moduleKey:"eway-bill",title:"e-Way Bills"},"module-proforma":{moduleKey:"proforma",title:"Proforma Invoices"},"module-debit-notes":{moduleKey:"debit-notes",title:"Debit Notes"},"module-credit-notes":{moduleKey:"credit-notes",title:"Credit Notes"},"module-delivery-challans":{moduleKey:"delivery-challans",title:"Delivery Challans"},"module-job-work":{moduleKey:"job-work",title:"Job Work"},"module-sales-debit-note":{moduleKey:"sales-debit-note",title:"Sales Debit Notes"},"module-export-invoice":{moduleKey:"export-invoice",title:"Export Invoices"},"module-recurring-invoices":{moduleKey:"recurring-invoices",title:"Recurring Invoices"},"module-refund-vouchers":{moduleKey:"refund-vouchers",title:"Refund Vouchers"}};function rt(){const e=R.screen==="invoice-create"||R.screen==="quotation-create"||R.screen==="receipt-create"||R.screen==="einvoice-setup"||R.screen==="eway-setup"||R.screen==="autosync-sync"||R.screen==="autosync-integration";Je.innerHTML=`
+    <div class="app-shell ${e?"no-nav":""}">
+      ${M.online?"":'<div class="offline-banner"><span>Offline — Cannot reach Nest Books server</span><button type="button" id="retryNetBtn" style="text-decoration:underline;font-weight:800">Retry</button></div>'}
+      <main id="screenContent"></main>
+      ${e?"":`
+        <nav class="bottom-nav" aria-label="Primary navigation">
+          <button type="button" class="nav-item ${R.activeTab==="home"?"active":""}" data-tab="home">${zt(G.home)}<span>Home</span></button>
+          <button type="button" class="nav-item ${R.activeTab==="pay"?"active":""}" data-tab="pay">${zt(G.wallet)}<span>Nest Books Pay</span></button>
+          <button type="button" class="nav-item ${R.activeTab==="settings"?"active":""}" data-tab="settings">${zt(G.settings)}<span>Settings</span></button>
+          <button type="button" class="nav-item" data-tab="contact">${zt(G.headset)}<span>Contact Us</span></button>
+        </nav>
+      `}
+    </div>`;const t=document.getElementById("retryNetBtn");t&&(t.onclick=()=>O.rerender()),document.querySelectorAll(".bottom-nav [data-tab]").forEach(l=>{l.onclick=()=>O.switchTab(l.dataset.tab)});const n=document.getElementById("screenContent"),i=R.screen,a=()=>i==="home"?Ie(n,O):i==="all-modules"?Gn(n,O):i==="dashboard"?Wn(n,O):i==="pay"?Vn(n,O):i==="settings"?Jn(n,O):i==="help-center"?la(n,O):i==="invoice-create"?ha(n,O,R.params):i==="invoices"?Ne(n,O,"all"):i==="retail"?Ne(n,O,"retail"):i==="quotations"?pa(n,O):i==="quotation-create"?Ba(n,O,R.params):i==="einvoice-setup"?Mn(n,O):i==="eway-setup"?jn(n,O):i==="autosync-sync"?Un(n,O):i==="autosync-integration"?Hn(n,O):i==="payment-receipts"?Ce(n,O,"customer","Payment Receipts"):i==="receipt-create"?Ea(n,O):i==="payments-made"?Ce(n,O,"supplier","Payments Made"):i==="sales-orders"?ya(n,O):i==="purchases"?Na(n,O):i==="purchase-orders"?Ta(n,O):i==="vendor-refund-vouchers"?qa(n,O):i==="expenses"?Fa(n,O):i==="inventory"?Ra(n,O):i==="ledgers"?Oa(n,O):i==="masters"?La(n,O):i==="reports"?za(n,O):i==="banking"?Ma(n,O):i==="accounting"?ja(n,O):i==="digital-signature"?Ua(n,O):i==="staff"?Ha(n,O):i==="gst-filing"?Ga(n,O):i==="tax-settings"?Wa(n,O):i==="restore-deleted"?Va(n,O):qe[i]?va(n,O,qe[i]):Ie(n,O),d=St;St=null,Promise.resolve(a()).then(()=>{d!==null&&(window.scrollTo(0,d),setTimeout(()=>window.scrollTo(0,d),120))}).catch(l=>{if(_((l==null?void 0:l.message)||"Failed to load screen"),!n)return;n.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left">
+          <button type="button" class="icon-btn-circle" id="errBackBtn">←</button>
+          <h1>Could Not Load</h1>
+        </div>
+      </div>
+      <div class="page-body">
+        <section class="section-card" style="text-align:center;padding:22px">
+          <div class="fw-700" style="color:#dc2626;margin-bottom:6px">${r((l==null?void 0:l.message)||"Connection error")}</div>
+          <p class="text-xs muted" style="margin:0 0 14px">Server: ${r(M.serverUrl)}</p>
+          <div class="row-2">
+            <button type="button" class="btn btn-outline btn-sm" id="errBack2Btn">Go Back</button>
+            <button type="button" class="btn btn-primary btn-sm" id="errRetryBtn">Retry</button>
+          </div>
+        </section>
+      </div>`;const c=document.getElementById("errBackBtn"),m=document.getElementById("errBack2Btn"),s=document.getElementById("errRetryBtn");c&&(c.onclick=()=>O.back()),m&&(m.onclick=()=>O.back()),s&&(s.onclick=()=>rt())})}async function Ya(){if(!document.getElementById("nbToast")){const e=document.createElement("div");e.id="nbToast",e.className="toast",document.body.appendChild(e)}}async function Za(){await Ya(),await pn(),/^http:\/\/192\.168\.1\.16:4173$/i.test(M.serverUrl||"")&&(M.serverUrl="https://nstbooks.flybirdmedia.online",await Y.setServerUrl(M.serverUrl)),M.onUnauthorized=()=>{_("Session expired — sign in again"),Mt()},M.onNetworkChange=()=>{R.boot&&rt()};try{await _e.setStyle({style:ae.Light}),await _e.setBackgroundColor({color:"#F5C518"})}catch{}try{ne.addListener("appStateChange",async({isActive:e})=>{if(e&&M.token&&R.boot)try{R.boot=await w("/api/bootstrap",{timeoutMs:8e3}),rt()}catch{}}),ne.addListener("backButton",()=>{O.back({fromHardwareBack:!0})})}catch{}if(setTimeout(()=>{we.hide().catch(()=>{})},350),M.token)try{R.boot=await w("/api/bootstrap",{timeoutMs:8e3}),rt()}catch(e){_((e==null?void 0:e.message)||"Please sign in"),Mt()}else Mt();try{await we.hide()}catch{}}Za();export{ke as E,ce as W,ut as _,rn as b};

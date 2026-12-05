@@ -1,8 +1,8 @@
 {
   "version": "1.0.9",
   "minNativeVersionCode": 10,
-  "buildHash": "581f7c1103bf",
-  "updatedAt": "2026-12-05T05:50:53.508Z",
+  "buildHash": "89fbd255b234",
+  "updatedAt": "2026-12-05T06:09:47.911Z",
   "fileCount": 35,
   "files": [
     {
@@ -60,10 +60,10 @@
       "size": 202301
     },
     {
-      "path": "assets/index-Bt3uf0St.js",
-      "hash": "122e09180a798bb51cd9da91c971c66b96eaafa1b9f151f0fb1295128d9e9e44",
+      "path": "assets/index-C8HL1wWn.js",
+      "hash": "50b7aa028f9fa29b5ceceb99207262818cf1fd8283448b4478bff1c47302809d",
       "sha256": "",
-      "size": 400854
+      "size": 410154
     },
     {
       "path": "assets/index-CG6YP-w-.css",
@@ -72,8 +72,8 @@
       "size": 20910
     },
     {
-      "path": "assets/index.es-DZYt5B9J.js",
-      "hash": "fd5cc6b451ea0ae04d3a51ede8cf7de38397eb0aa1d461611817eadc365851ff",
+      "path": "assets/index.es-BnXvWD_j.js",
+      "hash": "c2165a05ec1e98ee6e581d4d3d5f58ed582be7dd1d91a7ce02222600e52bb937",
       "sha256": "",
       "size": 151107
     },
@@ -96,8 +96,8 @@
       "size": 7187
     },
     {
-      "path": "assets/jspdf.es.min-C17iwspY.js",
-      "hash": "7df64d75c8b86a406ebf047a5cb0934ab63d9848e319fe85637bb581148520b9",
+      "path": "assets/jspdf.es.min-BJF_6lFx.js",
+      "hash": "d3340a1513380a25e4572728e14fa26d0ddfb0492f450a21fed11d0247cc1b6a",
       "sha256": "",
       "size": 390626
     },
@@ -168,50 +168,50 @@
       "size": 9458
     },
     {
-      "path": "assets/web-BexmyIjr.js",
-      "hash": "925a55a90e0231561f7b49fb857e71d7ff6002e6f6fa8ab436746e2f8c94e40e",
-      "sha256": "",
-      "size": 1153
-    },
-    {
-      "path": "assets/web-CpGqb_3q.js",
-      "hash": "7b46a52ab8557e497dc9fd084c09e4ae592c4a3c630fd054630cd723b4486554",
-      "sha256": "",
-      "size": 379
-    },
-    {
-      "path": "assets/web-CpMStiEf.js",
-      "hash": "088ad74a3bf952c05f43e356adef6ce09a0c25603ad68ba9c7f77a48b64afaef",
-      "sha256": "",
-      "size": 674
-    },
-    {
-      "path": "assets/web-De3Y9F88.js",
-      "hash": "f3ba63193d27a6bbb641ac214caa2120566d8c80539e8a6390aa00d1c525065c",
-      "sha256": "",
-      "size": 8622
-    },
-    {
-      "path": "assets/web-DXmUKyU6.js",
-      "hash": "775670e8db092302189970616f87ab6bd2aa8ed9b34a79b9a3374aef7feaae63",
-      "sha256": "",
-      "size": 119
-    },
-    {
-      "path": "assets/web-N4xrqlNB.js",
-      "hash": "45e27f29dfae3ea7cf1b4278c6972f98a5c84d30688bbd8dfd98b87c050cd13b",
-      "sha256": "",
-      "size": 1245
-    },
-    {
-      "path": "assets/web-wysUvZOD.js",
-      "hash": "69b5cb1e018c39af86453ddd4909cf461fb52d227a9153dce2f2e947e9ff3539",
+      "path": "assets/web-B_RR5ZPr.js",
+      "hash": "2b7a28ab157c4226d3574dba132dba1a8b6a3f50577cf3acf056e5d31cc946d9",
       "sha256": "",
       "size": 361
     },
     {
+      "path": "assets/web-BmHo7yjN.js",
+      "hash": "8e22cfb070ad7374eef040996bf20a1379fd9afb6898923168e452b34af4c689",
+      "sha256": "",
+      "size": 379
+    },
+    {
+      "path": "assets/web-BnpaZOPP.js",
+      "hash": "1bb305a871faa3a63bc0564ad3d24f3de4d8eec85c126ed8cffe4e0925bc38dd",
+      "sha256": "",
+      "size": 1153
+    },
+    {
+      "path": "assets/web-BT600VfM.js",
+      "hash": "21a3645a0afca9be53d38bf3c9cb3e2fc5e71786cce4893d7cf90440c75031a7",
+      "sha256": "",
+      "size": 1245
+    },
+    {
+      "path": "assets/web-DE9cAYfk.js",
+      "hash": "22dee8396ea4ab817206fafe8141f8b8c8af3839d45119a635d364d005af0d93",
+      "sha256": "",
+      "size": 8622
+    },
+    {
+      "path": "assets/web-mLn04nC-.js",
+      "hash": "dad875f06d0fb79f91fccf34fce4c55b88f42e17ecaef8c2251850bf5438d27d",
+      "sha256": "",
+      "size": 674
+    },
+    {
+      "path": "assets/web-wrGSo_yj.js",
+      "hash": "580bc9396c138adc165634e3175c194a8152432792d4777ad8ddd0bfc023ab14",
+      "sha256": "",
+      "size": 119
+    },
+    {
       "path": "index.html",
-      "hash": "6c1dfb0c98619595b04a5ae5f2172761b8324e9a6ecc3c8925e59ac3c5740de2",
+      "hash": "3b1332cfdc8f00bce5f0d0c83c023c455d9948c879a73d21447a6226cea61db5",
       "sha256": "",
       "size": 499
     }

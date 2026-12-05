@@ -71,7 +71,57 @@ function parseBankLines(raw = "", businessName = "") {
   };
 }
 
+export const DEFAULT_INVOICE_PDF_SETTINGS = {
+  show_bank_upi: true,
+  show_signature: true,
+  show_terms: true,
+  opt_export: true,
+  opt_transport: true,
+  opt_other: true,
+  opt_additional: true,
+  doc_receive_payment: true,
+  doc_cash_discount: true,
+  doc_additional_charges: true,
+  doc_round_off: true,
+  doc_party_balance: false,
+  doc_party_limit: false,
+  doc_auto_eway: false,
+  doc_tcs: false,
+  doc_tax_inclusive: false,
+  doc_notes: false,
+  receiver_signature: false,
+  show_business_slogan: true,
+  business_slogan: "Thank you for doing business with us",
+  show_bottom_slogan: true,
+  bottom_slogan: "Thank you for your business",
+  show_header: true,
+  show_copy_box: true,
+  show_watermark: false,
+  watermark: "ORIGINAL"
+};
+
+export function getInvoicePdfSettings() {
+  try {
+    const raw = JSON.parse(localStorage.getItem("nb_invoice_settings") || "{}");
+    return { ...DEFAULT_INVOICE_PDF_SETTINGS, ...raw };
+  } catch {
+    return { ...DEFAULT_INVOICE_PDF_SETTINGS };
+  }
+}
+
+export function saveInvoicePdfSettings(patch = {}) {
+  const next = { ...getInvoicePdfSettings(), ...patch };
+  try { localStorage.setItem("nb_invoice_settings", JSON.stringify(next)); } catch {}
+  return next;
+}
+
+export function resetInvoicePdfSettings() {
+  try { localStorage.removeItem("nb_invoice_settings"); } catch {}
+  return { ...DEFAULT_INVOICE_PDF_SETTINGS };
+}
+
 export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", templateOverride = "") {
+  const pdfCfg = getInvoicePdfSettings();
   let tpl = templateOverride;
   if (!tpl) {
     try {
@@ -240,6 +290,9 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
             <div style="display:table-row"><div class="meta-cell"><strong>Challan No</strong><br>${esc(extra.challan_no || "-")}</div><div class="meta-cell"><strong>Vehicle No</strong><br>${esc(extra.vehicle_no || "-")}</div><div class="meta-cell"><strong>State Code</strong><br>${esc(bizCode)}</div></div>
           </div>
         </div>
+      </div>
+      <div style="padding:5px 8px;border-bottom:1.5px solid #1e293b;font-size:10px;background:#f8fafc">
+        <strong>Dispatch From (Consignor):</strong> ${esc(business.name || "-")} · ${esc(business.address || "-")} · State: ${esc(bizState || "-")} (Code: ${esc(bizCode)})
       </div>`;
   }
 
@@ -251,17 +304,20 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
 <style>${sharedCss}</style>
 </head>
 <body>
-  <div class="sheet">
-    ${headerBlock}
+  <div class="sheet" style="position:relative">
+    ${pdfCfg.show_watermark && pdfCfg.watermark ? `<div style="position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-28deg);font-size:46px;font-weight:900;color:rgba(15,23,42,0.06);letter-spacing:6px;pointer-events:none;white-space:nowrap">${esc(pdfCfg.watermark)}</div>` : ""}
+    ${pdfCfg.show_business_slogan && pdfCfg.business_slogan ? `<div style="text-align:center;font-size:9px;color:#475569;padding:3px 6px;border-bottom:1px solid #e2e8f0">▲ ${esc(pdfCfg.business_slogan)}</div>` : ""}
+    ${pdfCfg.show_header ? headerBlock : ""}
 
     ${!isTally && !isClean && !isDetailed ? `
     <div class="title-strip">
       <div class="title-main">${esc(kind.toUpperCase())}</div>
+      ${pdfCfg.show_copy_box ? `
       <div class="copy-box">
         <div class="copy-row"><div class="copy-chk">✓</div><div class="copy-lbl">Original for Recipient</div></div>
         <div class="copy-row"><div class="copy-chk"></div><div class="copy-lbl">Duplicate for Transporter</div></div>
         <div class="copy-row"><div class="copy-chk"></div><div class="copy-lbl">Triplicate for Supplier</div></div>
-      </div>
+      </div>` : ""}
     </div>
 
     <div class="grid-2">
@@ -366,19 +422,21 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
           <div style="font-weight:800;margin-bottom:4px">Total Invoice Amount in words</div>
           <div style="font-size:11.5px;font-weight:600">${esc(numberToIndianWords(doc.grand_total))}</div>
         </div>
+        ${pdfCfg.show_bank_upi ? `
         <div class="b-block">
-          <div style="font-weight:800;text-align:center;margin-bottom:4px">Bank Details</div>
+          <div style="font-weight:800;text-align:center;margin-bottom:4px">Bank &amp; Payment Details</div>
           <div class="kv-row"><span class="kv-k" style="width:130px">Account Holder Name</span><span class="kv-v">: ${esc(bank.holder)}</span></div>
           <div class="kv-row"><span class="kv-k" style="width:130px">Bank Account Number</span><span class="kv-v">: ${esc(bank.acc)}</span></div>
           <div class="kv-row"><span class="kv-k" style="width:130px">Bank IFSC Code</span><span class="kv-v">: ${esc(bank.ifsc)}</span></div>
           <div class="kv-row"><span class="kv-k" style="width:130px">Bank Name</span><span class="kv-v">: ${esc(bank.bank)}</span></div>
-          <div class="kv-row"><span class="kv-k" style="width:130px">Bank Branch Name</span><span class="kv-v">: ${esc(bank.branch)}</span></div>
-        </div>
+          ${business.upi_id ? `<div class="kv-row"><span class="kv-k" style="width:130px">UPI ID</span><span class="kv-v">: ${esc(business.upi_id)}</span></div>` : ""}
+        </div>` : ""}
+        ${pdfCfg.show_terms ? `
         <div class="b-block">
           <div style="font-weight:800;margin-bottom:3px">Terms And Conditions</div>
           ${termsLines}
           ${doc.notes ? `<div style="margin-top:4px"><strong>Note:</strong> ${esc(doc.notes)}</div>` : ""}
-        </div>
+        </div>` : ""}
       </div>
 
       <div class="b-right">
@@ -394,13 +452,15 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
         <div class="tot-line hi"><span>Tax Amount : GST</span><span>${rupee(totalTax)}</span></div>
         <div class="tot-line"><span>Round Off Value</span><span>${rupee(doc.round_off || 0)}</span></div>
         <div class="tot-line hi"><span>Amount With Tax</span><span>${rupee(doc.grand_total)}</span></div>
+        ${pdfCfg.show_signature ? `
         <div class="sign-box">
           <div style="font-size:10px">Certified that the particular given above are true and correct<br><strong>For, ${esc(business.name || "Nest Books")}</strong></div>
           <div>${sigImg ? `<img src="${esc(sigImg)}" alt="Sign" style="max-height:42px;object-fit:contain">` : `<div style="height:28px"></div>`}</div>
-          <div style="font-size:10px">Authorised Signatory</div>
-        </div>
+          <div style="font-size:10px">Authorised Signatory${pdfCfg.receiver_signature ? " &nbsp; | &nbsp; Receiver Signature" : ""}</div>
+        </div>` : ""}
       </div>
     </div>
+    ${pdfCfg.show_bottom_slogan && pdfCfg.bottom_slogan ? `<div style="text-align:center;font-size:9px;color:#475569;padding:4px;border-top:1px solid #cbd5e1">${esc(pdfCfg.bottom_slogan)} · Document Made From Nest Books</div>` : ""}
   </div>
 </body>
 </html>`;
