@@ -1075,7 +1075,9 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
   const isDebitNote = sampleDoc.invoice_type === "DebitNote";
   const isCreditNote = sampleDoc.invoice_type === "CreditNote";
   const tplStorageKey = isCreditNote ? "nb_cn_template" : isDebitNote ? "nb_dn_template" : "nb_invoice_template";
-  let activeTpl = localStorage.getItem(tplStorageKey) || localStorage.getItem("nb_invoice_template") || "Classic";
+  let activeTpl = isCreditNote
+    ? "Classic"
+    : (localStorage.getItem(tplStorageKey) || localStorage.getItem("nb_invoice_template") || "Classic");
   const openSec = { optional: true, primary: true, doc: true, pdf: true };
   const ov = document.createElement("div");
   ov.className = "ref-overlay-page";
@@ -1146,12 +1148,14 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
           </div>
 
           <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:6px">
-            ${[
+            ${(isCreditNote ? [
+              ["Classic", "#dbeafe", "1px solid #1e293b", "CREDIT NOTE"]
+            ] : [
               ["Classic", "#dbeafe", "1px solid #1e293b", "TAX INVOICE"],
               ["Tally", "#fff", "1px solid #111827", "TALLY GRID"],
               ["Clean", "#fff", "none", "CLEAN"],
               ["Detailed", "#dbeafe", "1px solid #1e3a8a", "DETAILED"]
-            ].map(([tpl, hdrBg, boxBdr, lbl]) => `
+            ]).map(([tpl, hdrBg, boxBdr, lbl]) => `
               <button type="button" class="is-tpl-card" data-tpl="${tpl}" style="text-align:center;background:#fff;border:2px solid ${activeTpl === tpl ? "#31398c" : "#e2e8f0"};border-radius:10px;padding:6px;min-width:96px;flex-shrink:0">
                 <div style="height:106px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;padding:6px;font-size:6.5px;color:#334155;text-align:left">
                   <div style="font-weight:800;color:#111827;background:${hdrBg};padding:3px 4px;border-bottom:${boxBdr === "none" ? "1.5px solid #1e3a8a" : boxBdr}">${lbl}</div>
