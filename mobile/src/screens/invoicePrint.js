@@ -125,9 +125,14 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
   let tpl = templateOverride;
   if (!tpl) {
     try {
-      tpl = kind === "Quotation"
-        ? (localStorage.getItem("nb_quotation_template") || "Classic")
-        : (localStorage.getItem("nb_invoice_template") || "Classic");
+      const tplStorageKey = kind === "Quotation"
+        ? "nb_quotation_template"
+        : (kind === "Debit Note" || kind === "Purchase Return")
+          ? "nb_dn_template"
+          : (kind === "Credit Note" || kind === "Sales Return")
+            ? "nb_cn_template"
+            : "nb_invoice_template";
+      tpl = localStorage.getItem(tplStorageKey) || localStorage.getItem("nb_invoice_template") || "Classic";
     } catch { tpl = "Classic"; }
   }
   const tplKey = String(tpl || "Classic").toLowerCase();

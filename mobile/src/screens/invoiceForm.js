@@ -2,7 +2,7 @@ import { api, resolveServerAsset } from "../core/api.js";
 import { INDIAN_STATES, UNITS, GST_RATES } from "../core/config.js";
 import { esc, rupee, formatDate, today, addDays, openSheet, closeSheet, pickImageAsDataUrl, printHtmlDocument, shareDocumentPdf, sanitizePdfFilename, buildWhatsAppCaption, shareTextWhatsApp, toast } from "../core/utils.js";
 import { buildDocumentHtml, getInvoicePdfSettings, saveInvoicePdfSettings, resetInvoicePdfSettings } from "./invoicePrint.js";
-import { openInvoiceDraftOverlay, openDebitNoteDraftOverlay } from "./sales.js";
+import { openInvoiceDraftOverlay, openNoteDraftOverlay } from "./sales.js";
 import { openPortalHelpSheet } from "./einvoiceSetup.js";
 
 function parseCityPincode(addr = "") {
@@ -44,6 +44,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
 
   let formState = {
     invoice_type: initialType,
+    sub_type: initialType === "CreditNote" ? "Credit Note" : (initialType === "DebitNote" ? "Debit Note" : ""),
     retail_prefix: "",
     customer_id: "",
     number: "",
@@ -214,34 +215,52 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         ? "Proforma Invoice"
         : formState.invoice_type === "DebitNote"
           ? "Debit Note"
-          : formState.invoice_type === "Export"
-            ? "Export Invoice"
-            : "Tax Invoice/E-Invoice";
+          : formState.invoice_type === "CreditNote"
+            ? (formState.sub_type || "Credit Note")
+            : formState.invoice_type === "Export"
+              ? "Export Invoice"
+              : "Tax Invoice/E-Invoice";
     const isProforma = formState.invoice_type === "Proforma";
     const isDebitNote = formState.invoice_type === "DebitNote";
+    const isCreditNote = formState.invoice_type === "CreditNote";
+    const isNote = isDebitNote || isCreditNote;
+    const headerTitle = (editId || editModuleId)
+      ? (isCreditNote ? "Edit Credit Note" : isDebitNote ? "Edit Debit Note" : isProforma ? "Edit Proforma Invoice" : "Edit Invoice")
+      : (isCreditNote ? "Create Credit Note" : isDebitNote ? "Create Debit Note" : isProforma ? "Create Proforma Invoice" : "Create Invoice");
 
     container.innerHTML = `
       <div class="sub-header yellow-top" style="padding-bottom:8px">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="invFormBackBtn">←</button>
-          <h1>${(editId || editModuleId) ? (isDebitNote ? "Edit Debit Note" : isProforma ? "Edit Proforma Invoice" : "Edit Invoice") : (isDebitNote ? "Create Debit Note" : isProforma ? "Create Proforma Invoice" : "Create Invoice")}</h1>
+          <h1>${headerTitle}</h1>
         </div>
         <button type="button" id="invGearBtn" style="font-size:22px;padding:4px 8px;color:#111827" aria-label="Invoice Settings">⚙</button>
       </div>
 
-      <div class="ref-type-bar">
-        <button type="button" class="ref-type-select-btn" id="invTypePickBtn">
-          <span>${esc(typeLabel)}</span>
-          <span style="font-size:13px">▾</span>
-        </button>
-      </div>
+      ${isCreditNote ? `
+        <div class="ref-type-bar" style="background:#f5c518;border-bottom:1px solid #e5b714;padding:6px 16px 12px;display:flex;align-items:center;gap:28px">
+          ${["Credit Note", "Sales Return"].map(st => `
+            <label style="display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:500;color:#334155;cursor:pointer">
+              <input type="radio" name="cnSubType" value="${st}" ${(formState.sub_type || "Credit Note") === st ? "checked" : ""} style="width:18px;height:18px;accent-color:#31398c">
+              <span>${st}</span>
+            </label>
+          `).join("")}
+        </div>
+      ` : `
+        <div class="ref-type-bar">
+          <button type="button" class="ref-type-select-btn" id="invTypePickBtn">
+            <span>${esc(typeLabel)}</span>
+            <span style="font-size:13px">▾</span>
+          </button>
+        </div>
+      `}
 
       <div class="ref-create-scroll">
-        <!-- Block 1: Invoice No & Date -->
+        <!-- Block 1: Invoice / Voucher No & Date -->
         <button type="button" class="ref-block" id="invMetaBlockBtn" style="text-align:left;cursor:pointer">
           <div class="flex-between" style="width:100%">
             <div>
-              <div style="font-size:15px;color:#111827">Invoice No: <strong style="color:#31398c">${esc(formState.number || "Auto")}</strong></div>
+              <div style="font-size:15px;color:#111827">${isNote ? `<strong style="color:#31398c">${esc(formState.number || "1")}</strong>` : `Invoice No: <strong style="color:#31398c">${esc(formState.number || "Auto")}</strong>`}</div>
               <div class="text-sm muted" style="margin-top:4px;display:flex;align-items:center;gap:6px">
                 <span>📅</span><span>${formatDate(formState.invoice_date)}</span>
               </div>
@@ -261,7 +280,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
           </button>
           <div style="display:flex;justify-content:flex-end">
             <button type="button" class="btn-pill-indigo" id="invDispatchBtn">
-              ${formState.shipping_address ? "✓ Dispatch Address" : "+ Dispatch Address"}
+              ${formState.shipping_address ? (isCreditNote ? "✓ Shipping Address" : "✓ Dispatch Address") : (isCreditNote ? "+ Shipping Address" : "+ Dispatch Address")}
             </button>
           </div>
         </div>
@@ -315,7 +334,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         </div>
 
         <!-- Receive Payment Pill Row -->
-        ${!editId ? `
+        ${!editId && !isNote ? `
           <div style="padding:4px 16px;display:flex;justify-content:flex-end">
             <button type="button" class="btn-soft-yellow" id="recPaySheetBtn" style="min-height:38px;padding:6px 14px;font-size:13px">
               ${Number(formState.record_payment_amount || 0) > 0 ? `✓ Received ${rupee(formState.record_payment_amount)} (${esc(formState.record_payment_mode)})` : "+ Receive Payment"}
@@ -384,7 +403,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
           <strong style="font-size:16px">₹ ${new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(t.grand)}</strong>
         </button>
         <button type="button" class="btn btn-primary" id="saveInvoiceBtn" style="width:100%;font-size:16px;min-height:48px;border-radius:10px">
-          ${(editId || editModuleId) ? (isDebitNote ? "Update" : isProforma ? "Update Proforma Invoice" : "Update Invoice") : (isDebitNote ? "Save" : isProforma ? "Save Proforma Invoice" : "Save Invoice")}
+          ${(editId || editModuleId) ? (isNote ? "Update" : isProforma ? "Update Proforma Invoice" : "Update Invoice") : (isNote ? "Save" : isProforma ? "Save Proforma Invoice" : "Save Invoice")}
         </button>
       </div>
     `;
@@ -429,7 +448,14 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
       openInvoiceSettingsOverlay(ctx, sampleDoc, formState, () => render());
     };
 
-    document.getElementById("invTypePickBtn").onclick = () => {
+    document.querySelectorAll('input[name="cnSubType"]').forEach(r => {
+      r.onchange = () => {
+        if (r.checked) formState.sub_type = r.value;
+      };
+    });
+
+    const typePickBtn = document.getElementById("invTypePickBtn");
+    if (typePickBtn) typePickBtn.onclick = () => {
       openSheet({
         title: "Select Invoice Type",
         html: `
@@ -951,19 +977,23 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         }))
       };
 
-      if (formState.invoice_type === "DebitNote") {
+      if (formState.invoice_type === "DebitNote" || formState.invoice_type === "CreditNote") {
+        const isCN = formState.invoice_type === "CreditNote";
+        const moduleKey = isCN ? "credit-notes" : "debit-notes";
+        const subTypeLabel = isCN ? (formState.sub_type || "Credit Note") : (formState.sub_type || "Debit Note");
+        const docPrefix = isCN ? "CN" : "DN";
         const selCust = (ctx.boot?.customers || []).find(c => String(c.id) === String(formState.customer_id));
         const modPayload = {
-          module_key: "debit-notes",
-          doc_number: payload.number || `DN-${Date.now().toString().slice(-4)}`,
-          title: `Debit Note - ${selCust?.name || "Party"}`,
+          module_key: moduleKey,
+          doc_number: payload.number || `${docPrefix}-${Date.now().toString().slice(-4)}`,
+          title: `${subTypeLabel} - ${selCust?.name || "Party"}`,
           party_name: selCust?.name || "Party",
           record_date: formState.invoice_date,
           amount: Number(t.grand.toFixed(2)),
           status: "Active",
           notes: notesWithExtra,
           data: {
-            sub_type: "Debit Note",
+            sub_type: subTypeLabel,
             customer_id: Number(formState.customer_id),
             customer_gstin: formState.customer_gstin || selCust?.gstin || "",
             customer_phone: selCust?.phone || "",
@@ -990,13 +1020,13 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         if (editModuleId) {
           savedRec = await api(`/api/module-records/${editModuleId}`, { method: "PUT", body: JSON.stringify(modPayload) });
           savedRec = { id: editModuleId, ...modPayload, ...savedRec };
-          toast("Debit Note updated");
+          toast(`${subTypeLabel} updated`);
         } else {
           const res = await api("/api/module-records", { method: "POST", body: JSON.stringify(modPayload) });
           savedRec = { id: res.id, ...modPayload };
-          toast("Debit Note saved — opening PDF Draft");
+          toast(`${subTypeLabel} saved — opening PDF Draft`);
         }
-        await openDebitNoteDraftOverlay(savedRec, ctx, { onDone: () => ctx.navigate("module-debit-notes") });
+        await openNoteDraftOverlay(savedRec, ctx, { moduleKey, onDone: () => ctx.navigate(`module-${moduleKey}`) });
         return;
       }
 
@@ -1043,7 +1073,9 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
 function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
   const biz = ctx.boot?.business || {};
   const isDebitNote = sampleDoc.invoice_type === "DebitNote";
-  let activeTpl = localStorage.getItem(isDebitNote ? "nb_dn_template" : "nb_invoice_template") || "Classic";
+  const isCreditNote = sampleDoc.invoice_type === "CreditNote";
+  const tplStorageKey = isCreditNote ? "nb_cn_template" : isDebitNote ? "nb_dn_template" : "nb_invoice_template";
+  let activeTpl = localStorage.getItem(tplStorageKey) || localStorage.getItem("nb_invoice_template") || "Classic";
   const openSec = { optional: true, primary: true, doc: true, pdf: true };
   const ov = document.createElement("div");
   ov.className = "ref-overlay-page";
@@ -1054,13 +1086,15 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
 
   function draw() {
     const cfg = getInvoicePdfSettings();
-    const kind = isDebitNote
-      ? "Debit Note"
-      : sampleDoc.invoice_type === "Proforma"
-        ? "Proforma Invoice"
-        : sampleDoc.invoice_type === "Retail"
-          ? "Retail Invoice"
-          : "Tax Invoice";
+    const kind = isCreditNote
+      ? (formState?.sub_type || "Credit Note")
+      : isDebitNote
+        ? "Debit Note"
+        : sampleDoc.invoice_type === "Proforma"
+          ? "Proforma Invoice"
+          : sampleDoc.invoice_type === "Retail"
+            ? "Retail Invoice"
+            : "Tax Invoice";
     const hasItems = (sampleDoc.items || []).length > 0;
     const previewDoc = {
       ...sampleDoc,
@@ -1084,7 +1118,7 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
       <div class="ref-overlay-header">
         <div style="display:flex;align-items:center;gap:12px">
           <button type="button" id="isBackBtn" style="font-size:22px;color:#111827">←</button>
-          <h2 style="margin:0;font-size:19px;font-weight:500">${isDebitNote ? "Debit Note Settings" : "Invoice Settings"}</h2>
+          <h2 style="margin:0;font-size:19px;font-weight:500">${isCreditNote ? "Credit Note Settings" : isDebitNote ? "Debit Note Settings" : "Invoice Settings"}</h2>
         </div>
         <button type="button" id="isHelpBtn" style="font-size:20px;color:#111827">📞</button>
       </div>
@@ -1108,7 +1142,7 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
         <div style="background:#fff;border-radius:12px;padding:14px 12px;margin-bottom:12px">
           <div class="flex-between" style="margin-bottom:12px">
             <span style="display:inline-flex;align-items:center;gap:6px;color:#31398c;font-weight:700;font-size:15px"><span>🎨</span><span>Customise</span></span>
-            <strong style="font-size:16px;color:#1e293b">${isDebitNote ? "Debit Note PDF" : "Invoice PDF"}</strong>
+            <strong style="font-size:16px;color:#1e293b">${isCreditNote ? "Credit Note PDF" : isDebitNote ? "Debit Note PDF" : "Invoice PDF"}</strong>
           </div>
 
           <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:6px">
@@ -1133,13 +1167,16 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
           </div>
         </div>
 
-        <!-- 3 Quick Toggle Cards -->
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px">
-          ${[
+        <!-- Quick Toggle Cards -->
+        <div style="display:grid;grid-template-columns:repeat(${isCreditNote ? 2 : 3},1fr);gap:10px;margin-bottom:12px">
+          ${(isCreditNote ? [
+            ["✍", "Signature", "show_signature"],
+            ["📋", "Terms & Conditions", "show_terms"]
+          ] : [
             ["🏛", "Bank & UPI", "show_bank_upi"],
             ["✍", "Signature", "show_signature"],
             ["📋", "Terms & Conditions", "show_terms"]
-          ].map(([ico, lbl, key]) => `
+          ]).map(([ico, lbl, key]) => `
             <div style="background:#fff;border-radius:10px;padding:10px 8px;display:flex;flex-direction:column;gap:10px">
               <div class="flex-between">
                 <span style="font-size:18px">${ico}</span>
@@ -1278,8 +1315,8 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
     ov.querySelectorAll(".is-tpl-card").forEach(btn => {
       btn.onclick = () => {
         activeTpl = btn.dataset.tpl;
-        localStorage.setItem("nb_invoice_template", activeTpl);
-        toast(`${activeTpl} Invoice template selected`);
+        localStorage.setItem(tplStorageKey, activeTpl);
+        toast(`${activeTpl} template selected`);
         draw();
       };
     });
@@ -1776,9 +1813,19 @@ export function openQuickCustomerSheet(ctx, onCreated) {
 
 export function openQuickProductSheet(ctx, onCreated) {
   openSheet({
-    title: "Add New Product / Service",
+    title: "Add Product",
     html: `
       <form id="qpForm">
+        <div style="display:flex;align-items:center;gap:24px;margin-bottom:12px;padding:6px 4px;border-bottom:1px solid #eef0f3">
+          <label style="display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;cursor:pointer">
+            <input type="radio" name="item_kind" value="Product" checked style="width:18px;height:18px;accent-color:#31398c">
+            <span>Product</span>
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;cursor:pointer">
+            <input type="radio" name="item_kind" value="Service" style="width:18px;height:18px;accent-color:#31398c">
+            <span>Service</span>
+          </label>
+        </div>
         <div class="field"><label>Item Name</label><input class="input" name="name" required></div>
         <div class="row-2">
           <div class="field"><label>Sale Price (₹)</label><input class="input" name="sale_price" type="number" step="0.01" required></div>
@@ -1789,16 +1836,28 @@ export function openQuickProductSheet(ctx, onCreated) {
           <div class="field"><label>Unit</label><select class="select" name="primary_unit">${UNITS.map(u => `<option>${u}</option>`).join("")}</select></div>
         </div>
         <div class="row-2">
-          <div class="field"><label>HSN / SAC</label><input class="input" name="hsn_sac"></div>
+          <div class="field"><label id="qpCodeLbl">HSN</label><input class="input" name="hsn_sac" placeholder="HSN code"></div>
           <div class="field"><label>Opening Stock</label><input class="input" name="opening_stock" type="number" value="0"></div>
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%">Save Product</button>
+        <button type="submit" class="btn btn-primary" style="width:100%">Save</button>
       </form>`,
     onOpen: () => {
       const form = document.getElementById("qpForm");
+      const codeLbl = document.getElementById("qpCodeLbl");
+      const codeInp = form.querySelector('input[name="hsn_sac"]');
+      form.querySelectorAll('input[name="item_kind"]').forEach(r => {
+        r.onchange = () => {
+          if (r.checked) {
+            const isSvc = r.value === "Service";
+            if (codeLbl) codeLbl.textContent = isSvc ? "SAC" : "HSN";
+            if (codeInp) codeInp.placeholder = isSvc ? "SAC code" : "HSN code";
+          }
+        };
+      });
       form.onsubmit = async (e) => {
         e.preventDefault();
         const data = Object.fromEntries(new FormData(form).entries());
+        delete data.item_kind;
         const res = await api("/api/products", { method: "POST", body: JSON.stringify(data) });
         await ctx.reloadBoot();
         closeSheet();

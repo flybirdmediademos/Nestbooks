@@ -886,35 +886,63 @@ async function renderProformaInvoicesScreen(container, ctx) {
   load();
 }
 
-async function renderDebitNotesScreen(container, ctx) {
-  const savedDState = ctx.getScreenState ? ctx.getScreenState("debit-notes", { q: "", subType: "All", dateRange: "all", showFilters: false }) : {};
+const NOTE_CONFIGS = {
+  "debit-notes": {
+    moduleKey: "debit-notes",
+    title: "Debit Notes",
+    searchPlaceholder: "Search",
+    subTabs: ["All", "Debit Notes", "Purchase Return"],
+    subMatch: { "Debit Notes": "Debit Note", "Purchase Return": "Purchase Return" },
+    emptyHeading: "Create Debit Note",
+    ctaLabel: "Create Debit Note",
+    invoiceType: "DebitNote",
+    defaultSubType: "Debit Note",
+    pdfPrefix: "debit_note",
+    defaultDocPrefix: "DN"
+  },
+  "credit-notes": {
+    moduleKey: "credit-notes",
+    title: "Credit Notes",
+    searchPlaceholder: "Search Credit Notes",
+    subTabs: ["All", "Credit Notes", "Sales Return"],
+    subMatch: { "Credit Notes": "Credit Note", "Sales Return": "Sales Return" },
+    emptyHeading: "Create your first Credit Note",
+    ctaLabel: "Create Credit Note",
+    invoiceType: "CreditNote",
+    defaultSubType: "Credit Note",
+    pdfPrefix: "credit_note",
+    defaultDocPrefix: "CN"
+  }
+};
+
+async function renderNoteModuleScreen(container, ctx, cfg) {
+  const savedDState = ctx.getScreenState ? ctx.getScreenState(cfg.moduleKey, { q: "", subType: "All", dateRange: "all", showFilters: false }) : {};
   let q = savedDState.q || "";
   let subType = savedDState.subType || "All";
   let dateRange = savedDState.dateRange || "all";
   let showFilters = Boolean(savedDState.showFilters);
-  const saveFilters = () => ctx.setScreenState?.("debit-notes", { q, subType, dateRange, showFilters });
+  const saveFilters = () => ctx.setScreenState?.(cfg.moduleKey, { q, subType, dateRange, showFilters });
 
   async function load() {
     container.innerHTML = `
       <div class="sub-header yellow-top">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="dnBackBtn">←</button>
-          <h1>Debit Notes</h1>
+          <h1>${esc(cfg.title)}</h1>
         </div>
         <button type="button" id="dnCreateTopBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
       </div>
       <div class="page-body">${skeletonCards(3)}</div>`;
     document.getElementById("dnBackBtn").onclick = () => ctx.back();
-    const rows = await api("/api/module-records?module=debit-notes");
+    const rows = await api(`/api/module-records?module=${encodeURIComponent(cfg.moduleKey)}`);
     draw(rows);
   }
 
   function draw(rows) {
     const filtered = rows.filter(r => {
       const dataObj = typeof r.data === "string" ? (() => { try { return JSON.parse(r.data); } catch { return {}; } })() : (r.data || {});
-      const rSub = dataObj.sub_type || "Debit Note";
-      if (subType === "Debit Notes" && rSub !== "Debit Note") return false;
-      if (subType === "Purchase Return" && rSub !== "Purchase Return") return false;
+      const rSub = dataObj.sub_type || cfg.defaultSubType;
+      if (subType !== "All" && cfg.subMatch[subType] && rSub !== cfg.subMatch[subType]) return false;
       if (!matchesDateFilter(r.record_date, dateRange)) return false;
       if (q && !String((r.doc_number || "") + (r.party_name || "") + (r.title || "")).toLowerCase().includes(q.toLowerCase())) return false;
       return true;
@@ -925,7 +953,7 @@ async function renderDebitNotesScreen(container, ctx) {
       <div class="sub-header yellow-top">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="dnBackBtn">←</button>
-          <h1>Debit Notes</h1>
+          <h1>${esc(cfg.title)}</h1>
         </div>
         <button type="button" id="dnCreateTopBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
       </div>
@@ -933,7 +961,7 @@ async function renderDebitNotesScreen(container, ctx) {
         <div class="ref-search-row">
           <div class="ref-search-box">
             <span>🔍</span>
-            <input id="dnSearchInp" value="${esc(q)}" placeholder="Search">
+            <input id="dnSearchInp" value="${esc(q)}" placeholder="${esc(cfg.searchPlaceholder)}">
           </div>
           <button type="button" class="ref-filter-icon-btn" id="dnFilterBtn" title="Date filter">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="10" cy="18" r="2" fill="#fff"/></svg>
@@ -947,7 +975,7 @@ async function renderDebitNotesScreen(container, ctx) {
         ` : ""}
 
         <div class="ref-chip-row">
-          ${["All", "Debit Notes", "Purchase Return"].map(s => `<button type="button" class="ref-chip ${subType === s ? "active" : ""}" data-dnst="${s}">${s}</button>`).join("")}
+          ${cfg.subTabs.map(s => `<button type="button" class="ref-chip ${subType === s ? "active" : ""}" data-dnst="${s}">${s}</button>`).join("")}
         </div>
 
         ${isEmptyAll ? `
@@ -964,13 +992,13 @@ async function renderDebitNotesScreen(container, ctx) {
               <circle cx="86" cy="23" r="6" fill="#FDBA74"/>
               <path d="M62 86L95 26L101 29L68 89L60 92L62 86Z" fill="#F5B82E" stroke="#B45309" stroke-width="1.2"/>
             </svg>
-            <div style="font-size:20px;font-weight:500;color:#111827;margin-top:8px">Create Debit Note</div>
+            <div style="font-size:20px;font-weight:500;color:#111827;margin-top:8px">${esc(cfg.emptyHeading)}</div>
             <svg width="70" height="110" viewBox="0 0 70 110" fill="none" style="margin:8px 0">
               <path d="M18 6 C 48 26, 48 68, 22 66 C 12 65, 16 48, 30 56 C 42 63, 44 82, 42 100" stroke="#F5C518" stroke-width="3.5" stroke-dasharray="5 5" stroke-linecap="round" fill="none"/>
               <path d="M35 92 L42 103 L49 92" stroke="#F5C518" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
             </svg>
             <button type="button" class="btn btn-primary" id="dnEmptyCreateBtn" style="padding:12px 24px;border-radius:10px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(245,197,24,0.35)">
-              <span>📝</span><span>Create Debit Note</span>
+              <span>📝</span><span>${esc(cfg.ctaLabel)}</span>
             </button>
           </div>
         ` : filtered.length ? filtered.map(r => `
@@ -978,7 +1006,7 @@ async function renderDebitNotesScreen(container, ctx) {
             <div class="flex-between" style="align-items:flex-start">
               <div>
                 <div class="fw-700" style="font-size:15px;color:#111827">${esc(r.party_name || r.title || "Party")}</div>
-                <div class="text-xs muted" style="margin-top:3px">#${esc(r.doc_number || `DN-${r.id}`)} · ${formatDate(r.record_date)}</div>
+                <div class="text-xs muted" style="margin-top:3px">#${esc(r.doc_number || `${cfg.defaultDocPrefix}-${r.id}`)} · ${formatDate(r.record_date)}</div>
               </div>
               <div style="text-align:right">
                 <div class="fw-700" style="font-size:15px;color:#111827">${rupee(r.amount)}</div>
@@ -986,11 +1014,11 @@ async function renderDebitNotesScreen(container, ctx) {
               </div>
             </div>
           </div>
-        `).join("") : `<div class="section-card muted" style="text-align:center">No Debit Notes match current filter.</div>`}
+        `).join("") : `<div class="section-card muted" style="text-align:center">No ${esc(cfg.title)} match current filter.</div>`}
       </div>`;
 
     document.getElementById("dnBackBtn").onclick = () => ctx.back();
-    const goCreate = () => ctx.navigate("invoice-create", { invoiceType: "DebitNote" });
+    const goCreate = () => ctx.navigate("invoice-create", { invoiceType: cfg.invoiceType });
     document.getElementById("dnCreateTopBtn").onclick = goCreate;
     const emptyBtn = document.getElementById("dnEmptyCreateBtn");
     if (emptyBtn) emptyBtn.onclick = goCreate;
@@ -1001,22 +1029,25 @@ async function renderDebitNotesScreen(container, ctx) {
     document.querySelectorAll(".dn-card").forEach(c => {
       c.onclick = () => {
         const rec = rows.find(x => String(x.id) === c.dataset.id);
-        if (rec) openDebitNoteDraftOverlay(rec, ctx, { onDone: load });
+        if (rec) openNoteDraftOverlay(rec, ctx, { moduleKey: cfg.moduleKey, onDone: load });
       };
     });
   }
   load();
 }
 
-export function openDebitNoteDraftOverlay(rec, ctx, opts = {}) {
+export function openNoteDraftOverlay(rec, ctx, opts = {}) {
   const { onDone } = opts;
+  const moduleKey = opts.moduleKey || rec.module_key || "debit-notes";
+  const cfg = NOTE_CONFIGS[moduleKey] || NOTE_CONFIGS["debit-notes"];
   const biz = ctx.boot?.business || {};
   const extraData = typeof rec.data === "string" ? (() => { try { return JSON.parse(rec.data); } catch { return {}; } })() : (rec.data || {});
+  const kindLabel = extraData.sub_type || cfg.defaultSubType;
   const items = Array.isArray(extraData.items) && extraData.items.length
     ? extraData.items
-    : [{ product_name: rec.title || "Debit Note", quantity: 1, unit: "NOS", rate: rec.amount, total: rec.amount }];
+    : [{ product_name: rec.title || kindLabel, quantity: 1, unit: "NOS", rate: rec.amount, total: rec.amount }];
   const doc = {
-    number: rec.doc_number || `DN-${rec.id}`,
+    number: rec.doc_number || `${cfg.defaultDocPrefix}-${rec.id}`,
     invoice_date: rec.record_date,
     customer_name: rec.party_name || "Party",
     billing_address: extraData.billing_address || "",
@@ -1031,14 +1062,14 @@ export function openDebitNoteDraftOverlay(rec, ctx, opts = {}) {
     terms_conditions: extraData.terms_conditions || "",
     items
   };
-  const html = buildDocumentHtml(doc, biz, "Debit Note");
+  const html = buildDocumentHtml(doc, biz, kindLabel);
   const ov = document.createElement("div");
   ov.className = "ref-overlay-page";
   ov.innerHTML = `
     <div class="ref-overlay-header" style="background:#f5c518">
       <div style="display:flex;align-items:center;gap:12px">
         <button type="button" id="dnDraftCloseBtn" style="font-size:22px;color:#111827">←</button>
-        <h2 style="margin:0;font-size:18px;font-weight:700">Debit Note ${esc(doc.number)}</h2>
+        <h2 style="margin:0;font-size:18px;font-weight:700">${esc(kindLabel)} ${esc(doc.number)}</h2>
       </div>
       <button type="button" id="dnDraftEditBtn" style="font-size:14px;font-weight:600;color:#111827">Edit</button>
     </div>
@@ -1060,20 +1091,24 @@ export function openDebitNoteDraftOverlay(rec, ctx, opts = {}) {
   const closeOv = () => { ov.remove(); if (onDone) onDone(); };
   ov.querySelector("#dnDraftCloseBtn").onclick = closeOv;
   ov.querySelector("#dnDraftDoneBtn").onclick = closeOv;
-  ov.querySelector("#dnDraftEditBtn").onclick = () => { ov.remove(); ctx.navigate("invoice-create", { invoiceType: "DebitNote", editModuleId: rec.id }); };
+  ov.querySelector("#dnDraftEditBtn").onclick = () => { ov.remove(); ctx.navigate("invoice-create", { invoiceType: cfg.invoiceType, editModuleId: rec.id }); };
   ov.querySelector("#dnDraftPrintBtn").onclick = () => printHtmlDocument(html, doc.number);
-  const pdfFile = sanitizePdfFilename("debit_note", doc.number, doc.customer_name || biz.name);
+  const pdfFile = sanitizePdfFilename(cfg.pdfPrefix, doc.number, doc.customer_name || biz.name);
   const waCaption = buildWhatsAppCaption(doc.customer_name || biz.name, biz.name);
-  ov.querySelector("#dnDraftShareBtn").onclick = () => shareDocumentPdf({ html, filename: pdfFile, title: `Debit Note ${doc.number}`, text: waCaption, phone: doc.customer_phone || "" });
-  ov.querySelector("#dnDraftWaBtn").onclick = () => shareDocumentPdf({ html, filename: pdfFile, title: `Debit Note ${doc.number}`, text: waCaption, phone: doc.customer_phone || "", preferWhatsApp: true });
+  ov.querySelector("#dnDraftShareBtn").onclick = () => shareDocumentPdf({ html, filename: pdfFile, title: `${kindLabel} ${doc.number}`, text: waCaption, phone: doc.customer_phone || "" });
+  ov.querySelector("#dnDraftWaBtn").onclick = () => shareDocumentPdf({ html, filename: pdfFile, title: `${kindLabel} ${doc.number}`, text: waCaption, phone: doc.customer_phone || "", preferWhatsApp: true });
+}
+
+export function openDebitNoteDraftOverlay(rec, ctx, opts = {}) {
+  return openNoteDraftOverlay(rec, ctx, { ...opts, moduleKey: "debit-notes" });
 }
 
 export async function renderModuleRecordScreen(container, ctx, { moduleKey, title }) {
   if (moduleKey === "proforma") {
     return renderProformaInvoicesScreen(container, ctx);
   }
-  if (moduleKey === "debit-notes") {
-    return renderDebitNotesScreen(container, ctx);
+  if (NOTE_CONFIGS[moduleKey]) {
+    return renderNoteModuleScreen(container, ctx, NOTE_CONFIGS[moduleKey]);
   }
   let q = "";
   let dateRange = "all";
