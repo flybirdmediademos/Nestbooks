@@ -31,13 +31,6 @@ export async function renderHomeScreen(container, ctx) {
     { label: "Job Work", screen: "module-job-work", img: ICON_IMGS.jobWork, badge: "New" }
   ];
 
-  let summary = null;
-  try {
-    summary = await api("/api/dashboard");
-  } catch {
-    summary = null;
-  }
-
   container.innerHTML = `
     <header class="home-header">
       <div class="home-header-row">
@@ -143,27 +136,32 @@ export async function renderHomeScreen(container, ctx) {
     <button type="button" id="homeAiFabBtn" aria-label="Nest AI Assistant" style="position:fixed;right:16px;bottom:76px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#a855f7,#312e81);color:#fff;font-size:20px;box-shadow:0 8px 20px rgba(49,46,129,0.4);display:flex;align-items:center;justify-content:center;z-index:25">✦</button>
   `;
 
-  document.getElementById("openDrawerBtn").onclick = () => ctx.openDrawer();
-  document.getElementById("openCompanySwitchBtn").onclick = () => openCompanySwitcherSheet(ctx);
-  document.getElementById("topCreateInvBtn").onclick = () => ctx.navigate("invoice-create");
-  document.getElementById("fabCreateInvBtn").onclick = () => ctx.navigate("invoice-create");
-  document.getElementById("homeApplyLoanBtn").onclick = () => openSheet({
+  const bindClick = (id, fn) => {
+    const el = container.querySelector(`#${id}`) || document.getElementById(id);
+    if (el) el.onclick = fn;
+  };
+  bindClick("openDrawerBtn", () => ctx.openDrawer());
+  bindClick("openCompanySwitchBtn", () => openCompanySwitcherSheet(ctx));
+  bindClick("topCreateInvBtn", () => ctx.navigate("invoice-create"));
+  bindClick("fabCreateInvBtn", () => ctx.navigate("invoice-create"));
+  bindClick("homeApplyLoanBtn", () => openSheet({
     title: "Nest Books Capital",
     html: `<p class="text-sm" style="line-height:1.5;color:#334155">Apply for working capital, salary advance, or small business loans with 100% digital verification.</p>
       <form id="loanReqForm">
         <div class="field"><label>Required Loan Amount (₹)</label><input class="input" type="number" name="amount" placeholder="e.g. 200000" required></div>
-        <div class="field"><label>Business Contact Number</label><input class="input" type="tel" name="phone" value="${esc(b.phone || "")}" required></div>
+        <div class="field"><label>Business Contact Number</label><input class="input" type="tel" name="phone" value="${esc(biz.phone || "")}" required></div>
         <button type="submit" class="btn btn-primary" style="width:100%">Request Callback</button>
       </form>`,
     onOpen: () => {
-      document.getElementById("loanReqForm").onsubmit = (e) => {
+      const f = document.getElementById("loanReqForm");
+      if (f) f.onsubmit = (e) => {
         e.preventDefault();
         closeSheet();
         toast("Loan callback request submitted");
       };
     }
-  });
-  document.getElementById("homeAiFabBtn").onclick = () => openSheet({
+  }));
+  bindClick("homeAiFabBtn", () => openSheet({
     title: "Nest AI Assistant",
     html: `<div style="display:flex;flex-direction:column;gap:8px">
       <button type="button" class="btn btn-outline" id="aiInvBtn">Create Tax / Retail Invoice</button>
@@ -171,11 +169,14 @@ export async function renderHomeScreen(container, ctx) {
       <button type="button" class="btn btn-outline" id="aiRepBtn">Open GST &amp; Business Reports</button>
     </div>`,
     onOpen: () => {
-      document.getElementById("aiInvBtn").onclick = () => { closeSheet(); ctx.navigate("invoice-create"); };
-      document.getElementById("aiPurBtn").onclick = () => { closeSheet(); ctx.navigate("purchases"); };
-      document.getElementById("aiRepBtn").onclick = () => { closeSheet(); ctx.navigate("reports"); };
+      const iBtn = document.getElementById("aiInvBtn");
+      const pBtn = document.getElementById("aiPurBtn");
+      const rBtn = document.getElementById("aiRepBtn");
+      if (iBtn) iBtn.onclick = () => { closeSheet(); ctx.navigate("invoice-create"); };
+      if (pBtn) pBtn.onclick = () => { closeSheet(); ctx.navigate("purchases"); };
+      if (rBtn) rBtn.onclick = () => { closeSheet(); ctx.navigate("reports"); };
     }
-  });
+  }));
 
   container.querySelectorAll("[data-nav]").forEach((el) => {
     el.onclick = () => {
