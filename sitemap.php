@@ -19,6 +19,12 @@ $pages = [
         'lastmod' => $today,
         'changefreq' => 'weekly',
         'priority' => '1.0'
+    ],
+    [
+        'loc' => $liveDomain . '/privacy-policy.php',
+        'lastmod' => $today,
+        'changefreq' => 'monthly',
+        'priority' => '0.5'
     ]
 ];
 
