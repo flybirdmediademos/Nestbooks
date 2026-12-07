@@ -93,17 +93,19 @@ export function openAddBankAccountOverlay(ctx, onSaved) {
   };
 }
 
-export async function renderReceiptCreateScreen(container, ctx) {
+export async function renderReceiptCreateScreen(container, ctx, opts = {}) {
+  const partyType = opts.partyType || "customer";
+  const isSeller = partyType === "supplier";
   const biz = ctx.boot?.business || {};
   let existingPayments = [];
-  let invoices = [];
+  let docsList = [];
   try {
-    const [pays, invs] = await Promise.all([
-      api("/api/payments?party_type=customer"),
-      api("/api/invoices")
+    const [pays, docs] = await Promise.all([
+      api(`/api/payments?party_type=${partyType}`),
+      api(isSeller ? "/api/purchases" : "/api/invoices")
     ]);
     existingPayments = pays || [];
-    invoices = invs || [];
+    docsList = docs || [];
   } catch { /* fallback */ }
 
   const nextNo = String((existingPayments.length || 0) + 1);
@@ -119,17 +121,17 @@ export async function renderReceiptCreateScreen(container, ctx) {
   };
   let saving = false;
 
-  function getPartyBalance(customerId) {
-    if (!customerId) return 0;
-    return invoices
-      .filter(inv => String(inv.customer_id) === String(customerId) && inv.status !== "Cancelled")
-      .reduce((sum, inv) => sum + Math.max(0, Number(inv.grand_total || 0) - Number(inv.paid_amount || 0)), 0);
+  function getPartyBalance(partyId) {
+    if (!partyId) return 0;
+    return docsList
+      .filter(d => String(isSeller ? d.supplier_id : d.customer_id) === String(partyId) && d.status !== "Cancelled")
+      .reduce((sum, d) => sum + Math.max(0, Number(d.grand_total || 0) - Number(d.paid_amount || 0)), 0);
   }
 
   function render() {
     const curBiz = ctx.boot?.business || biz;
-    const customers = ctx.boot?.customers || [];
-    const selBuyer = customers.find(c => String(c.id) === String(state.customer_id));
+    const parties = isSeller ? (ctx.boot?.suppliers || []) : (ctx.boot?.customers || []);
+    const selBuyer = parties.find(c => String(c.id) === String(state.customer_id));
     const partyBal = getPartyBalance(state.customer_id);
     const collected = Math.max(0, Number(state.amount || 0));
     const advanceAmt = Math.max(0, collected - partyBal);
@@ -148,7 +150,7 @@ export async function renderReceiptCreateScreen(container, ctx) {
       <div class="sub-header yellow-top" style="justify-content:space-between">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="recBackBtn">←</button>
-          <h1>Create Receipt</h1>
+          <h1>${isSeller ? "Create Payment Made" : "Create Receipt"}</h1>
         </div>
         ${selBuyer && collected > 0 ? `<button type="button" id="recTopSaveBtn" style="font-size:15px;font-weight:700;color:#111827;padding:4px 8px">Save</button>` : ""}
       </div>
@@ -171,7 +173,7 @@ export async function renderReceiptCreateScreen(container, ctx) {
         <div class="ref-block">
           <div class="flex-between">
             <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#111827">
-              <span>👤</span><span>Buyer Details</span>
+              <span>👤</span><span>${isSeller ? "Seller Details" : "Buyer Details"}</span>
             </div>
             ${selBuyer ? `<button type="button" class="btn-pill-indigo" id="recPickBuyerBtn">🔄 Change</button>` : ""}
           </div>
@@ -183,7 +185,7 @@ export async function renderReceiptCreateScreen(container, ctx) {
               </div>
             </div>
           ` : `
-            <button type="button" class="btn-soft-yellow" id="recPickBuyerBtn" style="width:100%">+ &nbsp; Select Buyer</button>
+            <button type="button" class="btn-soft-yellow" id="recPickBuyerBtn" style="width:100%">+ &nbsp; ${isSeller ? "Add Seller" : "Select Buyer"}</button>
           `}
         </div>
 
@@ -233,7 +235,7 @@ export async function renderReceiptCreateScreen(container, ctx) {
             <strong style="color:${newPartyBal < 0 ? "#dc2626" : "#15803d"}">${newPartyBal < 0 ? "↗" : "↙"} ${rupee(Math.abs(newPartyBal))}</strong>
           </div>
           <button type="button" class="btn btn-primary" id="recSaveBtn" style="width:100%;min-height:48px;font-size:15px;font-weight:600;border-radius:10px">
-            Save Receipt
+            ${isSeller ? "Save Payment Made" : "Save Receipt"}
           </button>
         </div>
       ` : ""}
@@ -243,23 +245,23 @@ export async function renderReceiptCreateScreen(container, ctx) {
     document.getElementById("recPickBuyerBtn").onclick = () => openPartyListsOverlay(ctx, (c) => {
       state.customer_id = c.id;
       render();
-    });
+    }, { mode: isSeller ? "seller" : "buyer" });
 
     document.getElementById("recMetaBtn").onclick = () => openSheet({
       title: "Voucher Details",
       html: `
         <form id="recMetaForm">
-          <div style="font-size:13px;font-weight:600;color:#475569;margin-bottom:6px">Receipt Number</div>
+          <div style="font-size:13px;font-weight:600;color:#475569;margin-bottom:6px">${isSeller ? "Payment Number" : "Receipt Number"}</div>
           <div class="row-2" style="margin-bottom:12px">
             <select class="select" id="rmPrefix">
-              <option value="" ${!state.prefix ? "selected" : ""}>Ex: REC</option>
-              <option value="REC-" ${state.prefix === "REC-" ? "selected" : ""}>REC-</option>
-              <option value="PR-" ${state.prefix === "PR-" ? "selected" : ""}>PR-</option>
+              <option value="" ${!state.prefix ? "selected" : ""}>${isSeller ? "Ex: PM" : "Ex: REC"}</option>
+              <option value="${isSeller ? "PM-" : "REC-"}" ${state.prefix === (isSeller ? "PM-" : "REC-") ? "selected" : ""}>${isSeller ? "PM-" : "REC-"}</option>
+              <option value="${isSeller ? "PV-" : "PR-"}" ${state.prefix === (isSeller ? "PV-" : "PR-") ? "selected" : ""}>${isSeller ? "PV-" : "PR-"}</option>
             </select>
             <input class="input" id="rmNum" value="${esc(state.number)}" required>
           </div>
           <div class="field">
-            <label>Receipt Date</label>
+            <label>${isSeller ? "Payment Date" : "Receipt Date"}</label>
             <input class="input" type="date" id="rmDate" value="${esc(state.payment_date)}" required>
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%;min-height:46px;font-size:15px;border-radius:10px">Save</button>
@@ -316,26 +318,26 @@ export async function renderReceiptCreateScreen(container, ctx) {
 
     const handleSave = async () => {
       if (saving) return;
-      if (!state.customer_id) return toast("Select a Buyer first");
+      if (!state.customer_id) return toast(isSeller ? "Select a Seller first" : "Select a Buyer first");
       const amt = Number(document.getElementById("recAmountInp")?.value || state.amount || 0);
-      if (!(amt > 0)) return toast("Enter Amount Collected");
+      if (!(amt > 0)) return toast("Enter Amount");
       saving = true;
       try {
-        const unpaidInv = invoices.find(inv => String(inv.customer_id) === String(state.customer_id) && (Number(inv.grand_total || 0) - Number(inv.paid_amount || 0)) > 0);
+        const unpaidDoc = docsList.find(d => String(isSeller ? d.supplier_id : d.customer_id) === String(state.customer_id) && (Number(d.grand_total || 0) - Number(d.paid_amount || 0)) > 0);
         const payload = {
-          party_type: "customer",
+          party_type: partyType,
           party_id: Number(state.customer_id),
           amount: amt,
           payment_date: state.payment_date,
           mode: state.mode,
           reference: `${state.prefix || ""}${state.number || "1"}`,
           notes: [state.notes, state.account ? `Account: ${state.account}` : ""].filter(Boolean).join(" | "),
-          document_id: unpaidInv ? Number(unpaidInv.id) : undefined
+          document_id: unpaidDoc ? Number(unpaidDoc.id) : undefined
         };
         await api("/api/payments", { method: "POST", body: JSON.stringify(payload) });
         await ctx.reloadBoot();
-        toast("Payment Receipt saved");
-        ctx.navigate("payment-receipts");
+        toast(isSeller ? "Payment Made saved" : "Payment Receipt saved");
+        ctx.navigate(isSeller ? "payments-made" : "payment-receipts");
       } catch (err) {
         toast(err.message || "Could not save receipt");
       } finally {

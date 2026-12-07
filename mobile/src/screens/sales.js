@@ -1364,7 +1364,7 @@ export async function renderModuleRecordScreen(container, ctx, { moduleKey, titl
 
 export async function renderPaymentsListScreen(container, ctx, partyType = "customer", title = "Payment Receipts") {
   const isReceipt = partyType === "customer";
-  const screenTitle = isReceipt ? "Payment Receipt" : title;
+  const screenTitle = isReceipt ? "Payment Receipt" : "Payment Made";
   const savedPState = ctx.getScreenState ? ctx.getScreenState(`pay:${partyType}`, { q: "", dateRange: "all", showFilters: false }) : {};
   let q = savedPState.q || "";
   let dateRange = savedPState.dateRange || "all";
@@ -1420,9 +1420,9 @@ export async function renderPaymentsListScreen(container, ctx, partyType = "cust
               <rect x="38" y="58" width="34" height="8" rx="4" fill="#9CA3AF"/>
             </svg>
             <div style="font-size:18px;font-weight:500;color:#475569;margin-top:14px">There are currently no files</div>
-            <div style="font-size:14px;color:#64748b;margin-top:4px">${isReceipt ? "Create New Payment Receipt" : "Record New Payment"}</div>
+            <div style="font-size:14px;color:#64748b;margin-top:4px">${isReceipt ? "Create New Payment Receipt" : "Create New Payment Made"}</div>
             <button type="button" class="btn btn-primary" id="payEmptyCreateBtn" style="margin-top:20px;padding:12px 26px;border-radius:999px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(245,197,24,0.35)">
-              <span>+</span><span>${isReceipt ? "Create New Receipt" : "Create New Payment"}</span>
+              <span>+</span><span>Create New Receipt</span>
             </button>
           </div>
         ` : filtered.length ? filtered.map(p => `
@@ -1438,7 +1438,7 @@ export async function renderPaymentsListScreen(container, ctx, partyType = "cust
         `).join("") : `<div class="section-card muted" style="text-align:center">No records match filter.</div>`}
       </div>`;
     document.getElementById("pBackBtn").onclick = () => ctx.back();
-    const goCreate = () => isReceipt ? ctx.navigate("receipt-create") : openRecordPaymentSheet(partyType, {}, load, ctx);
+    const goCreate = () => ctx.navigate(isReceipt ? "receipt-create" : "payment-made-create");
     document.getElementById("pAddBtn").onclick = goCreate;
     const emptyBtn = document.getElementById("payEmptyCreateBtn");
     if (emptyBtn) emptyBtn.onclick = goCreate;

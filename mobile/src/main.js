@@ -221,7 +221,7 @@ const MODULE_MAP = {
 };
 
 function renderScreen() {
-  const hideBottomNav = appState.screen === "invoice-create" || appState.screen === "quotation-create" || appState.screen === "receipt-create" || appState.screen === "einvoice-setup" || appState.screen === "eway-setup" || appState.screen === "autosync-sync" || appState.screen === "autosync-integration";
+  const hideBottomNav = appState.screen === "invoice-create" || appState.screen === "quotation-create" || appState.screen === "receipt-create" || appState.screen === "payment-made-create" || appState.screen === "einvoice-setup" || appState.screen === "eway-setup" || appState.screen === "autosync-sync" || appState.screen === "autosync-integration";
   root.innerHTML = `
     <div class="app-shell ${hideBottomNav ? "no-nav" : ""}">
       ${!apiState.online ? `<div class="offline-banner"><span>Offline — Cannot reach Nest Books server</span><button type="button" id="retryNetBtn" style="text-decoration:underline;font-weight:800">Retry</button></div>` : ""}
@@ -263,7 +263,8 @@ function renderScreen() {
     if (s === "autosync-integration") return renderAutosyncIntegrationScreen(view, ctx);
     if (s === "payment-receipts") return renderPaymentsListScreen(view, ctx, "customer", "Payment Receipts");
     if (s === "receipt-create") return renderReceiptCreateScreen(view, ctx);
-    if (s === "payments-made") return renderPaymentsListScreen(view, ctx, "supplier", "Payments Made");
+    if (s === "payment-made-create") return renderReceiptCreateScreen(view, ctx, { partyType: "supplier" });
+    if (s === "payments-made") return renderPaymentsListScreen(view, ctx, "supplier", "Payment Made");
     if (s === "sales-orders") return renderSalesOrdersScreen(view, ctx);
     if (s === "purchases") return renderPurchasesScreen(view, ctx);
     if (s === "purchase-orders") return renderPurchaseOrdersScreen(view, ctx);
