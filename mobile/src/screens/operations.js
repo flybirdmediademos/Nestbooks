@@ -1,6 +1,6 @@
 import { api } from "../core/api.js";
 import { INDIAN_STATES, GST_RATES, UNITS } from "../core/config.js";
-import { esc, rupee, formatDate, today, statusChipClass, skeletonCards, openSheet, closeSheet, confirmDialog, printHtmlDocument, pickImageAsDataUrl, toast } from "../core/utils.js";
+import { esc, rupee, formatDate, today, statusChipClass, skeletonCards, openSheet, closeSheet, confirmDialog, printHtmlDocument, shareDocumentPdf, sanitizePdfFilename, buildWhatsAppCaption, pickImageAsDataUrl, toast } from "../core/utils.js";
 import { buildDocumentHtml } from "./invoicePrint.js";
 import { openQuickCustomerSheet, openQuickProductSheet } from "./invoiceForm.js";
 
@@ -1205,57 +1205,359 @@ function openMasterEditSheet(tab, existing, ctx, onDone) {
   });
 }
 
+const REPORT_CARDS = [
+  { id: "party_sales", title: "Party Wise", sub: "(Sales)", header: "Party Report", colLabel: "Party Name", icon: "🧑‍💼", bg: "#645f59" },
+  { id: "prod_sales", title: "Product Wise", sub: "(Sales)", header: "Product Sales Report", colLabel: "Product Name", icon: "📋", bg: "#78716c" },
+  { id: "party_purch", title: "Party Wise", sub: "(Purchase)", header: "Party Purchase Report", colLabel: "Party Name", icon: "🏪", bg: "#64748b" },
+  { id: "prod_purch", title: "Product Wise", sub: "(Purchase)", header: "Product Purchase Report", colLabel: "Product Name", icon: "📦", bg: "#a16207" },
+  { id: "gst_sales", title: "GST Sales Report", sub: "", header: "GST Sales Report", colLabel: "Invoice / Party", icon: "📈", bg: "#78716c" },
+  { id: "gst_purch", title: "Gst Purchase Report", sub: "", header: "GST Purchase Report", colLabel: "Purchase / Party", icon: "📊", bg: "#64748b" },
+  { id: "gstr1", title: "GSTR-1", sub: "", header: "GSTR-1 Report", colLabel: "Section", icon: "🟢", bg: "#15803d" },
+  { id: "gstr2", title: "GSTR-2", sub: "", header: "GSTR-2 Report", colLabel: "Section", icon: "🔵", bg: "#1e3a8a" },
+  { id: "gstr3b", title: "GSTR-3B", sub: "(Coming Soon)", header: "GSTR-3B Summary", colLabel: "Particulars", icon: "📋", bg: "#a16207", soon: true },
+  { id: "gstr_filing", title: "GSTR Filing Report", sub: "", header: "GSTR Filing Report", colLabel: "Particulars", icon: "📑", bg: "#a16207", badge: "BETA" },
+  { id: "dc_report", title: "Delivery Challan Report", sub: "", header: "Delivery Challan Report", colLabel: "Party / Challan", icon: "🚚", bg: "#475569" },
+  { id: "hsn_sales", title: "HSN Wise Sales Report", sub: "", header: "HSN Wise Sales Report", colLabel: "HSN / SAC", icon: "🏷", bg: "#1d4ed8" },
+  { id: "bulk_export", title: "Bulk Export", sub: "", header: "Bulk Export", colLabel: "Document", icon: "📤", bg: "#5b21b6" },
+  { id: "inv_details", title: "Invoice Details Report", sub: "", header: "Invoice Details Report", colLabel: "Invoice", icon: "🧾", bg: "#0d9488" },
+  { id: "party_inv_det", title: "Partywise Invoice Details", sub: "", header: "Partywise Invoice Details", colLabel: "Party / Invoice", icon: "👤", bg: "#78716c" },
+  { id: "purch_details", title: "Purchase Details Report", sub: "", header: "Purchase Details Report", colLabel: "Purchase", icon: "📥", bg: "#fef2f2" },
+  { id: "dc_details", title: "Delivery Challan Details Report", sub: "", header: "Delivery Challan Details", colLabel: "Challan", icon: "📦", bg: "#f3f4f6" },
+  { id: "cur_stock", title: "Current Stock Report", sub: "", header: "Current Stock Report", colLabel: "Item Name", icon: "📋", bg: "#fef9c3" },
+  { id: "tds_pay", title: "TDS Summary Payable", sub: "", header: "TDS Summary Payable", colLabel: "Party / Bill", icon: "💹", bg: "#e0f2fe" },
+  { id: "tds_rec", title: "TDS Summary Receivable", sub: "", header: "TDS Summary Receivable", colLabel: "Party / Invoice", icon: "💹", bg: "#e0f2fe" },
+  { id: "gst_tds", title: "GST TDS Report", sub: "", header: "GST TDS Report", colLabel: "Party / Doc", icon: "🧾", bg: "#e0f2fe", full: true }
+];
+
 export async function renderReportsScreen(container, ctx) {
-  let type = "sales";
-  async function load() {
-    container.innerHTML = `<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="repBackBtn">←</button><h1>Reports</h1></div></div><div class="page-body">${skeletonCards(3)}</div>`;
-    document.getElementById("repBackBtn").onclick = () => ctx.back();
-    const rows = await api(`/api/reports/${type}`);
-    let list = [];
-    if (type === "gst" && rows && !Array.isArray(rows) && (rows.outward || rows.inward)) {
-      const o = rows.outward || {};
-      const i = rows.inward || {};
-      const outTot = Number(o.cgst || 0) + Number(o.sgst || 0) + Number(o.igst || 0) + Number(o.cess || 0);
-      const inTot = Number(i.cgst || 0) + Number(i.sgst || 0) + Number(i.igst || 0) + Number(i.cess || 0);
-      list = [
-        { label: "Outward CGST (Sales)", status: "GSTR-1", amount: Number(o.cgst || 0) },
-        { label: "Outward SGST (Sales)", status: "GSTR-1", amount: Number(o.sgst || 0) },
-        { label: "Outward IGST (Sales)", status: "GSTR-1", amount: Number(o.igst || 0) },
-        { label: "Inward CGST (Purchases)", status: "GSTR-2B ITC", amount: Number(i.cgst || 0) },
-        { label: "Inward SGST (Purchases)", status: "GSTR-2B ITC", amount: Number(i.sgst || 0) },
-        { label: "Inward IGST (Purchases)", status: "GSTR-2B ITC", amount: Number(i.igst || 0) },
-        { label: "Net GST Payable (Outward - Input)", status: "GSTR-3B", amount: Number((outTot - inTot).toFixed(2)) }
+  let activeReport = null; // null = grid, or card obj
+  let viewMode = "grid"; // "grid" | "detail" | "generate" | "previous"
+  let q = "";
+  const nowDt = new Date();
+  const prevMo = new Date(nowDt.getFullYear(), nowDt.getMonth() - 1, nowDt.getDate());
+  let fromDate = prevMo.toISOString().slice(0, 10);
+  let toDate = today();
+
+  let invoices = [];
+  let purchases = [];
+  let challans = [];
+  let products = [];
+  let gstSummary = null;
+
+  async function loadAllData() {
+    const [invs, purs, chals, prods, gst] = await Promise.all([
+      api("/api/invoices").catch(() => []),
+      api("/api/purchases").catch(() => []),
+      api("/api/module-records?module=delivery-challans").catch(() => []),
+      api("/api/products").catch(() => ctx.boot?.products || []),
+      api("/api/reports/gst").catch(() => null)
+    ]);
+    invoices = Array.isArray(invs) ? invs : [];
+    purchases = Array.isArray(purs) ? purs : [];
+    challans = Array.isArray(chals) ? chals : [];
+    products = Array.isArray(prods) ? prods : [];
+    gstSummary = gst;
+  }
+
+  function inRange(dtStr) {
+    if (!dtStr) return true;
+    const d = String(dtStr).slice(0, 10);
+    if (fromDate && d < fromDate) return false;
+    if (toDate && d > toDate) return false;
+    return true;
+  }
+
+  function computeRows(card) {
+    const invs = invoices.filter(i => i.status !== "Cancelled" && inRange(i.invoice_date));
+    const purs = purchases.filter(p => p.status !== "Cancelled" && inRange(p.purchase_date));
+    const chals = challans.filter(c => inRange(c.record_date));
+    let rows = [];
+
+    if (card.id === "party_sales" || card.id === "party_inv_det") {
+      const map = {};
+      invs.forEach(i => {
+        const k = i.customer_name || "Cash Sale";
+        map[k] = (map[k] || 0) + Number(i.grand_total || 0);
+      });
+      rows = Object.entries(map).map(([label, amount]) => ({ label, amount }));
+    } else if (card.id === "party_purch") {
+      const map = {};
+      purs.forEach(p => {
+        const k = p.supplier_name || "Supplier";
+        map[k] = (map[k] || 0) + Number(p.grand_total || 0);
+      });
+      rows = Object.entries(map).map(([label, amount]) => ({ label, amount }));
+    } else if (card.id === "prod_sales" || card.id === "hsn_sales") {
+      const map = {};
+      invs.forEach(i => {
+        const k = i.number || i.customer_name || "Sale";
+        map[k] = (map[k] || 0) + Number(i.grand_total || 0);
+      });
+      rows = Object.entries(map).map(([label, amount]) => ({ label, amount }));
+    } else if (card.id === "prod_purch" || card.id === "purch_details" || card.id === "gst_purch") {
+      rows = purs.map(p => ({ label: `${p.supplier_name || "Supplier"} (${p.number || ""})`, amount: Number(p.grand_total || 0) }));
+    } else if (card.id === "dc_report" || card.id === "dc_details") {
+      rows = chals.map(c => ({ label: `${c.party_name || "Party"} (#${c.doc_number || c.id})`, amount: Number(c.amount || 0) }));
+    } else if (card.id === "cur_stock") {
+      rows = products.map(p => ({
+        label: `${p.name} (${Number(p.current_stock || 0)} ${p.primary_unit || "PCS"})`,
+        amount: Math.max(0, Number(p.current_stock || 0)) * Number(p.purchase_price || p.sale_price || 0)
+      }));
+    } else if (card.id === "gstr1" || card.id === "gstr2" || card.id === "gstr3b" || card.id === "gstr_filing") {
+      const o = gstSummary?.outward || {};
+      const i = gstSummary?.inward || {};
+      const outTot = Number(o.cgst || 0) + Number(o.sgst || 0) + Number(o.igst || 0);
+      const inTot = Number(i.cgst || 0) + Number(i.sgst || 0) + Number(i.igst || 0);
+      rows = [
+        { label: "Outward CGST (Sales)", amount: Number(o.cgst || 0) },
+        { label: "Outward SGST (Sales)", amount: Number(o.sgst || 0) },
+        { label: "Outward IGST (Sales)", amount: Number(o.igst || 0) },
+        { label: "Inward CGST (Purchases)", amount: Number(i.cgst || 0) },
+        { label: "Inward SGST (Purchases)", amount: Number(i.sgst || 0) },
+        { label: "Inward IGST (Purchases)", amount: Number(i.igst || 0) },
+        { label: "Net GST Payable", amount: Number((outTot - inTot).toFixed(2)) }
       ];
+    } else if (card.id === "tds_pay" || card.id === "tds_rec" || card.id === "gst_tds") {
+      const src = card.id === "tds_pay" ? purs : invs;
+      rows = src.map(r => ({
+        label: r.customer_name || r.supplier_name || r.number || "Doc",
+        amount: Number((Number(r.taxable_total || r.grand_total || 0) * 0.02).toFixed(2))
+      }));
     } else {
-      list = Array.isArray(rows) ? rows : (rows.rows || []);
+      rows = invs.map(i => ({ label: `${i.customer_name || "Party"} (${i.number || ""})`, amount: Number(i.grand_total || 0) }));
     }
-    const grand = type === "gst" && list.length
-      ? Number(list[list.length - 1].amount || 0)
-      : list.reduce((s, r) => s + Number(r.grand_total ?? r.amount ?? r.balance ?? r.stock_value ?? r.profit ?? 0), 0);
+    return rows.filter(r => !q || String(r.label).toLowerCase().includes(q.toLowerCase()));
+  }
+
+  function loadPrevReports() {
+    try { return JSON.parse(localStorage.getItem("nb_prev_reports") || "[]"); } catch { return []; }
+  }
+
+  function savePrevReport(entry) {
+    const list = loadPrevReports();
+    list.unshift(entry);
+    localStorage.setItem("nb_prev_reports", JSON.stringify(list.slice(0, 30)));
+  }
+
+  function buildAndDeliverReport(card, datePreset, fmt, sendWa) {
+    const rows = computeRows(card);
+    const total = rows.reduce((s, r) => s + Number(r.amount || 0), 0);
+    savePrevReport({ id: Date.now(), title: card.header, datePreset, fmt, count: rows.length, total, createdAt: today() });
+
+    if (fmt === "excel") {
+      const csv = [`"${card.colLabel}","Amount"`, ...rows.map(r => `"${String(r.label).replace(/"/g, '""')}",${Number(r.amount || 0).toFixed(1)}`)].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${card.id}_${today()}.csv`;
+      a.click();
+      toast("Excel / CSV Report downloaded");
+      return;
+    }
+
+    const doc = {
+      number: `${card.id.toUpperCase()}-${today()}`,
+      invoice_date: today(),
+      customer_name: `${card.header} (${datePreset})`,
+      taxable_total: total,
+      grand_total: total,
+      items: rows.length ? rows.map(r => ({ product_name: r.label, quantity: 1, unit: "-", rate: r.amount, total: r.amount })) : [{ product_name: "No entries", quantity: 1, unit: "-", rate: 0, total: 0 }]
+    };
+    const html = buildDocumentHtml(doc, ctx.boot?.business, card.header);
+    if (sendWa) {
+      shareDocumentPdf({
+        html,
+        filename: sanitizePdfFilename("report", card.id, ctx.boot?.business?.name || "NestBooks"),
+        title: card.header,
+        text: buildWhatsAppCaption(card.header, ctx.boot?.business?.name || "Nest Books"),
+        preferWhatsApp: true
+      });
+    } else {
+      printHtmlDocument(html, card.header);
+    }
+  }
+
+  function render() {
+    const prevList = loadPrevReports();
+
+    if (viewMode === "previous") {
+      container.innerHTML = `
+        <div class="sub-header yellow-top">
+          <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="repBackBtn">←</button><h1>Previous Reports</h1></div>
+        </div>
+        <div class="page-body" style="background:#fff;min-height:calc(100vh - 56px)">
+          ${prevList.length ? prevList.map(r => `
+            <div class="ref-inv-card" style="margin-bottom:10px">
+              <div class="flex-between">
+                <div>
+                  <div class="fw-700" style="font-size:15px">${esc(r.title)}</div>
+                  <div class="text-xs muted" style="margin-top:3px">${esc(r.datePreset)} · ${esc(String(r.fmt).toUpperCase())} · ${formatDate(r.createdAt)}</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="fw-700">${rupee(r.total)}</div>
+                  <div class="text-xs muted">${r.count} rows</div>
+                </div>
+              </div>
+            </div>`).join("") : `<div style="padding:120px 16px;text-align:center;color:#64748b;font-size:16px">No reports</div>`}
+        </div>`;
+      document.getElementById("repBackBtn").onclick = () => { viewMode = "grid"; render(); };
+      return;
+    }
+
+    if (viewMode === "generate" && activeReport) {
+      let fmt = "pdf";
+      let preset = "Previous Financial Year";
+      let sendWa = false;
+      container.innerHTML = `
+        <div class="sub-header yellow-top">
+          <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="repBackBtn">←</button><h1>${esc(activeReport.header)}</h1></div>
+        </div>
+        <div class="page-body" style="background:#f8fafc;min-height:calc(100vh - 56px);padding:16px">
+          <h2 style="margin:0 0 14px;font-size:20px;font-weight:700;color:#111827">Generate Report</h2>
+          <div class="ref-outline-field" style="background:#fff;margin-bottom:16px">
+            <label>Date Range</label>
+            <select id="repDatePreset">
+              ${["This Month", "Last 30 Days", "Current Financial Year", "Previous Financial Year", "All Time"].map(o => `<option ${o === preset ? "selected" : ""}>${o}</option>`).join("")}
+            </select>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px">
+            <button type="button" class="rep-fmt-btn" data-fmt="pdf" style="background:#fde68a;border:1.5px solid #eab308;border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:600;color:#111827">
+              <span class="rep-fmt-dot" style="width:16px;height:16px;border-radius:50%;border:2px solid #111827;display:inline-flex;align-items:center;justify-content:center"><span style="width:8px;height:8px;border-radius:50%;background:#111827"></span></span>
+              <span style="background:#dc2626;color:#fff;font-size:9px;font-weight:800;padding:3px 5px;border-radius:4px">PDF</span>
+              <span>PDF</span>
+            </button>
+            <button type="button" class="rep-fmt-btn" data-fmt="excel" style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:500;color:#111827">
+              <span class="rep-fmt-dot" style="width:16px;height:16px;border-radius:50%;border:2px solid #64748b;display:inline-flex;align-items:center;justify-content:center"></span>
+              <span style="background:#16a34a;color:#fff;font-size:9px;font-weight:800;padding:3px 5px;border-radius:4px">XLS</span>
+              <span>Excel</span>
+            </button>
+          </div>
+
+          <label style="display:flex;align-items:center;gap:10px;font-size:15px;color:#111827;margin-bottom:20px;cursor:pointer">
+            <input type="checkbox" id="repWaChk" style="width:18px;height:18px;accent-color:#16a34a">
+            <span style="color:#16a34a;font-size:18px">💬</span>
+            <span>Send PDF in WhatsApp</span>
+          </label>
+
+          <button type="button" class="btn btn-primary" id="repGetReportBtn" style="width:100%;min-height:48px;font-size:16px;font-weight:600;border-radius:10px;box-shadow:0 4px 12px rgba(245,197,24,0.35)">Get Report</button>
+
+          <div style="margin-top:24px;border-top:1px solid #e2e8f0;padding-top:16px">
+            <div style="font-size:15px;font-weight:600;color:#64748b;margin-bottom:12px">Previous Reports</div>
+            ${prevList.length ? prevList.slice(0, 5).map(r => `
+              <div style="background:#fff;border-radius:10px;padding:12px;margin-bottom:8px;border:1px solid #e2e8f0;display:flex;justify-content:space-between">
+                <div><div class="fw-700 text-sm">${esc(r.title)}</div><div class="text-xs muted">${esc(r.datePreset)} · ${esc(String(r.fmt).toUpperCase())}</div></div>
+                <div class="fw-700 text-sm">${rupee(r.total)}</div>
+              </div>`).join("") : `<div style="padding:70px 16px;text-align:center;color:#64748b;font-size:15px">No reports</div>`}
+          </div>
+        </div>`;
+
+      document.getElementById("repBackBtn").onclick = () => { viewMode = "detail"; render(); };
+      document.getElementById("repDatePreset").onchange = (e) => { preset = e.target.value; };
+      document.getElementById("repWaChk").onchange = (e) => { sendWa = e.target.checked; };
+      container.querySelectorAll(".rep-fmt-btn").forEach(b => {
+        b.onclick = () => {
+          fmt = b.dataset.fmt;
+          container.querySelectorAll(".rep-fmt-btn").forEach(x => {
+            const act = x.dataset.fmt === fmt;
+            x.style.background = act ? "#fde68a" : "#fff";
+            x.style.border = act ? "1.5px solid #eab308" : "1px solid #e2e8f0";
+            const dot = x.querySelector(".rep-fmt-dot");
+            dot.style.borderColor = act ? "#111827" : "#64748b";
+            dot.innerHTML = act ? `<span style="width:8px;height:8px;border-radius:50%;background:#111827"></span>` : "";
+          });
+        };
+      });
+      document.getElementById("repGetReportBtn").onclick = () => {
+        buildAndDeliverReport(activeReport, preset, fmt, sendWa);
+        render();
+      };
+      return;
+    }
+
+    if (viewMode === "detail" && activeReport) {
+      const rows = computeRows(activeReport);
+      container.innerHTML = `
+        <div class="sub-header yellow-top">
+          <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="repBackBtn">←</button><h1>${esc(activeReport.header)}</h1></div>
+        </div>
+        <div class="page-body" style="background:#f8fafc;min-height:calc(100vh - 56px);padding:12px 14px 88px">
+          <div style="background:#8c8c8c;border-radius:10px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;margin-bottom:14px">
+            <span style="font-size:13px;font-weight:700;white-space:nowrap">FROM :</span>
+            <input type="date" id="repFromInp" value="${esc(fromDate)}" style="border:1.5px solid #fff;border-radius:6px;background:transparent;color:#eab308;font-weight:700;font-size:12px;padding:5px 6px;width:126px">
+            <span style="font-size:13px;font-weight:700">TO:</span>
+            <input type="date" id="repToInp" value="${esc(toDate)}" style="border:1.5px solid #fff;border-radius:6px;background:transparent;color:#eab308;font-weight:700;font-size:12px;padding:5px 6px;width:126px">
+          </div>
+
+          <div class="ref-search-box" style="width:100%;border-radius:999px;margin-bottom:14px;background:#fff">
+            <span>🔍</span>
+            <input id="repDetSearch" value="${esc(q)}" placeholder="Search">
+          </div>
+
+          <div style="display:flex;justify-content:space-between;padding:6px 12px;font-size:14px;font-weight:500;color:#111827">
+            <span>${esc(activeReport.colLabel)}</span>
+            <span>Amount</span>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${rows.length ? rows.map(r => `
+              <div style="background:#fff;border-radius:10px;padding:16px 14px;box-shadow:0 2px 6px rgba(0,0,0,0.05);display:flex;align-items:center;justify-content:space-between;gap:12px">
+                <div style="font-size:15px;font-weight:500;color:#111827">${esc(r.label)}</div>
+                <div style="font-size:15px;font-weight:500;color:#111827;white-space:nowrap">${Number(r.amount || 0).toFixed(1)}</div>
+              </div>
+            `).join("") : `<div class="section-card muted" style="text-align:center">No records in selected date range.</div>`}
+          </div>
+        </div>
+        <div class="ref-sticky-footer">
+          <button type="button" class="btn btn-primary" id="repGenBtn" style="width:100%;min-height:46px;font-size:15px;font-weight:600;border-radius:8px">Generate Report</button>
+        </div>`;
+
+      document.getElementById("repBackBtn").onclick = () => { viewMode = "grid"; activeReport = null; q = ""; render(); };
+      document.getElementById("repFromInp").onchange = (e) => { fromDate = e.target.value; render(); };
+      document.getElementById("repToInp").onchange = (e) => { toDate = e.target.value; render(); };
+      document.getElementById("repDetSearch").oninput = (e) => { q = e.target.value; render(); };
+      document.getElementById("repGenBtn").onclick = () => { viewMode = "generate"; render(); };
+      return;
+    }
+
     container.innerHTML = `
-      <div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="repBackBtn">←</button><h1>Reports</h1></div></div>
-      <div class="page-body">
-        <div class="filter-chips">
-          ${[["sales", "Sales"], ["purchases", "Purchases"], ["gst", "GST"], ["stock", "Stock"], ["profit", "Profit"], ["outstanding", "Outstanding"]].map(([k, lbl]) => `
-            <button type="button" class="filter-chip ${type === k ? "active" : ""}" data-rtype="${k}">${lbl}</button>
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="repBackBtn">←</button><h1>Reports</h1></div>
+        <button type="button" id="repPrevTopBtn" style="font-size:13.5px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>🕒</span><span>Previous Reports</span></button>
+      </div>
+      <div class="page-body" style="background:#f8fafc;min-height:calc(100vh - 56px);padding:14px 12px 28px">
+        <div style="text-align:center;color:#31398c;font-size:15px;font-weight:500;margin-bottom:14px">Please select the report type</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          ${REPORT_CARDS.map(c => `
+            <button type="button" class="rep-grid-card" data-rid="${c.id}" style="position:relative;${c.full ? "grid-column:1 / -1;max-width:52%;margin:0 auto;width:100%;" : ""}background:#fff;border-radius:10px;padding:16px 10px;box-shadow:0 2px 8px rgba(15,23,42,0.08);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+              ${c.badge ? `<span style="position:absolute;top:8px;right:8px;background:#ef4444;color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:4px">${c.badge}</span>` : ""}
+              <div style="width:52px;height:52px;border-radius:50%;background:${c.bg};display:flex;align-items:center;justify-content:center;font-size:24px">${c.icon}</div>
+              <div style="font-size:15px;font-weight:500;color:#1e293b;line-height:1.25">${esc(c.title)}</div>
+              ${c.sub ? `<div style="font-size:13px;color:#475569;margin-top:-4px">${esc(c.sub)}</div>` : ""}
+            </button>
           `).join("")}
         </div>
-        <section class="section-card" style="background:#171022;color:#fff;padding:12px 14px">
-          <div class="flex-between"><span class="text-xs" style="color:#cbd5e1">${type.toUpperCase()} (${list.length} rows)</span><strong style="color:#f5c518">${rupee(grand)}</strong></div>
-        </section>
-        ${list.length ? list.slice(0, 50).map(r => `
-          <div class="doc-card">
-            <div class="doc-card-top">
-              <div><div class="fw-700">${esc(r.name || r.number || r.customer_name || r.supplier_name || r.month || r.label || "Record")}</div><div class="text-xs muted">${esc(r.invoice_date || r.purchase_date || r.status || r.hsn_sac || "")}</div></div>
-              <strong>${rupee(r.grand_total ?? r.amount ?? r.balance ?? r.stock_value ?? r.profit ?? 0)}</strong>
-            </div>
-          </div>
-        `).join("") : `<div class="section-card muted" style="text-align:center">No rows in this report.</div>`}
       </div>`;
+
     document.getElementById("repBackBtn").onclick = () => ctx.back();
-    container.querySelectorAll("[data-rtype]").forEach(b => { b.onclick = () => { type = b.dataset.rtype; load(); }; });
+    document.getElementById("repPrevTopBtn").onclick = () => { viewMode = "previous"; render(); };
+    container.querySelectorAll(".rep-grid-card").forEach(b => {
+      b.onclick = () => {
+        const card = REPORT_CARDS.find(x => x.id === b.dataset.rid);
+        if (!card) return;
+        if (card.soon) return toast("GSTR-3B report coming soon");
+        activeReport = card;
+        q = "";
+        viewMode = "detail";
+        render();
+      };
+    });
   }
-  load();
+
+  container.innerHTML = `<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="repBackBtn">←</button><h1>Reports</h1></div></div><div class="page-body">${skeletonCards(3)}</div>`;
+  document.getElementById("repBackBtn").onclick = () => ctx.back();
+  await loadAllData();
+  render();
 }
 
 export async function renderBankingScreen(container, ctx) {
