@@ -548,7 +548,7 @@ export async function renderInventoryScreen(container, ctx) {
       </div>
       <div class="page-body" style="background:#fff;min-height:calc(100vh - 56px);padding-bottom:96px">
         <div class="ref-search-row">
-          <div class="ref-search-box" style="border-radius:999px">
+          <div class="ref-search-box" style="width:100%;height:44px;border-radius:22px">
             <span>🔍</span>
             <input id="invtSearch" value="${esc(q)}" placeholder="Search">
           </div>
@@ -1489,7 +1489,7 @@ export async function renderReportsScreen(container, ctx) {
             <input type="date" id="repToInp" value="${esc(toDate)}" style="border:1.5px solid #fff;border-radius:6px;background:transparent;color:#eab308;font-weight:700;font-size:12px;padding:5px 6px;width:126px">
           </div>
 
-          <div class="ref-search-box" style="width:100%;border-radius:999px;margin-bottom:14px;background:#fff">
+          <div class="ref-search-box" style="width:100%;height:44px;border-radius:22px;margin-bottom:14px;background:#fff;flex:none">
             <span>🔍</span>
             <input id="repDetSearch" value="${esc(q)}" placeholder="Search">
           </div>
