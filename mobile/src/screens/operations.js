@@ -1,98 +1,623 @@
 import { api } from "../core/api.js";
 import { INDIAN_STATES, GST_RATES, UNITS } from "../core/config.js";
-import { esc, rupee, formatDate, today, statusChipClass, skeletonCards, openSheet, closeSheet, confirmDialog, printHtmlDocument, toast } from "../core/utils.js";
+import { esc, rupee, formatDate, today, statusChipClass, skeletonCards, openSheet, closeSheet, confirmDialog, printHtmlDocument, pickImageAsDataUrl, toast } from "../core/utils.js";
 import { buildDocumentHtml } from "./invoicePrint.js";
 import { openQuickCustomerSheet, openQuickProductSheet } from "./invoiceForm.js";
 
-export async function renderInventoryScreen(container, ctx) {
-  let q = "";
-  let tab = "items";
-  async function load() {
-    container.innerHTML = `<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="invtBackBtn">←</button><h1>Inventory &amp; Stock</h1></div></div><div class="page-body">${skeletonCards(3)}</div>`;
-    document.getElementById("invtBackBtn").onclick = () => ctx.back();
-    const [products, moves] = await Promise.all([
-      api("/api/products").catch(() => ctx.boot?.products || []),
-      api("/api/inventory").catch(() => [])
-    ]);
-    draw(Array.isArray(products) ? products : [], Array.isArray(moves) ? moves : []);
+const DEFAULT_INV_SETTINGS = {
+  stock_tax: "exclusive",
+  stock_calc: "purchase",
+  price_mode: "last",
+  track_from: "invoice",
+  wholesale_price: true,
+  scan_barcode: false,
+  secondary_units: false,
+  item_description: true,
+  mrp: true,
+  cess: true,
+  show_category: true,
+  module_type: "latest"
+};
+
+function getInventorySettings() {
+  try {
+    return { ...DEFAULT_INV_SETTINGS, ...JSON.parse(localStorage.getItem("nb_inventory_settings") || "{}") };
+  } catch {
+    return { ...DEFAULT_INV_SETTINGS };
+  }
+}
+
+function openInventorySettingsOverlay(onSaved) {
+  let cfg = getInventorySettings();
+  const ov = document.createElement("div");
+  ov.className = "ref-overlay-page";
+
+  function radioRow(name, val, label, desc = "") {
+    const checked = cfg[name] === val;
+    return `
+      <label style="display:flex;align-items:flex-start;gap:12px;padding:8px 0;cursor:pointer">
+        <input type="radio" name="is_${name}" value="${val}" ${checked ? "checked" : ""} style="width:18px;height:18px;margin-top:2px;accent-color:#111827;flex-shrink:0">
+        <div>
+          <div style="font-size:14.5px;color:#334155;font-weight:500">${label}</div>
+          ${desc ? `<div style="font-size:12.5px;color:#64748b;margin-top:4px;line-height:1.4">${desc}</div>` : ""}
+        </div>
+      </label>`;
   }
 
-  function draw(products, moves) {
-    const lowCount = products.filter(p => Number(p.current_stock || 0) <= Number(p.minimum_stock || 0)).length;
-    const stockVal = products.reduce((s, p) => s + Math.max(0, Number(p.current_stock || 0)) * Number(p.purchase_price || p.sale_price || 0), 0);
+  function switchRow(key, title, desc) {
+    return `
+      <div style="padding:12px 0;border-bottom:1px solid #f1f5f9">
+        <div class="flex-between" style="gap:12px">
+          <div style="font-size:15px;font-weight:500;color:#1e293b">${title}</div>
+          <label class="switch"><input type="checkbox" class="inv-set-chk" data-key="${key}" ${cfg[key] ? "checked" : ""}><span class="slider"></span></label>
+        </div>
+        <div style="font-size:12.5px;color:#64748b;margin-top:6px;line-height:1.4">${desc}</div>
+      </div>`;
+  }
 
-    const list = products.filter(p => {
-      if (tab === "low" && Number(p.current_stock || 0) > Number(p.minimum_stock || 0)) return false;
-      if (q && !String((p.name || "") + (p.sku || "") + (p.hsn_sac || "")).toLowerCase().includes(q.toLowerCase())) return false;
+  ov.innerHTML = `
+    <div class="ref-overlay-header" style="background:#f5c518;border-bottom:1px solid #e5b714">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button type="button" id="invSetBackBtn" style="font-size:22px;color:#111827">←</button>
+        <h2 style="margin:0;font-size:19px;font-weight:600">Inventory Settings</h2>
+      </div>
+      <button type="button" id="invSetTopSaveBtn" style="font-size:15px;font-weight:700;color:#111827">Save</button>
+    </div>
+    <div class="ref-overlay-body" style="padding:68px 16px 86px;background:#fff">
+      <div style="padding-bottom:14px;border-bottom:1px solid #e2e8f0;margin-bottom:14px">
+        <div style="font-size:16px;font-weight:600;color:#1e293b;margin-bottom:6px">Stock Value</div>
+        <div style="font-size:12.5px;color:#64748b;margin-bottom:8px;line-height:1.4">The stock value that you see for each product, Do you want to see it inclusive of taxes or exclusive of taxes?</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          ${radioRow("stock_tax", "exclusive", "GST Exclusive")}
+          ${radioRow("stock_tax", "inclusive", "GST Inclusive")}
+        </div>
+      </div>
+
+      <div style="padding-bottom:14px;border-bottom:1px solid #e2e8f0;margin-bottom:14px">
+        <div style="font-size:16px;font-weight:600;color:#1e293b;margin-bottom:6px">Calculation of Stock Value</div>
+        <div style="font-size:12.5px;color:#64748b;margin-bottom:8px;line-height:1.4">Do you want the Calculation of Stock value based on Purchase price or Sale Price?</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          ${radioRow("stock_calc", "purchase", "On Purchase Price")}
+          ${radioRow("stock_calc", "sale", "On Sale Price")}
+        </div>
+      </div>
+
+      <div style="padding-bottom:14px;border-bottom:1px solid #e2e8f0;margin-bottom:14px">
+        <div style="font-size:16px;font-weight:600;color:#1e293b;margin-bottom:6px">Sale/Purchase Price Settings</div>
+        <div style="font-size:12.5px;color:#64748b;margin-bottom:8px">Set the configuration that works for your business use-case.</div>
+        ${radioRow("price_mode", "last", "Pickup price from last sale/purchase", "In this case it will directly pickup the price from the last sale or purchase transaction.")}
+        ${radioRow("price_mode", "fixed", "Show the Rate I entered in Product details (Fixed Price)", "This is suited if you want to have a fixed price for majority of your customers and if prices of your products doesn't gets changes for months.")}
+        ${radioRow("price_mode", "party", "Maintain Party wise Price", "In this case when you're making a Invoice or Purchase entry, It will show you the price as per the last transaction with that particular party.")}
+      </div>
+
+      <div style="padding-bottom:14px;border-bottom:1px solid #e2e8f0;margin-bottom:14px">
+        <div style="font-size:16px;font-weight:600;color:#1e293b;margin-bottom:6px">Sales Inventory Settings</div>
+        <div style="font-size:12.5px;color:#64748b;margin-bottom:8px">How do you want to track the Inventory?</div>
+        ${radioRow("track_from", "invoice", "Track From Invoice", "Reduce stock from Inventory when I'm making a Invoice.")}
+        ${radioRow("track_from", "challan", "Track From Delivery Challan", "Reduce stock from Inventory when I'm making a delivery challan.")}
+      </div>
+
+      <div style="background:#e2e8f0;margin:0 -16px 8px;padding:10px 16px;font-size:16px;font-weight:600;color:#1e293b">Additional Fields</div>
+      ${switchRow("wholesale_price", "Wholesale Price", "Enable this if you want to provide a wholesale price for bulk quantities.")}
+      ${switchRow("scan_barcode", "Scan Barcode", "If you want to do the billing via barcode scanning, Enable this option.")}
+      ${switchRow("secondary_units", "Secondary Units", "Do you deal with multiple units for the same product in your business?")}
+      ${switchRow("item_description", "Item Description", "Do you want to show a small description in the document PDF? If yes, Enable this option.")}
+      ${switchRow("mrp", "MRP", "Enable this if you wish to show MRP and Selling price separately to the customers. This is best suited for ready made goods or services.")}
+      ${switchRow("cess", "CESS", "Do you charge CESS from your customers? If yes, Enable this option.")}
+      ${switchRow("show_category", "Show Category", "By using this feature you can categorize product.")}
+
+      <div style="background:#e2e8f0;margin:12px -16px 12px;padding:10px 16px;font-size:16px;font-weight:600;color:#1e293b">Additional Settings</div>
+      <div style="font-size:14.5px;font-weight:500;color:#1e293b;margin-bottom:8px">Select Inventory module type</div>
+      ${radioRow("module_type", "old", "Use old Inventory module")}
+      ${radioRow("module_type", "latest", "Use Latest Inventory module")}
+    </div>
+    <div class="ref-sticky-footer">
+      <button type="button" class="btn btn-primary" id="invSetFootSaveBtn" style="width:100%;min-height:46px;font-size:15px;font-weight:600;border-radius:10px">Save</button>
+    </div>`;
+
+  document.body.appendChild(ov);
+  ov.querySelector("#invSetBackBtn").onclick = () => ov.remove();
+
+  const saveCfg = () => {
+    ["stock_tax", "stock_calc", "price_mode", "track_from", "module_type"].forEach(k => {
+      const checked = ov.querySelector(`input[name="is_${k}"]:checked`);
+      if (checked) cfg[k] = checked.value;
+    });
+    ov.querySelectorAll(".inv-set-chk").forEach(chk => { cfg[chk.dataset.key] = chk.checked; });
+    localStorage.setItem("nb_inventory_settings", JSON.stringify(cfg));
+    toast("Inventory Settings saved");
+    ov.remove();
+    if (onSaved) onSaved();
+  };
+  ov.querySelector("#invSetTopSaveBtn").onclick = saveCfg;
+  ov.querySelector("#invSetFootSaveBtn").onclick = saveCfg;
+}
+
+function openInventoryProductOverlay(ctx, existing, onSaved) {
+  let tab = "basic";
+  let pType = existing?.hsn_sac && String(existing.hsn_sac).startsWith("99") ? "Service" : "Product";
+  const state = {
+    name: existing?.name || "",
+    description: existing?.description || "",
+    hsn_sac: existing?.hsn_sac || "",
+    sale_price: existing?.sale_price ?? "",
+    primary_unit: existing?.primary_unit || "PCS",
+    discount_rate: existing?.discount_rate ?? 0,
+    discount_type: "Percent",
+    tax_inclusive: false,
+    gst_rate: existing?.gst_rate ?? 18,
+    cess_rate: existing?.cess_rate ?? 0,
+    purchase_price: existing?.purchase_price ?? 0,
+    purchase_tax_mode: "Exclusive GST",
+    wholesale_price: existing?.wholesale_price ?? 0,
+    min_wholesale_qty: existing?.min_wholesale_qty ?? 0,
+    maintain_stock: Number(existing?.current_stock || 0) > 0,
+    opening_stock: existing?.current_stock ?? 0,
+    category: existing?.category || "",
+    secondary_unit: false,
+    image_url: existing?.image_url || ""
+  };
+
+  const ov = document.createElement("div");
+  ov.className = "ref-overlay-page";
+
+  function calcSummary() {
+    const sp = Number(state.sale_price || 0);
+    const disc = Number(state.discount_rate || 0);
+    const discAmt = state.discount_type === "Percent" ? (sp * disc / 100) : disc;
+    const afterDisc = Math.max(0, sp - discAmt);
+    const gstPct = Number(state.gst_rate || 0);
+    const cessPct = Number(state.cess_rate || 0);
+    const taxable = state.tax_inclusive && gstPct > 0 ? afterDisc / (1 + gstPct / 100) : afterDisc;
+    const total = taxable * (1 + (gstPct + cessPct) / 100);
+    return { sp, taxable, total };
+  }
+
+  function draw() {
+    const sum = calcSummary();
+    ov.innerHTML = `
+      <div class="ref-overlay-header" style="background:#f5c518;border-bottom:1px solid #e5b714">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button type="button" id="ipBackBtn" style="font-size:22px;color:#111827">←</button>
+          <h2 style="margin:0;font-size:19px;font-weight:600">${existing ? "Edit Product" : "Add Product"}</h2>
+        </div>
+        <button type="button" id="ipTopSaveBtn" style="font-size:15px;font-weight:700;color:#111827">Save</button>
+      </div>
+
+      <div style="padding-top:56px;padding-bottom:76px;flex:1;overflow:auto;background:#fff">
+        <div style="display:flex;align-items:center;justify-content:center;gap:32px;padding:14px 16px;border-bottom:1px solid #e2e8f0">
+          ${["Product", "Service"].map(t => `
+            <label style="display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:500;cursor:pointer">
+              <input type="radio" name="ipKind" value="${t}" ${pType === t ? "checked" : ""} style="width:18px;height:18px;accent-color:#31398c">
+              <span>${t}</span>
+            </label>`).join("")}
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e2e8f0">
+          <button type="button" class="ip-tab-btn" data-tab="basic" style="padding:12px;font-size:14px;font-weight:${tab === "basic" ? "700" : "500"};background:${tab === "basic" ? "#fef9e7" : "#f8fafc"};border-bottom:${tab === "basic" ? "2.5px solid #eab308" : "none"};color:${tab === "basic" ? "#111827" : "#64748b"}">Basic Details</button>
+          <button type="button" class="ip-tab-btn" data-tab="optional" style="padding:12px;font-size:14px;font-weight:${tab === "optional" ? "700" : "500"};background:${tab === "optional" ? "#fef9e7" : "#f8fafc"};border-bottom:${tab === "optional" ? "2.5px solid #eab308" : "none"};color:${tab === "optional" ? "#111827" : "#64748b"}">Optional Details</button>
+        </div>
+
+        ${tab === "basic" ? `
+          <div style="border-bottom:1px solid #e2e8f0;padding:10px 16px">
+            <div style="font-size:13px;color:#475569;margin-bottom:4px">Item Name</div>
+            <input id="ipName" value="${esc(state.name)}" placeholder="Enter product / service name" style="width:100%;border:0;outline:none;font-size:15px;padding:4px 0">
+          </div>
+          <div style="border-bottom:1px solid #e2e8f0;padding:10px 16px">
+            <div style="font-size:13px;color:#475569;margin-bottom:4px">Item Description</div>
+            <input id="ipDesc" value="${esc(state.description)}" placeholder="Optional description" style="width:100%;border:0;outline:none;font-size:15px;padding:4px 0">
+          </div>
+          <div style="border-bottom:1px solid #e2e8f0;padding:10px 16px;display:flex;align-items:center;justify-content:space-between">
+            <div style="flex:1">
+              <div style="font-size:13px;color:#475569;margin-bottom:4px">${pType === "Service" ? "SAC" : "HSN"}</div>
+              <input id="ipHsn" value="${esc(state.hsn_sac)}" placeholder="${pType === "Service" ? "SAC code" : "HSN code"}" style="width:100%;border:0;outline:none;font-size:15px;padding:4px 0">
+            </div>
+            <span style="font-size:18px;color:#94a3b8">🔍</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e2e8f0">
+            <div style="padding:10px 16px;border-right:1px solid #e2e8f0">
+              <div style="font-size:13px;color:#475569;margin-bottom:4px">Sale Price</div>
+              <input id="ipSale" type="number" step="0.01" value="${esc(state.sale_price)}" placeholder="0.0" style="width:100%;border:0;outline:none;font-size:15px;padding:4px 0">
+            </div>
+            <div style="padding:10px 16px">
+              <div style="font-size:13px;color:#475569;margin-bottom:4px">Unit</div>
+              <select id="ipUnit" style="width:100%;border:0;outline:none;font-size:15px;padding:4px 0;background:transparent">
+                ${UNITS.map(u => `<option ${u === state.primary_unit ? "selected" : ""}>${u}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+
+          <div style="background:#cbd5e1;padding:10px 16px;display:flex;justify-content:flex-end;gap:24px;font-size:14px;font-weight:700;color:#1e293b">
+            <span>Total</span><span>${rupee(sum.sp)}</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e2e8f0">
+            <div style="padding:10px 16px;border-right:1px solid #e2e8f0">
+              <div style="font-size:13px;color:#475569;margin-bottom:4px">Discount</div>
+              <input id="ipDisc" type="number" step="0.01" value="${esc(state.discount_rate)}" placeholder="0.0" style="width:100%;border:0;outline:none;font-size:15px;padding:4px 0">
+            </div>
+            <div style="padding:10px 16px">
+              <select id="ipDiscType" style="width:100%;border:0;outline:none;font-size:15px;padding:14px 0 4px;background:transparent">
+                <option value="Percent" ${state.discount_type === "Percent" ? "selected" : ""}>Percent</option>
+                <option value="Amount" ${state.discount_type === "Amount" ? "selected" : ""}>Amount</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="background:#cbd5e1;padding:10px 16px;display:flex;justify-content:center;gap:24px;font-size:14px;font-weight:700;color:#1e293b">
+            <span>Taxable amount</span><span>${rupee(sum.taxable)}</span>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:center;gap:16px;padding:14px 16px;border-bottom:1px solid #e2e8f0">
+            <span style="font-size:14px;color:${state.tax_inclusive ? "#31398c" : "#64748b"};font-weight:${state.tax_inclusive ? "700" : "400"}">Tax Inclusive</span>
+            <label class="switch"><input type="checkbox" id="ipTaxInc" ${!state.tax_inclusive ? "checked" : ""}><span class="slider"></span></label>
+            <span style="font-size:14px;color:${!state.tax_inclusive ? "#31398c" : "#64748b"};font-weight:${!state.tax_inclusive ? "700" : "400"}">Tax Exclusive</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e2e8f0;padding:12px 16px;align-items:center">
+            <div style="font-size:14.5px;font-weight:600;color:#111827">GST (%)</div>
+            <select id="ipGst" style="width:100%;border:0;outline:none;font-size:14.5px;background:transparent">
+              ${GST_RATES.map(r => `<option value="${r}" ${Number(state.gst_rate) === r ? "selected" : ""}>${r === 0 ? "Not Applicable / 0%" : `${r}%`}</option>`).join("")}
+            </select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e2e8f0">
+            <div style="padding:10px 16px;border-right:1px solid #e2e8f0">
+              <div style="font-size:13px;color:#475569">CESS (%)</div>
+              <input id="ipCess" type="number" step="0.01" value="${esc(state.cess_rate)}" style="width:100%;border:0;outline:none;font-size:15px;padding:4px 0">
+            </div>
+            <div style="padding:16px;font-size:14px;color:#334155">Percent Wise</div>
+          </div>
+          <div style="background:#cbd5e1;padding:10px 16px;display:flex;justify-content:flex-end;gap:24px;font-size:14px;font-weight:700;color:#1e293b">
+            <span>Total Amount</span><span>${rupee(sum.total)}</span>
+          </div>
+        ` : `
+          <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e2e8f0">
+            <div style="padding:10px 16px;border-right:1px solid #e2e8f0">
+              <div style="font-size:13px;color:#475569;margin-bottom:4px">Purchase Price</div>
+              <input id="ipPurch" type="number" step="0.01" value="${esc(state.purchase_price)}" style="width:100%;border:0;outline:none;font-size:15px;padding:4px 0">
+            </div>
+            <div style="padding:10px 16px">
+              <select id="ipPurchMode" style="width:100%;border:0;outline:none;font-size:14.5px;padding:14px 0 4px;background:transparent">
+                <option ${state.purchase_tax_mode === "Exclusive GST" ? "selected" : ""}>Exclusive GST</option>
+                <option ${state.purchase_tax_mode === "Inclusive GST" ? "selected" : ""}>Inclusive GST</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e2e8f0">
+            <div style="padding:10px 16px;border-right:1px solid #e2e8f0">
+              <div style="font-size:13px;color:#475569;margin-bottom:4px">Wholesale Price</div>
+              <input id="ipWhole" type="number" step="0.01" value="${esc(state.wholesale_price)}" style="width:100%;border:0;outline:none;font-size:15px;padding:4px 0">
+            </div>
+            <div style="padding:10px 16px">
+              <div style="font-size:13px;color:#475569;margin-bottom:4px">Min. Wholesale Qty.</div>
+              <input id="ipMinWhole" type="number" step="0.01" value="${esc(state.min_wholesale_qty)}" style="width:100%;border:0;outline:none;font-size:15px;padding:4px 0">
+            </div>
+          </div>
+          <div style="background:#cbd5e1;padding:12px 16px;display:flex;align-items:center;justify-content:space-between">
+            <strong style="font-size:15px;color:#111827">Maintain Stock</strong>
+            <label class="switch"><input type="checkbox" id="ipMaintStk" ${state.maintain_stock ? "checked" : ""}><span class="slider"></span></label>
+          </div>
+          ${state.maintain_stock ? `
+            <div style="border-bottom:1px solid #e2e8f0;padding:10px 16px">
+              <div style="font-size:13px;color:#475569;margin-bottom:4px">Opening / Current Stock</div>
+              <input id="ipOpenStk" type="number" step="0.01" value="${esc(state.opening_stock)}" style="width:100%;border:0;outline:none;font-size:15px;padding:4px 0">
+            </div>
+          ` : ""}
+          <div style="border-bottom:1px solid #e2e8f0;padding:10px 16px">
+            <div style="font-size:13px;color:#475569;margin-bottom:4px">Item Category</div>
+            <input id="ipCat" value="${esc(state.category)}" placeholder="e.g. Electronics, General" style="width:100%;border:0;outline:none;font-size:15px;padding:4px 0">
+          </div>
+          <div style="background:#cbd5e1;padding:12px 16px;display:flex;align-items:center;justify-content:space-between">
+            <strong style="font-size:15px;color:#111827">Use Secondary Unit?</strong>
+            <label class="switch"><input type="checkbox" id="ipSecUnit" ${state.secondary_unit ? "checked" : ""}><span class="slider"></span></label>
+          </div>
+          <div style="padding:16px">
+            <div style="font-size:15px;color:#475569;margin-bottom:12px">Product Photo</div>
+            <button type="button" id="ipPhotoBtn" style="width:96px;height:96px;border-radius:14px;border:1px solid #cbd5e1;background:#f3f4f6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;color:#475569;overflow:hidden">
+              ${state.image_url ? `<img src="${esc(state.image_url)}" alt="Product" style="width:100%;height:100%;object-fit:cover">` : `<span style="font-size:22px">🖼</span><span>Add Photo</span>`}
+            </button>
+          </div>
+        `}
+      </div>
+
+      <div class="ref-sticky-footer">
+        <button type="button" class="btn btn-primary" id="ipFootSaveBtn" style="width:100%;min-height:46px;font-size:15px;font-weight:600;border-radius:10px">Save</button>
+      </div>`;
+
+    ov.querySelector("#ipBackBtn").onclick = () => ov.remove();
+    ov.querySelectorAll('input[name="ipKind"]').forEach(r => { r.onchange = () => { if (r.checked) { pType = r.value; draw(); } }; });
+    ov.querySelectorAll(".ip-tab-btn").forEach(b => { b.onclick = () => { tab = b.dataset.tab; draw(); }; });
+
+    if (tab === "basic") {
+      ov.querySelector("#ipName").oninput = (e) => { state.name = e.target.value; };
+      ov.querySelector("#ipDesc").oninput = (e) => { state.description = e.target.value; };
+      ov.querySelector("#ipHsn").oninput = (e) => { state.hsn_sac = e.target.value; };
+      ov.querySelector("#ipSale").oninput = (e) => { state.sale_price = e.target.value; };
+      ov.querySelector("#ipSale").onblur = () => draw();
+      ov.querySelector("#ipUnit").onchange = (e) => { state.primary_unit = e.target.value; };
+      ov.querySelector("#ipDisc").oninput = (e) => { state.discount_rate = e.target.value; };
+      ov.querySelector("#ipDisc").onblur = () => draw();
+      ov.querySelector("#ipDiscType").onchange = (e) => { state.discount_type = e.target.value; draw(); };
+      ov.querySelector("#ipTaxInc").onchange = (e) => { state.tax_inclusive = !e.target.checked; draw(); };
+      ov.querySelector("#ipGst").onchange = (e) => { state.gst_rate = e.target.value; draw(); };
+      ov.querySelector("#ipCess").oninput = (e) => { state.cess_rate = e.target.value; };
+      ov.querySelector("#ipCess").onblur = () => draw();
+    } else {
+      ov.querySelector("#ipPurch").oninput = (e) => { state.purchase_price = e.target.value; };
+      ov.querySelector("#ipPurchMode").onchange = (e) => { state.purchase_tax_mode = e.target.value; };
+      ov.querySelector("#ipWhole").oninput = (e) => { state.wholesale_price = e.target.value; };
+      ov.querySelector("#ipMinWhole").oninput = (e) => { state.min_wholesale_qty = e.target.value; };
+      ov.querySelector("#ipMaintStk").onchange = (e) => { state.maintain_stock = e.target.checked; draw(); };
+      const os = ov.querySelector("#ipOpenStk");
+      if (os) os.oninput = (e) => { state.opening_stock = e.target.value; };
+      ov.querySelector("#ipCat").oninput = (e) => { state.category = e.target.value; };
+      ov.querySelector("#ipSecUnit").onchange = (e) => { state.secondary_unit = e.target.checked; };
+      ov.querySelector("#ipPhotoBtn").onclick = async () => {
+        const pic = await pickImageAsDataUrl();
+        if (!pic) return;
+        const up = await api("/api/uploads", { method: "POST", body: JSON.stringify({ dataBase64: pic.dataBase64, folder: "products", filename: pic.filename }) });
+        state.image_url = up.url;
+        toast("Product photo uploaded");
+        draw();
+      };
+    }
+
+    const doSave = async () => {
+      if (!String(state.name || "").trim()) return toast("Enter Item Name");
+      const payload = {
+        name: state.name.trim(),
+        description: state.description,
+        hsn_sac: state.hsn_sac,
+        sale_price: Number(state.sale_price || 0),
+        purchase_price: Number(state.purchase_price || 0),
+        primary_unit: state.primary_unit || "PCS",
+        gst_rate: Number(state.gst_rate || 0),
+        opening_stock: state.maintain_stock ? Number(state.opening_stock || 0) : 0,
+        category: state.category || ""
+      };
+      if (existing) {
+        await api(`/api/products/${existing.id}`, { method: "PUT", body: JSON.stringify(payload) });
+        toast("Product updated");
+      } else {
+        await api("/api/products", { method: "POST", body: JSON.stringify(payload) });
+        toast("Product added");
+      }
+      await ctx.reloadBoot();
+      ov.remove();
+      if (onSaved) onSaved();
+    };
+    ov.querySelector("#ipTopSaveBtn").onclick = doSave;
+    ov.querySelector("#ipFootSaveBtn").onclick = doSave;
+  }
+
+  document.body.appendChild(ov);
+  draw();
+}
+
+export async function renderInventoryScreen(container, ctx) {
+  let q = "";
+  let viewTab = "all"; // "all" | "category"
+  let sortBy = "az"; // "az" | "za" | "qty_asc" | "qty_desc"
+  let stockFilter = "all"; // "all" | "in" | "out"
+
+  async function load() {
+    container.innerHTML = `
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="invtBackBtn">←</button><h1>Inventory</h1></div>
+        <button type="button" id="invtGearBtn" style="font-size:20px;color:#111827;padding:4px 6px" aria-label="Inventory Settings">⚙</button>
+      </div>
+      <div class="page-body">${skeletonCards(3)}</div>`;
+    document.getElementById("invtBackBtn").onclick = () => ctx.back();
+    const products = await api("/api/products").catch(() => ctx.boot?.products || []);
+    draw(Array.isArray(products) ? products : []);
+  }
+
+  function openSortFilterSheet(products) {
+    let draftSort = sortBy;
+    let draftStock = stockFilter;
+    openSheet({
+      title: "",
+      html: `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <strong style="font-size:18px;color:#1e293b">Sort &amp; Filters</strong>
+          <button type="button" id="isfClearBtn" style="font-size:14px;color:#dc2626;font-weight:500">Clear all</button>
+        </div>
+        <div style="font-size:14px;font-weight:600;color:#475569;margin-bottom:8px">Sort Items by</div>
+        <div style="display:flex;flex-direction:column;gap:8px;padding-bottom:14px;border-bottom:1px solid #e2e8f0;margin-bottom:14px">
+          ${[
+            ["az", "Item name - A to Z"],
+            ["za", "Item name - Z to A"],
+            ["qty_asc", "Quantity - Low to High"],
+            ["qty_desc", "Quantity - High to Low"]
+          ].map(([id, lbl]) => `
+            <label style="display:flex;align-items:center;gap:12px;font-size:15px;color:#1e293b;cursor:pointer">
+              <input type="radio" name="isfSort" value="${id}" ${draftSort === id ? "checked" : ""} style="width:18px;height:18px;accent-color:#111827">
+              <span>${lbl}</span>
+            </label>`).join("")}
+        </div>
+        <div style="font-size:14px;font-weight:600;color:#475569;margin-bottom:10px">Filter Items by</div>
+        <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+          ${[
+            ["all", "All"],
+            ["in", "In Stock"],
+            ["out", "Out of Stock"]
+          ].map(([id, lbl]) => `
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:14.5px;color:#1e293b;cursor:pointer">
+              <input type="radio" name="isfStock" value="${id}" ${draftStock === id ? "checked" : ""} style="width:18px;height:18px;accent-color:#111827">
+              <span>${lbl}</span>
+            </label>`).join("")}
+        </div>
+        <button type="button" class="btn btn-primary" id="isfApplyBtn" style="width:100%;min-height:46px;font-size:15px;font-weight:600;border-radius:10px">Apply</button>`,
+      onOpen: () => {
+        document.querySelectorAll('input[name="isfSort"]').forEach(r => { r.onchange = () => { if (r.checked) draftSort = r.value; }; });
+        document.querySelectorAll('input[name="isfStock"]').forEach(r => { r.onchange = () => { if (r.checked) draftStock = r.value; }; });
+        document.getElementById("isfClearBtn").onclick = () => {
+          sortBy = "az";
+          stockFilter = "all";
+          closeSheet();
+          draw(products);
+        };
+        document.getElementById("isfApplyBtn").onclick = () => {
+          sortBy = draftSort;
+          stockFilter = draftStock;
+          closeSheet();
+          draw(products);
+        };
+      }
+    });
+  }
+
+  function calcStockVal(p, cfg) {
+    const qty = Math.max(0, Number(p.current_stock || 0));
+    const base = cfg.stock_calc === "sale" ? Number(p.sale_price || 0) : Number(p.purchase_price || 0);
+    const mult = cfg.stock_tax === "inclusive" ? (1 + Number(p.gst_rate || 0) / 100) : 1;
+    return qty * base * mult;
+  }
+
+  function renderProductRow(p, cfg) {
+    const qty = Number(p.current_stock || 0);
+    const sv = calcStockVal(p, cfg);
+    return `
+      <div style="padding:14px 4px;border-bottom:1px solid #e2e8f0">
+        <div class="flex-between" style="margin-bottom:10px">
+          <div style="font-size:16px;font-weight:500;color:#1e293b">${esc(p.name)}</div>
+          <button type="button" class="invt-more-btn" data-id="${p.id}" style="background:#f1f5f9;border-radius:8px;padding:4px 10px;font-size:16px;color:#334155">•••</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 16px">
+          <div>
+            <div style="font-size:12.5px;color:#64748b">Stock Qty</div>
+            <div style="font-size:15px;color:#111827;margin-top:2px">${qty.toFixed(1)}</div>
+          </div>
+          <div>
+            <div style="font-size:12.5px;color:#64748b">Stock Value</div>
+            <div style="font-size:15px;color:#111827;margin-top:2px">${sv === 0 ? "0" : sv.toFixed(1)}</div>
+          </div>
+          <div>
+            <div style="font-size:12.5px;color:#64748b">Purchase Price</div>
+            <div style="font-size:15px;color:#111827;margin-top:2px">${Number(p.purchase_price || 0).toFixed(1)}</div>
+          </div>
+          <div>
+            <div style="font-size:12.5px;color:#64748b">Sales Price</div>
+            <div style="font-size:15px;color:#111827;margin-top:2px">${Number(p.sale_price || 0).toFixed(1)}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function draw(products) {
+    const cfg = getInventorySettings();
+    let list = products.filter(p => {
+      const qty = Number(p.current_stock || 0);
+      if (stockFilter === "in" && qty <= 0) return false;
+      if (stockFilter === "out" && qty > 0) return false;
+      if (q && !String((p.name || "") + (p.sku || "") + (p.hsn_sac || "") + (p.category || "")).toLowerCase().includes(q.toLowerCase())) return false;
       return true;
     });
+    list = [...list].sort((a, b) => {
+      if (sortBy === "za") return String(b.name || "").localeCompare(String(a.name || ""));
+      if (sortBy === "qty_asc") return Number(a.current_stock || 0) - Number(b.current_stock || 0);
+      if (sortBy === "qty_desc") return Number(b.current_stock || 0) - Number(a.current_stock || 0);
+      return String(a.name || "").localeCompare(String(b.name || ""));
+    });
+
+    let itemsHtml = "";
+    if (!list.length) {
+      itemsHtml = `<div class="section-card muted" style="text-align:center;margin-top:16px">No products found. Tap <strong>+</strong> to add an item.</div>`;
+    } else if (viewTab === "category") {
+      const groups = {};
+      list.forEach(p => {
+        const cat = (p.category || "").trim() || "Uncategorized";
+        if (!groups[cat]) groups[cat] = [];
+        groups[cat].push(p);
+      });
+      itemsHtml = Object.entries(groups).map(([cat, rows]) => `
+        <div style="margin-top:12px">
+          <div style="background:#f1f5f9;padding:8px 12px;border-radius:8px;font-size:13px;font-weight:700;color:#334155;display:flex;justify-content:space-between">
+            <span>${esc(cat)}</span><span>${rows.length}</span>
+          </div>
+          ${rows.map(p => renderProductRow(p, cfg)).join("")}
+        </div>`).join("");
+    } else {
+      itemsHtml = list.map(p => renderProductRow(p, cfg)).join("");
+    }
 
     container.innerHTML = `
       <div class="sub-header yellow-top">
-        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="invtBackBtn">←</button><h1>Inventory (${products.length})</h1></div>
-        <button type="button" class="btn btn-sm btn-dark" id="invtAddProdBtn">+ Item</button>
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="invtBackBtn">←</button><h1>Inventory</h1></div>
+        <button type="button" id="invtGearBtn" style="font-size:20px;color:#111827;padding:4px 6px" aria-label="Inventory Settings">⚙</button>
       </div>
-      <div class="page-body">
-        <section class="section-card" style="background:#171022;color:#fff;padding:12px 14px">
-          <div class="flex-between text-xs" style="color:#cbd5e1"><span>Stock Value</span><span>Low Stock Alerts</span></div>
-          <div class="flex-between" style="margin-top:4px">
-            <strong style="font-size:17px;color:#f5c518">${rupee(stockVal)}</strong>
-            <strong style="font-size:15px;color:${lowCount ? "#f87171" : "#4ade80"}">${lowCount} items</strong>
+      <div class="page-body" style="background:#fff;min-height:calc(100vh - 56px);padding-bottom:96px">
+        <div class="ref-search-row">
+          <div class="ref-search-box" style="border-radius:999px">
+            <span>🔍</span>
+            <input id="invtSearch" value="${esc(q)}" placeholder="Search">
           </div>
-        </section>
-
-        <div class="filter-chips">
-          <button type="button" class="filter-chip ${tab === "items" ? "active" : ""}" data-itab="items">All Items (${products.length})</button>
-          <button type="button" class="filter-chip ${tab === "low" ? "active" : ""}" data-itab="low">Low Stock (${lowCount})</button>
-          <button type="button" class="filter-chip ${tab === "moves" ? "active" : ""}" data-itab="moves">Movements (${moves.length})</button>
+          <button type="button" class="ref-filter-icon-btn" id="invtFilterBtn" title="Sort & Filters" style="font-size:20px;color:#334155">⏷</button>
         </div>
 
-        ${tab !== "moves" ? `
-          <input class="input" id="invtSearch" value="${esc(q)}" placeholder="Search item, SKU or HSN...">
-          ${list.length ? list.map(p => `
-            <div class="doc-card">
-              <div class="doc-card-top">
-                <div><div class="fw-700">${esc(p.name)}</div><div class="text-xs muted">HSN: ${esc(p.hsn_sac || "-")} · GST ${Number(p.gst_rate || 0)}% · Sale ${rupee(p.sale_price || 0)}</div></div>
-                <div style="text-align:right">
-                  <div class="fw-700" style="color:${Number(p.current_stock || 0) <= Number(p.minimum_stock || 0) ? "#dc2626" : "#16a34a"}">${Number(p.current_stock || 0)} ${esc(p.primary_unit || "PCS")}</div>
-                  <button type="button" class="text-xs fw-700 adj-stock-btn" style="color:#2563eb" data-id="${p.id}" data-name="${esc(p.name)}">Adjust Stock</button>
-                </div>
-              </div>
-            </div>
-          `).join("") : `<div class="section-card muted" style="text-align:center">No items match filter.</div>`}
-        ` : `
-          ${moves.length ? moves.slice(0, 40).map(m => `
-            <div class="doc-card">
-              <div class="doc-card-top">
-                <div><div class="fw-700">${esc(m.product_name || "Item")}</div><div class="text-xs muted">${esc(m.transaction_type || "Adjustment")} · ${formatDate(m.transaction_date)} ${m.reference_number ? `· ${esc(m.reference_number)}` : ""}</div></div>
-                <strong style="color:${Number(m.quantity_change) >= 0 ? "#16a34a" : "#dc2626"}">${Number(m.quantity_change) >= 0 ? "+" : ""}${Number(m.quantity_change || 0)}</strong>
-              </div>
-            </div>
-          `).join("") : `<div class="section-card muted" style="text-align:center">No stock movements recorded yet.</div>`}
-        `}
-      </div>`;
+        <div style="display:flex;justify-content:center;margin:12px 0 6px">
+          <div style="display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid #334155;border-radius:4px;overflow:hidden">
+            <button type="button" class="invt-seg-btn" data-vtab="all" style="padding:7px 20px;font-size:13px;font-weight:500;background:${viewTab === "all" ? "#262626" : "#fff"};color:${viewTab === "all" ? "#fff" : "#334155"}">All Items</button>
+            <button type="button" class="invt-seg-btn" data-vtab="category" style="padding:7px 20px;font-size:13px;font-weight:500;background:${viewTab === "category" ? "#262626" : "#fff"};color:${viewTab === "category" ? "#fff" : "#334155"}">Category Wise</button>
+          </div>
+        </div>
+
+        ${itemsHtml}
+      </div>
+      <button type="button" id="invtFabBtn" style="position:fixed;right:20px;bottom:76px;width:54px;height:54px;border-radius:50%;background:#f5d04c;color:#111827;font-size:28px;font-weight:500;box-shadow:0 6px 18px rgba(0,0,0,0.2);display:flex;align-items:center;justify-content:center;z-index:20" aria-label="Add Product">+</button>`;
 
     document.getElementById("invtBackBtn").onclick = () => ctx.back();
-    container.querySelectorAll("[data-itab]").forEach(b => { b.onclick = () => { tab = b.dataset.itab; draw(products, moves); }; });
-    const searchEl = document.getElementById("invtSearch");
-    if (searchEl) searchEl.oninput = (e) => { q = e.target.value; draw(products, moves); };
-    document.getElementById("invtAddProdBtn").onclick = () => openQuickProductSheet(ctx, load);
-    container.querySelectorAll(".adj-stock-btn").forEach(b => {
-      b.onclick = () => {
+    document.getElementById("invtGearBtn").onclick = () => openInventorySettingsOverlay(() => draw(products));
+    document.getElementById("invtFilterBtn").onclick = () => openSortFilterSheet(products);
+    document.getElementById("invtSearch").oninput = (e) => { q = e.target.value; draw(products); };
+    container.querySelectorAll(".invt-seg-btn").forEach(b => { b.onclick = () => { viewTab = b.dataset.vtab; draw(products); }; });
+    document.getElementById("invtFabBtn").onclick = () => openInventoryProductOverlay(ctx, null, load);
+
+    container.querySelectorAll(".invt-more-btn").forEach(btn => {
+      btn.onclick = () => {
+        const prod = products.find(x => String(x.id) === btn.dataset.id);
+        if (!prod) return;
         openSheet({
-          title: `Adjust Stock — ${b.dataset.name}`,
-          html: `<form id="adjForm">
-            <div class="field"><label>Quantity (+ Add / - Reduce)</label><input class="input" type="number" step="0.01" name="qty" required placeholder="e.g. 10 or -2"></div>
-            <div class="field"><label>Reason</label><input class="input" name="reason" value="Manual Stock Adjustment"></div>
-            <button type="submit" class="btn btn-primary" style="width:100%">Apply Adjustment</button>
-          </form>`,
+          title: prod.name,
+          html: `
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button type="button" class="btn btn-outline" id="pmEditBtn">Edit Product</button>
+              <button type="button" class="btn btn-outline" id="pmAdjBtn">Adjust Stock</button>
+              <button type="button" class="btn btn-danger" id="pmDelBtn">Delete Product</button>
+            </div>`,
           onOpen: () => {
-            document.getElementById("adjForm").onsubmit = async (e) => {
-              e.preventDefault();
-              const f = Object.fromEntries(new FormData(e.target).entries());
-              await api("/api/inventory/adjust", { method: "POST", body: JSON.stringify({ product_id: Number(b.dataset.id), quantity_change: Number(f.qty), notes: f.reason }) });
+            document.getElementById("pmEditBtn").onclick = () => {
               closeSheet();
-              toast("Stock updated");
+              openInventoryProductOverlay(ctx, prod, load);
+            };
+            document.getElementById("pmAdjBtn").onclick = () => {
+              closeSheet();
+              openSheet({
+                title: `Adjust Stock — ${prod.name}`,
+                html: `<form id="adjForm">
+                  <div class="field"><label>Quantity (+ Add / - Reduce)</label><input class="input" type="number" step="0.01" name="qty" required placeholder="e.g. 10 or -2"></div>
+                  <div class="field"><label>Reason</label><input class="input" name="reason" value="Manual Stock Adjustment"></div>
+                  <button type="submit" class="btn btn-primary" style="width:100%">Apply Adjustment</button>
+                </form>`,
+                onOpen: () => {
+                  document.getElementById("adjForm").onsubmit = async (e) => {
+                    e.preventDefault();
+                    const f = Object.fromEntries(new FormData(e.target).entries());
+                    await api("/api/inventory/adjust", { method: "POST", body: JSON.stringify({ product_id: Number(prod.id), quantity_change: Number(f.qty), notes: f.reason }) });
+                    closeSheet();
+                    toast("Stock updated");
+                    await ctx.reloadBoot();
+                    load();
+                  };
+                }
+              });
+            };
+            document.getElementById("pmDelBtn").onclick = async () => {
+              const ok = await confirmDialog({ title: "Delete Product", message: `Delete ${prod.name}?`, confirmLabel: "Delete", danger: true });
+              if (!ok) return;
+              await api(`/api/products/${prod.id}`, { method: "DELETE" });
+              closeSheet();
+              toast("Product deleted");
               await ctx.reloadBoot();
               load();
             };
