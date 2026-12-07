@@ -549,30 +549,180 @@ export async function renderAccountingScreen(container, ctx) {
 
 export async function renderDigitalSignatureScreen(container, ctx) {
   const b = ctx.boot?.business || {};
-  const prof = await api("/api/digital-signature/profile").catch(() => ({}));
-  container.innerHTML = `
-    <div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="dsBackBtn">←</button><h1>Digital Signature</h1></div></div>
-    <div class="page-body">
-      <section class="section-card">
-        <h2 class="section-title" style="margin-bottom:8px">Authorised Signatory Profile</h2>
-        <form id="dsForm">
-          <div class="field"><label>Authorised Signatory Name</label><input class="input" name="signer_name" value="${esc(prof.signer_name || b.name || "")}" required></div>
+  let prof = await api("/api/digital-signature/profile").catch(() => ({}));
+  let step = "intro"; // "intro" | "verify"
+
+  function openSignVerifySheet() {
+    openSheet({
+      title: "Perform Digital Signature",
+      html: `
+        <form id="dsVerifyForm">
+          <div class="field"><label>Authorised Signatory Name (as per Aadhaar)</label><input class="input" name="signer_name" value="${esc(prof.signer_name || b.name || "")}" required></div>
           <div class="row-2">
             <div class="field"><label>Designation</label><input class="input" name="designation" value="${esc(prof.designation || "Proprietor / Director")}"></div>
-            <div class="field"><label>Verification Type</label><select class="select" name="id_type"><option ${prof.id_type === "Aadhaar eSign" ? "selected" : ""}>Aadhaar eSign</option><option ${prof.id_type === "Class-3 USB DSC" ? "selected" : ""}>Class-3 USB DSC</option><option ${prof.id_type === "Authorised Stamp" ? "selected" : ""}>Authorised Stamp</option></select></div>
+            <div class="field"><label>Verification Type</label><select class="select" name="id_type"><option ${(prof.id_type || "Aadhaar eSign") === "Aadhaar eSign" ? "selected" : ""}>Aadhaar eSign</option><option ${prof.id_type === "Class-3 USB DSC" ? "selected" : ""}>Class-3 USB DSC</option><option ${prof.id_type === "Authorised Stamp" ? "selected" : ""}>Authorised Stamp</option></select></div>
           </div>
-          <div class="field"><label>Certificate / Reference ID (Masked)</label><input class="input" name="masked_id" value="${esc(prof.masked_id || "")}" placeholder="e.g. XXXX-1234"></div>
-          <button type="submit" class="btn btn-primary" style="width:100%">Save Signatory Profile</button>
-        </form>
-        <p class="text-xs muted" style="margin:10px 0 0;line-height:1.5">Authorised signatory details appear automatically in PDF invoice footers when signature is enabled.</p>
-      </section>
-    </div>`;
-  document.getElementById("dsBackBtn").onclick = () => ctx.back();
-  document.getElementById("dsForm").onsubmit = async (e) => {
-    e.preventDefault();
-    await api("/api/digital-signature/profile", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
-    toast("Signatory profile saved");
-  };
+          <div class="field"><label>Aadhaar Last 4 Digits / Masked ID</label><input class="input" name="masked_id" value="${esc(prof.masked_id || "************ 1234")}" placeholder="************ 1234" required></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;min-height:46px;font-size:15px;font-weight:600;border-radius:10px">Verify &amp; Sign Demo Invoice</button>
+        </form>`,
+      onOpen: () => {
+        document.getElementById("dsVerifyForm").onsubmit = async (e) => {
+          e.preventDefault();
+          const data = Object.fromEntries(new FormData(e.target).entries());
+          await api("/api/digital-signature/profile", { method: "POST", body: JSON.stringify(data) });
+          prof = { ...prof, ...data };
+          closeSheet();
+          toast("Digital Signature verified & saved");
+          step = "intro";
+          render();
+        };
+      }
+    });
+  }
+
+  function render() {
+    const signerDisplay = prof.signer_name || b.name || "Nest Books User";
+    const maskedDisplay = prof.masked_id || "************ 1234";
+    const stampDate = new Date().toString().replace(/\s*\(.*\)$/, "");
+
+    if (step === "verify") {
+      container.innerHTML = `
+        <div style="min-height:100vh;background:#fff;display:flex;flex-direction:column">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff">
+            <button type="button" id="dsVerBackBtn" style="font-size:22px;color:#111827;padding:4px 6px">←</button>
+            <button type="button" id="dsVerHelpBtn" style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;color:#111827">
+              <span style="background:#f5d061;color:#854d0e;width:20px;height:20px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-weight:800">?</span>
+              <span>Help</span>
+            </button>
+          </div>
+
+          <div style="flex:1;padding:8px 20px 104px;overflow:auto">
+            <h1 style="margin:0 0 10px;font-size:24px;line-height:1.25;font-weight:700;color:#111827">Verify Your Name with a Free Digital Signature</h1>
+            <p style="margin:0 0 22px;font-size:14.5px;line-height:1.5;color:#4b5563">
+              To ensure your Aadhaar name is captured accurately, sign a demo document digitally—quick, secure, and completely free. This helps us verify your details with confidence.
+            </p>
+
+            <div style="position:relative;max-width:270px;margin:12px auto 0">
+              <div style="position:absolute;inset:6px;background:#e5e7eb;border-radius:4px;transform:rotate(-5deg);box-shadow:0 4px 12px rgba(0,0,0,0.08)"></div>
+              <div style="position:absolute;inset:4px;background:#f3f4f6;border-radius:4px;transform:rotate(4deg);box-shadow:0 4px 12px rgba(0,0,0,0.08)"></div>
+              <div style="position:relative;background:#fff;border:1px solid #cbd5e1;padding:10px;border-radius:3px;box-shadow:0 10px 24px rgba(15,23,42,0.12);font-size:7.5px;color:#111827;line-height:1.35">
+                <div style="text-align:center;font-size:6px;color:#64748b;margin-bottom:4px">Thank you for doing business with us</div>
+                <div style="border:1px solid #1e293b">
+                  <div style="padding:5px 6px;border-bottom:1px solid #1e293b">
+                    <div style="font-weight:800;font-size:9px">${esc(b.name || "Demo")}</div>
+                    <div style="color:#475569">${esc(b.state || "Andhra Pradesh")}</div>
+                  </div>
+                  <div style="background:#dbeafe;text-align:center;font-weight:800;padding:3px;border-bottom:1px solid #1e293b;font-size:8.5px">TAX INVOICE</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #1e293b;padding:4px 6px;gap:4px">
+                    <div><div>Invoice Number : INV1</div><div>Invoice Date : 07-12-2026</div><div>State : ${esc(b.state || "Andhra Pradesh")}</div></div>
+                    <div><div>Date Of Supply : 07-12-2026</div><div>Reverse Charge : NO</div></div>
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #1e293b">
+                    <div style="padding:4px 6px;border-right:1px solid #1e293b"><strong>Details of Receiver | Billed to:</strong><br>Name : Demo<br>State : ${esc(b.state || "Andhra Pradesh")}</div>
+                    <div style="padding:4px 6px"><strong>Details of Consignee | Shipped to:</strong><br>Name : Demo<br>State : ${esc(b.state || "Andhra Pradesh")}</div>
+                  </div>
+                  <div style="background:#dbeafe;display:grid;grid-template-columns:22px 1fr 28px 28px 34px 36px;font-weight:700;border-bottom:1px solid #1e293b;padding:3px 4px">
+                    <span>Sr.</span><span>Name of Product</span><span>QTY</span><span>Unit</span><span>Rate</span><span style="text-align:right">Total</span>
+                  </div>
+                  <div style="display:grid;grid-template-columns:22px 1fr 28px 28px 34px 36px;padding:4px;min-height:90px;border-bottom:1px solid #1e293b">
+                    <span>1</span><span>Demo Product</span><span>1</span><span>PCS</span><span>0.00</span><span style="text-align:right">₹0.00</span>
+                  </div>
+                  <div style="display:grid;grid-template-columns:1.2fr 1fr;padding:5px 6px">
+                    <div><strong>Terms And Conditions</strong><br>1. Demo terms<br>2. Subject to jurisdiction</div>
+                    <div style="text-align:right"><strong>Total : ₹0.00</strong><div style="margin-top:14px">For, ${esc(b.name || "Nest Books")}</div><div style="margin-top:10px;color:#475569">Authorised Signatory</div></div>
+                  </div>
+                </div>
+                <div style="text-align:center;font-size:6px;color:#475569;margin-top:4px">Document Made From <strong>Nest Books</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ref-sticky-footer">
+            <button type="button" class="btn btn-primary" id="dsPerformBtn" style="width:100%;min-height:48px;font-size:15px;font-weight:600;border-radius:10px">Perform Digital Signature</button>
+          </div>
+        </div>`;
+
+      document.getElementById("dsVerBackBtn").onclick = () => { step = "intro"; render(); };
+      document.getElementById("dsVerHelpBtn").onclick = () => {
+        openSheet({
+          title: "Digital Signature Help",
+          html: `<p class="text-sm" style="line-height:1.6;color:#334155">Use your own Aadhaar / Authorised Signatory details to verify your name on a demo document. Once verified, your digital signature details automatically appear on invoice PDFs when Signature is enabled.</p>`
+        });
+      };
+      document.getElementById("dsPerformBtn").onclick = openSignVerifySheet;
+      return;
+    }
+
+    container.innerHTML = `
+      <div style="min-height:100vh;background:#f8f7f2;display:flex;flex-direction:column">
+        <div style="background:linear-gradient(180deg,#d4bc70 0%,#e9dcb3 65%,#f8f7f2 100%);padding:14px 16px 18px;position:relative">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <button type="button" id="dsBackBtn" style="font-size:22px;color:#111827;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.45);display:inline-flex;align-items:center;justify-content:center">←</button>
+            ${prof.signer_name ? `<span style="background:#dcfce7;color:#166534;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px">✓ Verified</span>` : ""}
+          </div>
+          <div style="display:flex;justify-content:center;margin:6px 0 14px">
+            <div style="width:68px;height:68px;border-radius:14px;background:#fefce8;border:1px solid rgba(255,255,255,0.8);box-shadow:0 8px 20px rgba(0,0,0,0.08);display:flex;align-items:center;justify-content:center;font-size:34px">📜</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:15px;color:#3f3f46;margin-bottom:8px">
+            <span style="font-size:20px">🎉</span>
+            <span>Enjoy 3 Free Promo Credits!</span>
+          </div>
+          <h1 style="margin:0;font-size:25px;font-weight:500;color:#27272a">Set Up Digital Signature</h1>
+        </div>
+
+        <div style="padding:4px 16px 132px;flex:1">
+          <div style="background:#fff;border-radius:16px;padding:18px 16px;box-shadow:0 4px 16px rgba(15,23,42,0.05)">
+            <div style="font-size:16px;font-weight:700;color:#111827;margin-bottom:14px">Why Digital Signature?</div>
+
+            <div style="background:#fef3c7;border:1.5px dashed #eab308;border-radius:14px;padding:18px 16px;margin-bottom:18px;display:flex;justify-content:center">
+              <div style="background:#fff;padding:14px 16px;border-radius:6px;position:relative;overflow:hidden;min-width:210px;box-shadow:0 2px 8px rgba(0,0,0,0.05)">
+                <svg viewBox="0 0 100 100" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:96px;height:96px;opacity:0.85;pointer-events:none">
+                  <path d="M22 54 L42 74 L78 24" fill="none" stroke="#22c55e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div style="position:relative;z-index:1;font-family:Georgia,serif;font-style:italic;font-size:11px;line-height:1.45;color:#111827">
+                  <div>Digitally Signed by</div>
+                  <div>Name : ${esc(signerDisplay)}</div>
+                  <div>Aadhaar No : ${esc(maskedDisplay)}</div>
+                  <div>Digitally signed via Nest Books</div>
+                  <div>Date : ${esc(prof.signer_name ? stampDate : "Fri Jul 23 11:45:30 IST 2025")}</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:14px">
+              ${[
+                ["Enhanced Security", "They protect documents from unauthorized alterations."],
+                ["Fraud Prevention", "Digital signatures are backed by unique digital identities, making them highly secure and reducing the risk of forgery."],
+                ["Legal Validity", "Digital signatures hold legal validity and are widely accepted."]
+              ].map(([t, d]) => `
+                <div style="display:flex;align-items:flex-start;gap:10px">
+                  <span style="color:#64748b;font-weight:700;font-size:14px;margin-top:1px">✓</span>
+                  <div>
+                    <div style="font-size:15px;font-weight:700;color:#1e293b">${t}</div>
+                    <div style="font-size:13.5px;color:#64748b;margin-top:3px;line-height:1.45">${d}</div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+
+        <div class="ref-sticky-footer" style="padding:12px 16px 14px">
+          <button type="button" class="btn btn-primary" id="dsSetupStartBtn" style="width:100%;min-height:48px;font-size:15px;font-weight:600;border-radius:10px">
+            ${prof.signer_name ? "Update Digital Signature" : "Set Up Digital Signature"}
+          </button>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:#475569;line-height:1.35">
+            <span style="width:20px;height:20px;border-radius:50%;background:#6b7280;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">i</span>
+            <span>Always use your own Aadhaar details when performing a digital signature.</span>
+          </div>
+        </div>
+      </div>`;
+
+    document.getElementById("dsBackBtn").onclick = () => ctx.back();
+    document.getElementById("dsSetupStartBtn").onclick = () => { step = "verify"; render(); };
+  }
+
+  render();
 }
 
 export async function renderStaffScreen(container, ctx) {

@@ -221,7 +221,7 @@ const MODULE_MAP = {
 };
 
 function renderScreen() {
-  const hideBottomNav = appState.screen === "invoice-create" || appState.screen === "quotation-create" || appState.screen === "receipt-create" || appState.screen === "payment-made-create" || appState.screen === "einvoice-setup" || appState.screen === "eway-setup" || appState.screen === "autosync-sync" || appState.screen === "autosync-integration";
+  const hideBottomNav = appState.screen === "invoice-create" || appState.screen === "quotation-create" || appState.screen === "receipt-create" || appState.screen === "payment-made-create" || appState.screen === "digital-signature" || appState.screen === "einvoice-setup" || appState.screen === "eway-setup" || appState.screen === "autosync-sync" || appState.screen === "autosync-integration";
   root.innerHTML = `
     <div class="app-shell ${hideBottomNav ? "no-nav" : ""}">
       ${!apiState.online ? `<div class="offline-banner"><span>Offline — Cannot reach Nest Books server</span><button type="button" id="retryNetBtn" style="text-decoration:underline;font-weight:800">Retry</button></div>` : ""}
