@@ -108,33 +108,30 @@ export async function renderHomeScreen(container, ctx) {
         </div>
       </section>
 
-      <section class="overview-strip">
-        <div class="flex-between">
-          <div>
-            <div class="text-xs" style="color:#f5c518;font-weight:700">BUSINESS OVERVIEW</div>
-            <div style="font-size:15px;font-weight:800;margin-top:2px">Live Books Snapshot</div>
+      <section id="homeCapitalBanner" style="background:linear-gradient(135deg,#fffef8 0%,#fef3c7 100%);border:1px solid #fde68a;border-radius:16px;padding:16px 14px;box-shadow:0 4px 14px rgba(15,23,42,0.06);display:grid;grid-template-columns:1.25fr 0.75fr;gap:10px;align-items:center">
+        <div>
+          <div style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#78350f;margin-bottom:6px">
+            <span style="width:16px;height:16px;border-radius:50%;background:#f5c518;display:inline-flex;align-items:center;justify-content:center;font-size:10px">₹</span>
+            <span>Nest Books Capital</span>
           </div>
-          <button type="button" class="btn btn-sm" style="background:#f5c518;color:#171022;font-weight:800" data-nav="dashboard">View Report ›</button>
+          <div style="font-size:18px;font-weight:800;line-height:1.2;color:#1c1917">Quick Loans<br>by Nest Books Capital</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin:8px 0">
+            <span style="background:#fff;border:1px solid #e5e7eb;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:600;color:#334155">Salary Advance</span>
+            <span style="background:#fff;border:1px solid #e5e7eb;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:600;color:#334155">Small Business Loans</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#44403c;margin-bottom:10px">
+            <div><span style="color:#9a3412;font-weight:700">✓</span> Quick Approvals</div>
+            <div><span style="color:#9a3412;font-weight:700">✓</span> Interest Rates Starting at <strong>3%*</strong></div>
+            <div><span style="color:#9a3412;font-weight:700">✓</span> 100% Digital Process</div>
+          </div>
+          <button type="button" id="homeApplyLoanBtn" style="background:#f5c518;color:#111827;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:800;letter-spacing:0.3px">APPLY NOW →</button>
         </div>
-        <div class="overview-kpis">
-          <div class="kpi-pill"><span>You Will Receive</span><strong>${summary ? rupeeCompact(summary.kpis?.receivables ?? 0) : "—"}</strong></div>
-          <div class="kpi-pill"><span>You Will Pay</span><strong>${summary ? rupeeCompact(summary.kpis?.payables ?? 0) : "—"}</strong></div>
-          <div class="kpi-pill"><span>Cash &amp; Bank</span><strong>${summary ? rupeeCompact(summary.kpis?.cash_bank ?? 0) : "—"}</strong></div>
-          <div class="kpi-pill"><span>GST to Pay</span><strong>${summary ? rupeeCompact(summary.kpis?.gst_payable ?? 0) : "—"}</strong></div>
-        </div>
-      </section>
-
-      <section class="section-card">
-        <div class="section-head">
-          <h2 class="section-title" style="font-size:15px">Workspace &amp; Compliance</h2>
-        </div>
-        <div class="action-grid-3">
-          <button type="button" class="action-tile" data-nav="banking">${iconCircle(SVG.bank, "#EFF6FF", "#1D4ED8")}<span class="tile-label">Banking</span></button>
-          <button type="button" class="action-tile" data-nav="accounting">${iconCircle(SVG.chart, "#F5F3FF", "#6D28D9")}<span class="tile-label">Accounting</span></button>
-          <button type="button" class="action-tile" data-nav="masters">${iconCircle(SVG.users, "#ECFEFF", "#0E7490")}<span class="tile-label">Masters</span></button>
-          <button type="button" class="action-tile" data-nav="staff">${iconCircle(SVG.users, "#FEF3C7", "#B45309")}<span class="tile-label">Manage Staff</span></button>
-          <button type="button" class="action-tile" data-nav="gst-filing">${iconCircle(SVG.shield, "#ECFDF5", "#059669")}<span class="tile-label">GST Filing</span></button>
-          <button type="button" class="action-tile" data-nav="restore-deleted">${iconCircle(SVG.trashRestore, "#FEF2F2", "#DC2626")}<span class="tile-label">Restore Deleted</span></button>
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">
+          <div style="width:86px;height:108px;border-radius:16px;background:linear-gradient(180deg,#dbeafe 0%,#fef3c7 100%);border:2px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,0.08);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;text-align:center">
+            <span style="font-size:34px">💼</span>
+            <span style="font-size:10px;font-weight:700;color:#1e3a8a;margin-top:4px">Instant Business Credit</span>
+          </div>
+          <div style="background:#fff;border:1.5px solid #9a3412;border-radius:999px;padding:3px 8px;font-size:9px;font-weight:700;color:#7c2d12;text-align:center">✓ Verified NBFC Partners</div>
         </div>
       </section>
     </div>
@@ -143,12 +140,42 @@ export async function renderHomeScreen(container, ctx) {
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${SVG.editBox}</svg>
       <span>Create Invoice</span>
     </button>
+    <button type="button" id="homeAiFabBtn" aria-label="Nest AI Assistant" style="position:fixed;right:16px;bottom:76px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#a855f7,#312e81);color:#fff;font-size:20px;box-shadow:0 8px 20px rgba(49,46,129,0.4);display:flex;align-items:center;justify-content:center;z-index:25">✦</button>
   `;
 
   document.getElementById("openDrawerBtn").onclick = () => ctx.openDrawer();
   document.getElementById("openCompanySwitchBtn").onclick = () => openCompanySwitcherSheet(ctx);
   document.getElementById("topCreateInvBtn").onclick = () => ctx.navigate("invoice-create");
   document.getElementById("fabCreateInvBtn").onclick = () => ctx.navigate("invoice-create");
+  document.getElementById("homeApplyLoanBtn").onclick = () => openSheet({
+    title: "Nest Books Capital",
+    html: `<p class="text-sm" style="line-height:1.5;color:#334155">Apply for working capital, salary advance, or small business loans with 100% digital verification.</p>
+      <form id="loanReqForm">
+        <div class="field"><label>Required Loan Amount (₹)</label><input class="input" type="number" name="amount" placeholder="e.g. 200000" required></div>
+        <div class="field"><label>Business Contact Number</label><input class="input" type="tel" name="phone" value="${esc(b.phone || "")}" required></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Request Callback</button>
+      </form>`,
+    onOpen: () => {
+      document.getElementById("loanReqForm").onsubmit = (e) => {
+        e.preventDefault();
+        closeSheet();
+        toast("Loan callback request submitted");
+      };
+    }
+  });
+  document.getElementById("homeAiFabBtn").onclick = () => openSheet({
+    title: "Nest AI Assistant",
+    html: `<div style="display:flex;flex-direction:column;gap:8px">
+      <button type="button" class="btn btn-outline" id="aiInvBtn">Create Tax / Retail Invoice</button>
+      <button type="button" class="btn btn-outline" id="aiPurBtn">Scan Purchase Bill with Nest AI</button>
+      <button type="button" class="btn btn-outline" id="aiRepBtn">Open GST &amp; Business Reports</button>
+    </div>`,
+    onOpen: () => {
+      document.getElementById("aiInvBtn").onclick = () => { closeSheet(); ctx.navigate("invoice-create"); };
+      document.getElementById("aiPurBtn").onclick = () => { closeSheet(); ctx.navigate("purchases"); };
+      document.getElementById("aiRepBtn").onclick = () => { closeSheet(); ctx.navigate("reports"); };
+    }
+  });
 
   container.querySelectorAll("[data-nav]").forEach((el) => {
     el.onclick = () => {
