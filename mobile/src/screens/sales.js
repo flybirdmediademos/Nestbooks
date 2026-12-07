@@ -926,6 +926,20 @@ const NOTE_CONFIGS = {
     defaultSubType: "Delivery Challan",
     pdfPrefix: "delivery_challan",
     defaultDocPrefix: "DC"
+  },
+  "job-work": {
+    moduleKey: "job-work",
+    title: "Job Work",
+    searchPlaceholder: "Search Job Work",
+    subTabs: ["Job Work", "Job Work Return"],
+    subMatch: { "Job Work": "Job Work", "Job Work Return": "Job Work Return" },
+    emptyHeading: "No Job Work created yet",
+    emptyStyle: "challan",
+    ctaLabel: "Create Job Work",
+    invoiceType: "JobWork",
+    defaultSubType: "Job Work",
+    pdfPrefix: "job_work",
+    defaultDocPrefix: "JW"
   }
 };
 
@@ -1140,9 +1154,210 @@ export function openDebitNoteDraftOverlay(rec, ctx, opts = {}) {
   return openNoteDraftOverlay(rec, ctx, { ...opts, moduleKey: "debit-notes" });
 }
 
+function openJobWorkSortFiltersModal(state, onApply) {
+  let activeCat = "sort";
+  let draft = { ...state };
+  const ov = document.createElement("div");
+  ov.className = "ref-overlay-page";
+  const cats = [
+    ["sort", "Sort by"],
+    ["date", "Date"],
+    ["ret", "Job Work Return Status"],
+    ["eway", "E-Waybill Status"],
+    ["amt", "Job Work Amount"]
+  ];
+
+  function draw() {
+    let rightHtml = "";
+    const radioOpt = (id, lbl, cur) => `
+      <button type="button" class="jwf-opt" data-v="${id}" style="width:100%;text-align:left;padding:12px 14px;border-radius:10px;border:1.5px solid ${cur === id ? "#f5c518" : "transparent"};background:${cur === id ? "#fefce8" : "transparent"};display:flex;align-items:center;gap:12px;margin-bottom:6px;font-size:15px;font-weight:${cur === id ? "600" : "400"};color:#111827">
+        <span style="width:18px;height:18px;border-radius:50%;border:2px solid ${cur === id ? "#eab308" : "#9ca3af"};display:inline-flex;align-items:center;justify-content:center">${cur === id ? `<span style="width:9px;height:9px;border-radius:50%;background:#eab308"></span>` : ""}</span>
+        <span>${lbl}</span>
+      </button>`;
+
+    if (activeCat === "sort") {
+      rightHtml = [["latest", "Latest First"], ["oldest", "Oldest First"], ["high", "Amount (High to Low)"], ["low", "Amount (Low to High)"]].map(([id, lbl]) => radioOpt(id, lbl, draft.sortBy)).join("");
+    } else if (activeCat === "date") {
+      rightHtml = DATE_RANGES.map(d => radioOpt(d.id, d.label, draft.dateRange)).join("");
+    } else if (activeCat === "ret") {
+      rightHtml = ["All", "Pending", "Returned"].map(s => radioOpt(s, s, draft.retStatus)).join("");
+    } else if (activeCat === "eway") {
+      rightHtml = ["All", "Generated", "Not Generated"].map(s => radioOpt(s, s, draft.ewayStatus)).join("");
+    } else {
+      rightHtml = `
+        <div class="field"><label>Min Amount (₹)</label><input class="input" type="number" id="jwfMin" value="${esc(draft.minAmt)}"></div>
+        <div class="field"><label>Max Amount (₹)</label><input class="input" type="number" id="jwfMax" value="${esc(draft.maxAmt)}"></div>`;
+    }
+
+    ov.innerHTML = `
+      <div class="ref-overlay-header" style="background:#fff;border-bottom:1px solid #e5e7eb">
+        <h2 style="margin:0;font-size:19px;font-weight:500">Sort and Filters</h2>
+        <button type="button" id="jwfCloseBtn" style="font-size:22px;color:#374151">✕</button>
+      </div>
+      <div style="flex:1;display:flex;padding-top:56px;padding-bottom:76px;background:#fff;overflow:hidden">
+        <div style="width:136px;border-right:1px solid #e5e7eb;background:#fff">
+          ${cats.map(([id, lbl]) => `
+            <button type="button" class="jwf-cat" data-cat="${id}" style="width:100%;text-align:left;padding:14px 12px;font-size:14px;line-height:1.35;font-weight:${activeCat === id ? "700" : "400"};background:${activeCat === id ? "#fefce8" : "#fff"};color:${activeCat === id ? "#111827" : "#4b5563"}">${lbl}</button>
+          `).join("")}
+        </div>
+        <div style="flex:1;padding:12px 14px;overflow:auto">${rightHtml}</div>
+      </div>
+      <div class="ref-sticky-footer" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <button type="button" class="btn btn-outline" id="jwfClearBtn" style="border-radius:10px">Clear filter</button>
+        <button type="button" class="btn btn-primary" id="jwfApplyBtn" style="border-radius:10px">Apply</button>
+      </div>`;
+
+    ov.querySelector("#jwfCloseBtn").onclick = () => ov.remove();
+    ov.querySelectorAll(".jwf-cat").forEach(b => { b.onclick = () => { activeCat = b.dataset.cat; draw(); }; });
+    ov.querySelectorAll(".jwf-opt").forEach(b => {
+      b.onclick = () => {
+        const v = b.dataset.v;
+        if (activeCat === "sort") draft.sortBy = v;
+        else if (activeCat === "date") draft.dateRange = v;
+        else if (activeCat === "ret") draft.retStatus = v;
+        else if (activeCat === "eway") draft.ewayStatus = v;
+        draw();
+      };
+    });
+    const minEl = ov.querySelector("#jwfMin");
+    if (minEl) minEl.oninput = (e) => { draft.minAmt = e.target.value; };
+    const maxEl = ov.querySelector("#jwfMax");
+    if (maxEl) maxEl.oninput = (e) => { draft.maxAmt = e.target.value; };
+    ov.querySelector("#jwfClearBtn").onclick = () => {
+      draft = { sortBy: "latest", dateRange: "all", retStatus: "All", ewayStatus: "All", minAmt: "", maxAmt: "" };
+      ov.remove();
+      onApply(draft);
+    };
+    ov.querySelector("#jwfApplyBtn").onclick = () => { ov.remove(); onApply(draft); };
+  }
+  document.body.appendChild(ov);
+  draw();
+}
+
+async function renderJobWorkScreen(container, ctx) {
+  let subTab = "Job Work"; // "Job Work" | "Job Work Return"
+  let q = "";
+  let fState = { sortBy: "latest", dateRange: "all", retStatus: "All", ewayStatus: "All", minAmt: "", maxAmt: "" };
+
+  async function load() {
+    container.innerHTML = `<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="jwBackBtn">←</button><h1>Job Work</h1></div></div><div class="page-body">${skeletonCards(3)}</div>`;
+    document.getElementById("jwBackBtn").onclick = () => ctx.back();
+    const rows = await api("/api/module-records?module=job-work").catch(() => []);
+    draw(Array.isArray(rows) ? rows : []);
+  }
+
+  function draw(rows) {
+    let filtered = rows.filter(r => {
+      const dataObj = typeof r.data === "string" ? (() => { try { return JSON.parse(r.data); } catch { return {}; } })() : (r.data || {});
+      const rSub = dataObj.sub_type || "Job Work";
+      if (rSub !== subTab) return false;
+      if (!matchesDateFilter(r.record_date, fState.dateRange)) return false;
+      if (fState.minAmt !== "" && Number(r.amount || 0) < Number(fState.minAmt)) return false;
+      if (fState.maxAmt !== "" && Number(r.amount || 0) > Number(fState.maxAmt)) return false;
+      if (q && !String((r.doc_number || "") + (r.party_name || "") + (r.title || "")).toLowerCase().includes(q.toLowerCase())) return false;
+      return true;
+    });
+    filtered = [...filtered].sort((a, b) => {
+      if (fState.sortBy === "oldest") return Number(a.id) - Number(b.id);
+      if (fState.sortBy === "high") return Number(b.amount || 0) - Number(a.amount || 0);
+      if (fState.sortBy === "low") return Number(a.amount || 0) - Number(b.amount || 0);
+      return Number(b.id) - Number(a.id);
+    });
+
+    const isEmptyTab = !filtered.length && !q && fState.dateRange === "all";
+    const emptyText = subTab === "Job Work Return" ? "No Job Work Return created yet" : "No Job Work created yet";
+    const ctaText = subTab === "Job Work Return" ? "Create Job Work Return" : "Create Job Work";
+
+    container.innerHTML = `
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="jwBackBtn">←</button><h1>Job Work</h1></div>
+      </div>
+      <div class="page-body" style="padding-bottom:92px">
+        <div class="ref-search-row">
+          <div class="ref-search-box" style="height:44px;flex:1">
+            <span>🔍</span>
+            <input id="jwSearchInp" value="${esc(q)}" placeholder="Search Job Work">
+          </div>
+          <button type="button" class="ref-filter-icon-btn" id="jwFilterBtn" title="Sort and Filters">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="10" cy="18" r="2" fill="#fff"/></svg>
+          </button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px">
+          ${["Job Work", "Job Work Return"].map(t => `
+            <button type="button" class="jw-tab-btn" data-jtab="${t}" style="padding:11px 8px;border-radius:999px;font-size:14.5px;font-weight:500;background:${subTab === t ? "#31398c" : "#e2e8f0"};color:${subTab === t ? "#fff" : "#111827"}">${t}</button>
+          `).join("")}
+        </div>
+
+        ${isEmptyTab ? `
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:74px 16px 24px;text-align:center">
+            <svg width="160" height="110" viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="20" y="48" width="44" height="10" rx="5" fill="#E5E7EB"/>
+              <rect x="10" y="64" width="54" height="10" rx="5" fill="#E5E7EB"/>
+              <rect x="30" y="80" width="38" height="10" rx="5" fill="#E5E7EB"/>
+              <rect x="122" y="34" width="38" height="10" rx="5" fill="#E5E7EB"/>
+              <rect x="128" y="52" width="42" height="10" rx="5" fill="#E5E7EB"/>
+              <rect x="124" y="70" width="32" height="10" rx="5" fill="#E5E7EB"/>
+              <circle cx="163" cy="75" r="5" fill="#E5E7EB"/>
+              <rect x="64" y="24" width="54" height="72" rx="6" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2" transform="rotate(-4 64 24)"/>
+              <rect x="74" y="18" width="54" height="74" rx="6" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="2"/>
+              <path d="M112 18V32H128" fill="#E5E7EB"/>
+              <rect x="82" y="36" width="34" height="5" rx="2.5" fill="#E5E7EB"/>
+              <rect x="82" y="48" width="36" height="5" rx="2.5" fill="#E5E7EB"/>
+              <rect x="82" y="60" width="36" height="5" rx="2.5" fill="#E5E7EB"/>
+              <rect x="82" y="72" width="26" height="5" rx="2.5" fill="#E5E7EB"/>
+            </svg>
+            <div style="font-size:14px;font-weight:500;color:#64748b;margin:14px 0 18px">${emptyText}</div>
+            <button type="button" class="btn btn-primary" id="jwEmptyCreateBtn" style="padding:12px 24px;border-radius:10px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(245,197,24,0.35)">
+              <span>📝</span><span>${ctaText}</span>
+            </button>
+          </div>
+        ` : filtered.length ? filtered.map(r => `
+          <div class="ref-inv-card jw-card" data-id="${r.id}">
+            <div class="flex-between" style="align-items:flex-start">
+              <div>
+                <div class="fw-700" style="font-size:15px;color:#111827">${esc(r.party_name || r.title || "Party")}</div>
+                <div class="text-xs muted" style="margin-top:3px">#${esc(r.doc_number || `JW-${r.id}`)} · ${formatDate(r.record_date)}</div>
+              </div>
+              <div style="text-align:right">
+                <div class="fw-700" style="font-size:15px;color:#111827">${rupee(r.amount)}</div>
+                <span class="${statusChipClass(r.status)}" style="margin-top:4px;display:inline-block">${esc(r.status || "Active")}</span>
+              </div>
+            </div>
+          </div>
+        `).join("") : `<div class="section-card muted" style="text-align:center">No ${esc(subTab)} match current filter.</div>`}
+      </div>
+
+      <button type="button" id="jwBottomFabBtn" style="position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#f5d04c;color:#111827;padding:13px 26px;border-radius:999px;font-size:15px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,0.22);display:inline-flex;align-items:center;gap:8px;white-space:nowrap;z-index:20">
+        <span style="font-size:18px">+</span><span>${ctaText}</span>
+      </button>`;
+
+    document.getElementById("jwBackBtn").onclick = () => ctx.back();
+    const goCreate = () => ctx.navigate("invoice-create", { invoiceType: "JobWork", subType: subTab });
+    const empBtn = document.getElementById("jwEmptyCreateBtn");
+    if (empBtn) empBtn.onclick = goCreate;
+    document.getElementById("jwBottomFabBtn").onclick = goCreate;
+    document.getElementById("jwSearchInp").oninput = (e) => { q = e.target.value; draw(rows); };
+    document.getElementById("jwFilterBtn").onclick = () => {
+      openJobWorkSortFiltersModal(fState, (next) => { fState = next; draw(rows); });
+    };
+    container.querySelectorAll(".jw-tab-btn").forEach(b => { b.onclick = () => { subTab = b.dataset.jtab; draw(rows); }; });
+    container.querySelectorAll(".jw-card").forEach(c => {
+      c.onclick = () => {
+        const rec = rows.find(x => String(x.id) === c.dataset.id);
+        if (rec) openNoteDraftOverlay(rec, ctx, { moduleKey: "job-work", onDone: load });
+      };
+    });
+  }
+  load();
+}
+
 export async function renderModuleRecordScreen(container, ctx, { moduleKey, title }) {
   if (moduleKey === "proforma") {
     return renderProformaInvoicesScreen(container, ctx);
+  }
+  if (moduleKey === "job-work") {
+    return renderJobWorkScreen(container, ctx);
   }
   if (NOTE_CONFIGS[moduleKey]) {
     return renderNoteModuleScreen(container, ctx, NOTE_CONFIGS[moduleKey]);

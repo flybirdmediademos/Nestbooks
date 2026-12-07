@@ -1,16 +1,16 @@
-(function(){const e=document.createElement("link").relList;if(e&&e.supports&&e.supports("modulepreload"))return;for(const i of document.querySelectorAll('link[rel="modulepreload"]'))a(i);new MutationObserver(i=>{for(const l of i)if(l.type==="childList")for(const r of l.addedNodes)r.tagName==="LINK"&&r.rel==="modulepreload"&&a(r)}).observe(document,{childList:!0,subtree:!0});function n(i){const l={};return i.integrity&&(l.integrity=i.integrity),i.referrerPolicy&&(l.referrerPolicy=i.referrerPolicy),i.crossOrigin==="use-credentials"?l.credentials="include":i.crossOrigin==="anonymous"?l.credentials="omit":l.credentials="same-origin",l}function a(i){if(i.ep)return;i.ep=!0;const l=n(i);fetch(i.href,l)}})();const un="modulepreload",mn=function(t,e){return new URL(t,e).href},kt={},ye=function(e,n,a){let i=Promise.resolve();if(n&&n.length>0){const r=document.getElementsByTagName("link"),p=document.querySelector("meta[property=csp-nonce]"),c=(p==null?void 0:p.nonce)||(p==null?void 0:p.getAttribute("nonce"));i=Promise.allSettled(n.map(s=>{if(s=mn(s,a),s in kt)return;kt[s]=!0;const v=s.endsWith(".css"),u=v?'[rel="stylesheet"]':"";if(!!a)for(let f=r.length-1;f>=0;f--){const m=r[f];if(m.href===s&&(!v||m.rel==="stylesheet"))return}else if(document.querySelector(`link[href="${s}"]${u}`))return;const g=document.createElement("link");if(g.rel=v?"stylesheet":un,v||(g.as="script"),g.crossOrigin="",g.href=s,c&&g.setAttribute("nonce",c),document.head.appendChild(g),v)return new Promise((f,m)=>{g.addEventListener("load",f),g.addEventListener("error",()=>m(new Error(`Unable to preload CSS for ${s}`)))})}))}function l(r){const p=new Event("vite:preloadError",{cancelable:!0});if(p.payload=r,window.dispatchEvent(p),!p.defaultPrevented)throw r}return i.then(r=>{for(const p of r||[])p.status==="rejected"&&l(p.reason);return e().catch(l)})};/*! Capacitor: https://capacitorjs.com/ - MIT License */const bn=t=>{const e=new Map;e.set("web",{name:"web"});const n=t.CapacitorPlatforms||{currentPlatform:{name:"web"},platforms:e},a=(l,r)=>{n.platforms.set(l,r)},i=l=>{n.platforms.has(l)&&(n.currentPlatform=n.platforms.get(l))};return n.addPlatform=a,n.setPlatform=i,n},vn=t=>t.CapacitorPlatforms=bn(t),Vt=vn(typeof globalThis<"u"?globalThis:typeof self<"u"?self:typeof window<"u"?window:typeof global<"u"?global:{});Vt.addPlatform;Vt.setPlatform;var De;(function(t){t.Unimplemented="UNIMPLEMENTED",t.Unavailable="UNAVAILABLE"})(De||(De={}));class Te extends Error{constructor(e,n,a){super(e),this.message=e,this.code=n,this.data=a}}const yn=t=>{var e,n;return t!=null&&t.androidBridge?"android":!((n=(e=t==null?void 0:t.webkit)===null||e===void 0?void 0:e.messageHandlers)===null||n===void 0)&&n.bridge?"ios":"web"},fn=t=>{var e,n,a,i,l;const r=t.CapacitorCustomPlatform||null,p=t.Capacitor||{},c=p.Plugins=p.Plugins||{},s=t.CapacitorPlatforms,v=()=>r!==null?r.name:yn(t),u=((e=s==null?void 0:s.currentPlatform)===null||e===void 0?void 0:e.getPlatform)||v,d=()=>u()!=="web",g=((n=s==null?void 0:s.currentPlatform)===null||n===void 0?void 0:n.isNativePlatform)||d,f=k=>{const $=S.get(k);return!!($!=null&&$.platforms.has(u())||h(k))},m=((a=s==null?void 0:s.currentPlatform)===null||a===void 0?void 0:a.isPluginAvailable)||f,b=k=>{var $;return($=p.PluginHeaders)===null||$===void 0?void 0:$.find(x=>x.name===k)},h=((i=s==null?void 0:s.currentPlatform)===null||i===void 0?void 0:i.getPluginHeader)||b,I=k=>t.console.error(k),A=(k,$,x)=>Promise.reject(`${x} does not have an implementation of "${$}".`),S=new Map,_=(k,$={})=>{const x=S.get(k);if(x)return console.warn(`Capacitor plugin "${k}" already registered. Cannot register plugins twice.`),x.proxy;const y=u(),N=h(k);let E;const z=async()=>(!E&&y in $?E=typeof $[y]=="function"?E=await $[y]():E=$[y]:r!==null&&!E&&"web"in $&&(E=typeof $.web=="function"?E=await $.web():E=$.web),E),w=(M,G)=>{var Y,X;if(N){const J=N==null?void 0:N.methods.find(te=>G===te.name);if(J)return J.rtype==="promise"?te=>p.nativePromise(k,G.toString(),te):(te,le)=>p.nativeCallback(k,G.toString(),te,le);if(M)return(Y=M[G])===null||Y===void 0?void 0:Y.bind(M)}else{if(M)return(X=M[G])===null||X===void 0?void 0:X.bind(M);throw new Te(`"${k}" plugin is not implemented on ${y}`,De.Unimplemented)}},L=M=>{let G;const Y=(...X)=>{const J=z().then(te=>{const le=w(te,M);if(le){const de=le(...X);return G=de==null?void 0:de.remove,de}else throw new Te(`"${k}.${M}()" is not implemented on ${y}`,De.Unimplemented)});return M==="addListener"&&(J.remove=async()=>G()),J};return Y.toString=()=>`${M.toString()}() { [capacitor code] }`,Object.defineProperty(Y,"name",{value:M,writable:!1,configurable:!1}),Y},O=L("addListener"),U=L("removeListener"),Q=(M,G)=>{const Y=O({eventName:M},G),X=async()=>{const te=await Y;U({eventName:M,callbackId:te},G)},J=new Promise(te=>Y.then(()=>te({remove:X})));return J.remove=async()=>{console.warn("Using addListener() without 'await' is deprecated."),await X()},J},K=new Proxy({},{get(M,G){switch(G){case"$$typeof":return;case"toJSON":return()=>({});case"addListener":return N?Q:O;case"removeListener":return U;default:return L(G)}}});return c[k]=K,S.set(k,{name:k,proxy:K,platforms:new Set([...Object.keys($),...N?[y]:[]])}),K},B=((l=s==null?void 0:s.currentPlatform)===null||l===void 0?void 0:l.registerPlugin)||_;return p.convertFileSrc||(p.convertFileSrc=k=>k),p.getPlatform=u,p.handleError=I,p.isNativePlatform=g,p.isPluginAvailable=m,p.pluginMethodNoop=A,p.registerPlugin=B,p.Exception=Te,p.DEBUG=!!p.DEBUG,p.isLoggingEnabled=!!p.isLoggingEnabled,p.platform=p.getPlatform(),p.isNative=p.isNativePlatform(),p},gn=t=>t.Capacitor=fn(t),Je=gn(typeof globalThis<"u"?globalThis:typeof self<"u"?self:typeof window<"u"?window:typeof global<"u"?global:{}),ue=Je.registerPlugin;Je.Plugins;class yt{constructor(e){this.listeners={},this.retainedEventArguments={},this.windowListeners={},e&&(console.warn(`Capacitor WebPlugin "${e.name}" config object was deprecated in v3 and will be removed in v4.`),this.config=e)}addListener(e,n){let a=!1;this.listeners[e]||(this.listeners[e]=[],a=!0),this.listeners[e].push(n);const l=this.windowListeners[e];l&&!l.registered&&this.addWindowListener(l),a&&this.sendRetainedArgumentsForEvent(e);const r=async()=>this.removeListener(e,n);return Promise.resolve({remove:r})}async removeAllListeners(){this.listeners={};for(const e in this.windowListeners)this.removeWindowListener(this.windowListeners[e]);this.windowListeners={}}notifyListeners(e,n,a){const i=this.listeners[e];if(!i){if(a){let l=this.retainedEventArguments[e];l||(l=[]),l.push(n),this.retainedEventArguments[e]=l}return}i.forEach(l=>l(n))}hasListeners(e){return!!this.listeners[e].length}registerWindowListener(e,n){this.windowListeners[n]={registered:!1,windowEventName:e,pluginEventName:n,handler:a=>{this.notifyListeners(n,a)}}}unimplemented(e="not implemented"){return new Je.Exception(e,De.Unimplemented)}unavailable(e="not available"){return new Je.Exception(e,De.Unavailable)}async removeListener(e,n){const a=this.listeners[e];if(!a)return;const i=a.indexOf(n);this.listeners[e].splice(i,1),this.listeners[e].length||this.removeWindowListener(this.windowListeners[e])}addWindowListener(e){window.addEventListener(e.windowEventName,e.handler),e.registered=!0}removeWindowListener(e){e&&(window.removeEventListener(e.windowEventName,e.handler),e.registered=!1)}sendRetainedArgumentsForEvent(e){const n=this.retainedEventArguments[e];n&&(delete this.retainedEventArguments[e],n.forEach(a=>{this.notifyListeners(e,a)}))}}const Bt=t=>encodeURIComponent(t).replace(/%(2[346B]|5E|60|7C)/g,decodeURIComponent).replace(/[()]/g,escape),St=t=>t.replace(/(%[\dA-F]{2})+/gi,decodeURIComponent);class hn extends yt{async getCookies(){const e=document.cookie,n={};return e.split(";").forEach(a=>{if(a.length<=0)return;let[i,l]=a.replace(/=/,"CAP_COOKIE").split("CAP_COOKIE");i=St(i).trim(),l=St(l).trim(),n[i]=l}),n}async setCookie(e){try{const n=Bt(e.key),a=Bt(e.value),i=`; expires=${(e.expires||"").replace("expires=","")}`,l=(e.path||"/").replace("path=",""),r=e.url!=null&&e.url.length>0?`domain=${e.url}`:"";document.cookie=`${n}=${a||""}${i}; path=${l}; ${r};`}catch(n){return Promise.reject(n)}}async deleteCookie(e){try{document.cookie=`${e.key}=; Max-Age=0`}catch(n){return Promise.reject(n)}}async clearCookies(){try{const e=document.cookie.split(";")||[];for(const n of e)document.cookie=n.replace(/^ +/,"").replace(/=.*/,`=;expires=${new Date().toUTCString()};path=/`)}catch(e){return Promise.reject(e)}}async clearAllCookies(){try{await this.clearCookies()}catch(e){return Promise.reject(e)}}}ue("CapacitorCookies",{web:()=>new hn});const xn=async t=>new Promise((e,n)=>{const a=new FileReader;a.onload=()=>{const i=a.result;e(i.indexOf(",")>=0?i.split(",")[1]:i)},a.onerror=i=>n(i),a.readAsDataURL(t)}),wn=(t={})=>{const e=Object.keys(t);return Object.keys(t).map(i=>i.toLocaleLowerCase()).reduce((i,l,r)=>(i[l]=t[e[r]],i),{})},_n=(t,e=!0)=>t?Object.entries(t).reduce((a,i)=>{const[l,r]=i;let p,c;return Array.isArray(r)?(c="",r.forEach(s=>{p=e?encodeURIComponent(s):s,c+=`${l}=${p}&`}),c.slice(0,-1)):(p=e?encodeURIComponent(r):r,c=`${l}=${p}`),`${a}&${c}`},"").substr(1):null,$n=(t,e={})=>{const n=Object.assign({method:t.method||"GET",headers:t.headers},e),i=wn(t.headers)["content-type"]||"";if(typeof t.data=="string")n.body=t.data;else if(i.includes("application/x-www-form-urlencoded")){const l=new URLSearchParams;for(const[r,p]of Object.entries(t.data||{}))l.set(r,p);n.body=l.toString()}else if(i.includes("multipart/form-data")||t.data instanceof FormData){const l=new FormData;if(t.data instanceof FormData)t.data.forEach((p,c)=>{l.append(c,p)});else for(const p of Object.keys(t.data))l.append(p,t.data[p]);n.body=l;const r=new Headers(n.headers);r.delete("content-type"),n.headers=r}else(i.includes("application/json")||typeof t.data=="object")&&(n.body=JSON.stringify(t.data));return n};class kn extends yt{async request(e){const n=$n(e,e.webFetchExtra),a=_n(e.params,e.shouldEncodeUrlParams),i=a?`${e.url}?${a}`:e.url,l=await fetch(i,n),r=l.headers.get("content-type")||"";let{responseType:p="text"}=l.ok?e:{};r.includes("application/json")&&(p="json");let c,s;switch(p){case"arraybuffer":case"blob":s=await l.blob(),c=await xn(s);break;case"json":c=await l.json();break;case"document":case"text":default:c=await l.text()}const v={};return l.headers.forEach((u,d)=>{v[d]=u}),{data:c,headers:v,status:l.status,url:l.url}}async get(e){return this.request(Object.assign(Object.assign({},e),{method:"GET"}))}async post(e){return this.request(Object.assign(Object.assign({},e),{method:"POST"}))}async put(e){return this.request(Object.assign(Object.assign({},e),{method:"PUT"}))}async patch(e){return this.request(Object.assign(Object.assign({},e),{method:"PATCH"}))}async delete(e){return this.request(Object.assign(Object.assign({},e),{method:"DELETE"}))}}ue("CapacitorHttp",{web:()=>new kn});const rt=ue("App",{web:()=>ye(()=>import("./web-KZo-RWoE.js"),[],import.meta.url).then(t=>new t.AppWeb)}),It=ue("SplashScreen",{web:()=>ye(()=>import("./web-CkpuH1cx.js"),[],import.meta.url).then(t=>new t.SplashScreenWeb)});var dt;(function(t){t.Dark="DARK",t.Light="LIGHT",t.Default="DEFAULT"})(dt||(dt={}));var Et;(function(t){t.None="NONE",t.Slide="SLIDE",t.Fade="FADE"})(Et||(Et={}));const Pt=ue("StatusBar"),Nt=ue("Network",{web:()=>ye(()=>import("./web-DzcPdA_7.js"),[],import.meta.url).then(t=>new t.NetworkWeb)}),ft=ue("Preferences",{web:()=>ye(()=>import("./web-DcnLBQ3t.js"),[],import.meta.url).then(t=>new t.PreferencesWeb)});async function He(t,e){const n=e==null?"":String(e);try{await ft.set({key:t,value:n})}catch{localStorage.setItem(t,n)}}async function Ge(t,e=""){try{const{value:n}=await ft.get({key:t});return n??e}catch{return localStorage.getItem(t)??e}}async function Bn(t){try{await ft.remove({key:t})}catch{localStorage.removeItem(t)}}function gt(){var t,e;return typeof window<"u"&&window.location&&/^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.)/.test(window.location.origin)&&!((e=(t=window.Capacitor)==null?void 0:t.isNativePlatform)!=null&&e.call(t))?window.location.origin.replace(/:\d+$/,":4173"):"https://nstbooks.flybirdmedia.online"}const ae={getServerUrl:()=>Ge("nb_server_url",gt()),setServerUrl:t=>He("nb_server_url",String(t||"").trim().replace(/\/+$/,"")),getToken:()=>Ge("nb_auth_token",""),setToken:t=>He("nb_auth_token",t),clearToken:()=>Bn("nb_auth_token"),getBusinessId:()=>Ge("nb_business_id",""),setBusinessId:t=>He("nb_business_id",t?String(t):""),getLastIdentifier:()=>Ge("nb_last_identifier",""),setLastIdentifier:t=>He("nb_last_identifier",t||"")},V={serverUrl:gt(),token:"",businessId:"",online:!0,onUnauthorized:null,onNetworkChange:null};async function Sn(){V.serverUrl=await ae.getServerUrl(),V.token=await ae.getToken(),V.businessId=await ae.getBusinessId();try{const t=await Nt.getStatus();V.online=!!t.connected,Nt.addListener("networkStatusChange",e=>{V.online=!!e.connected,V.onNetworkChange&&V.onNetworkChange(V.online)})}catch{V.online=typeof navigator<"u"?navigator.onLine:!0}}function ze(t){return t?/^https?:\/\/|^data:/i.test(t)?t:`${V.serverUrl}${t.startsWith("/")?"":"/"}${t}`:""}async function P(t,e={}){const n=V.serverUrl||gt(),a={"Content-Type":"application/json","X-Client-Platform":"android","Cache-Control":"no-cache, no-store",...e.headers||{}};V.token&&(a.Authorization=`Bearer ${V.token}`),V.businessId&&(a["X-Business-Id"]=String(V.businessId));const i=Number(e.timeoutMs||15e3),l=new AbortController,r=setTimeout(()=>l.abort(),i);let p;try{p=await fetch(`${n}${t}`,{cache:"no-store",...e,headers:a,signal:l.signal})}catch(s){throw(s==null?void 0:s.name)==="AbortError"?new Error(`Server timed out (${n}). Tap Server Settings or check internet.`):new Error(`Unable to reach Nest Books server (${n}). Check internet or Server URL.`)}finally{clearTimeout(r)}const c=await p.json().catch(()=>({}));if(p.status===401&&!e.skipAuthRedirect)throw V.token="",await ae.clearToken(),V.onUnauthorized&&V.onUnauthorized(),new Error(c.error||"Session expired. Please sign in again.");if(!p.ok)throw new Error(c.error||`Request failed (${p.status})`);return c}async function In(t){const e=String(t||"").trim().replace(/\/+$/,""),n=new AbortController,a=setTimeout(()=>n.abort(),1e4);try{const i=await fetch(`${e}/api/health`,{headers:{"X-Client-Platform":"android"},signal:n.signal});if(!i.ok)throw new Error(`HTTP ${i.status}`);return i.json()}catch(i){throw(i==null?void 0:i.name)==="AbortError"?new Error("Connection timed out (10s)"):i}finally{clearTimeout(a)}}const En=ue("Browser",{web:()=>ye(()=>import("./web-BscGQS-2.js"),[],import.meta.url).then(t=>new t.BrowserWeb)}),Pn=ue("Share",{web:()=>ye(()=>import("./web-CfVYzEeq.js"),[],import.meta.url).then(t=>new t.ShareWeb)});var ct;(function(t){t.Documents="DOCUMENTS",t.Data="DATA",t.Library="LIBRARY",t.Cache="CACHE",t.External="EXTERNAL",t.ExternalStorage="EXTERNAL_STORAGE"})(ct||(ct={}));var Ct;(function(t){t.UTF8="utf8",t.ASCII="ascii",t.UTF16="utf16"})(Ct||(Ct={}));const Nn=ue("Filesystem",{web:()=>ye(()=>import("./web-BW2Rgjfz.js"),[],import.meta.url).then(t=>new t.FilesystemWeb)});var _e;(function(t){t.Prompt="PROMPT",t.Camera="CAMERA",t.Photos="PHOTOS"})(_e||(_e={}));var Re;(function(t){t.Rear="REAR",t.Front="FRONT"})(Re||(Re={}));var pt;(function(t){t.Uri="uri",t.Base64="base64",t.DataUrl="dataUrl"})(pt||(pt={}));class Qt extends yt{async getPhoto(e){return new Promise(async(n,a)=>{if(e.webUseInput||e.source===_e.Photos)this.fileInputExperience(e,n,a);else if(e.source===_e.Prompt){let i=document.querySelector("pwa-action-sheet");i||(i=document.createElement("pwa-action-sheet"),document.body.appendChild(i)),i.header=e.promptLabelHeader||"Photo",i.cancelable=!1,i.options=[{title:e.promptLabelPhoto||"From Photos"},{title:e.promptLabelPicture||"Take Picture"}],i.addEventListener("onSelection",async l=>{l.detail===0?this.fileInputExperience(e,n,a):this.cameraExperience(e,n,a)})}else this.cameraExperience(e,n,a)})}async pickImages(e){return new Promise(async(n,a)=>{this.multipleFileInputExperience(n,a)})}async cameraExperience(e,n,a){if(customElements.get("pwa-camera-modal")){const i=document.createElement("pwa-camera-modal");i.facingMode=e.direction===Re.Front?"user":"environment",document.body.appendChild(i);try{await i.componentOnReady(),i.addEventListener("onPhoto",async l=>{const r=l.detail;r===null?a(new Te("User cancelled photos app")):r instanceof Error?a(r):n(await this._getCameraPhoto(r,e)),i.dismiss(),document.body.removeChild(i)}),i.present()}catch{this.fileInputExperience(e,n,a)}}else console.error("Unable to load PWA Element 'pwa-camera-modal'. See the docs: https://capacitorjs.com/docs/web/pwa-elements."),this.fileInputExperience(e,n,a)}fileInputExperience(e,n,a){let i=document.querySelector("#_capacitor-camera-input");const l=()=>{var r;(r=i.parentNode)===null||r===void 0||r.removeChild(i)};i||(i=document.createElement("input"),i.id="_capacitor-camera-input",i.type="file",i.hidden=!0,document.body.appendChild(i),i.addEventListener("change",r=>{const p=i.files[0];let c="jpeg";if(p.type==="image/png"?c="png":p.type==="image/gif"&&(c="gif"),e.resultType==="dataUrl"||e.resultType==="base64"){const s=new FileReader;s.addEventListener("load",()=>{if(e.resultType==="dataUrl")n({dataUrl:s.result,format:c});else if(e.resultType==="base64"){const v=s.result.split(",")[1];n({base64String:v,format:c})}l()}),s.readAsDataURL(p)}else n({webPath:URL.createObjectURL(p),format:c}),l()}),i.addEventListener("cancel",r=>{a(new Te("User cancelled photos app")),l()})),i.accept="image/*",i.capture=!0,e.source===_e.Photos||e.source===_e.Prompt?i.removeAttribute("capture"):e.direction===Re.Front?i.capture="user":e.direction===Re.Rear&&(i.capture="environment"),i.click()}multipleFileInputExperience(e,n){let a=document.querySelector("#_capacitor-camera-input-multiple");const i=()=>{var l;(l=a.parentNode)===null||l===void 0||l.removeChild(a)};a||(a=document.createElement("input"),a.id="_capacitor-camera-input-multiple",a.type="file",a.hidden=!0,a.multiple=!0,document.body.appendChild(a),a.addEventListener("change",l=>{const r=[];for(let p=0;p<a.files.length;p++){const c=a.files[p];let s="jpeg";c.type==="image/png"?s="png":c.type==="image/gif"&&(s="gif"),r.push({webPath:URL.createObjectURL(c),format:s})}e({photos:r}),i()}),a.addEventListener("cancel",l=>{n(new Te("User cancelled photos app")),i()})),a.accept="image/*",a.click()}_getCameraPhoto(e,n){return new Promise((a,i)=>{const l=new FileReader,r=e.type.split("/")[1];n.resultType==="uri"?a({webPath:URL.createObjectURL(e),format:r,saved:!1}):(l.readAsDataURL(e),l.onloadend=()=>{const p=l.result;n.resultType==="dataUrl"?a({dataUrl:p,format:r,saved:!1}):a({base64String:p.split(",")[1],format:r,saved:!1})},l.onerror=p=>{i(p)})})}async checkPermissions(){if(typeof navigator>"u"||!navigator.permissions)throw this.unavailable("Permissions API not available in this browser");try{return{camera:(await window.navigator.permissions.query({name:"camera"})).state,photos:"granted"}}catch{throw this.unavailable("Camera permissions are not available in this browser")}}async requestPermissions(){throw this.unimplemented("Not implemented on web.")}async pickLimitedLibraryPhotos(){throw this.unavailable("Not implemented on web.")}async getLimitedLibraryPhotos(){throw this.unavailable("Not implemented on web.")}}new Qt;const Cn=ue("Camera",{web:()=>new Qt}),o=t=>String(t??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e]),W=()=>new Date().toISOString().slice(0,10);function $e(t,e){const n=new Date(t||W());return n.setDate(n.getDate()+Number(e||0)),n.toISOString().slice(0,10)}function T(t,e="₹"){const n=Number(t||0),a=n<0?"-":"",i=new Intl.NumberFormat("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}).format(Math.abs(n));return`${a}${e}${i}`}function we(t,e="₹"){const n=Number(t||0);return n===0?`${e}0`:T(n,e)}function j(t){if(!t)return"-";const e=String(t).match(/^(\d{4})-(\d{2})-(\d{2})/);return e?`${e[3]}-${e[2]}-${e[1]}`:String(t)}function be(t){const e=String(t||"").toLowerCase();return["paid","active","accepted","completed","filed","synced","generated"].includes(e)?"chip chip-paid":["cancelled","overdue","rejected","void"].includes(e)?"chip chip-cancelled":["draft"].includes(e)?"chip chip-draft":"chip chip-unpaid"}let At;function C(t){const e=document.getElementById("nbToast");e&&(e.textContent=t,e.classList.add("show"),clearTimeout(At),At=setTimeout(()=>e.classList.remove("show"),2600))}function ee(t=3){return Array.from({length:t}).map(()=>'<div class="skeleton" style="height:86px;margin-bottom:10px"></div>').join("")}function q({title:t="",html:e="",center:n=!1,onOpen:a=null}){D();const i=document.createElement("div");i.id="nbSheetBackdrop",i.className=`sheet-backdrop ${n?"center":""}`,i.innerHTML=`
+(function(){const e=document.createElement("link").relList;if(e&&e.supports&&e.supports("modulepreload"))return;for(const i of document.querySelectorAll('link[rel="modulepreload"]'))a(i);new MutationObserver(i=>{for(const l of i)if(l.type==="childList")for(const r of l.addedNodes)r.tagName==="LINK"&&r.rel==="modulepreload"&&a(r)}).observe(document,{childList:!0,subtree:!0});function n(i){const l={};return i.integrity&&(l.integrity=i.integrity),i.referrerPolicy&&(l.referrerPolicy=i.referrerPolicy),i.crossOrigin==="use-credentials"?l.credentials="include":i.crossOrigin==="anonymous"?l.credentials="omit":l.credentials="same-origin",l}function a(i){if(i.ep)return;i.ep=!0;const l=n(i);fetch(i.href,l)}})();const un="modulepreload",mn=function(t,e){return new URL(t,e).href},Bt={},ye=function(e,n,a){let i=Promise.resolve();if(n&&n.length>0){const r=document.getElementsByTagName("link"),u=document.querySelector("meta[property=csp-nonce]"),c=(u==null?void 0:u.nonce)||(u==null?void 0:u.getAttribute("nonce"));i=Promise.allSettled(n.map(s=>{if(s=mn(s,a),s in Bt)return;Bt[s]=!0;const v=s.endsWith(".css"),p=v?'[rel="stylesheet"]':"";if(!!a)for(let y=r.length-1;y>=0;y--){const m=r[y];if(m.href===s&&(!v||m.rel==="stylesheet"))return}else if(document.querySelector(`link[href="${s}"]${p}`))return;const f=document.createElement("link");if(f.rel=v?"stylesheet":un,v||(f.as="script"),f.crossOrigin="",f.href=s,c&&f.setAttribute("nonce",c),document.head.appendChild(f),v)return new Promise((y,m)=>{f.addEventListener("load",y),f.addEventListener("error",()=>m(new Error(`Unable to preload CSS for ${s}`)))})}))}function l(r){const u=new Event("vite:preloadError",{cancelable:!0});if(u.payload=r,window.dispatchEvent(u),!u.defaultPrevented)throw r}return i.then(r=>{for(const u of r||[])u.status==="rejected"&&l(u.reason);return e().catch(l)})};/*! Capacitor: https://capacitorjs.com/ - MIT License */const bn=t=>{const e=new Map;e.set("web",{name:"web"});const n=t.CapacitorPlatforms||{currentPlatform:{name:"web"},platforms:e},a=(l,r)=>{n.platforms.set(l,r)},i=l=>{n.platforms.has(l)&&(n.currentPlatform=n.platforms.get(l))};return n.addPlatform=a,n.setPlatform=i,n},vn=t=>t.CapacitorPlatforms=bn(t),Vt=vn(typeof globalThis<"u"?globalThis:typeof self<"u"?self:typeof window<"u"?window:typeof global<"u"?global:{});Vt.addPlatform;Vt.setPlatform;var ze;(function(t){t.Unimplemented="UNIMPLEMENTED",t.Unavailable="UNAVAILABLE"})(ze||(ze={}));class De extends Error{constructor(e,n,a){super(e),this.message=e,this.code=n,this.data=a}}const yn=t=>{var e,n;return t!=null&&t.androidBridge?"android":!((n=(e=t==null?void 0:t.webkit)===null||e===void 0?void 0:e.messageHandlers)===null||n===void 0)&&n.bridge?"ios":"web"},fn=t=>{var e,n,a,i,l;const r=t.CapacitorCustomPlatform||null,u=t.Capacitor||{},c=u.Plugins=u.Plugins||{},s=t.CapacitorPlatforms,v=()=>r!==null?r.name:yn(t),p=((e=s==null?void 0:s.currentPlatform)===null||e===void 0?void 0:e.getPlatform)||v,d=()=>p()!=="web",f=((n=s==null?void 0:s.currentPlatform)===null||n===void 0?void 0:n.isNativePlatform)||d,y=k=>{const _=I.get(k);return!!(_!=null&&_.platforms.has(p())||g(k))},m=((a=s==null?void 0:s.currentPlatform)===null||a===void 0?void 0:a.isPluginAvailable)||y,b=k=>{var _;return(_=u.PluginHeaders)===null||_===void 0?void 0:_.find(h=>h.name===k)},g=((i=s==null?void 0:s.currentPlatform)===null||i===void 0?void 0:i.getPluginHeader)||b,P=k=>t.console.error(k),A=(k,_,h)=>Promise.reject(`${h} does not have an implementation of "${_}".`),I=new Map,w=(k,_={})=>{const h=I.get(k);if(h)return console.warn(`Capacitor plugin "${k}" already registered. Cannot register plugins twice.`),h.proxy;const E=p(),x=g(k);let S;const q=async()=>(!S&&E in _?S=typeof _[E]=="function"?S=await _[E]():S=_[E]:r!==null&&!S&&"web"in _&&(S=typeof _.web=="function"?S=await _.web():S=_.web),S),$=(V,j)=>{var W,te;if(x){const Z=x==null?void 0:x.methods.find(Y=>j===Y.name);if(Z)return Z.rtype==="promise"?Y=>u.nativePromise(k,j.toString(),Y):(Y,le)=>u.nativeCallback(k,j.toString(),Y,le);if(V)return(W=V[j])===null||W===void 0?void 0:W.bind(V)}else{if(V)return(te=V[j])===null||te===void 0?void 0:te.bind(V);throw new De(`"${k}" plugin is not implemented on ${E}`,ze.Unimplemented)}},z=V=>{let j;const W=(...te)=>{const Z=q().then(Y=>{const le=$(Y,V);if(le){const de=le(...te);return j=de==null?void 0:de.remove,de}else throw new De(`"${k}.${V}()" is not implemented on ${E}`,ze.Unimplemented)});return V==="addListener"&&(Z.remove=async()=>j()),Z};return W.toString=()=>`${V.toString()}() { [capacitor code] }`,Object.defineProperty(W,"name",{value:V,writable:!1,configurable:!1}),W},O=z("addListener"),U=z("removeListener"),Q=(V,j)=>{const W=O({eventName:V},j),te=async()=>{const Y=await W;U({eventName:V,callbackId:Y},j)},Z=new Promise(Y=>W.then(()=>Y({remove:te})));return Z.remove=async()=>{console.warn("Using addListener() without 'await' is deprecated."),await te()},Z},ee=new Proxy({},{get(V,j){switch(j){case"$$typeof":return;case"toJSON":return()=>({});case"addListener":return x?Q:O;case"removeListener":return U;default:return z(j)}}});return c[k]=ee,I.set(k,{name:k,proxy:ee,platforms:new Set([...Object.keys(_),...x?[E]:[]])}),ee},B=((l=s==null?void 0:s.currentPlatform)===null||l===void 0?void 0:l.registerPlugin)||w;return u.convertFileSrc||(u.convertFileSrc=k=>k),u.getPlatform=p,u.handleError=P,u.isNativePlatform=f,u.isPluginAvailable=m,u.pluginMethodNoop=A,u.registerPlugin=B,u.Exception=De,u.DEBUG=!!u.DEBUG,u.isLoggingEnabled=!!u.isLoggingEnabled,u.platform=u.getPlatform(),u.isNative=u.isNativePlatform(),u},gn=t=>t.Capacitor=fn(t),Qe=gn(typeof globalThis<"u"?globalThis:typeof self<"u"?self:typeof window<"u"?window:typeof global<"u"?global:{}),ue=Qe.registerPlugin;Qe.Plugins;class yt{constructor(e){this.listeners={},this.retainedEventArguments={},this.windowListeners={},e&&(console.warn(`Capacitor WebPlugin "${e.name}" config object was deprecated in v3 and will be removed in v4.`),this.config=e)}addListener(e,n){let a=!1;this.listeners[e]||(this.listeners[e]=[],a=!0),this.listeners[e].push(n);const l=this.windowListeners[e];l&&!l.registered&&this.addWindowListener(l),a&&this.sendRetainedArgumentsForEvent(e);const r=async()=>this.removeListener(e,n);return Promise.resolve({remove:r})}async removeAllListeners(){this.listeners={};for(const e in this.windowListeners)this.removeWindowListener(this.windowListeners[e]);this.windowListeners={}}notifyListeners(e,n,a){const i=this.listeners[e];if(!i){if(a){let l=this.retainedEventArguments[e];l||(l=[]),l.push(n),this.retainedEventArguments[e]=l}return}i.forEach(l=>l(n))}hasListeners(e){return!!this.listeners[e].length}registerWindowListener(e,n){this.windowListeners[n]={registered:!1,windowEventName:e,pluginEventName:n,handler:a=>{this.notifyListeners(n,a)}}}unimplemented(e="not implemented"){return new Qe.Exception(e,ze.Unimplemented)}unavailable(e="not available"){return new Qe.Exception(e,ze.Unavailable)}async removeListener(e,n){const a=this.listeners[e];if(!a)return;const i=a.indexOf(n);this.listeners[e].splice(i,1),this.listeners[e].length||this.removeWindowListener(this.windowListeners[e])}addWindowListener(e){window.addEventListener(e.windowEventName,e.handler),e.registered=!0}removeWindowListener(e){e&&(window.removeEventListener(e.windowEventName,e.handler),e.registered=!1)}sendRetainedArgumentsForEvent(e){const n=this.retainedEventArguments[e];n&&(delete this.retainedEventArguments[e],n.forEach(a=>{this.notifyListeners(e,a)}))}}const St=t=>encodeURIComponent(t).replace(/%(2[346B]|5E|60|7C)/g,decodeURIComponent).replace(/[()]/g,escape),Et=t=>t.replace(/(%[\dA-F]{2})+/gi,decodeURIComponent);class hn extends yt{async getCookies(){const e=document.cookie,n={};return e.split(";").forEach(a=>{if(a.length<=0)return;let[i,l]=a.replace(/=/,"CAP_COOKIE").split("CAP_COOKIE");i=Et(i).trim(),l=Et(l).trim(),n[i]=l}),n}async setCookie(e){try{const n=St(e.key),a=St(e.value),i=`; expires=${(e.expires||"").replace("expires=","")}`,l=(e.path||"/").replace("path=",""),r=e.url!=null&&e.url.length>0?`domain=${e.url}`:"";document.cookie=`${n}=${a||""}${i}; path=${l}; ${r};`}catch(n){return Promise.reject(n)}}async deleteCookie(e){try{document.cookie=`${e.key}=; Max-Age=0`}catch(n){return Promise.reject(n)}}async clearCookies(){try{const e=document.cookie.split(";")||[];for(const n of e)document.cookie=n.replace(/^ +/,"").replace(/=.*/,`=;expires=${new Date().toUTCString()};path=/`)}catch(e){return Promise.reject(e)}}async clearAllCookies(){try{await this.clearCookies()}catch(e){return Promise.reject(e)}}}ue("CapacitorCookies",{web:()=>new hn});const xn=async t=>new Promise((e,n)=>{const a=new FileReader;a.onload=()=>{const i=a.result;e(i.indexOf(",")>=0?i.split(",")[1]:i)},a.onerror=i=>n(i),a.readAsDataURL(t)}),wn=(t={})=>{const e=Object.keys(t);return Object.keys(t).map(i=>i.toLocaleLowerCase()).reduce((i,l,r)=>(i[l]=t[e[r]],i),{})},_n=(t,e=!0)=>t?Object.entries(t).reduce((a,i)=>{const[l,r]=i;let u,c;return Array.isArray(r)?(c="",r.forEach(s=>{u=e?encodeURIComponent(s):s,c+=`${l}=${u}&`}),c.slice(0,-1)):(u=e?encodeURIComponent(r):r,c=`${l}=${u}`),`${a}&${c}`},"").substr(1):null,$n=(t,e={})=>{const n=Object.assign({method:t.method||"GET",headers:t.headers},e),i=wn(t.headers)["content-type"]||"";if(typeof t.data=="string")n.body=t.data;else if(i.includes("application/x-www-form-urlencoded")){const l=new URLSearchParams;for(const[r,u]of Object.entries(t.data||{}))l.set(r,u);n.body=l.toString()}else if(i.includes("multipart/form-data")||t.data instanceof FormData){const l=new FormData;if(t.data instanceof FormData)t.data.forEach((u,c)=>{l.append(c,u)});else for(const u of Object.keys(t.data))l.append(u,t.data[u]);n.body=l;const r=new Headers(n.headers);r.delete("content-type"),n.headers=r}else(i.includes("application/json")||typeof t.data=="object")&&(n.body=JSON.stringify(t.data));return n};class kn extends yt{async request(e){const n=$n(e,e.webFetchExtra),a=_n(e.params,e.shouldEncodeUrlParams),i=a?`${e.url}?${a}`:e.url,l=await fetch(i,n),r=l.headers.get("content-type")||"";let{responseType:u="text"}=l.ok?e:{};r.includes("application/json")&&(u="json");let c,s;switch(u){case"arraybuffer":case"blob":s=await l.blob(),c=await xn(s);break;case"json":c=await l.json();break;case"document":case"text":default:c=await l.text()}const v={};return l.headers.forEach((p,d)=>{v[d]=p}),{data:c,headers:v,status:l.status,url:l.url}}async get(e){return this.request(Object.assign(Object.assign({},e),{method:"GET"}))}async post(e){return this.request(Object.assign(Object.assign({},e),{method:"POST"}))}async put(e){return this.request(Object.assign(Object.assign({},e),{method:"PUT"}))}async patch(e){return this.request(Object.assign(Object.assign({},e),{method:"PATCH"}))}async delete(e){return this.request(Object.assign(Object.assign({},e),{method:"DELETE"}))}}ue("CapacitorHttp",{web:()=>new kn});const rt=ue("App",{web:()=>ye(()=>import("./web-MZIP_CF0.js"),[],import.meta.url).then(t=>new t.AppWeb)}),It=ue("SplashScreen",{web:()=>ye(()=>import("./web-BMOs3U7y.js"),[],import.meta.url).then(t=>new t.SplashScreenWeb)});var dt;(function(t){t.Dark="DARK",t.Light="LIGHT",t.Default="DEFAULT"})(dt||(dt={}));var Pt;(function(t){t.None="NONE",t.Slide="SLIDE",t.Fade="FADE"})(Pt||(Pt={}));const Nt=ue("StatusBar"),Ct=ue("Network",{web:()=>ye(()=>import("./web-BBcL2InP.js"),[],import.meta.url).then(t=>new t.NetworkWeb)}),ft=ue("Preferences",{web:()=>ye(()=>import("./web-CdH9JqNT.js"),[],import.meta.url).then(t=>new t.PreferencesWeb)});async function He(t,e){const n=e==null?"":String(e);try{await ft.set({key:t,value:n})}catch{localStorage.setItem(t,n)}}async function Ge(t,e=""){try{const{value:n}=await ft.get({key:t});return n??e}catch{return localStorage.getItem(t)??e}}async function Bn(t){try{await ft.remove({key:t})}catch{localStorage.removeItem(t)}}function gt(){var t,e;return typeof window<"u"&&window.location&&/^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.)/.test(window.location.origin)&&!((e=(t=window.Capacitor)==null?void 0:t.isNativePlatform)!=null&&e.call(t))?window.location.origin.replace(/:\d+$/,":4173"):"https://nstbooks.flybirdmedia.online"}const ae={getServerUrl:()=>Ge("nb_server_url",gt()),setServerUrl:t=>He("nb_server_url",String(t||"").trim().replace(/\/+$/,"")),getToken:()=>Ge("nb_auth_token",""),setToken:t=>He("nb_auth_token",t),clearToken:()=>Bn("nb_auth_token"),getBusinessId:()=>Ge("nb_business_id",""),setBusinessId:t=>He("nb_business_id",t?String(t):""),getLastIdentifier:()=>Ge("nb_last_identifier",""),setLastIdentifier:t=>He("nb_last_identifier",t||"")},J={serverUrl:gt(),token:"",businessId:"",online:!0,onUnauthorized:null,onNetworkChange:null};async function Sn(){J.serverUrl=await ae.getServerUrl(),J.token=await ae.getToken(),J.businessId=await ae.getBusinessId();try{const t=await Ct.getStatus();J.online=!!t.connected,Ct.addListener("networkStatusChange",e=>{J.online=!!e.connected,J.onNetworkChange&&J.onNetworkChange(J.online)})}catch{J.online=typeof navigator<"u"?navigator.onLine:!0}}function qe(t){return t?/^https?:\/\/|^data:/i.test(t)?t:`${J.serverUrl}${t.startsWith("/")?"":"/"}${t}`:""}async function N(t,e={}){const n=J.serverUrl||gt(),a={"Content-Type":"application/json","X-Client-Platform":"android","Cache-Control":"no-cache, no-store",...e.headers||{}};J.token&&(a.Authorization=`Bearer ${J.token}`),J.businessId&&(a["X-Business-Id"]=String(J.businessId));const i=Number(e.timeoutMs||15e3),l=new AbortController,r=setTimeout(()=>l.abort(),i);let u;try{u=await fetch(`${n}${t}`,{cache:"no-store",...e,headers:a,signal:l.signal})}catch(s){throw(s==null?void 0:s.name)==="AbortError"?new Error(`Server timed out (${n}). Tap Server Settings or check internet.`):new Error(`Unable to reach Nest Books server (${n}). Check internet or Server URL.`)}finally{clearTimeout(r)}const c=await u.json().catch(()=>({}));if(u.status===401&&!e.skipAuthRedirect)throw J.token="",await ae.clearToken(),J.onUnauthorized&&J.onUnauthorized(),new Error(c.error||"Session expired. Please sign in again.");if(!u.ok)throw new Error(c.error||`Request failed (${u.status})`);return c}async function En(t){const e=String(t||"").trim().replace(/\/+$/,""),n=new AbortController,a=setTimeout(()=>n.abort(),1e4);try{const i=await fetch(`${e}/api/health`,{headers:{"X-Client-Platform":"android"},signal:n.signal});if(!i.ok)throw new Error(`HTTP ${i.status}`);return i.json()}catch(i){throw(i==null?void 0:i.name)==="AbortError"?new Error("Connection timed out (10s)"):i}finally{clearTimeout(a)}}const In=ue("Browser",{web:()=>ye(()=>import("./web-C1huvmpq.js"),[],import.meta.url).then(t=>new t.BrowserWeb)}),Pn=ue("Share",{web:()=>ye(()=>import("./web-Dv58iwjJ.js"),[],import.meta.url).then(t=>new t.ShareWeb)});var ct;(function(t){t.Documents="DOCUMENTS",t.Data="DATA",t.Library="LIBRARY",t.Cache="CACHE",t.External="EXTERNAL",t.ExternalStorage="EXTERNAL_STORAGE"})(ct||(ct={}));var At;(function(t){t.UTF8="utf8",t.ASCII="ascii",t.UTF16="utf16"})(At||(At={}));const Nn=ue("Filesystem",{web:()=>ye(()=>import("./web-In1x7joS.js"),[],import.meta.url).then(t=>new t.FilesystemWeb)});var $e;(function(t){t.Prompt="PROMPT",t.Camera="CAMERA",t.Photos="PHOTOS"})($e||($e={}));var Re;(function(t){t.Rear="REAR",t.Front="FRONT"})(Re||(Re={}));var pt;(function(t){t.Uri="uri",t.Base64="base64",t.DataUrl="dataUrl"})(pt||(pt={}));class Qt extends yt{async getPhoto(e){return new Promise(async(n,a)=>{if(e.webUseInput||e.source===$e.Photos)this.fileInputExperience(e,n,a);else if(e.source===$e.Prompt){let i=document.querySelector("pwa-action-sheet");i||(i=document.createElement("pwa-action-sheet"),document.body.appendChild(i)),i.header=e.promptLabelHeader||"Photo",i.cancelable=!1,i.options=[{title:e.promptLabelPhoto||"From Photos"},{title:e.promptLabelPicture||"Take Picture"}],i.addEventListener("onSelection",async l=>{l.detail===0?this.fileInputExperience(e,n,a):this.cameraExperience(e,n,a)})}else this.cameraExperience(e,n,a)})}async pickImages(e){return new Promise(async(n,a)=>{this.multipleFileInputExperience(n,a)})}async cameraExperience(e,n,a){if(customElements.get("pwa-camera-modal")){const i=document.createElement("pwa-camera-modal");i.facingMode=e.direction===Re.Front?"user":"environment",document.body.appendChild(i);try{await i.componentOnReady(),i.addEventListener("onPhoto",async l=>{const r=l.detail;r===null?a(new De("User cancelled photos app")):r instanceof Error?a(r):n(await this._getCameraPhoto(r,e)),i.dismiss(),document.body.removeChild(i)}),i.present()}catch{this.fileInputExperience(e,n,a)}}else console.error("Unable to load PWA Element 'pwa-camera-modal'. See the docs: https://capacitorjs.com/docs/web/pwa-elements."),this.fileInputExperience(e,n,a)}fileInputExperience(e,n,a){let i=document.querySelector("#_capacitor-camera-input");const l=()=>{var r;(r=i.parentNode)===null||r===void 0||r.removeChild(i)};i||(i=document.createElement("input"),i.id="_capacitor-camera-input",i.type="file",i.hidden=!0,document.body.appendChild(i),i.addEventListener("change",r=>{const u=i.files[0];let c="jpeg";if(u.type==="image/png"?c="png":u.type==="image/gif"&&(c="gif"),e.resultType==="dataUrl"||e.resultType==="base64"){const s=new FileReader;s.addEventListener("load",()=>{if(e.resultType==="dataUrl")n({dataUrl:s.result,format:c});else if(e.resultType==="base64"){const v=s.result.split(",")[1];n({base64String:v,format:c})}l()}),s.readAsDataURL(u)}else n({webPath:URL.createObjectURL(u),format:c}),l()}),i.addEventListener("cancel",r=>{a(new De("User cancelled photos app")),l()})),i.accept="image/*",i.capture=!0,e.source===$e.Photos||e.source===$e.Prompt?i.removeAttribute("capture"):e.direction===Re.Front?i.capture="user":e.direction===Re.Rear&&(i.capture="environment"),i.click()}multipleFileInputExperience(e,n){let a=document.querySelector("#_capacitor-camera-input-multiple");const i=()=>{var l;(l=a.parentNode)===null||l===void 0||l.removeChild(a)};a||(a=document.createElement("input"),a.id="_capacitor-camera-input-multiple",a.type="file",a.hidden=!0,a.multiple=!0,document.body.appendChild(a),a.addEventListener("change",l=>{const r=[];for(let u=0;u<a.files.length;u++){const c=a.files[u];let s="jpeg";c.type==="image/png"?s="png":c.type==="image/gif"&&(s="gif"),r.push({webPath:URL.createObjectURL(c),format:s})}e({photos:r}),i()}),a.addEventListener("cancel",l=>{n(new De("User cancelled photos app")),i()})),a.accept="image/*",a.click()}_getCameraPhoto(e,n){return new Promise((a,i)=>{const l=new FileReader,r=e.type.split("/")[1];n.resultType==="uri"?a({webPath:URL.createObjectURL(e),format:r,saved:!1}):(l.readAsDataURL(e),l.onloadend=()=>{const u=l.result;n.resultType==="dataUrl"?a({dataUrl:u,format:r,saved:!1}):a({base64String:u.split(",")[1],format:r,saved:!1})},l.onerror=u=>{i(u)})})}async checkPermissions(){if(typeof navigator>"u"||!navigator.permissions)throw this.unavailable("Permissions API not available in this browser");try{return{camera:(await window.navigator.permissions.query({name:"camera"})).state,photos:"granted"}}catch{throw this.unavailable("Camera permissions are not available in this browser")}}async requestPermissions(){throw this.unimplemented("Not implemented on web.")}async pickLimitedLibraryPhotos(){throw this.unavailable("Not implemented on web.")}async getLimitedLibraryPhotos(){throw this.unavailable("Not implemented on web.")}}new Qt;const Cn=ue("Camera",{web:()=>new Qt}),o=t=>String(t??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e]),G=()=>new Date().toISOString().slice(0,10);function ke(t,e){const n=new Date(t||G());return n.setDate(n.getDate()+Number(e||0)),n.toISOString().slice(0,10)}function T(t,e="₹"){const n=Number(t||0),a=n<0?"-":"",i=new Intl.NumberFormat("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}).format(Math.abs(n));return`${a}${e}${i}`}function we(t,e="₹"){const n=Number(t||0);return n===0?`${e}0`:T(n,e)}function M(t){if(!t)return"-";const e=String(t).match(/^(\d{4})-(\d{2})-(\d{2})/);return e?`${e[3]}-${e[2]}-${e[1]}`:String(t)}function me(t){const e=String(t||"").toLowerCase();return["paid","active","accepted","completed","filed","synced","generated"].includes(e)?"chip chip-paid":["cancelled","overdue","rejected","void"].includes(e)?"chip chip-cancelled":["draft"].includes(e)?"chip chip-draft":"chip chip-unpaid"}let Tt;function C(t){const e=document.getElementById("nbToast");e&&(e.textContent=t,e.classList.add("show"),clearTimeout(Tt),Tt=setTimeout(()=>e.classList.remove("show"),2600))}function X(t=3){return Array.from({length:t}).map(()=>'<div class="skeleton" style="height:86px;margin-bottom:10px"></div>').join("")}function F({title:t="",html:e="",center:n=!1,onOpen:a=null}){D();const i=document.createElement("div");i.id="nbSheetBackdrop",i.className=`sheet-backdrop ${n?"center":""}`,i.innerHTML=`
     <div class="sheet-panel" role="dialog" aria-modal="true">
       ${n?"":'<div class="sheet-handle"></div>'}
       ${t?`<div class="flex-between" style="margin-bottom:12px"><h2 style="margin:0;font-size:17px">${o(t)}</h2><button type="button" id="nbSheetCloseBtn" style="font-size:20px;padding:4px 8px;color:#64748b">✕</button></div>`:""}
       <div id="nbSheetBody">${e}</div>
-    </div>`,i.addEventListener("click",r=>{r.target===i&&D()}),document.body.appendChild(i);const l=document.getElementById("nbSheetCloseBtn");return l&&(l.onclick=D),a&&a(i),i}function D(){const t=document.getElementById("nbSheetBackdrop");t&&t.remove()}function ke({title:t,message:e,confirmLabel:n="Confirm",danger:a=!1}){return new Promise(i=>{q({title:t,center:!0,html:`
+    </div>`,i.addEventListener("click",r=>{r.target===i&&D()}),document.body.appendChild(i);const l=document.getElementById("nbSheetCloseBtn");return l&&(l.onclick=D),a&&a(i),i}function D(){const t=document.getElementById("nbSheetBackdrop");t&&t.remove()}function Be({title:t,message:e,confirmLabel:n="Confirm",danger:a=!1}){return new Promise(i=>{F({title:t,center:!0,html:`
         <p style="margin:0 0 16px;color:#374151;line-height:1.5">${o(e)}</p>
         <div class="row-2">
           <button type="button" class="btn btn-outline" id="nbConfirmCancel">Cancel</button>
           <button type="button" class="btn ${a?"btn-danger":"btn-dark"}" id="nbConfirmOk">${o(n)}</button>
-        </div>`,onOpen:()=>{document.getElementById("nbConfirmCancel").onclick=()=>{D(),i(!1)},document.getElementById("nbConfirmOk").onclick=()=>{D(),i(!0)}}})})}async function pe(t){var e;if(t)try{if(/^(tel:|mailto:|upi:)/i.test(t)){if((e=window.NestBooksNative)!=null&&e.openExternal){window.NestBooksNative.openExternal(t);return}window.location.href=t;return}await En.open({url:t})}catch{window.open(t,"_blank")}}function re(t,e="Nest Books Document"){var a;if((a=window.NestBooksNative)!=null&&a.printHtml){window.NestBooksNative.printHtml(t,e);return}const n=window.open("","_blank");n?(n.document.write(t),n.document.close(),setTimeout(()=>n.print(),300)):C("Print preview opened")}function fe(t="invoice",e="",n=""){return`${([t,e,n].map(l=>String(l||"").trim().replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_+|_+$/g,"")).filter(Boolean).join("_")||"invoice").slice(0,64)}.pdf`}function ge(t="",e=""){const n=String(t||e||"Customer").trim(),a=String(e||"Nest Books").trim();return`Hello ${n},
+        </div>`,onOpen:()=>{document.getElementById("nbConfirmCancel").onclick=()=>{D(),i(!1)},document.getElementById("nbConfirmOk").onclick=()=>{D(),i(!0)}}})})}async function pe(t){var e;if(t)try{if(/^(tel:|mailto:|upi:)/i.test(t)){if((e=window.NestBooksNative)!=null&&e.openExternal){window.NestBooksNative.openExternal(t);return}window.location.href=t;return}await In.open({url:t})}catch{window.open(t,"_blank")}}function re(t,e="Nest Books Document"){var a;if((a=window.NestBooksNative)!=null&&a.printHtml){window.NestBooksNative.printHtml(t,e);return}const n=window.open("","_blank");n?(n.document.write(t),n.document.close(),setTimeout(()=>n.print(),300)):C("Print preview opened")}function fe(t="invoice",e="",n=""){return`${([t,e,n].map(l=>String(l||"").trim().replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_+|_+$/g,"")).filter(Boolean).join("_")||"invoice").slice(0,64)}.pdf`}function ge(t="",e=""){const n=String(t||e||"Customer").trim(),a=String(e||"Nest Books").trim();return`Hello ${n},
 
-Here's the recent document you created with ${a} - GST Invoice Manager.`}async function An(t){var l;const[{jsPDF:e},n]=await Promise.all([ye(()=>import("./jspdf.es.min-JFn4SWIb.js").then(r=>r.j),[],import.meta.url),ye(()=>import("./html2canvas.esm-CBrSDip1.js"),[],import.meta.url)]),a=n.default||n,i=document.createElement("iframe");i.style.cssText="position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;opacity:0;pointer-events:none;background:#ffffff;",document.body.appendChild(i);try{await new Promise(_=>{let B=!1;const k=()=>{B||(B=!0,_())};i.onload=k;const $=i.contentDocument;$&&($.open(),$.write(t),$.close()),setTimeout(k,180)});const r=i.contentDocument,p=Array.from((r==null?void 0:r.images)||[]);p.length&&await Promise.race([Promise.all(p.map(_=>_.complete?Promise.resolve():new Promise(B=>{_.onload=B,_.onerror=B}))),new Promise(_=>setTimeout(_,1500))]),await new Promise(_=>setTimeout(_,60));const c=(r==null?void 0:r.querySelector(".sheet"))||(r==null?void 0:r.body),s=Math.max((c==null?void 0:c.scrollHeight)||1123,((l=r==null?void 0:r.body)==null?void 0:l.scrollHeight)||1123);i.style.height=`${s+40}px`;const v=await a(c,{scale:2,useCORS:!0,allowTaint:!0,backgroundColor:"#ffffff",windowWidth:794,windowHeight:s+40}),u=new e({orientation:"portrait",unit:"pt",format:"a4"}),d=u.internal.pageSize.getWidth(),g=u.internal.pageSize.getHeight(),f=16,m=d-f*2,b=g-f*2,h=Math.floor(v.width*b/m);let I=0,A=0;for(;I<v.height;){const _=Math.min(h,v.height-I),B=document.createElement("canvas");B.width=v.width,B.height=_;const k=B.getContext("2d");k.fillStyle="#ffffff",k.fillRect(0,0,B.width,B.height),k.drawImage(v,0,I,v.width,_,0,0,v.width,_),A>0&&u.addPage();const $=_*m/v.width;u.addImage(B.toDataURL("image/jpeg",.94),"JPEG",f,f,m,$,void 0,"FAST"),I+=_,A+=1}const S=u.output("datauristring");return String(S||"").split(",")[1]||""}finally{i.remove()}}async function oe({html:t,filename:e="invoice.pdf",title:n="Invoice PDF",text:a="",phone:i="",preferWhatsApp:l=!1}){var r;try{C("Generating PDF...");const p=e.replace(/[^a-zA-Z0-9._-]/g,"_").replace(/(\.pdf)?$/i,".pdf"),c=await An(t);if(!c)throw new Error("Empty PDF output");if((r=window.NestBooksNative)!=null&&r.sharePdfBase64){window.NestBooksNative.sharePdfBase64(c,p,a||"",i||"",!!l);return}try{const s=await Nn.writeFile({path:p,data:c,directory:ct.Cache});await Pn.share({title:n,text:a,url:s.uri,dialogTitle:l?"Send PDF via WhatsApp":n});return}catch{const s=atob(c),v=new Uint8Array(s.length);for(let f=0;f<s.length;f+=1)v[f]=s.charCodeAt(f);const u=new Blob([v],{type:"application/pdf"}),d=URL.createObjectURL(u),g=document.createElement("a");g.href=d,g.download=p,document.body.appendChild(g),g.click(),g.remove(),setTimeout(()=>URL.revokeObjectURL(d),5e3),l?Ye(a||n,i):C(`Saved ${p}`)}}catch(p){C((p==null?void 0:p.message)||"Could not create PDF, sharing text instead"),l&&Ye(a||n,i)}}function Ye(t,e=""){const n=String(e||"").replace(/\D/g,""),a=n.length===10?`91${n}`:n,i=a?`https://wa.me/${a}?text=${encodeURIComponent(t)}`:`https://wa.me/?text=${encodeURIComponent(t)}`;pe(i)}function Jt({to:t="",subject:e="",body:n=""}){const a=`mailto:${encodeURIComponent(t)}?subject=${encodeURIComponent(e)}&body=${encodeURIComponent(n)}`;pe(a)}async function Se(){try{const t=await Cn.getPhoto({quality:75,allowEditing:!1,resultType:pt.DataUrl,source:_e.Prompt});return{dataBase64:t.dataUrl,filename:`photo_${Date.now()}.${t.format||"jpeg"}`}}catch{return new Promise(t=>{const e=document.createElement("input");e.type="file",e.accept="image/*",e.onchange=()=>{var i;const n=(i=e.files)==null?void 0:i[0];if(!n)return t(null);const a=new FileReader;a.onload=()=>t({dataBase64:a.result,filename:n.name}),a.readAsDataURL(n)},e.click()})}}function Ie(t,e){if(!e||e==="all")return!0;if(!t)return!1;const n=String(t).slice(0,10),a=W();return e==="today"?n===a:e==="month"?n.slice(0,7)===a.slice(0,7):e==="30d"?n>=$e(a,-30):!0}function Ze({title:t="Select",items:e=[],labelFn:n=r=>r.name||"",subFn:a=()=>"",placeholder:i="Type to search...",onSelect:l}){const r=document.getElementById("nbPickerBackdrop");r&&r.remove();const p=document.createElement("div");p.id="nbPickerBackdrop",p.className="sheet-backdrop",p.style.zIndex="10002",p.innerHTML=`
+Here's the recent document you created with ${a} - GST Invoice Manager.`}async function An(t){var l;const[{jsPDF:e},n]=await Promise.all([ye(()=>import("./jspdf.es.min-C9mgN7Lm.js").then(r=>r.j),[],import.meta.url),ye(()=>import("./html2canvas.esm-CBrSDip1.js"),[],import.meta.url)]),a=n.default||n,i=document.createElement("iframe");i.style.cssText="position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;opacity:0;pointer-events:none;background:#ffffff;",document.body.appendChild(i);try{await new Promise(w=>{let B=!1;const k=()=>{B||(B=!0,w())};i.onload=k;const _=i.contentDocument;_&&(_.open(),_.write(t),_.close()),setTimeout(k,180)});const r=i.contentDocument,u=Array.from((r==null?void 0:r.images)||[]);u.length&&await Promise.race([Promise.all(u.map(w=>w.complete?Promise.resolve():new Promise(B=>{w.onload=B,w.onerror=B}))),new Promise(w=>setTimeout(w,1500))]),await new Promise(w=>setTimeout(w,60));const c=(r==null?void 0:r.querySelector(".sheet"))||(r==null?void 0:r.body),s=Math.max((c==null?void 0:c.scrollHeight)||1123,((l=r==null?void 0:r.body)==null?void 0:l.scrollHeight)||1123);i.style.height=`${s+40}px`;const v=await a(c,{scale:2,useCORS:!0,allowTaint:!0,backgroundColor:"#ffffff",windowWidth:794,windowHeight:s+40}),p=new e({orientation:"portrait",unit:"pt",format:"a4"}),d=p.internal.pageSize.getWidth(),f=p.internal.pageSize.getHeight(),y=16,m=d-y*2,b=f-y*2,g=Math.floor(v.width*b/m);let P=0,A=0;for(;P<v.height;){const w=Math.min(g,v.height-P),B=document.createElement("canvas");B.width=v.width,B.height=w;const k=B.getContext("2d");k.fillStyle="#ffffff",k.fillRect(0,0,B.width,B.height),k.drawImage(v,0,P,v.width,w,0,0,v.width,w),A>0&&p.addPage();const _=w*m/v.width;p.addImage(B.toDataURL("image/jpeg",.94),"JPEG",y,y,m,_,void 0,"FAST"),P+=w,A+=1}const I=p.output("datauristring");return String(I||"").split(",")[1]||""}finally{i.remove()}}async function oe({html:t,filename:e="invoice.pdf",title:n="Invoice PDF",text:a="",phone:i="",preferWhatsApp:l=!1}){var r;try{C("Generating PDF...");const u=e.replace(/[^a-zA-Z0-9._-]/g,"_").replace(/(\.pdf)?$/i,".pdf"),c=await An(t);if(!c)throw new Error("Empty PDF output");if((r=window.NestBooksNative)!=null&&r.sharePdfBase64){window.NestBooksNative.sharePdfBase64(c,u,a||"",i||"",!!l);return}try{const s=await Nn.writeFile({path:u,data:c,directory:ct.Cache});await Pn.share({title:n,text:a,url:s.uri,dialogTitle:l?"Send PDF via WhatsApp":n});return}catch{const s=atob(c),v=new Uint8Array(s.length);for(let y=0;y<s.length;y+=1)v[y]=s.charCodeAt(y);const p=new Blob([v],{type:"application/pdf"}),d=URL.createObjectURL(p),f=document.createElement("a");f.href=d,f.download=u,document.body.appendChild(f),f.click(),f.remove(),setTimeout(()=>URL.revokeObjectURL(d),5e3),l?Ye(a||n,i):C(`Saved ${u}`)}}catch(u){C((u==null?void 0:u.message)||"Could not create PDF, sharing text instead"),l&&Ye(a||n,i)}}function Ye(t,e=""){const n=String(e||"").replace(/\D/g,""),a=n.length===10?`91${n}`:n,i=a?`https://wa.me/${a}?text=${encodeURIComponent(t)}`:`https://wa.me/?text=${encodeURIComponent(t)}`;pe(i)}function Yt({to:t="",subject:e="",body:n=""}){const a=`mailto:${encodeURIComponent(t)}?subject=${encodeURIComponent(e)}&body=${encodeURIComponent(n)}`;pe(a)}async function Ee(){try{const t=await Cn.getPhoto({quality:75,allowEditing:!1,resultType:pt.DataUrl,source:$e.Prompt});return{dataBase64:t.dataUrl,filename:`photo_${Date.now()}.${t.format||"jpeg"}`}}catch{return new Promise(t=>{const e=document.createElement("input");e.type="file",e.accept="image/*",e.onchange=()=>{var i;const n=(i=e.files)==null?void 0:i[0];if(!n)return t(null);const a=new FileReader;a.onload=()=>t({dataBase64:a.result,filename:n.name}),a.readAsDataURL(n)},e.click()})}}function _e(t,e){if(!e||e==="all")return!0;if(!t)return!1;const n=String(t).slice(0,10),a=G();return e==="today"?n===a:e==="month"?n.slice(0,7)===a.slice(0,7):e==="30d"?n>=ke(a,-30):!0}function Ze({title:t="Select",items:e=[],labelFn:n=r=>r.name||"",subFn:a=()=>"",placeholder:i="Type to search...",onSelect:l}){const r=document.getElementById("nbPickerBackdrop");r&&r.remove();const u=document.createElement("div");u.id="nbPickerBackdrop",u.className="sheet-backdrop",u.style.zIndex="10002",u.innerHTML=`
     <div class="sheet-panel" role="dialog" aria-modal="true" style="max-height:82vh;display:flex;flex-direction:column">
       <div class="sheet-handle"></div>
       <div class="flex-between" style="margin-bottom:10px">
@@ -19,13 +19,13 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
       </div>
       <input class="input" id="nbPickerQuery" placeholder="${o(i)}" style="margin-bottom:10px" autofocus>
       <div id="nbPickerList" style="overflow-y:auto;max-height:55vh;display:flex;flex-direction:column;gap:6px"></div>
-    </div>`,document.body.appendChild(p);const c=()=>p.remove();p.addEventListener("click",d=>{d.target===p&&c()}),document.getElementById("nbPickerCloseBtn").onclick=c;const s=document.getElementById("nbPickerList"),v=document.getElementById("nbPickerQuery");function u(d=""){const g=d.trim().toLowerCase(),f=e.filter(m=>g?`${n(m)} ${a(m)}`.toLowerCase().includes(g):!0).slice(0,60);s.innerHTML=f.length?f.map((m,b)=>`
+    </div>`,document.body.appendChild(u);const c=()=>u.remove();u.addEventListener("click",d=>{d.target===u&&c()}),document.getElementById("nbPickerCloseBtn").onclick=c;const s=document.getElementById("nbPickerList"),v=document.getElementById("nbPickerQuery");function p(d=""){const f=d.trim().toLowerCase(),y=e.filter(m=>f?`${n(m)} ${a(m)}`.toLowerCase().includes(f):!0).slice(0,60);s.innerHTML=y.length?y.map((m,b)=>`
         <button type="button" class="doc-card nb-pick-item" data-idx="${b}" style="text-align:left;padding:10px 12px;margin:0;cursor:pointer">
           <div class="fw-700" style="font-size:14px">${o(n(m))}</div>
           ${a(m)?`<div class="text-xs muted">${o(a(m))}</div>`:""}
-        </button>`).join(""):'<div class="muted text-sm" style="padding:18px;text-align:center">No matching records found.</div>',s.querySelectorAll(".nb-pick-item").forEach(m=>{m.onclick=()=>{const b=f[Number(m.dataset.idx)];c(),b&&l&&l(b)}})}v.oninput=d=>u(d.target.value),u(""),setTimeout(()=>v.focus(),50)}const Tn=""+new URL("invoices-DssB_l9d.jpg",import.meta.url).href,Dn=""+new URL("retail-Dvb5nWPZ.jpg",import.meta.url).href,zn=""+new URL("quotation-BU8FAyiV.jpg",import.meta.url).href,qn=""+new URL("einvoice-0ymmk304.jpg",import.meta.url).href,Fn=""+new URL("eway-B_r1vq8S.jpg",import.meta.url).href,Ln=""+new URL("autosync-D6oP8ala.jpg",import.meta.url).href,Rn=""+new URL("proforma-CJyqaClW.jpg",import.meta.url).href,On=""+new URL("receipts-DB5WGIWJ.jpg",import.meta.url).href,Mn=""+new URL("debitnote-BF1ztRYX.jpg",import.meta.url).href,jn=""+new URL("creditnote-DRlniikO.jpg",import.meta.url).href,Un=""+new URL("challan-DFh5tCmY.jpg",import.meta.url).href,Hn=""+new URL("purchases-CSsUlsIE.jpg",import.meta.url).href,Gn=""+new URL("payments_made-pOw1LoWU.jpg",import.meta.url).href,Wn=""+new URL("digital_sign-C_GkJQ5T.jpg",import.meta.url).href,Vn=""+new URL("inventory-lQeFb7FT.jpg",import.meta.url).href,Qn=""+new URL("ledgers-5QfUdc1C.jpg",import.meta.url).href,Jn=""+new URL("reports-BtPhojhE.jpg",import.meta.url).href,Yn=""+new URL("expenses-C03xVR2F.jpg",import.meta.url).href,Zn=""+new URL("job_work-DpOQ6NTx.jpg",import.meta.url).href,Kn=""+new URL("pay_shop-PJdK5Yph.jpg",import.meta.url).href,Xn=""+new URL("pay_tax-DV82636s.jpg",import.meta.url).href,F={invoices:Tn,retail:Dn,quotation:zn,einvoice:qn,eway:Fn,autosync:Ln,proforma:Rn,receipts:On,debitnote:Mn,creditnote:jn,challan:Un,purchases:Hn,paymentsMade:Gn,digitalSign:Wn,inventory:Vn,ledgers:Qn,reports:Jn,expenses:Yn,jobWork:Zn,payShop:Kn,payTax:Xn};function Ke(t,e){return`<div class="tile-img-wrap"><img class="tile-img-icon" src="${t}" alt="${e}"></div>`}function it(t,e){return`<div class="primary-img-wrap"><img class="primary-img-icon" src="${t}" alt="${e}"></div>`}function ve(t,e="#EFF6FF",n="#2563EB",a=""){return`<div class="tile-icon ${a}" style="background:${e};color:${n}">
+        </button>`).join(""):'<div class="muted text-sm" style="padding:18px;text-align:center">No matching records found.</div>',s.querySelectorAll(".nb-pick-item").forEach(m=>{m.onclick=()=>{const b=y[Number(m.dataset.idx)];c(),b&&l&&l(b)}})}v.oninput=d=>p(d.target.value),p(""),setTimeout(()=>v.focus(),50)}const Tn=""+new URL("invoices-DssB_l9d.jpg",import.meta.url).href,Dn=""+new URL("retail-Dvb5nWPZ.jpg",import.meta.url).href,zn=""+new URL("quotation-BU8FAyiV.jpg",import.meta.url).href,qn=""+new URL("einvoice-0ymmk304.jpg",import.meta.url).href,Fn=""+new URL("eway-B_r1vq8S.jpg",import.meta.url).href,Ln=""+new URL("autosync-D6oP8ala.jpg",import.meta.url).href,Rn=""+new URL("proforma-CJyqaClW.jpg",import.meta.url).href,On=""+new URL("receipts-DB5WGIWJ.jpg",import.meta.url).href,jn=""+new URL("debitnote-BF1ztRYX.jpg",import.meta.url).href,Mn=""+new URL("creditnote-DRlniikO.jpg",import.meta.url).href,Un=""+new URL("challan-DFh5tCmY.jpg",import.meta.url).href,Hn=""+new URL("purchases-CSsUlsIE.jpg",import.meta.url).href,Gn=""+new URL("payments_made-pOw1LoWU.jpg",import.meta.url).href,Wn=""+new URL("digital_sign-C_GkJQ5T.jpg",import.meta.url).href,Jn=""+new URL("inventory-lQeFb7FT.jpg",import.meta.url).href,Vn=""+new URL("ledgers-5QfUdc1C.jpg",import.meta.url).href,Qn=""+new URL("reports-BtPhojhE.jpg",import.meta.url).href,Yn=""+new URL("expenses-C03xVR2F.jpg",import.meta.url).href,Zn=""+new URL("job_work-DpOQ6NTx.jpg",import.meta.url).href,Kn=""+new URL("pay_shop-PJdK5Yph.jpg",import.meta.url).href,Xn=""+new URL("pay_tax-DV82636s.jpg",import.meta.url).href,L={invoices:Tn,retail:Dn,quotation:zn,einvoice:qn,eway:Fn,autosync:Ln,proforma:Rn,receipts:On,debitnote:jn,creditnote:Mn,challan:Un,purchases:Hn,paymentsMade:Gn,digitalSign:Wn,inventory:Jn,ledgers:Vn,reports:Qn,expenses:Yn,jobWork:Zn,payShop:Kn,payTax:Xn};function Ke(t,e){return`<div class="tile-img-wrap"><img class="tile-img-icon" src="${t}" alt="${e}"></div>`}function it(t,e){return`<div class="primary-img-wrap"><img class="primary-img-icon" src="${t}" alt="${e}"></div>`}function ve(t,e="#EFF6FF",n="#2563EB",a=""){return`<div class="tile-icon ${a}" style="background:${e};color:${n}">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t}</svg>
-  </div>`}const Z={quote:'<path d="M4 4h16v12H7l-3 3V4z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/>',truck:'<rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',chart:'<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',wallet:'<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>',bank:'<path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/>',users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',trashRestore:'<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',headset:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>',mail:'<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',editBox:'<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',billPhonePre:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 9l-2 4h4l-2 4"/>',billPhonePost:'<rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="12" r="3.5"/>',bulb:'<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.6 1 1.4 1 2.3h6c0-.9.4-1.7 1-2.3A7 7 0 0 0 12 2z"/>',dish:'<path d="M4 10a10 10 0 0 1 10 10"/><path d="M4 15a5 5 0 0 1 5 5"/><path d="M12 12l5-5"/><circle cx="17" cy="7" r="1.5"/>',router:'<rect x="3" y="14" width="18" height="6" rx="2"/><line x1="7" y1="14" x2="7" y2="9"/><line x1="17" y1="14" x2="17" y2="9"/><circle cx="8" cy="17" r="1"/><circle cx="12" cy="17" r="1"/>'},ut="1.0.9",ce={phoneDisplay:"+91-9876543210",phoneHref:"tel:+919876543210",whatsappUrl:"https://wa.me/919876543210",email:"support@nestbooks.in",mailtoHref:"mailto:support@nestbooks.in"},ea=[{label:"Staging Server (HTTPS)",url:"https://nstbooks.flybirdmedia.online"},{label:"Local Wi-Fi / LAN (Device)",url:"http://192.168.1.16:4173"},{label:"Android Emulator Host",url:"http://10.0.2.2:4173"}],Fe=["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu and Kashmir","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Chandigarh","Puducherry"],at=["PCS","NOS","KG","GMS","LTR","MTR","BOX","SET","HRS","DOZ"],je=[0,5,12,18,28];function ta(t,{onLoginSuccess:e}){let n="login";async function a(){const i=await ae.getLastIdentifier();t.innerHTML=`
+  </div>`}const K={quote:'<path d="M4 4h16v12H7l-3 3V4z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/>',truck:'<rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',chart:'<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',wallet:'<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>',bank:'<path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/>',users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',trashRestore:'<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',headset:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>',mail:'<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',editBox:'<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',billPhonePre:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 9l-2 4h4l-2 4"/>',billPhonePost:'<rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="12" r="3.5"/>',bulb:'<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.6 1 1.4 1 2.3h6c0-.9.4-1.7 1-2.3A7 7 0 0 0 12 2z"/>',dish:'<path d="M4 10a10 10 0 0 1 10 10"/><path d="M4 15a5 5 0 0 1 5 5"/><path d="M12 12l5-5"/><circle cx="17" cy="7" r="1.5"/>',router:'<rect x="3" y="14" width="18" height="6" rx="2"/><line x1="7" y1="14" x2="7" y2="9"/><line x1="17" y1="14" x2="17" y2="9"/><circle cx="8" cy="17" r="1"/><circle cx="12" cy="17" r="1"/>'},ut="1.0.9",ce={phoneDisplay:"+91-9876543210",phoneHref:"tel:+919876543210",whatsappUrl:"https://wa.me/919876543210",email:"support@nestbooks.in",mailtoHref:"mailto:support@nestbooks.in"},ea=[{label:"Staging Server (HTTPS)",url:"https://nstbooks.flybirdmedia.online"},{label:"Local Wi-Fi / LAN (Device)",url:"http://192.168.1.16:4173"},{label:"Android Emulator Host",url:"http://10.0.2.2:4173"}],Le=["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu and Kashmir","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Chandigarh","Puducherry"],at=["PCS","NOS","KG","GMS","LTR","MTR","BOX","SET","HRS","DOZ"],Me=[0,5,12,18,28];function ta(t,{onLoginSuccess:e}){let n="login";async function a(){const i=await ae.getLastIdentifier();t.innerHTML=`
       <div class="app-shell no-nav" style="background:linear-gradient(180deg,#171022 0%,#241938 42%,#f3f4f6 42%)">
         <div style="padding:calc(32px + var(--safe-top)) 18px 24px;color:#fff;text-align:center">
           <div style="width:64px;height:64px;margin:0 auto 12px;border-radius:18px;background:#f5c518;color:#171022;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;box-shadow:0 8px 20px rgba(0,0,0,0.28)">NB</div>
@@ -54,7 +54,7 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
                   <input class="input" name="password" type="password" placeholder="Enter password" required>
                 </div>
                 <div class="text-xs muted" style="margin-bottom:14px">
-                  Connected Server: <strong style="color:#111827">${o(V.serverUrl)}</strong><br>
+                  Connected Server: <strong style="color:#111827">${o(J.serverUrl)}</strong><br>
                   Default owner account: <strong>admin@nestbooks.in</strong> / <strong>NestBooks@2026</strong>
                 </div>
                 <button type="submit" class="btn btn-primary" style="width:100%" id="loginSubmitBtn">Sign In to Nest Books</button>
@@ -77,11 +77,11 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
             Nest Books Android App v${ut} • Real-time sync with Web Dashboard
           </div>
         </div>
-      </div>`,document.getElementById("tabLoginBtn").onclick=()=>{n="login",a()},document.getElementById("tabRegBtn").onclick=()=>{n="register",a()},document.getElementById("serverCfgBtn").onclick=()=>Yt(a);const l=document.getElementById("loginForm");l&&(l.onsubmit=async p=>{var s;p.preventDefault();const c=document.getElementById("loginSubmitBtn");c.disabled=!0,c.textContent="Signing in...";try{const v=Object.fromEntries(new FormData(l).entries()),u=await P("/api/auth/login",{method:"POST",body:JSON.stringify(v),skipAuthRedirect:!0});V.token=u.token,V.businessId=String(((s=u.user)==null?void 0:s.business_id)||""),await ae.setToken(u.token),await ae.setBusinessId(V.businessId),await ae.setLastIdentifier(v.identifier),C(`Welcome, ${u.user.name}`),await e()}catch(v){C(v.message)}finally{c.disabled=!1,c.textContent="Sign In to Nest Books"}});const r=document.getElementById("registerForm");r&&(r.onsubmit=async p=>{var s;p.preventDefault();const c=document.getElementById("regSubmitBtn");c.disabled=!0,c.textContent="Creating account...";try{const v=Object.fromEntries(new FormData(r).entries()),u=await P("/api/auth/register",{method:"POST",body:JSON.stringify(v),skipAuthRedirect:!0});V.token=u.token,V.businessId=String(((s=u.user)==null?void 0:s.business_id)||""),await ae.setToken(u.token),await ae.setBusinessId(V.businessId),await ae.setLastIdentifier(v.email||v.mobile),C("Account created"),await e()}catch(v){C(v.message)}finally{c.disabled=!1,c.textContent="Create Nest Books Account"}})}a()}function Yt(t=null){q({title:"Backend Server Connection",html:`
+      </div>`,document.getElementById("tabLoginBtn").onclick=()=>{n="login",a()},document.getElementById("tabRegBtn").onclick=()=>{n="register",a()},document.getElementById("serverCfgBtn").onclick=()=>Zt(a);const l=document.getElementById("loginForm");l&&(l.onsubmit=async u=>{var s;u.preventDefault();const c=document.getElementById("loginSubmitBtn");c.disabled=!0,c.textContent="Signing in...";try{const v=Object.fromEntries(new FormData(l).entries()),p=await N("/api/auth/login",{method:"POST",body:JSON.stringify(v),skipAuthRedirect:!0});J.token=p.token,J.businessId=String(((s=p.user)==null?void 0:s.business_id)||""),await ae.setToken(p.token),await ae.setBusinessId(J.businessId),await ae.setLastIdentifier(v.identifier),C(`Welcome, ${p.user.name}`),await e()}catch(v){C(v.message)}finally{c.disabled=!1,c.textContent="Sign In to Nest Books"}});const r=document.getElementById("registerForm");r&&(r.onsubmit=async u=>{var s;u.preventDefault();const c=document.getElementById("regSubmitBtn");c.disabled=!0,c.textContent="Creating account...";try{const v=Object.fromEntries(new FormData(r).entries()),p=await N("/api/auth/register",{method:"POST",body:JSON.stringify(v),skipAuthRedirect:!0});J.token=p.token,J.businessId=String(((s=p.user)==null?void 0:s.business_id)||""),await ae.setToken(p.token),await ae.setBusinessId(J.businessId),await ae.setLastIdentifier(v.email||v.mobile),C("Account created"),await e()}catch(v){C(v.message)}finally{c.disabled=!1,c.textContent="Create Nest Books Account"}})}a()}function Zt(t=null){F({title:"Backend Server Connection",html:`
       <p class="text-sm muted" style="margin:0 0 12px">Point the app to your running Nest Books backend server so all invoices, customers, stock and settings stay synced with the website.</p>
       <div class="field">
         <label>Server Base URL</label>
-        <input class="input" id="srvUrlInput" value="${o(V.serverUrl)}" placeholder="https://nstbooks.flybirdmedia.online">
+        <input class="input" id="srvUrlInput" value="${o(J.serverUrl)}" placeholder="https://nstbooks.flybirdmedia.online">
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
         ${ea.map(e=>`<button type="button" class="filter-chip srv-preset" data-url="${o(e.url)}">${o(e.label)}</button>`).join("")}
@@ -90,7 +90,7 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
       <div class="row-2">
         <button type="button" class="btn btn-outline" id="srvTestBtn">Test Connection</button>
         <button type="button" class="btn btn-primary" id="srvSaveBtn">Save & Apply</button>
-      </div>`,onOpen:()=>{const e=document.getElementById("srvUrlInput"),n=document.getElementById("srvPingStatus");document.querySelectorAll(".srv-preset").forEach(a=>{a.onclick=()=>{e.value=a.dataset.url}}),document.getElementById("srvTestBtn").onclick=async()=>{n.textContent="Testing...";try{const a=await In(e.value);n.innerHTML=`<span style="color:#16a34a;font-weight:700">✓ Connected (Nest Books Server v${o(a.version||"1.0.0")})</span>`}catch(a){n.innerHTML=`<span style="color:#dc2626;font-weight:700">✕ Failed: ${o(a.message)}</span>`}},document.getElementById("srvSaveBtn").onclick=async()=>{const a=e.value.trim().replace(/\/+$/,"");if(!/^https?:\/\//i.test(a))return C("Enter a valid http:// or https:// URL");V.serverUrl=a,await ae.setServerUrl(a),D(),C("Server URL saved"),t&&t()}}})}function Ue(t,e="einvoice"){var a,i;const n=((i=(a=t.boot)==null?void 0:a.business)==null?void 0:i.id)||"1";return e==="eway"?`nb_eway_linked_${n}`:`nb_einvoice_linked_${n}`}function Zt(t){try{return!!localStorage.getItem(Ue(t,"einvoice"))}catch{return!1}}function Kt(t){try{return!!localStorage.getItem(Ue(t,"eway"))}catch{return!1}}function Oe(){q({html:`
+      </div>`,onOpen:()=>{const e=document.getElementById("srvUrlInput"),n=document.getElementById("srvPingStatus");document.querySelectorAll(".srv-preset").forEach(a=>{a.onclick=()=>{e.value=a.dataset.url}}),document.getElementById("srvTestBtn").onclick=async()=>{n.textContent="Testing...";try{const a=await En(e.value);n.innerHTML=`<span style="color:#16a34a;font-weight:700">✓ Connected (Nest Books Server v${o(a.version||"1.0.0")})</span>`}catch(a){n.innerHTML=`<span style="color:#dc2626;font-weight:700">✕ Failed: ${o(a.message)}</span>`}},document.getElementById("srvSaveBtn").onclick=async()=>{const a=e.value.trim().replace(/\/+$/,"");if(!/^https?:\/\//i.test(a))return C("Enter a valid http:// or https:// URL");J.serverUrl=a,await ae.setServerUrl(a),D(),C("Server URL saved"),t&&t()}}})}function Ue(t,e="einvoice"){var a,i;const n=((i=(a=t.boot)==null?void 0:a.business)==null?void 0:i.id)||"1";return e==="eway"?`nb_eway_linked_${n}`:`nb_einvoice_linked_${n}`}function Kt(t){try{return!!localStorage.getItem(Ue(t,"einvoice"))}catch{return!1}}function Xt(t){try{return!!localStorage.getItem(Ue(t,"eway"))}catch{return!1}}function Oe(){F({html:`
       <div style="padding:6px 2px 10px;text-align:center">
         <h3 style="margin:0 0 18px;font-size:19px;font-weight:600;color:#475569">Get help From Nest Books</h3>
         <div style="display:flex;flex-direction:column;gap:12px">
@@ -102,7 +102,7 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
             <span>WhatsApp Us</span>
           </button>
         </div>
-      </div>`,onOpen:()=>{document.getElementById("portalHelpCallBtn").onclick=()=>{D(),pe(ce.phoneHref)},document.getElementById("portalHelpWaBtn").onclick=()=>{D(),pe(ce.whatsappUrl)}}})}function Xt(t,{title:e,targetScreen:n}){q({html:`
+      </div>`,onOpen:()=>{document.getElementById("portalHelpCallBtn").onclick=()=>{D(),pe(ce.phoneHref)},document.getElementById("portalHelpWaBtn").onclick=()=>{D(),pe(ce.whatsappUrl)}}})}function en(t,{title:e,targetScreen:n}){F({html:`
       <div style="position:relative;padding:18px 4px 8px;text-align:center">
         <div style="position:absolute;top:-34px;left:50%;transform:translateX(-50%);background:#f87171;color:#fff;font-weight:700;font-size:15px;padding:7px 20px;border-radius:10px;box-shadow:0 4px 12px rgba(248,113,113,0.35);white-space:nowrap">
           One-time setup
@@ -114,19 +114,19 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
 
         <div style="display:flex;align-items:center;justify-content:center;gap:0;margin:0 auto 24px;max-width:290px">
           <div style="width:76px;height:76px;border-radius:50%;border:1px solid #e2e8f0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.05);flex-shrink:0">
-            <img src="${F.invoices}" alt="Nest Books" style="width:36px;height:36px;border-radius:50%;object-fit:cover">
+            <img src="${L.invoices}" alt="Nest Books" style="width:36px;height:36px;border-radius:50%;object-fit:cover">
             <span style="font-size:9px;font-weight:700;color:#92400e;margin-top:2px">Nest Books</span>
           </div>
           <div style="flex:1;height:2px;background:linear-gradient(90deg,#f5c518 55%,#e2e8f0 55%)"></div>
           <div style="width:76px;height:76px;border-radius:50%;border:1px solid #e2e8f0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.05);flex-shrink:0">
-            <img src="${F.eway}" alt="eWay Bills" style="width:44px;height:44px;border-radius:50%;object-fit:cover">
+            <img src="${L.eway}" alt="eWay Bills" style="width:44px;height:44px;border-radius:50%;object-fit:cover">
           </div>
         </div>
 
         <button type="button" class="btn btn-primary" id="portalSetupNowBtn" style="width:100%;font-size:16px;font-weight:600;border-radius:10px;min-height:48px">
           Setup Now
         </button>
-      </div>`,onOpen:()=>{document.getElementById("portalSetupNowBtn").onclick=()=>{D(),t.navigate(n)}}})}function en(t){Xt(t,{title:"Link your E-invoice account with<br>Nest Books",targetScreen:"einvoice-setup"})}function tn(t){Xt(t,{title:"Link your E-waybill account with<br>Nest Books",targetScreen:"eway-setup"})}function mt(t,e,n,a){return`
+      </div>`,onOpen:()=>{document.getElementById("portalSetupNowBtn").onclick=()=>{D(),t.navigate(n)}}})}function tn(t){en(t,{title:"Link your E-invoice account with<br>Nest Books",targetScreen:"einvoice-setup"})}function nn(t){en(t,{title:"Link your E-waybill account with<br>Nest Books",targetScreen:"eway-setup"})}function mt(t,e,n,a){return`
     <form class="portal-login-form" data-suffix="${t}" style="width:100%;max-width:400px;background:#fff;border-radius:18px;padding:22px 18px 20px;box-shadow:0 10px 28px rgba(0,0,0,0.12);text-align:center;margin:0 auto">
       <div style="margin:0 auto 10px;width:54px;height:60px;display:grid;place-items:center">
         <svg width="46" height="54" viewBox="0 0 64 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -164,7 +164,7 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
       <button type="button" class="p-call-help" style="margin:16px auto 0;display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:#111827;text-decoration:underline">
         <span>📞</span><span>Call Us for any help</span>
       </button>
-    </form>`}function nn(t,e,n,a,i){document.getElementById("portalBackBtn").onclick=()=>e.back(),document.getElementById("portalHelpBtn").onclick=()=>Oe(),t.querySelectorAll(".p-call-help").forEach(l=>{l.onclick=()=>Oe()}),t.querySelectorAll(".p-toggle-pass").forEach(l=>{l.onclick=()=>{const r=l.parentElement.querySelector(".p-pass");r&&(r.type=r.type==="password"?"text":"password")}}),t.querySelectorAll(".portal-login-form").forEach(l=>{l.onsubmit=r=>{r.preventDefault();const p=l.querySelector(".p-gstin").value.trim().toUpperCase(),c=l.querySelector(".p-user").value.trim(),s=l.querySelector(".p-pass").value;if(p.length<15)return C("Enter a valid 15-character GSTIN");if(!c||!s)return C("Enter Username and Password");localStorage.setItem(Ue(e,n),JSON.stringify({gstin:p,username:c,linkedAt:new Date().toISOString()})),C(i),e.navigate(a)}})}function na(t,e){var i;const n=((i=e.boot)==null?void 0:i.business)||{};let a={};try{a=JSON.parse(localStorage.getItem(Ue(e,"einvoice"))||"{}")}catch{a={}}t.innerHTML=`
+    </form>`}function an(t,e,n,a,i){document.getElementById("portalBackBtn").onclick=()=>e.back(),document.getElementById("portalHelpBtn").onclick=()=>Oe(),t.querySelectorAll(".p-call-help").forEach(l=>{l.onclick=()=>Oe()}),t.querySelectorAll(".p-toggle-pass").forEach(l=>{l.onclick=()=>{const r=l.parentElement.querySelector(".p-pass");r&&(r.type=r.type==="password"?"text":"password")}}),t.querySelectorAll(".portal-login-form").forEach(l=>{l.onsubmit=r=>{r.preventDefault();const u=l.querySelector(".p-gstin").value.trim().toUpperCase(),c=l.querySelector(".p-user").value.trim(),s=l.querySelector(".p-pass").value;if(u.length<15)return C("Enter a valid 15-character GSTIN");if(!c||!s)return C("Enter Username and Password");localStorage.setItem(Ue(e,n),JSON.stringify({gstin:u,username:c,linkedAt:new Date().toISOString()})),C(i),e.navigate(a)}})}function na(t,e){var i;const n=((i=e.boot)==null?void 0:i.business)||{};let a={};try{a=JSON.parse(localStorage.getItem(Ue(e,"einvoice"))||"{}")}catch{a={}}t.innerHTML=`
     <div style="min-height:100vh;background:linear-gradient(180deg,#ffffff 0%,#fef3c7 18%,#fde047 58%,#eab308 100%);display:flex;flex-direction:column">
       <div style="background:#fff;height:54px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f1f5f9">
         <button type="button" id="portalBackBtn" style="font-size:22px;color:#111827;padding:4px 8px">←</button>
@@ -186,7 +186,7 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
       <div style="padding:8px 22px 28px;flex:1">
         ${mt("einv","E-Invoice System Login",a.gstin||n.gstin||"",a.username||"")}
       </div>
-    </div>`,nn(t,e,"einvoice","module-einvoice","E-Invoice account linked with Nest Books")}function aa(t,e){var l;const n=((l=e.boot)==null?void 0:l.business)||{};let a={};try{a=JSON.parse(localStorage.getItem(Ue(e,"eway"))||"{}")}catch{a={}}const i=[["🚚","Create E-Waybill Instantly","#eff6ff"],["🔄","Easy Connect with E-Invoice & E-Way Bill","#eef2ff"],["✅","Smart Error Validations E-waybill","#ecfdf5"],["🚘","Easily Update Part B","#f1f5f9","CG 04 RE 8292"],["📅","Easily Extend Validity","#fef3c7"]];t.innerHTML=`
+    </div>`,an(t,e,"einvoice","module-einvoice","E-Invoice account linked with Nest Books")}function aa(t,e){var l;const n=((l=e.boot)==null?void 0:l.business)||{};let a={};try{a=JSON.parse(localStorage.getItem(Ue(e,"eway"))||"{}")}catch{a={}}const i=[["🚚","Create E-Waybill Instantly","#eff6ff"],["🔄","Easy Connect with E-Invoice & E-Way Bill","#eef2ff"],["✅","Smart Error Validations E-waybill","#ecfdf5"],["🚘","Easily Update Part B","#f1f5f9","CG 04 RE 8292"],["📅","Easily Extend Validity","#fef3c7"]];t.innerHTML=`
     <div style="min-height:100vh;background:#faf8f0;display:flex;flex-direction:column">
       <div style="position:sticky;top:0;z-index:20;background:#fff;height:54px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f1f5f9">
         <button type="button" id="portalBackBtn" style="font-size:22px;color:#111827;padding:4px 8px">←</button>
@@ -236,10 +236,10 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
           Why Create E-Waybill with<br>Nest Books?
         </h2>
         <div style="display:flex;flex-direction:column;gap:14px;max-width:360px;margin:0 auto">
-          ${i.map(([r,p,c,s])=>`
+          ${i.map(([r,u,c,s])=>`
             <div style="background:#fff;border-radius:16px;padding:18px 16px;box-shadow:0 3px 12px rgba(0,0,0,0.06);display:flex;flex-direction:column;align-items:center;gap:10px">
               ${s?`<div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 14px;font-weight:800;font-size:13px;background:#f8fafc;color:#111827"><span style="background:#1e3a8a;color:#fff;padding:2px 5px;border-radius:3px;font-size:9px;margin-right:6px">IND</span>${s}</div>`:`<div style="width:54px;height:54px;border-radius:14px;background:${c};display:grid;place-items:center;font-size:28px">${r}</div>`}
-              <div style="font-size:16px;font-weight:500;color:#334155">${p}</div>
+              <div style="font-size:16px;font-weight:500;color:#334155">${u}</div>
             </div>
           `).join("")}
         </div>
@@ -248,7 +248,7 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
       <div style="background:linear-gradient(180deg,#fef3c7 0%,#fde047 52%,#eab308 100%);padding:22px 20px 28px">
         ${mt("ewb2","E-way Bill System Login",a.gstin||n.gstin||"",a.username||"")}
       </div>
-    </div>`,nn(t,e,"eway","module-eway-bill","E-Waybill account linked with Nest Books")}function an(t=""){return`
+    </div>`,an(t,e,"eway","module-eway-bill","E-Waybill account linked with Nest Books")}function on(t=""){return`
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
       <div style="width:26px;height:28px;border-radius:6px;background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px">B</div>
       <div style="line-height:1.05">
@@ -267,7 +267,7 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
 
       <div style="padding:16px;flex:1">
         <div style="background:#fff;border-radius:14px;padding:18px 16px;box-shadow:0 4px 14px rgba(0,0,0,0.06)">
-          ${an()}
+          ${on()}
           <h2 style="margin:6px 0 6px;font-size:18px;font-weight:700;color:#111827">Bharat Connect Sync</h2>
           <p class="text-sm muted" style="margin:0 0 18px;line-height:1.45">
             Send Invoices Instantly and Sync Real-Time Status Updates
@@ -292,7 +292,7 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
           Set-Up Now
         </button>
       </div>
-    </div>`,document.getElementById("bcSyncBackBtn").onclick=()=>e.back(),document.getElementById("bcSyncHelpBtn").onclick=()=>Oe(),document.getElementById("bcSetupNowBtn").onclick=()=>e.navigate("autosync-integration")}function oa(t,e){var p,c;const n=((p=e.boot)==null?void 0:p.business)||{},a=((c=e.boot)==null?void 0:c.current_user)||{},i=n.phone||a.mobile||a.email||"Business Account";t.innerHTML=`
+    </div>`,document.getElementById("bcSyncBackBtn").onclick=()=>e.back(),document.getElementById("bcSyncHelpBtn").onclick=()=>Oe(),document.getElementById("bcSetupNowBtn").onclick=()=>e.navigate("autosync-integration")}function oa(t,e){var u,c;const n=((u=e.boot)==null?void 0:u.business)||{},a=((c=e.boot)==null?void 0:c.current_user)||{},i=n.phone||a.mobile||a.email||"Business Account";t.innerHTML=`
     <div style="min-height:100vh;background:#f4f5f7;display:flex;flex-direction:column">
       <div class="sub-header yellow-top" style="justify-content:space-between">
         <div class="sub-header-left">
@@ -304,7 +304,7 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
 
       <div style="padding:16px;flex:1">
         <div style="background:#fff;border-radius:14px;padding:18px 16px;box-shadow:0 4px 14px rgba(0,0,0,0.06)">
-          ${an("For Business")}
+          ${on("For Business")}
           <div style="font-size:16px;font-weight:700;color:#111827;line-height:1.35;margin-bottom:10px">
             Before You Set Up<br>Bharat Connect Sync
           </div>
@@ -341,7 +341,7 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
           Proceed
         </button>
       </div>
-    </div>`,document.getElementById("bcIntBackBtn").onclick=()=>e.back(),document.getElementById("bcIntHelpBtn").onclick=()=>Oe(),document.getElementById("bcTermsLink").onclick=s=>{s.preventDefault(),s.stopPropagation(),q({title:"Bharat Connect Terms & Conditions",html:'<p class="text-sm muted" style="line-height:1.55">By enabling Bharat Connect Autosync, Nest Books exchanges invoice metadata and real-time status updates securely for your GSTIN/business account. You can disable Autosync anytime in Tax Settings.</p><button type="button" class="btn btn-primary" style="width:100%" id="bcTermsOkBtn">Close</button>',onOpen:()=>{document.getElementById("bcTermsOkBtn").onclick=()=>D()}})};const l=document.getElementById("bcAgreeChk"),r=document.getElementById("bcProceedBtn");l.onchange=()=>{r.disabled=!l.checked,r.style.opacity=l.checked?"1":"0.55"},r.onclick=async()=>{if(l.checked){r.disabled=!0,r.textContent="Connecting...";try{await P("/api/tax-settings",{method:"PUT",body:JSON.stringify({invoice_autosync:!0})}),await e.reloadBoot(),C("Bharat Connect Autosync enabled"),e.navigate("tax-settings")}catch(s){C(s.message||"Could not enable Autosync"),r.disabled=!1,r.textContent="Proceed"}}}}async function Tt(t,e){var p,c,s,v,u;const n=((p=e.boot)==null?void 0:p.business)||{},a=!!(n.gstin||"").trim(),i=[{label:"e-Invoice",screen:"module-einvoice",img:F.einvoice},{label:"e-Way Bills",screen:"module-eway-bill",img:F.eway},{label:"Autosync Invoice",screen:"autosync-sync",img:F.autosync,badge:"New"},{label:"Proforma Invoices",screen:"module-proforma",img:F.proforma},{label:"Payment Receipts",screen:"payment-receipts",img:F.receipts},{label:"Debit Notes",screen:"module-debit-notes",img:F.debitnote},{label:"Credit Notes",screen:"module-credit-notes",img:F.creditnote},{label:"Delivery Challans",screen:"module-delivery-challans",img:F.challan}],l=[{label:"Purchases",screen:"purchases",img:F.purchases},{label:"Payments Made",screen:"payments-made",img:F.paymentsMade},{label:"Digital Signature",screen:"digital-signature",img:F.digitalSign,badge:"New"},{label:"Inventory",screen:"inventory",img:F.inventory},{label:"Ledgers",screen:"ledgers",img:F.ledgers},{label:"Reports",screen:"reports",img:F.reports},{label:"Expenses",screen:"expenses",img:F.expenses},{label:"Job Work",screen:"module-job-work",img:F.jobWork,badge:"New"}];let r=null;try{r=await P("/api/dashboard")}catch{r=null}t.innerHTML=`
+    </div>`,document.getElementById("bcIntBackBtn").onclick=()=>e.back(),document.getElementById("bcIntHelpBtn").onclick=()=>Oe(),document.getElementById("bcTermsLink").onclick=s=>{s.preventDefault(),s.stopPropagation(),F({title:"Bharat Connect Terms & Conditions",html:'<p class="text-sm muted" style="line-height:1.55">By enabling Bharat Connect Autosync, Nest Books exchanges invoice metadata and real-time status updates securely for your GSTIN/business account. You can disable Autosync anytime in Tax Settings.</p><button type="button" class="btn btn-primary" style="width:100%" id="bcTermsOkBtn">Close</button>',onOpen:()=>{document.getElementById("bcTermsOkBtn").onclick=()=>D()}})};const l=document.getElementById("bcAgreeChk"),r=document.getElementById("bcProceedBtn");l.onchange=()=>{r.disabled=!l.checked,r.style.opacity=l.checked?"1":"0.55"},r.onclick=async()=>{if(l.checked){r.disabled=!0,r.textContent="Connecting...";try{await N("/api/tax-settings",{method:"PUT",body:JSON.stringify({invoice_autosync:!0})}),await e.reloadBoot(),C("Bharat Connect Autosync enabled"),e.navigate("tax-settings")}catch(s){C(s.message||"Could not enable Autosync"),r.disabled=!1,r.textContent="Proceed"}}}}async function Dt(t,e){var u,c,s,v,p;const n=((u=e.boot)==null?void 0:u.business)||{},a=!!(n.gstin||"").trim(),i=[{label:"e-Invoice",screen:"module-einvoice",img:L.einvoice},{label:"e-Way Bills",screen:"module-eway-bill",img:L.eway},{label:"Autosync Invoice",screen:"autosync-sync",img:L.autosync,badge:"New"},{label:"Proforma Invoices",screen:"module-proforma",img:L.proforma},{label:"Payment Receipts",screen:"payment-receipts",img:L.receipts},{label:"Debit Notes",screen:"module-debit-notes",img:L.debitnote},{label:"Credit Notes",screen:"module-credit-notes",img:L.creditnote},{label:"Delivery Challans",screen:"module-delivery-challans",img:L.challan}],l=[{label:"Purchases",screen:"purchases",img:L.purchases},{label:"Payments Made",screen:"payments-made",img:L.paymentsMade},{label:"Digital Signature",screen:"digital-signature",img:L.digitalSign,badge:"New"},{label:"Inventory",screen:"inventory",img:L.inventory},{label:"Ledgers",screen:"ledgers",img:L.ledgers},{label:"Reports",screen:"reports",img:L.reports},{label:"Expenses",screen:"expenses",img:L.expenses},{label:"Job Work",screen:"module-job-work",img:L.jobWork,badge:"New"}];let r=null;try{r=await N("/api/dashboard")}catch{r=null}t.innerHTML=`
     <header class="home-header">
       <div class="home-header-row">
         <button type="button" class="icon-btn-flat" id="openDrawerBtn" aria-label="Open menu">
@@ -358,7 +358,7 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
         </button>
 
         <button type="button" class="header-create-link" id="topCreateInvBtn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${Z.editBox}</svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${K.editBox}</svg>
           <span>Create Invoice</span>
         </button>
       </div>
@@ -367,15 +367,15 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
     <div class="page-body">
       <section class="primary-cards-grid">
         <button type="button" class="primary-card" data-nav="invoices">
-          ${it(F.invoices,"Invoices")}
+          ${it(L.invoices,"Invoices")}
           <div class="primary-card-footer"><span>Invoices</span><span class="arrow">→</span></div>
         </button>
         <button type="button" class="primary-card" data-nav="retail">
-          ${it(F.retail,"Retail")}
+          ${it(L.retail,"Retail")}
           <div class="primary-card-footer"><span>Retail</span><span class="arrow">→</span></div>
         </button>
         <button type="button" class="primary-card" data-nav="quotations">
-          ${it(F.quotation,"Quotation")}
+          ${it(L.quotation,"Quotation")}
           <div class="primary-card-footer"><span>Quotation</span><span class="arrow">→</span></div>
         </button>
       </section>
@@ -423,7 +423,7 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
           <div class="kpi-pill"><span>You Will Receive</span><strong>${r?we(((c=r.kpis)==null?void 0:c.receivables)??0):"—"}</strong></div>
           <div class="kpi-pill"><span>You Will Pay</span><strong>${r?we(((s=r.kpis)==null?void 0:s.payables)??0):"—"}</strong></div>
           <div class="kpi-pill"><span>Cash &amp; Bank</span><strong>${r?we(((v=r.kpis)==null?void 0:v.cash_bank)??0):"—"}</strong></div>
-          <div class="kpi-pill"><span>GST to Pay</span><strong>${r?we(((u=r.kpis)==null?void 0:u.gst_payable)??0):"—"}</strong></div>
+          <div class="kpi-pill"><span>GST to Pay</span><strong>${r?we(((p=r.kpis)==null?void 0:p.gst_payable)??0):"—"}</strong></div>
         </div>
       </section>
 
@@ -432,21 +432,21 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
           <h2 class="section-title" style="font-size:15px">Workspace &amp; Compliance</h2>
         </div>
         <div class="action-grid-3">
-          <button type="button" class="action-tile" data-nav="banking">${ve(Z.bank,"#EFF6FF","#1D4ED8")}<span class="tile-label">Banking</span></button>
-          <button type="button" class="action-tile" data-nav="accounting">${ve(Z.chart,"#F5F3FF","#6D28D9")}<span class="tile-label">Accounting</span></button>
-          <button type="button" class="action-tile" data-nav="masters">${ve(Z.users,"#ECFEFF","#0E7490")}<span class="tile-label">Masters</span></button>
-          <button type="button" class="action-tile" data-nav="staff">${ve(Z.users,"#FEF3C7","#B45309")}<span class="tile-label">Manage Staff</span></button>
-          <button type="button" class="action-tile" data-nav="gst-filing">${ve(Z.shield,"#ECFDF5","#059669")}<span class="tile-label">GST Filing</span></button>
-          <button type="button" class="action-tile" data-nav="restore-deleted">${ve(Z.trashRestore,"#FEF2F2","#DC2626")}<span class="tile-label">Restore Deleted</span></button>
+          <button type="button" class="action-tile" data-nav="banking">${ve(K.bank,"#EFF6FF","#1D4ED8")}<span class="tile-label">Banking</span></button>
+          <button type="button" class="action-tile" data-nav="accounting">${ve(K.chart,"#F5F3FF","#6D28D9")}<span class="tile-label">Accounting</span></button>
+          <button type="button" class="action-tile" data-nav="masters">${ve(K.users,"#ECFEFF","#0E7490")}<span class="tile-label">Masters</span></button>
+          <button type="button" class="action-tile" data-nav="staff">${ve(K.users,"#FEF3C7","#B45309")}<span class="tile-label">Manage Staff</span></button>
+          <button type="button" class="action-tile" data-nav="gst-filing">${ve(K.shield,"#ECFDF5","#059669")}<span class="tile-label">GST Filing</span></button>
+          <button type="button" class="action-tile" data-nav="restore-deleted">${ve(K.trashRestore,"#FEF2F2","#DC2626")}<span class="tile-label">Restore Deleted</span></button>
         </div>
       </section>
     </div>
 
     <button type="button" class="fab-create-invoice" id="fabCreateInvBtn">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${Z.editBox}</svg>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${K.editBox}</svg>
       <span>Create Invoice</span>
     </button>
-  `,document.getElementById("openDrawerBtn").onclick=()=>e.openDrawer(),document.getElementById("openCompanySwitchBtn").onclick=()=>Xe(e),document.getElementById("topCreateInvBtn").onclick=()=>e.navigate("invoice-create"),document.getElementById("fabCreateInvBtn").onclick=()=>e.navigate("invoice-create"),t.querySelectorAll("[data-nav]").forEach(d=>{d.onclick=()=>{const g=d.dataset.nav;if(g==="module-einvoice"&&!Zt(e)){en(e);return}if(g==="module-eway-bill"&&!Kt(e)){tn(e);return}e.navigate(g)}})}function sa(t,e){const n=[{title:"Sales & Invoicing",items:[["Tax Invoices","invoices",F.invoices],["Retail Invoices","retail",F.retail],["Quotations","quotations",F.quotation],["Proforma Invoices","module-proforma",F.proforma],["Delivery Challans","module-delivery-challans",F.challan],["Payment Receipts","payment-receipts",F.receipts],["Credit Notes","module-credit-notes",F.creditnote],["Sales Debit Notes","module-sales-debit-note",F.debitnote],["Sales Orders","sales-orders",F.invoices],["e-Invoice","module-einvoice",F.einvoice],["e-Way Bills","module-eway-bill",F.eway],["Export Invoices","module-export-invoice",F.proforma],["Recurring Invoices","module-recurring-invoices",F.autosync],["Refund Vouchers","module-refund-vouchers",F.receipts]]},{title:"Purchases & Expenses",items:[["Purchase Invoices","purchases",F.purchases],["Purchase Orders","purchase-orders",F.purchases],["Debit Notes","module-debit-notes",F.debitnote],["Payments Made","payments-made",F.paymentsMade],["Vendor Refunds","vendor-refund-vouchers",F.paymentsMade],["Expenses","expenses",F.expenses]]},{title:"Inventory, Masters & Finance",items:[["Business Overview","dashboard",F.reports],["Inventory & Stock","inventory",F.inventory],["Party Ledgers","ledgers",F.ledgers],["Masters (Party & Item)","masters",F.retail],["Banking & Cash","banking",F.expenses],["Accounting","accounting",F.ledgers],["Financial Reports","reports",F.reports],["Job Work","module-job-work",F.jobWork],["Digital Signature","digital-signature",F.digitalSign],["Manage Staff","staff",F.paymentsMade],["GST Filing","gst-filing",F.einvoice],["Restore Deleted Docs","restore-deleted",F.autosync]]}];t.innerHTML=`
+  `,document.getElementById("openDrawerBtn").onclick=()=>e.openDrawer(),document.getElementById("openCompanySwitchBtn").onclick=()=>Xe(e),document.getElementById("topCreateInvBtn").onclick=()=>e.navigate("invoice-create"),document.getElementById("fabCreateInvBtn").onclick=()=>e.navigate("invoice-create"),t.querySelectorAll("[data-nav]").forEach(d=>{d.onclick=()=>{const f=d.dataset.nav;if(f==="module-einvoice"&&!Kt(e)){tn(e);return}if(f==="module-eway-bill"&&!Xt(e)){nn(e);return}e.navigate(f)}})}function sa(t,e){const n=[{title:"Sales & Invoicing",items:[["Tax Invoices","invoices",L.invoices],["Retail Invoices","retail",L.retail],["Quotations","quotations",L.quotation],["Proforma Invoices","module-proforma",L.proforma],["Delivery Challans","module-delivery-challans",L.challan],["Payment Receipts","payment-receipts",L.receipts],["Credit Notes","module-credit-notes",L.creditnote],["Sales Debit Notes","module-sales-debit-note",L.debitnote],["Sales Orders","sales-orders",L.invoices],["e-Invoice","module-einvoice",L.einvoice],["e-Way Bills","module-eway-bill",L.eway],["Export Invoices","module-export-invoice",L.proforma],["Recurring Invoices","module-recurring-invoices",L.autosync],["Refund Vouchers","module-refund-vouchers",L.receipts]]},{title:"Purchases & Expenses",items:[["Purchase Invoices","purchases",L.purchases],["Purchase Orders","purchase-orders",L.purchases],["Debit Notes","module-debit-notes",L.debitnote],["Payments Made","payments-made",L.paymentsMade],["Vendor Refunds","vendor-refund-vouchers",L.paymentsMade],["Expenses","expenses",L.expenses]]},{title:"Inventory, Masters & Finance",items:[["Business Overview","dashboard",L.reports],["Inventory & Stock","inventory",L.inventory],["Party Ledgers","ledgers",L.ledgers],["Masters (Party & Item)","masters",L.retail],["Banking & Cash","banking",L.expenses],["Accounting","accounting",L.ledgers],["Financial Reports","reports",L.reports],["Job Work","module-job-work",L.jobWork],["Digital Signature","digital-signature",L.digitalSign],["Manage Staff","staff",L.paymentsMade],["GST Filing","gst-filing",L.einvoice],["Restore Deleted Docs","restore-deleted",L.autosync]]}];t.innerHTML=`
     <div class="sub-header yellow-top">
       <div class="sub-header-left">
         <button type="button" class="icon-btn-circle" id="backAllModBtn">←</button>
@@ -468,7 +468,7 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
         </section>
       `).join("")}
     </div>
-  `,document.getElementById("backAllModBtn").onclick=()=>e.back(),t.querySelectorAll("[data-nav]").forEach(a=>{a.onclick=()=>{const i=a.dataset.nav;if(i==="module-einvoice"&&!Zt(e)){en(e);return}if(i==="module-eway-bill"&&!Kt(e)){tn(e);return}e.navigate(i)}})}function Xe(t){var a,i,l;const e=((a=t.boot)==null?void 0:a.businesses)||[],n=(l=(i=t.boot)==null?void 0:i.business)==null?void 0:l.id;q({title:"Switch or Add Business",html:`
+  `,document.getElementById("backAllModBtn").onclick=()=>e.back(),t.querySelectorAll("[data-nav]").forEach(a=>{a.onclick=()=>{const i=a.dataset.nav;if(i==="module-einvoice"&&!Kt(e)){tn(e);return}if(i==="module-eway-bill"&&!Xt(e)){nn(e);return}e.navigate(i)}})}function Xe(t){var a,i,l;const e=((a=t.boot)==null?void 0:a.businesses)||[],n=(l=(i=t.boot)==null?void 0:i.business)==null?void 0:l.id;F({title:"Switch or Add Business",html:`
       <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
         ${e.map(r=>`
           <button type="button" class="doc-card switch-biz-row" data-id="${r.id}" style="flex-direction:row;align-items:center;justify-content:space-between;border-color:${r.id===n?"#171022":"#e5e7eb"}">
@@ -485,12 +485,12 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
         <form id="addCompanyForm" style="margin-top:10px">
           <div class="field"><label>Business Name</label><input class="input" name="name" required></div>
           <div class="row-2">
-            <div class="field"><label>State</label><select class="select" name="state">${Fe.map(r=>`<option ${r==="Maharashtra"?"selected":""}>${o(r)}</option>`).join("")}</select></div>
+            <div class="field"><label>State</label><select class="select" name="state">${Le.map(r=>`<option ${r==="Maharashtra"?"selected":""}>${o(r)}</option>`).join("")}</select></div>
             <div class="field"><label>GSTIN (Optional)</label><input class="input" name="gstin" placeholder="27AAB..."></div>
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%">Create &amp; Switch</button>
         </form>
-      </details>`,onOpen:()=>{document.querySelectorAll(".switch-biz-row").forEach(p=>{p.onclick=async()=>{const c=Number(p.dataset.id);await P("/api/auth/switch-business",{method:"POST",body:JSON.stringify({business_id:c})}).catch(()=>{}),V.businessId=String(c),await ae.setBusinessId(V.businessId),D(),C("Switched active business"),await t.reloadBoot(),t.rerender()}});const r=document.getElementById("addCompanyForm");r&&(r.onsubmit=async p=>{p.preventDefault();const c=Object.fromEntries(new FormData(r).entries()),s=await P("/api/businesses",{method:"POST",body:JSON.stringify(c)});V.businessId=String(s.id),await ae.setBusinessId(V.businessId),D(),C("New business created"),await t.reloadBoot(),t.rerender()})}})}async function la(t,e){let n="fy",a="sales",i="2026-04-01",l=W();function r(v){n=v;const u=W();v==="month"?(i=`${u.slice(0,7)}-01`,l=u):v==="30d"?(i=$e(u,-30),l=u):(i="2026-04-01",l=u),p()}async function p(){t.innerHTML=`
+      </details>`,onOpen:()=>{document.querySelectorAll(".switch-biz-row").forEach(u=>{u.onclick=async()=>{const c=Number(u.dataset.id);await N("/api/auth/switch-business",{method:"POST",body:JSON.stringify({business_id:c})}).catch(()=>{}),J.businessId=String(c),await ae.setBusinessId(J.businessId),D(),C("Switched active business"),await t.reloadBoot(),t.rerender()}});const r=document.getElementById("addCompanyForm");r&&(r.onsubmit=async u=>{u.preventDefault();const c=Object.fromEntries(new FormData(r).entries()),s=await N("/api/businesses",{method:"POST",body:JSON.stringify(c)});J.businessId=String(s.id),await ae.setBusinessId(J.businessId),D(),C("New business created"),await t.reloadBoot(),t.rerender()})}})}async function la(t,e){let n="fy",a="sales",i="2026-04-01",l=G();function r(v){n=v;const p=G();v==="month"?(i=`${p.slice(0,7)}-01`,l=p):v==="30d"?(i=ke(p,-30),l=p):(i="2026-04-01",l=p),u()}async function u(){t.innerHTML=`
       <div class="sub-header">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" style="background:rgba(255,255,255,0.12);color:#fff" id="dashBackBtn">←</button>
@@ -498,8 +498,8 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
         </div>
         <button type="button" class="btn btn-sm" style="background:#f5c518;color:#171022" id="dashRefreshBtn">↻</button>
       </div>
-      <div class="page-body">${ee(4)}</div>`,document.getElementById("dashBackBtn").onclick=()=>e.back();try{const v=await P(`/api/dashboard?from=${encodeURIComponent(i)}&to=${encodeURIComponent(l)}`),u=v.kpis||{},d=v.trend||[];s(v,u,d)}catch(v){C(v.message)}}function c(v,u){const d=v.map(I=>Number(I[u]||0)),g=Math.max(1,...d),f=320,m=130,b=Math.max(12,Math.floor((f-24)/Math.max(1,v.length))-6),h=v.map((I,A)=>{const S=14+A*((f-28)/Math.max(1,v.length)),_=Math.max(3,Number(I[u]||0)/g*86),B=98-_,k=u==="sales"?"#f5c518":u==="purchases"?"#2563eb":u==="collections"?"#16a34a":"#ea580c";return`<rect x="${S.toFixed(1)}" y="${B.toFixed(1)}" width="${b}" height="${_.toFixed(1)}" rx="4" fill="${k}" />
-              <text x="${(S+b/2).toFixed(1)}" y="116" text-anchor="middle" font-size="9" fill="#64748b">${o((I.ym||"").slice(2))}</text>`}).join("");return`<svg viewBox="0 0 ${f} ${m}" style="width:100%;height:140px;display:block">${h}</svg>`}function s(v,u,d){const g=v.outstanding_receivables||[],f=v.outstanding_payables||[],m=d.reduce((A,S)=>A+Number(S.sales||0),0),b=d.reduce((A,S)=>A+Number(S.purchases||0),0),h=d.reduce((A,S)=>A+Number(S.collections||0),0),I=d.reduce((A,S)=>A+Number(S.expenses||0),0);t.innerHTML=`
+      <div class="page-body">${X(4)}</div>`,document.getElementById("dashBackBtn").onclick=()=>e.back();try{const v=await N(`/api/dashboard?from=${encodeURIComponent(i)}&to=${encodeURIComponent(l)}`),p=v.kpis||{},d=v.trend||[];s(v,p,d)}catch(v){C(v.message)}}function c(v,p){const d=v.map(P=>Number(P[p]||0)),f=Math.max(1,...d),y=320,m=130,b=Math.max(12,Math.floor((y-24)/Math.max(1,v.length))-6),g=v.map((P,A)=>{const I=14+A*((y-28)/Math.max(1,v.length)),w=Math.max(3,Number(P[p]||0)/f*86),B=98-w,k=p==="sales"?"#f5c518":p==="purchases"?"#2563eb":p==="collections"?"#16a34a":"#ea580c";return`<rect x="${I.toFixed(1)}" y="${B.toFixed(1)}" width="${b}" height="${w.toFixed(1)}" rx="4" fill="${k}" />
+              <text x="${(I+b/2).toFixed(1)}" y="116" text-anchor="middle" font-size="9" fill="#64748b">${o((P.ym||"").slice(2))}</text>`}).join("");return`<svg viewBox="0 0 ${y} ${m}" style="width:100%;height:140px;display:block">${g}</svg>`}function s(v,p,d){const f=v.outstanding_receivables||[],y=v.outstanding_payables||[],m=d.reduce((A,I)=>A+Number(I.sales||0),0),b=d.reduce((A,I)=>A+Number(I.purchases||0),0),g=d.reduce((A,I)=>A+Number(I.collections||0),0),P=d.reduce((A,I)=>A+Number(I.expenses||0),0);t.innerHTML=`
       <div class="sub-header">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" style="background:rgba(255,255,255,0.12);color:#fff" id="dashBackBtn">←</button>
@@ -513,18 +513,18 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
           <button type="button" class="filter-chip ${n==="fy"?"active":""}" data-range="fy">Current FY</button>
           <button type="button" class="filter-chip ${n==="month"?"active":""}" data-range="month">This Month</button>
           <button type="button" class="filter-chip ${n==="30d"?"active":""}" data-range="30d">Last 30 Days</button>
-          <span class="text-xs muted" style="align-self:center;padding:0 4px">${j(i)} → ${j(l)}</span>
+          <span class="text-xs muted" style="align-self:center;padding:0 4px">${M(i)} → ${M(l)}</span>
         </div>
 
         <div class="row-2">
-          <div class="doc-card"><span class="text-xs muted">You Will Receive</span><strong style="font-size:17px;color:#16a34a">${T(u.receivables??0)}</strong></div>
-          <div class="doc-card"><span class="text-xs muted">You Will Pay</span><strong style="font-size:17px;color:#dc2626">${T(u.payables??0)}</strong></div>
-          <div class="doc-card"><span class="text-xs muted">Cash &amp; Bank</span><strong style="font-size:17px;color:#171022">${T(u.cash_bank??0)}</strong></div>
-          <div class="doc-card"><span class="text-xs muted">GST to Pay</span><strong style="font-size:17px;color:#2563eb">${T(u.gst_payable??0)}</strong></div>
-          <div class="doc-card"><span class="text-xs muted">Total Sales</span><strong style="font-size:16px">${we(u.sales??m)}</strong></div>
-          <div class="doc-card"><span class="text-xs muted">Total Purchases</span><strong style="font-size:16px">${we(u.purchases??b)}</strong></div>
-          <div class="doc-card"><span class="text-xs muted">Collections</span><strong style="font-size:16px;color:#16a34a">${we(u.collections??h)}</strong></div>
-          <div class="doc-card"><span class="text-xs muted">Expenses</span><strong style="font-size:16px;color:#ea580c">${we(u.expenses??I)}</strong></div>
+          <div class="doc-card"><span class="text-xs muted">You Will Receive</span><strong style="font-size:17px;color:#16a34a">${T(p.receivables??0)}</strong></div>
+          <div class="doc-card"><span class="text-xs muted">You Will Pay</span><strong style="font-size:17px;color:#dc2626">${T(p.payables??0)}</strong></div>
+          <div class="doc-card"><span class="text-xs muted">Cash &amp; Bank</span><strong style="font-size:17px;color:#171022">${T(p.cash_bank??0)}</strong></div>
+          <div class="doc-card"><span class="text-xs muted">GST to Pay</span><strong style="font-size:17px;color:#2563eb">${T(p.gst_payable??0)}</strong></div>
+          <div class="doc-card"><span class="text-xs muted">Total Sales</span><strong style="font-size:16px">${we(p.sales??m)}</strong></div>
+          <div class="doc-card"><span class="text-xs muted">Total Purchases</span><strong style="font-size:16px">${we(p.purchases??b)}</strong></div>
+          <div class="doc-card"><span class="text-xs muted">Collections</span><strong style="font-size:16px;color:#16a34a">${we(p.collections??g)}</strong></div>
+          <div class="doc-card"><span class="text-xs muted">Expenses</span><strong style="font-size:16px;color:#ea580c">${we(p.expenses??P)}</strong></div>
         </div>
 
         <section class="section-card">
@@ -538,25 +538,25 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
         </section>
 
         <section class="section-card">
-          <h2 class="section-title" style="margin-bottom:8px">Outstanding Receivables (${g.length})</h2>
-          ${g.length?g.slice(0,6).map(A=>`
+          <h2 class="section-title" style="margin-bottom:8px">Outstanding Receivables (${f.length})</h2>
+          ${f.length?f.slice(0,6).map(A=>`
             <div class="list-row">
-              <div><div class="fw-700">${o(A.customer_name||A.number)}</div><div class="text-xs muted">${o(A.number)} · Due ${j(A.due_date)}</div></div>
+              <div><div class="fw-700">${o(A.customer_name||A.number)}</div><div class="text-xs muted">${o(A.number)} · Due ${M(A.due_date)}</div></div>
               <strong style="color:#16a34a">${T(A.balance??A.grand_total)}</strong>
             </div>
           `).join(""):'<div class="muted text-sm">All customer invoices settled.</div>'}
         </section>
 
         <section class="section-card">
-          <h2 class="section-title" style="margin-bottom:8px">Outstanding Payables (${f.length})</h2>
-          ${f.length?f.slice(0,6).map(A=>`
+          <h2 class="section-title" style="margin-bottom:8px">Outstanding Payables (${y.length})</h2>
+          ${y.length?y.slice(0,6).map(A=>`
             <div class="list-row">
-              <div><div class="fw-700">${o(A.supplier_name||A.number)}</div><div class="text-xs muted">${o(A.number)} · ${j(A.purchase_date)}</div></div>
+              <div><div class="fw-700">${o(A.supplier_name||A.number)}</div><div class="text-xs muted">${o(A.number)} · ${M(A.purchase_date)}</div></div>
               <strong style="color:#dc2626">${T(A.balance??A.grand_total)}</strong>
             </div>
           `).join(""):'<div class="muted text-sm">All supplier bills settled.</div>'}
         </section>
-      </div>`,document.getElementById("dashBackBtn").onclick=()=>e.back(),document.getElementById("dashRefreshBtn").onclick=p,t.querySelectorAll("[data-range]").forEach(A=>{A.onclick=()=>r(A.dataset.range)}),t.querySelectorAll("[data-trend]").forEach(A=>{A.onclick=()=>{a=A.dataset.trend,s(v,u,d)}})}p()}async function ra(t,e){let n="overview";async function a(){t.innerHTML=`
+      </div>`,document.getElementById("dashBackBtn").onclick=()=>e.back(),document.getElementById("dashRefreshBtn").onclick=u,t.querySelectorAll("[data-range]").forEach(A=>{A.onclick=()=>r(A.dataset.range)}),t.querySelectorAll("[data-trend]").forEach(A=>{A.onclick=()=>{a=A.dataset.trend,s(v,p,d)}})}u()}async function ra(t,e){let n="overview";async function a(){t.innerHTML=`
       <div class="pay-hero-warm">
         <div class="flex-between">
           <div class="pay-avatar">👤</div>
@@ -564,7 +564,7 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
           <span class="pay-pill-tag">PAY</span>
         </div>
       </div>
-      <div class="page-body">${ee(4)}</div>`;try{const[l,r,p,c]=await Promise.all([P("/api/payments"),P("/api/invoices"),P("/api/purchases"),P("/api/dashboard")]);i(l,r,p,c)}catch(l){C(l.message)}}function i(l,r,p,c){var N,E,z;const s=((N=e.boot)==null?void 0:N.business)||{},v=l.filter(w=>w.party_type==="customer"),u=l.filter(w=>w.party_type==="supplier"),d=r.filter(w=>Number(w.grand_total)>Number(w.paid_amount||0)&&w.status!=="Cancelled"),g=p.filter(w=>Number(w.grand_total)>Number(w.paid_amount||0)),f=v.reduce((w,L)=>w+Number(L.amount||0),0),m=u.reduce((w,L)=>w+Number(L.amount||0),0),b=Number(((E=c==null?void 0:c.kpis)==null?void 0:E.gst_payable)??((z=c==null?void 0:c.cards)==null?void 0:z.gstToPay)??0),h=[["Credit Card Bill...","Business Card Bill",Z.wallet],["Mobile Prepaid","Prepaid Plans",Z.billPhonePre],["Mobile Postpaid","Monthly Postpaid",Z.billPhonePost],["FASTag","Fleet Tolls",Z.truck],["Electricity","Office Power Utility",Z.bulb],["Insurance (Health /...","Business & Health Cover",Z.shield],["DTH","TV Services",Z.dish],["Broadband Postpaid","Internet / Leased Line",Z.router]];t.innerHTML=`
+      <div class="page-body">${X(4)}</div>`;try{const[l,r,u,c]=await Promise.all([N("/api/payments"),N("/api/invoices"),N("/api/purchases"),N("/api/dashboard")]);i(l,r,u,c)}catch(l){C(l.message)}}function i(l,r,u,c){var x,S,q;const s=((x=e.boot)==null?void 0:x.business)||{},v=l.filter($=>$.party_type==="customer"),p=l.filter($=>$.party_type==="supplier"),d=r.filter($=>Number($.grand_total)>Number($.paid_amount||0)&&$.status!=="Cancelled"),f=u.filter($=>Number($.grand_total)>Number($.paid_amount||0)),y=v.reduce(($,z)=>$+Number(z.amount||0),0),m=p.reduce(($,z)=>$+Number(z.amount||0),0),b=Number(((S=c==null?void 0:c.kpis)==null?void 0:S.gst_payable)??((q=c==null?void 0:c.cards)==null?void 0:q.gstToPay)??0),g=[["Credit Card Bill...","Business Card Bill",K.wallet],["Mobile Prepaid","Prepaid Plans",K.billPhonePre],["Mobile Postpaid","Monthly Postpaid",K.billPhonePost],["FASTag","Fleet Tolls",K.truck],["Electricity","Office Power Utility",K.bulb],["Insurance (Health /...","Business & Health Cover",K.shield],["DTH","TV Services",K.dish],["Broadband Postpaid","Internet / Leased Line",K.router]];t.innerHTML=`
       <div class="pay-hero-warm">
         <div class="flex-between">
           <button type="button" class="pay-avatar" id="payProfileBtn" aria-label="Account profile">
@@ -595,7 +595,7 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
                 <span class="instant-pill">⚡ INSTANT</span>
                 <div class="text-xs muted" style="margin-top:4px">Paid: ${T(m)}</div>
               </div>
-              <img src="${F.payShop}" alt="Business Payments" style="width:100px;height:100px;object-fit:contain;margin-top:6px">
+              <img src="${L.payShop}" alt="Business Payments" style="width:100px;height:100px;object-fit:contain;margin-top:6px">
             </button>
 
             <button type="button" class="pay-feature-card" id="actTaxBtn">
@@ -604,7 +604,7 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
                 <span class="instant-pill">⚡ INSTANT</span>
                 <div class="text-xs muted" style="margin-top:4px">GST: ${T(b)}</div>
               </div>
-              <img src="${F.payTax}" alt="Tax Payments" style="width:100px;height:100px;object-fit:contain;margin-top:6px">
+              <img src="${L.payTax}" alt="Tax Payments" style="width:100px;height:100px;object-fit:contain;margin-top:6px">
             </button>
           </div>
 
@@ -627,12 +627,12 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
               <span class="setup-chip" style="margin-left:6px">Setup Required</span>
             </div>
             <div class="action-grid-4">
-              ${h.map(([w,L,O])=>`
-                <button type="button" class="action-tile bbps-tile" data-service="${o(w)}" data-desc="${o(L)}">
+              ${g.map(([$,z,O])=>`
+                <button type="button" class="action-tile bbps-tile" data-service="${o($)}" data-desc="${o(z)}">
                   <div style="width:42px;height:42px;display:flex;align-items:center;justify-content:center;color:#5c5838">
                     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${O}</svg>
                   </div>
-                  <span class="tile-label">${o(w)}</span>
+                  <span class="tile-label">${o($)}</span>
                 </button>
               `).join("")}
             </div>
@@ -642,7 +642,7 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
             <div class="flex-between" style="margin-bottom:10px">
               <div>
                 <h2 class="section-title">Collections &amp; Payment Links</h2>
-                <div class="text-xs muted">Received: ${T(f)} · Due: ${d.length} invoices</div>
+                <div class="text-xs muted">Received: ${T(y)} · Due: ${d.length} invoices</div>
               </div>
               <button type="button" class="section-link" id="openPayHistoryTab">History (${l.length}) ›</button>
             </div>
@@ -659,15 +659,15 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
                 <span style="background:#f5c518;color:#111827;font-size:8px;font-weight:800;padding:3px 6px;border-radius:4px">+ Create</span>
               </div>
               <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px">
-                <div style="background:#f9fafb;border-radius:8px;padding:5px;text-align:center"><img src="${F.invoices}" style="width:22px;height:22px;border-radius:50%"><div style="font-size:8px;font-weight:700">Invoices</div></div>
-                <div style="background:#f9fafb;border-radius:8px;padding:5px;text-align:center"><img src="${F.quotation}" style="width:22px;height:22px;border-radius:50%"><div style="font-size:8px;font-weight:700">Quotation</div></div>
-                <div style="background:#f9fafb;border-radius:8px;padding:5px;text-align:center"><img src="${F.purchases}" style="width:22px;height:22px;border-radius:50%"><div style="font-size:8px;font-weight:700">Purchase</div></div>
+                <div style="background:#f9fafb;border-radius:8px;padding:5px;text-align:center"><img src="${L.invoices}" style="width:22px;height:22px;border-radius:50%"><div style="font-size:8px;font-weight:700">Invoices</div></div>
+                <div style="background:#f9fafb;border-radius:8px;padding:5px;text-align:center"><img src="${L.quotation}" style="width:22px;height:22px;border-radius:50%"><div style="font-size:8px;font-weight:700">Quotation</div></div>
+                <div style="background:#f9fafb;border-radius:8px;padding:5px;text-align:center"><img src="${L.purchases}" style="width:22px;height:22px;border-radius:50%"><div style="font-size:8px;font-weight:700">Purchase</div></div>
               </div>
               <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">
-                <img src="${F.eway}" style="width:22px;height:22px;border-radius:50%;margin:auto">
-                <img src="${F.proforma}" style="width:22px;height:22px;border-radius:50%;margin:auto">
-                <img src="${F.receipts}" style="width:22px;height:22px;border-radius:50%;margin:auto">
-                <img src="${F.creditnote}" style="width:22px;height:22px;border-radius:50%;margin:auto">
+                <img src="${L.eway}" style="width:22px;height:22px;border-radius:50%;margin:auto">
+                <img src="${L.proforma}" style="width:22px;height:22px;border-radius:50%;margin:auto">
+                <img src="${L.receipts}" style="width:22px;height:22px;border-radius:50%;margin:auto">
+                <img src="${L.creditnote}" style="width:22px;height:22px;border-radius:50%;margin:auto">
               </div>
             </div>
             <div style="font-size:17px;font-weight:800;color:#111827">Create an Invoice in 5 sec using</div>
@@ -680,17 +680,17 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
           <div class="filter-chips">
             <button type="button" class="filter-chip" data-tab="overview">← Back to Pay</button>
             <button type="button" class="filter-chip active" data-tab="history">History (${l.length})</button>
-            <button type="button" class="filter-chip" data-tab="outstanding">Due (${d.length+g.length})</button>
+            <button type="button" class="filter-chip" data-tab="outstanding">Due (${d.length+f.length})</button>
           </div>
           <section class="section-card">
             <h2 class="section-title" style="margin-bottom:8px">Recorded Payment History</h2>
-            ${l.length?l.map(w=>`
+            ${l.length?l.map($=>`
               <div class="list-row">
                 <div>
-                  <div class="fw-700">${o(w.party_name||"-")} <span class="chip ${w.party_type==="customer"?"chip-paid":"chip-unpaid"}">${w.party_type==="customer"?"Collection":"Paid Out"}</span></div>
-                  <div class="text-xs muted">${j(w.payment_date)} · ${o(w.payment_mode||w.mode||"Bank")} ${w.reference?`· Ref: ${o(w.reference)}`:""}</div>
+                  <div class="fw-700">${o($.party_name||"-")} <span class="chip ${$.party_type==="customer"?"chip-paid":"chip-unpaid"}">${$.party_type==="customer"?"Collection":"Paid Out"}</span></div>
+                  <div class="text-xs muted">${M($.payment_date)} · ${o($.payment_mode||$.mode||"Bank")} ${$.reference?`· Ref: ${o($.reference)}`:""}</div>
                 </div>
-                <strong style="color:${w.party_type==="customer"?"#16a34a":"#dc2626"}">${T(w.amount)}</strong>
+                <strong style="color:${$.party_type==="customer"?"#16a34a":"#dc2626"}">${T($.amount)}</strong>
               </div>
             `).join(""):'<div class="muted text-sm" style="padding:12px 0">No payments recorded yet.</div>'}
           </section>
@@ -700,56 +700,56 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
           <div class="filter-chips">
             <button type="button" class="filter-chip" data-tab="overview">← Back to Pay</button>
             <button type="button" class="filter-chip" data-tab="history">History (${l.length})</button>
-            <button type="button" class="filter-chip active" data-tab="outstanding">Due (${d.length+g.length})</button>
+            <button type="button" class="filter-chip active" data-tab="outstanding">Due (${d.length+f.length})</button>
           </div>
           <section class="section-card">
             <h2 class="section-title" style="margin-bottom:8px">Pending Customer Receivables (${d.length})</h2>
-            ${d.length?d.map(w=>{const L=Number(w.grand_total)-Number(w.paid_amount||0);return`
+            ${d.length?d.map($=>{const z=Number($.grand_total)-Number($.paid_amount||0);return`
                 <div class="list-row">
                   <div>
-                    <div class="fw-700">${o(w.customer_name)}</div>
-                    <div class="text-xs muted">${o(w.number)} · Total ${T(w.grand_total)}</div>
+                    <div class="fw-700">${o($.customer_name)}</div>
+                    <div class="text-xs muted">${o($.number)} · Total ${T($.grand_total)}</div>
                   </div>
                   <div style="text-align:right">
-                    <div class="fw-700" style="color:#16a34a">${T(L)}</div>
-                    <button type="button" class="text-xs fw-700 rec-inv-btn" style="color:#2563eb" data-id="${w.id}" data-cid="${w.customer_id}" data-due="${L}">Record ›</button>
+                    <div class="fw-700" style="color:#16a34a">${T(z)}</div>
+                    <button type="button" class="text-xs fw-700 rec-inv-btn" style="color:#2563eb" data-id="${$.id}" data-cid="${$.customer_id}" data-due="${z}">Record ›</button>
                   </div>
                 </div>`}).join(""):'<div class="muted text-sm">No pending customer invoices.</div>'}
           </section>
 
           <section class="section-card">
-            <h2 class="section-title" style="margin-bottom:8px">Pending Supplier Payables (${g.length})</h2>
-            ${g.length?g.map(w=>{const L=Number(w.grand_total)-Number(w.paid_amount||0);return`
+            <h2 class="section-title" style="margin-bottom:8px">Pending Supplier Payables (${f.length})</h2>
+            ${f.length?f.map($=>{const z=Number($.grand_total)-Number($.paid_amount||0);return`
                 <div class="list-row">
                   <div>
-                    <div class="fw-700">${o(w.supplier_name)}</div>
-                    <div class="text-xs muted">${o(w.number)} · ${j(w.purchase_date)}</div>
+                    <div class="fw-700">${o($.supplier_name)}</div>
+                    <div class="text-xs muted">${o($.number)} · ${M($.purchase_date)}</div>
                   </div>
                   <div style="text-align:right">
-                    <div class="fw-700" style="color:#dc2626">${T(L)}</div>
-                    <button type="button" class="text-xs fw-700 pay-sup-btn" style="color:#2563eb" data-sid="${w.supplier_id}" data-due="${L}" data-id="${w.id}">Pay ›</button>
+                    <div class="fw-700" style="color:#dc2626">${T(z)}</div>
+                    <button type="button" class="text-xs fw-700 pay-sup-btn" style="color:#2563eb" data-sid="${$.supplier_id}" data-due="${z}" data-id="${$.id}">Pay ›</button>
                   </div>
                 </div>`}).join(""):'<div class="muted text-sm">No pending supplier bills.</div>'}
           </section>
         `:""}
-      </div>`,document.getElementById("payAddBtn").onclick=()=>xe("customer",{},a,e);const I=document.getElementById("payProfileBtn");I&&(I.onclick=()=>e.switchTab("settings")),t.querySelectorAll("[data-tab]").forEach(w=>{w.onclick=()=>{n=w.dataset.tab,i(l,r,p,c)}});const A=document.getElementById("openPayHistoryTab");A&&(A.onclick=()=>{n="history",i(l,r,p,c)});const S=document.getElementById("actBizPayBtn");S&&(S.onclick=()=>xe("supplier",{},a,e));const _=document.getElementById("actCollectBtn");_&&(_.onclick=()=>xe("customer",{},a,e));const B=document.getElementById("actPayLinkBtn");B&&(B.onclick=()=>da(s,d));const k=document.getElementById("actTaxBtn");k&&(k.onclick=()=>e.navigate("gst-filing"));const $=document.getElementById("promoCreateInvBtn");$&&($.onclick=()=>e.navigate("invoice-create"));const x=(w,L)=>{q({title:`${w} — Setup Required`,center:!0,html:`
+      </div>`,document.getElementById("payAddBtn").onclick=()=>xe("customer",{},a,e);const P=document.getElementById("payProfileBtn");P&&(P.onclick=()=>e.switchTab("settings")),t.querySelectorAll("[data-tab]").forEach($=>{$.onclick=()=>{n=$.dataset.tab,i(l,r,u,c)}});const A=document.getElementById("openPayHistoryTab");A&&(A.onclick=()=>{n="history",i(l,r,u,c)});const I=document.getElementById("actBizPayBtn");I&&(I.onclick=()=>xe("supplier",{},a,e));const w=document.getElementById("actCollectBtn");w&&(w.onclick=()=>xe("customer",{},a,e));const B=document.getElementById("actPayLinkBtn");B&&(B.onclick=()=>da(s,d));const k=document.getElementById("actTaxBtn");k&&(k.onclick=()=>e.navigate("gst-filing"));const _=document.getElementById("promoCreateInvBtn");_&&(_.onclick=()=>e.navigate("invoice-create"));const h=($,z)=>{F({title:`${$} — Setup Required`,center:!0,html:`
           <p style="margin:0 0 10px;color:#374151;line-height:1.5">
-            <strong>${o(w)} (${o(L)})</strong> requires an authorized Bharat Connect (BBPS) / Card Payment Aggregator API integration on the Nest Books server before live payments can be processed.
+            <strong>${o($)} (${o(z)})</strong> requires an authorized Bharat Connect (BBPS) / Card Payment Aggregator API integration on the Nest Books server before live payments can be processed.
           </p>
           <div style="background:#fef9c3;border:1px solid #fde047;border-radius:10px;padding:10px;font-size:12px;color:#713f12;margin-bottom:14px">
             Required configuration: Authorized BBPS / Payment Aggregator API Key, Merchant Secret &amp; Webhook URL in server .env. No simulated or fake transactions are generated.
           </div>
-          <button type="button" class="btn btn-dark" style="width:100%" onclick="document.getElementById('nbSheetBackdrop').remove()">Understood</button>`})},y=document.getElementById("bbpsFeeInfoBtn");y&&(y.onclick=()=>x("Recharge & Utility Bills","Bharat Connect / BBPS Gateway")),t.querySelectorAll(".bbps-tile").forEach(w=>{w.onclick=()=>x(w.dataset.service,w.dataset.desc)}),t.querySelectorAll(".rec-inv-btn").forEach(w=>{w.onclick=()=>xe("customer",{party_id:w.dataset.cid,document_id:w.dataset.id,amount:w.dataset.due},a,e)}),t.querySelectorAll(".pay-sup-btn").forEach(w=>{w.onclick=()=>xe("supplier",{party_id:w.dataset.sid,document_id:w.dataset.id,amount:w.dataset.due},a,e)})}a()}function xe(t,e={},n,a){var l,r;const i=t==="customer"?((l=a.boot)==null?void 0:l.customers)||[]:((r=a.boot)==null?void 0:r.suppliers)||[];q({title:t==="customer"?"Record Customer Collection":"Record Supplier Payment",html:`
+          <button type="button" class="btn btn-dark" style="width:100%" onclick="document.getElementById('nbSheetBackdrop').remove()">Understood</button>`})},E=document.getElementById("bbpsFeeInfoBtn");E&&(E.onclick=()=>h("Recharge & Utility Bills","Bharat Connect / BBPS Gateway")),t.querySelectorAll(".bbps-tile").forEach($=>{$.onclick=()=>h($.dataset.service,$.dataset.desc)}),t.querySelectorAll(".rec-inv-btn").forEach($=>{$.onclick=()=>xe("customer",{party_id:$.dataset.cid,document_id:$.dataset.id,amount:$.dataset.due},a,e)}),t.querySelectorAll(".pay-sup-btn").forEach($=>{$.onclick=()=>xe("supplier",{party_id:$.dataset.sid,document_id:$.dataset.id,amount:$.dataset.due},a,e)})}a()}function xe(t,e={},n,a){var l,r;const i=t==="customer"?((l=a.boot)==null?void 0:l.customers)||[]:((r=a.boot)==null?void 0:r.suppliers)||[];F({title:t==="customer"?"Record Customer Collection":"Record Supplier Payment",html:`
       <form id="nbRecordPayForm">
         <div class="field">
           <label>${t==="customer"?"Customer":"Supplier"}</label>
           <select class="select" name="party_id" required>
-            ${i.map(p=>`<option value="${p.id}" ${String(p.id)===String(e.party_id||"")?"selected":""}>${o(p.name)}</option>`).join("")}
+            ${i.map(u=>`<option value="${u.id}" ${String(u.id)===String(e.party_id||"")?"selected":""}>${o(u.name)}</option>`).join("")}
           </select>
         </div>
         <div class="row-2">
           <div class="field"><label>Amount (₹)</label><input class="input" name="amount" type="number" step="0.01" min="0.01" value="${o(e.amount||"")}" required></div>
-          <div class="field"><label>Date</label><input class="input" name="payment_date" type="date" value="${W()}" required></div>
+          <div class="field"><label>Date</label><input class="input" name="payment_date" type="date" value="${G()}" required></div>
         </div>
         <div class="row-2">
           <div class="field"><label>Mode</label><select class="select" name="mode"><option>UPI</option><option>Bank Transfer</option><option>Cash</option><option>Cheque</option><option>Card</option></select></div>
@@ -757,7 +757,7 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
         </div>
         <div class="field"><label>Notes</label><input class="input" name="notes" placeholder="Payment remarks"></div>
         <button type="submit" class="btn btn-primary" style="width:100%">Save Payment</button>
-      </form>`,onOpen:()=>{const p=document.getElementById("nbRecordPayForm");p.onsubmit=async c=>{c.preventDefault();const s=Object.fromEntries(new FormData(p).entries());s.party_type=t,e.document_id&&(s.document_id=Number(e.document_id)),await P("/api/payments",{method:"POST",body:JSON.stringify(s)}),D(),C("Payment saved & synced"),n&&n()}}})}function da(t,e){const n=(t.upi_id||"").trim();q({title:"Share UPI Payment Request",html:n?`
+      </form>`,onOpen:()=>{const u=document.getElementById("nbRecordPayForm");u.onsubmit=async c=>{c.preventDefault();const s=Object.fromEntries(new FormData(u).entries());s.party_type=t,e.document_id&&(s.document_id=Number(e.document_id)),await N("/api/payments",{method:"POST",body:JSON.stringify(s)}),D(),C("Payment saved & synced"),n&&n()}}})}function da(t,e){const n=(t.upi_id||"").trim();F({title:"Share UPI Payment Request",html:n?`
       <form id="upiLinkForm">
         <div class="field"><label>Your Business UPI ID</label><input class="input" value="${o(n)}" readonly></div>
         <div class="field"><label>Invoice / Purpose</label>
@@ -774,8 +774,8 @@ Here's the recent document you created with ${a} - GST Invoice Manager.`}async f
       </form>`:`
       <p style="margin:0 0 12px;color:#374151">Add your Business UPI ID in Settings → Bank &amp; Payment Settings to generate customer UPI payment requests.</p>
       <button type="button" class="btn btn-dark" style="width:100%" id="closeUpiMissing">Close</button>
-    `,onOpen:()=>{const a=document.getElementById("closeUpiMissing");if(a){a.onclick=D;return}const i=document.getElementById("upiInvSel"),l=document.getElementById("upiAmtInput");i.onchange=()=>{i.value&&(l.value=Number(i.value).toFixed(2))};const r=()=>{const p=Number(l.value||0).toFixed(2);return`upi://pay?pa=${encodeURIComponent(n)}&pn=${encodeURIComponent(t.name||"Nest Books")}&am=${p}&cu=INR&tn=${encodeURIComponent("Invoice Payment")}`};document.getElementById("upiWaBtn").onclick=()=>{if(!l.value)return C("Enter amount");const p=r();Ye(`Hello, please pay ₹${l.value} to ${t.name} via UPI ID ${n}.
-UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value)return C("Enter amount");pe(r())}}})}async function ca(t,e){var r,p;const n=((r=e.boot)==null?void 0:r.business)||{},a=((p=e.boot)==null?void 0:p.current_user)||{},i=ze(n.logo_url),l=[["Invoices","invoice",F.invoices,""],["Quotations","quotation",F.quotation,""],["Purchases","purchase",F.purchases,""],["E-Invoices","einvoice",F.einvoice,"Setup"],["eWay Bills","ewaybill",F.eway,"Setup"],["Debit Note","debit-note",F.debitnote,""],["Credit Note","credit-note",F.creditnote,""],["Payment Receipts","payment-receipt",F.receipts,""],["Delivery Challan","delivery-challan",F.challan,""]];t.innerHTML=`
+    `,onOpen:()=>{const a=document.getElementById("closeUpiMissing");if(a){a.onclick=D;return}const i=document.getElementById("upiInvSel"),l=document.getElementById("upiAmtInput");i.onchange=()=>{i.value&&(l.value=Number(i.value).toFixed(2))};const r=()=>{const u=Number(l.value||0).toFixed(2);return`upi://pay?pa=${encodeURIComponent(n)}&pn=${encodeURIComponent(t.name||"Nest Books")}&am=${u}&cu=INR&tn=${encodeURIComponent("Invoice Payment")}`};document.getElementById("upiWaBtn").onclick=()=>{if(!l.value)return C("Enter amount");const u=r();Ye(`Hello, please pay ₹${l.value} to ${t.name} via UPI ID ${n}.
+UPI Link: ${u}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value)return C("Enter amount");pe(r())}}})}async function ca(t,e){var r,u;const n=((r=e.boot)==null?void 0:r.business)||{},a=((u=e.boot)==null?void 0:u.current_user)||{},i=qe(n.logo_url),l=[["Invoices","invoice",L.invoices,""],["Quotations","quotation",L.quotation,""],["Purchases","purchase",L.purchases,""],["E-Invoices","einvoice",L.einvoice,"Setup"],["eWay Bills","ewaybill",L.eway,"Setup"],["Debit Note","debit-note",L.debitnote,""],["Credit Note","credit-note",L.creditnote,""],["Payment Receipts","payment-receipt",L.receipts,""],["Delivery Challan","delivery-challan",L.challan,""]];t.innerHTML=`
     <div class="settings-hero">
       <div class="flex-between">
         <div>
@@ -819,9 +819,9 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
       <section class="section-card">
         <h2 class="section-title" style="margin-bottom:12px">Document Settings</h2>
         <div class="action-grid-3">
-          ${l.map(([c,s,v,u])=>`
+          ${l.map(([c,s,v,p])=>`
             <button type="button" class="action-tile doc-setting-tile" data-key="${s}" data-label="${o(c)}">
-              ${u?`<span class="badge-new">${u}</span>`:""}
+              ${p?`<span class="badge-new">${p}</span>`:""}
               ${Ke(v,o(c))}
               <span class="tile-label">${o(c)}</span>
             </button>
@@ -849,7 +849,7 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
         <button type="button" class="list-row" id="checkOtaUpdateBtn"><span class="list-row-left"><span class="row-icon">🔄</span><span>Check &amp; Refresh App Updates</span></span><span>›</span></button>
         <button type="button" class="btn btn-danger" style="width:100%;margin-top:10px" id="logoutAppBtn">Logout</button>
       </section>
-    </div>`,document.getElementById("switchCompSettingsBtn").onclick=()=>Xe(e),document.getElementById("setCompanyBtn").onclick=()=>Xe(e),document.getElementById("editBizProfileBtn").onclick=()=>ot(e),document.getElementById("addMoreBizBtn").onclick=()=>ot(e,!0),document.getElementById("uploadLogoBtn").onclick=async()=>{const c=await Se();if(c)try{const s=await P("/api/uploads",{method:"POST",body:JSON.stringify({dataBase64:c.dataBase64,folder:"logos",filename:c.filename})});await P("/api/business",{method:"PUT",body:JSON.stringify({...n,logo_url:s.url})}),C("Company logo updated & synced"),await e.reloadBoot(),e.rerender()}catch(s){C(s.message)}},document.getElementById("setProfileBtn").onclick=()=>q({title:"Profile Settings",html:`
+    </div>`,document.getElementById("switchCompSettingsBtn").onclick=()=>Xe(e),document.getElementById("setCompanyBtn").onclick=()=>Xe(e),document.getElementById("editBizProfileBtn").onclick=()=>ot(e),document.getElementById("addMoreBizBtn").onclick=()=>ot(e,!0),document.getElementById("uploadLogoBtn").onclick=async()=>{const c=await Ee();if(c)try{const s=await N("/api/uploads",{method:"POST",body:JSON.stringify({dataBase64:c.dataBase64,folder:"logos",filename:c.filename})});await N("/api/business",{method:"PUT",body:JSON.stringify({...n,logo_url:s.url})}),C("Company logo updated & synced"),await e.reloadBoot(),e.rerender()}catch(s){C(s.message)}},document.getElementById("setProfileBtn").onclick=()=>F({title:"Profile Settings",html:`
       <div class="doc-card" style="margin-bottom:12px">
         <div class="fw-700">${o(a.name||"Nest Books Owner")}</div>
         <div class="text-sm muted">Email: ${o(a.email||"-")}</div>
@@ -857,7 +857,7 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
         <div class="text-sm muted">Role: ${o(a.role||"Owner")}</div>
         <div class="text-sm muted">Active Business: ${o(n.name||"-")}</div>
       </div>
-      <button type="button" class="btn btn-primary" style="width:100%" id="profEditBiz">Edit Company Details</button>`,onOpen:()=>{document.getElementById("profEditBiz").onclick=()=>ot(e)}}),document.getElementById("setPasswordBtn").onclick=()=>pa(),document.getElementById("setStaffBtn").onclick=()=>e.navigate("staff"),document.getElementById("setTemplateBtn").onclick=()=>ua(),document.getElementById("setPrefixBtn").onclick=()=>ma(e),document.getElementById("setFyBtn").onclick=()=>ba(),document.getElementById("setPrintBtn").onclick=()=>va(e),document.getElementById("setBankBtn").onclick=()=>ya(e),document.getElementById("setSignBtn").onclick=()=>e.navigate("digital-signature"),document.getElementById("setTaxBtn").onclick=()=>e.navigate("tax-settings"),document.getElementById("setReminderBtn").onclick=()=>fa(),document.getElementById("setRestoreBtn").onclick=()=>e.navigate("restore-deleted"),document.getElementById("setMergeBtn").onclick=()=>ha(e),document.getElementById("setServerBtn").onclick=()=>Yt(()=>e.rerender()),document.getElementById("checkOtaUpdateBtn").onclick=async()=>{var c,s;C("Checking for latest updates..."),window.__nbOtaStatus=(v,u)=>{v==="up_to_date"?C(`Already on latest version (${u||ut})`):v==="downloading"?C(`Downloading update v${u||""}...`):v==="native_apk_required"?C("New APK update available on website Settings"):v==="error"&&C(`Update check failed: ${u||"offline"}`)},(c=window.NestBooksNative)!=null&&c.checkOtaUpdate&&window.NestBooksNative.checkOtaUpdate(!0);try{await e.reloadBoot(),(s=window.NestBooksNative)!=null&&s.checkOtaUpdate||C("Refreshed latest data"),e.rerender()}catch(v){C((v==null?void 0:v.message)||"Refresh failed")}},t.querySelectorAll(".doc-setting-tile").forEach(c=>{c.onclick=()=>ga(c.dataset.key,c.dataset.label)}),document.getElementById("setPrivacyBtn").onclick=()=>q({title:"Privacy Policy — Nest Books",html:'<p class="text-sm" style="line-height:1.6;color:#374151">Nest Books stores your GST business profile, customer masters, invoices, attachments and accounting records on your configured Nest Books backend server. Passwords use salted scrypt hashing and bearer session tokens are stored securely on your device. Third-party external payment or portal integrations remain disabled until configured by your administrator.</p>'}),document.getElementById("setTermsBtn").onclick=()=>q({title:"Terms & Conditions — Nest Books",html:`<p class="text-sm" style="line-height:1.6;color:#374151">All GST invoices, e-Way Bill data, Credit/Debit Notes and accounting reports generated by Nest Books rely on master HSN/SAC rates and state codes entered by your business. Default Invoice Terms saved on your business profile: <br><br><strong>${o(n.terms_conditions||"Goods once sold will not be taken back. Subject to local jurisdiction.")}</strong></p>`}),document.getElementById("logoutAppBtn").onclick=async()=>{await ke({title:"Logout from Nest Books",message:"Sign out of this device? Your saved business data remains safe on the server.",confirmLabel:"Logout",danger:!0})&&await e.logout()}}function ot(t,e=!1){var a;const n=((a=t.boot)==null?void 0:a.business)||{};q({title:e?"Additional Business Details":"Edit Company Profile",html:`
+      <button type="button" class="btn btn-primary" style="width:100%" id="profEditBiz">Edit Company Details</button>`,onOpen:()=>{document.getElementById("profEditBiz").onclick=()=>ot(e)}}),document.getElementById("setPasswordBtn").onclick=()=>pa(),document.getElementById("setStaffBtn").onclick=()=>e.navigate("staff"),document.getElementById("setTemplateBtn").onclick=()=>ua(),document.getElementById("setPrefixBtn").onclick=()=>ma(e),document.getElementById("setFyBtn").onclick=()=>ba(),document.getElementById("setPrintBtn").onclick=()=>va(e),document.getElementById("setBankBtn").onclick=()=>ya(e),document.getElementById("setSignBtn").onclick=()=>e.navigate("digital-signature"),document.getElementById("setTaxBtn").onclick=()=>e.navigate("tax-settings"),document.getElementById("setReminderBtn").onclick=()=>fa(),document.getElementById("setRestoreBtn").onclick=()=>e.navigate("restore-deleted"),document.getElementById("setMergeBtn").onclick=()=>ha(e),document.getElementById("setServerBtn").onclick=()=>Zt(()=>e.rerender()),document.getElementById("checkOtaUpdateBtn").onclick=async()=>{var c,s;C("Checking for latest updates..."),window.__nbOtaStatus=(v,p)=>{v==="up_to_date"?C(`Already on latest version (${p||ut})`):v==="downloading"?C(`Downloading update v${p||""}...`):v==="native_apk_required"?C("New APK update available on website Settings"):v==="error"&&C(`Update check failed: ${p||"offline"}`)},(c=window.NestBooksNative)!=null&&c.checkOtaUpdate&&window.NestBooksNative.checkOtaUpdate(!0);try{await e.reloadBoot(),(s=window.NestBooksNative)!=null&&s.checkOtaUpdate||C("Refreshed latest data"),e.rerender()}catch(v){C((v==null?void 0:v.message)||"Refresh failed")}},t.querySelectorAll(".doc-setting-tile").forEach(c=>{c.onclick=()=>ga(c.dataset.key,c.dataset.label)}),document.getElementById("setPrivacyBtn").onclick=()=>F({title:"Privacy Policy — Nest Books",html:'<p class="text-sm" style="line-height:1.6;color:#374151">Nest Books stores your GST business profile, customer masters, invoices, attachments and accounting records on your configured Nest Books backend server. Passwords use salted scrypt hashing and bearer session tokens are stored securely on your device. Third-party external payment or portal integrations remain disabled until configured by your administrator.</p>'}),document.getElementById("setTermsBtn").onclick=()=>F({title:"Terms & Conditions — Nest Books",html:`<p class="text-sm" style="line-height:1.6;color:#374151">All GST invoices, e-Way Bill data, Credit/Debit Notes and accounting reports generated by Nest Books rely on master HSN/SAC rates and state codes entered by your business. Default Invoice Terms saved on your business profile: <br><br><strong>${o(n.terms_conditions||"Goods once sold will not be taken back. Subject to local jurisdiction.")}</strong></p>`}),document.getElementById("logoutAppBtn").onclick=async()=>{await Be({title:"Logout from Nest Books",message:"Sign out of this device? Your saved business data remains safe on the server.",confirmLabel:"Logout",danger:!0})&&await e.logout()}}function ot(t,e=!1){var a;const n=((a=t.boot)==null?void 0:a.business)||{};F({title:e?"Additional Business Details":"Edit Company Profile",html:`
       <form id="editBizSheetForm">
         <div class="field"><label>Business Name</label><input class="input" name="name" value="${o(n.name||"")}" required></div>
         <div class="row-2">
@@ -865,7 +865,7 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
           <div class="field"><label>PAN</label><input class="input" name="pan" value="${o(n.pan||"")}"></div>
         </div>
         <div class="row-2">
-          <div class="field"><label>State</label><select class="select" name="state">${Fe.map(i=>`<option ${i===n.state?"selected":""}>${o(i)}</option>`).join("")}</select></div>
+          <div class="field"><label>State</label><select class="select" name="state">${Le.map(i=>`<option ${i===n.state?"selected":""}>${o(i)}</option>`).join("")}</select></div>
           <div class="field"><label>Phone</label><input class="input" name="phone" value="${o(n.phone||"")}"></div>
         </div>
         <div class="row-2">
@@ -875,12 +875,12 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
         <div class="field"><label>Business Address</label><textarea class="textarea" name="address">${o(n.address||"")}</textarea></div>
         <div class="field"><label>Default Invoice Terms &amp; Conditions</label><textarea class="textarea" name="terms_conditions">${o(n.terms_conditions||"")}</textarea></div>
         <button type="submit" class="btn btn-primary" style="width:100%">Save Company Profile</button>
-      </form>`,onOpen:()=>{const i=document.getElementById("editBizSheetForm");i.onsubmit=async l=>{l.preventDefault();const r={...n,...Object.fromEntries(new FormData(i).entries())};await P("/api/business",{method:"PUT",body:JSON.stringify(r)}),D(),C("Company profile synced"),await t.reloadBoot(),t.rerender()}}})}function pa(){q({title:"Change Password",html:`
+      </form>`,onOpen:()=>{const i=document.getElementById("editBizSheetForm");i.onsubmit=async l=>{l.preventDefault();const r={...n,...Object.fromEntries(new FormData(i).entries())};await N("/api/business",{method:"PUT",body:JSON.stringify(r)}),D(),C("Company profile synced"),await t.reloadBoot(),t.rerender()}}})}function pa(){F({title:"Change Password",html:`
       <form id="chgPwForm">
         <div class="field"><label>Current Password</label><input class="input" name="current_password" type="password" required></div>
         <div class="field"><label>New Password (min 6 chars)</label><input class="input" name="new_password" type="password" minlength="6" required></div>
         <button type="submit" class="btn btn-primary" style="width:100%">Update Password</button>
-      </form>`,onOpen:()=>{const t=document.getElementById("chgPwForm");t.onsubmit=async e=>{e.preventDefault();try{await P("/api/auth/change-password",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(t).entries()))}),D(),C("Password updated")}catch(n){C(n.message)}}}})}async function ua(){const t=await P("/api/template-settings");let e="invoice";function n(){const a=t[e]||{},i=[["classic","Classic Standard"],["modern","Modern Clean"],["latest","Latest Executive"]];q({title:"Invoice & Document Template",html:`
+      </form>`,onOpen:()=>{const t=document.getElementById("chgPwForm");t.onsubmit=async e=>{e.preventDefault();try{await N("/api/auth/change-password",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(t).entries()))}),D(),C("Password updated")}catch(n){C(n.message)}}}})}async function ua(){const t=await N("/api/template-settings");let e="invoice";function n(){const a=t[e]||{},i=[["classic","Classic Standard"],["modern","Modern Clean"],["latest","Latest Executive"]];F({title:"Invoice & Document Template",html:`
         <form id="tplForm">
           <div class="field"><label>Document Type</label>
             <select class="select" id="tplDocSel" name="doc_type">
@@ -903,11 +903,11 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
           <div class="list-row"><span>Show Signature</span><label class="switch"><input type="checkbox" name="show_signature" ${a.show_signature!==0?"checked":""}><span class="slider"></span></label></div>
           <div class="field" style="margin-top:8px"><label>Footer Note</label><input class="input" name="footer_note" value="${o(a.footer_note||"")}" placeholder="Thank you for your business!"></div>
           <button type="submit" class="btn btn-primary" style="width:100%">Save Template</button>
-        </form>`,onOpen:()=>{document.getElementById("tplDocSel").onchange=r=>{e=r.target.value,n()};const l=document.getElementById("tplForm");l.onsubmit=async r=>{r.preventDefault();const p={doc_type:e,template_key:l.template_key.value,accent_color:l.accent_color.value,header_label:l.header_label.value,footer_note:l.footer_note.value,show_logo:l.show_logo.checked,show_hsn:l.show_hsn.checked,show_gst_breakup:l.show_gst_breakup.checked,show_bank_details:l.show_bank_details.checked,show_signature:l.show_signature.checked,show_terms:!0};await P("/api/template-settings",{method:"PUT",body:JSON.stringify(p)}),D(),C("Template saved & synced")}}})}n()}async function ma(t){const e=await P("/api/prefix-settings");q({title:"Prefix Settings",html:`
+        </form>`,onOpen:()=>{document.getElementById("tplDocSel").onchange=r=>{e=r.target.value,n()};const l=document.getElementById("tplForm");l.onsubmit=async r=>{r.preventDefault();const u={doc_type:e,template_key:l.template_key.value,accent_color:l.accent_color.value,header_label:l.header_label.value,footer_note:l.footer_note.value,show_logo:l.show_logo.checked,show_hsn:l.show_hsn.checked,show_gst_breakup:l.show_gst_breakup.checked,show_bank_details:l.show_bank_details.checked,show_signature:l.show_signature.checked,show_terms:!0};await N("/api/template-settings",{method:"PUT",body:JSON.stringify(u)}),D(),C("Template saved & synced")}}})}n()}async function ma(t){const e=await N("/api/prefix-settings");F({title:"Prefix Settings",html:`
       <form id="pfxForm">
         ${[["invoice","Invoice Prefix","INV"],["quotation","Quotation Prefix","QTN"],["purchase","Purchase Prefix","PUR"],["payment_receipt","Payment Receipt Prefix","RCPT"],["expense","Expense Prefix","EXP"],["sales_order","Sales Order Prefix","SO"],["purchase_order","Purchase Order Prefix","PO"],["proforma","Proforma Invoice Prefix","PI"],["delivery_challan","Delivery Challan Prefix","DC"],["credit_note","Credit Note Prefix","CN"],["debit_note","Debit Note Prefix","DN"]].map(([a,i,l])=>`<div class="field"><label>${o(i)}</label><input class="input" name="${a}" value="${o(e[a]??l)}" placeholder="${l}"></div>`).join("")}
         <button type="submit" class="btn btn-primary" style="width:100%">Save Prefixes</button>
-      </form>`,onOpen:()=>{const a=document.getElementById("pfxForm");a.onsubmit=async i=>{i.preventDefault(),await P("/api/prefix-settings",{method:"PUT",body:JSON.stringify(Object.fromEntries(new FormData(a).entries()))}),D(),C("Prefix settings synced"),await t.reloadBoot()}}})}async function ba(){const t=await P("/api/sequence-reset"),e=String(t.financial_year||"2026-2027").replace(/^FY\s+/i,"");q({title:"Financial Year & Sequence Reset",html:`
+      </form>`,onOpen:()=>{const a=document.getElementById("pfxForm");a.onsubmit=async i=>{i.preventDefault(),await N("/api/prefix-settings",{method:"PUT",body:JSON.stringify(Object.fromEntries(new FormData(a).entries()))}),D(),C("Prefix settings synced"),await t.reloadBoot()}}})}async function ba(){const t=await N("/api/sequence-reset"),e=String(t.financial_year||"2026-2027").replace(/^FY\s+/i,"");F({title:"Financial Year & Sequence Reset",html:`
       <form id="seqResetForm">
         <p class="text-xs muted" style="margin:0 0 12px">Pick the financial year whose sequence number new documents should follow.</p>
         <div class="field"><label>Active Financial Year</label>
@@ -919,7 +919,7 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
         </div>
         <div class="list-row" style="margin-bottom:12px"><span>Reset document counters to 1</span><label class="switch"><input type="checkbox" name="reset_counters"><span class="slider"></span></label></div>
         <button type="submit" class="btn btn-primary" style="width:100%">Save Financial Year</button>
-      </form>`,onOpen:()=>{const n=document.getElementById("seqResetForm");n.onsubmit=async a=>{a.preventDefault(),await P("/api/sequence-reset",{method:"PUT",body:JSON.stringify({financial_year:n.financial_year.value,reset_counters:n.reset_counters.checked})}),D(),C("Sequence reset setting saved")}}})}async function va(t){const e=await P("/api/format-settings");q({title:"Invoice Print & Format Settings",html:`
+      </form>`,onOpen:()=>{const n=document.getElementById("seqResetForm");n.onsubmit=async a=>{a.preventDefault(),await N("/api/sequence-reset",{method:"PUT",body:JSON.stringify({financial_year:n.financial_year.value,reset_counters:n.reset_counters.checked})}),D(),C("Sequence reset setting saved")}}})}async function va(t){const e=await N("/api/format-settings");F({title:"Invoice Print & Format Settings",html:`
       <form id="fmtForm">
         <div class="row-2">
           <div class="field"><label>Currency Symbol</label><select class="select" name="currency_format">${["₹","INR","Rs.","$","€"].map(n=>`<option ${e.currency_format===n?"selected":""}>${n}</option>`).join("")}</select></div>
@@ -929,12 +929,12 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
         <div class="list-row"><span>Show Company Bank Details</span><label class="switch"><input type="checkbox" name="show_bank" ${e.show_bank!==0?"checked":""}><span class="slider"></span></label></div>
         <div class="list-row"><span>Show Signature Block</span><label class="switch"><input type="checkbox" name="show_signature" ${e.show_signature!==0?"checked":""}><span class="slider"></span></label></div>
         <button type="submit" class="btn btn-primary" style="width:100%;margin-top:12px">Save Print Settings</button>
-      </form>`,onOpen:()=>{const n=document.getElementById("fmtForm");n.onsubmit=async a=>{a.preventDefault(),await P("/api/format-settings",{method:"PUT",body:JSON.stringify({...e,currency_format:n.currency_format.value,comma_format:n.comma_format.value,date_format:n.date_format.value,show_bank:n.show_bank.checked?1:0,show_signature:n.show_signature.checked?1:0})}),D(),C("Print format saved"),await t.reloadBoot()}}})}function ya(t){var n;const e=((n=t.boot)==null?void 0:n.business)||{};q({title:"Bank Details & UPI Payment Settings",html:`
+      </form>`,onOpen:()=>{const n=document.getElementById("fmtForm");n.onsubmit=async a=>{a.preventDefault(),await N("/api/format-settings",{method:"PUT",body:JSON.stringify({...e,currency_format:n.currency_format.value,comma_format:n.comma_format.value,date_format:n.date_format.value,show_bank:n.show_bank.checked?1:0,show_signature:n.show_signature.checked?1:0})}),D(),C("Print format saved"),await t.reloadBoot()}}})}function ya(t){var n;const e=((n=t.boot)==null?void 0:n.business)||{};F({title:"Bank Details & UPI Payment Settings",html:`
       <form id="bankSetForm">
         <div class="field"><label>UPI ID (for Invoice QR &amp; Payment Links)</label><input class="input" name="upi_id" value="${o(e.upi_id||"")}" placeholder="business@okaxis"></div>
         <div class="field"><label>Bank Account Details</label><textarea class="textarea" name="bank_details" placeholder="Account Name, Bank, A/C No., IFSC">${o(e.bank_details||"")}</textarea></div>
         <button type="submit" class="btn btn-primary" style="width:100%">Save Bank &amp; Payment Settings</button>
-      </form>`,onOpen:()=>{const a=document.getElementById("bankSetForm");a.onsubmit=async i=>{i.preventDefault(),await P("/api/business",{method:"PUT",body:JSON.stringify({...e,...Object.fromEntries(new FormData(a).entries())})}),D(),C("Bank details synced"),await t.reloadBoot()}}})}async function fa(){const t=await P("/api/auto-payment-reminder");q({title:"Auto Payment Reminders & Notifications",html:`
+      </form>`,onOpen:()=>{const a=document.getElementById("bankSetForm");a.onsubmit=async i=>{i.preventDefault(),await N("/api/business",{method:"PUT",body:JSON.stringify({...e,...Object.fromEntries(new FormData(a).entries())})}),D(),C("Bank details synced"),await t.reloadBoot()}}})}async function fa(){const t=await N("/api/auto-payment-reminder");F({title:"Auto Payment Reminders & Notifications",html:`
       <form id="remForm">
         <div class="list-row">
           <div><div class="fw-700">Enable Auto Payment Reminders</div><div class="text-xs muted">Remind buyers about pending invoices around due date</div></div>
@@ -949,7 +949,7 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
         <div class="list-row"><span>Remind on Due Date</span><label class="switch"><input type="checkbox" name="on_due_date" ${Number(t.on_due_date??1)?"checked":""}><span class="slider"></span></label></div>
         <div class="field" style="margin-top:10px"><label>Message Template</label><textarea class="textarea" name="message_template">${o(t.message_template||"")}</textarea></div>
         <button type="submit" class="btn btn-primary" style="width:100%">Save Reminder Settings</button>
-      </form>`,onOpen:()=>{const e=document.getElementById("remForm");e.onsubmit=async n=>{n.preventDefault(),await P("/api/auto-payment-reminder",{method:"PUT",body:JSON.stringify({enabled:e.enabled.checked,send_whatsapp:e.send_whatsapp.checked,send_email:e.send_email.checked,on_due_date:e.on_due_date.checked,before_due_days:Number(e.before_due_days.value||3),after_due_days:Number(e.after_due_days.value||7),message_template:e.message_template.value})}),D(),C("Reminder settings saved")}}})}async function ga(t,e){const a=(await P("/api/document-settings"))[t]||{};q({title:`${e} Settings`,html:`
+      </form>`,onOpen:()=>{const e=document.getElementById("remForm");e.onsubmit=async n=>{n.preventDefault(),await N("/api/auto-payment-reminder",{method:"PUT",body:JSON.stringify({enabled:e.enabled.checked,send_whatsapp:e.send_whatsapp.checked,send_email:e.send_email.checked,on_due_date:e.on_due_date.checked,before_due_days:Number(e.before_due_days.value||3),after_due_days:Number(e.after_due_days.value||7),message_template:e.message_template.value})}),D(),C("Reminder settings saved")}}})}async function ga(t,e){const a=(await N("/api/document-settings"))[t]||{};F({title:`${e} Settings`,html:`
       <form id="singleDocSetForm">
         ${t==="invoice"?`
           <div class="list-row"><span>Show Receive Payment Now</span><label class="switch"><input type="checkbox" name="receive_payment" ${a.receive_payment!==!1?"checked":""}><span class="slider"></span></label></div>
@@ -960,7 +960,7 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
         <div class="list-row"><span>Auto Round-Off Total</span><label class="switch"><input type="checkbox" name="round_off" ${a.round_off!==!1?"checked":""}><span class="slider"></span></label></div>
         <div class="list-row" style="margin-bottom:12px"><span>Include Authorised Signature</span><label class="switch"><input type="checkbox" name="show_signature" ${a.show_signature!==!1?"checked":""}><span class="slider"></span></label></div>
         <button type="submit" class="btn btn-primary" style="width:100%">Save ${o(e)} Settings</button>
-      </form>`,onOpen:()=>{const i=document.getElementById("singleDocSetForm");i.onsubmit=async l=>{l.preventDefault();const r={...a,cash_discount:i.cash_discount.checked,additional_charges:i.additional_charges.checked,round_off:i.round_off.checked,show_signature:i.show_signature.checked};i.receive_payment&&(r.receive_payment=i.receive_payment.checked),i.party_balance&&(r.party_balance=i.party_balance.checked),await P("/api/document-settings",{method:"PUT",body:JSON.stringify({doc_type:t,settings:r})}),D(),C(`${e} settings synced`)}}})}function ha(t){let e="customers";function n(){var l,r,p;const i=(e==="customers"?((l=t.boot)==null?void 0:l.customers)||[]:e==="suppliers"?((r=t.boot)==null?void 0:r.suppliers)||[]:((p=t.boot)==null?void 0:p.products)||[]).map(c=>`<option value="${c.id}">${o(c.name)}</option>`).join("");q({title:"Merge Duplicate Records",html:`
+      </form>`,onOpen:()=>{const i=document.getElementById("singleDocSetForm");i.onsubmit=async l=>{l.preventDefault();const r={...a,cash_discount:i.cash_discount.checked,additional_charges:i.additional_charges.checked,round_off:i.round_off.checked,show_signature:i.show_signature.checked};i.receive_payment&&(r.receive_payment=i.receive_payment.checked),i.party_balance&&(r.party_balance=i.party_balance.checked),await N("/api/document-settings",{method:"PUT",body:JSON.stringify({doc_type:t,settings:r})}),D(),C(`${e} settings synced`)}}})}function ha(t){let e="customers";function n(){var l,r,u;const i=(e==="customers"?((l=t.boot)==null?void 0:l.customers)||[]:e==="suppliers"?((r=t.boot)==null?void 0:r.suppliers)||[]:((u=t.boot)==null?void 0:u.products)||[]).map(c=>`<option value="${c.id}">${o(c.name)}</option>`).join("");F({title:"Merge Duplicate Records",html:`
         <div class="filter-chips" style="margin-bottom:12px">
           <button type="button" class="filter-chip ${e==="customers"?"active":""}" data-mt="customers">Buyers</button>
           <button type="button" class="filter-chip ${e==="suppliers"?"active":""}" data-mt="suppliers">Sellers</button>
@@ -971,23 +971,23 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
           <div class="field"><label>Primary Record (Keep &amp; Transfer Transactions)</label><select class="select" name="target_id" required>${i}</select></div>
           <p class="text-xs muted">All existing invoices/purchases linked to the duplicate record will be reassigned cleanly to the primary record.</p>
           <button type="submit" class="btn btn-danger" style="width:100%">Confirm &amp; Merge</button>
-        </form>`,onOpen:()=>{document.querySelectorAll("[data-mt]").forEach(s=>{s.onclick=()=>{e=s.dataset.mt,n()}});const c=document.getElementById("mergeForm");c.onsubmit=async s=>{s.preventDefault();const v=Number(c.source_id.value),u=Number(c.target_id.value);if(!v||!u||v===u)return C("Select two different records to merge");await ke({title:"Confirm Merge",message:"This moves all linked documents to the primary record and removes the duplicate. Continue?",confirmLabel:"Merge Now",danger:!0})&&(await P(`/api/${e}/merge`,{method:"POST",body:JSON.stringify({source_id:v,target_id:u,duplicate_id:v,primary_id:u})}),D(),C("Records merged & synced"),await t.reloadBoot())}}})}n()}const xa=[["How do I switch between Tax Invoices and Retail Invoices?","Open Invoices or Retail from the Home screen, or toggle Invoice Type inside Create Invoice between Tax Invoice and Retail Invoice."],["How does website & Android synchronization work?","Both the Nest Books Web App and Android App connect directly to the same Nest Books database server. Saved invoices, customers, stock, and company settings reflect immediately."],["Why do Bharat Connect / Utility Bill options show Setup Required?","Live utility bill payments and credit card gateways require authorized BBPS / Payment Aggregator API credentials configured on the server."],["How can I restore an accidentally deleted invoice or quotation?","Open Settings → Restore Deleted Documents (or Home → Core Management → Restore Deleted) to restore or permanently remove archived documents."]],wa=[["Creating Your First GST Invoice","Select a customer, add items with HSN/SAC & GST %, choose CGST+SGST or IGST via Place of Supply, preview PDF and share via WhatsApp or Email."],["Recording Payments & Collections","Open any invoice → Record Payment or visit the Nest Books Pay tab to log UPI/Bank/Cash receipts and auto-update invoice status."],["GST Filing & GSTR-2A / 2B Reconciliation","Use Home → Core Management → GST Filing to review GSTR summaries and match vendor bills against portal records."]];function ht(t){q({title:"Talk To Our Expert",center:!0,html:`
+        </form>`,onOpen:()=>{document.querySelectorAll("[data-mt]").forEach(s=>{s.onclick=()=>{e=s.dataset.mt,n()}});const c=document.getElementById("mergeForm");c.onsubmit=async s=>{s.preventDefault();const v=Number(c.source_id.value),p=Number(c.target_id.value);if(!v||!p||v===p)return C("Select two different records to merge");await Be({title:"Confirm Merge",message:"This moves all linked documents to the primary record and removes the duplicate. Continue?",confirmLabel:"Merge Now",danger:!0})&&(await N(`/api/${e}/merge`,{method:"POST",body:JSON.stringify({source_id:v,target_id:p,duplicate_id:v,primary_id:p})}),D(),C("Records merged & synced"),await t.reloadBoot())}}})}n()}const xa=[["How do I switch between Tax Invoices and Retail Invoices?","Open Invoices or Retail from the Home screen, or toggle Invoice Type inside Create Invoice between Tax Invoice and Retail Invoice."],["How does website & Android synchronization work?","Both the Nest Books Web App and Android App connect directly to the same Nest Books database server. Saved invoices, customers, stock, and company settings reflect immediately."],["Why do Bharat Connect / Utility Bill options show Setup Required?","Live utility bill payments and credit card gateways require authorized BBPS / Payment Aggregator API credentials configured on the server."],["How can I restore an accidentally deleted invoice or quotation?","Open Settings → Restore Deleted Documents (or Home → Core Management → Restore Deleted) to restore or permanently remove archived documents."]],wa=[["Creating Your First GST Invoice","Select a customer, add items with HSN/SAC & GST %, choose CGST+SGST or IGST via Place of Supply, preview PDF and share via WhatsApp or Email."],["Recording Payments & Collections","Open any invoice → Record Payment or visit the Nest Books Pay tab to log UPI/Bank/Cash receipts and auto-update invoice status."],["GST Filing & GSTR-2A / 2B Reconciliation","Use Home → Core Management → GST Filing to review GSTR summaries and match vendor bills against portal records."]];function ht(t){F({title:"Talk To Our Expert",center:!0,html:`
       <p style="margin:0 0 14px;color:#4b5563;font-size:13px;line-height:1.5">
         Need help getting started or have questions about features, setup, or business support?
       </p>
       <div style="display:flex;flex-direction:column;gap:10px">
         <button type="button" class="doc-card" id="supCallBtn" style="flex-direction:row;align-items:center;gap:12px">
-          ${ve(Z.phone,"#EFF6FF","#2563EB")}
+          ${ve(K.phone,"#EFF6FF","#2563EB")}
           <div><div class="fw-700">Speak With Expert</div><div class="text-xs muted">${ce.phoneDisplay}</div></div>
         </button>
 
         <button type="button" class="doc-card" id="supWaBtn" style="flex-direction:row;align-items:center;gap:12px">
-          ${ve(Z.quote,"#ECFDF5","#16A34A")}
+          ${ve(K.quote,"#ECFDF5","#16A34A")}
           <div><div class="fw-700">Chat With Expert</div><div class="text-xs muted">Official Nest Books WhatsApp Support</div></div>
         </button>
 
         <button type="button" class="doc-card" id="supEmailBtn" style="flex-direction:row;align-items:center;gap:12px">
-          ${ve(Z.mail,"#FEFCE8","#CA8A04")}
+          ${ve(K.mail,"#FEFCE8","#CA8A04")}
           <div><div class="fw-700">Email Support</div><div class="text-xs muted">${ce.email}</div></div>
         </button>
 
@@ -1034,42 +1034,42 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
           </details>
         `).join("")}
       </section>
-    </div>`,document.getElementById("helpBackBtn").onclick=()=>e.back(),document.getElementById("helpCallExpertBtn").onclick=()=>ht(e),document.getElementById("hcPhone").onclick=()=>pe(ce.phoneHref),document.getElementById("hcEmail").onclick=()=>pe(ce.mailtoHref),document.getElementById("hcWa").onclick=()=>pe(ce.whatsappUrl)}const st={"Jammu and Kashmir":"01","Himachal Pradesh":"02",Punjab:"03",Chandigarh:"04",Uttarakhand:"05",Haryana:"06",Delhi:"07",Rajasthan:"08","Uttar Pradesh":"09",Bihar:"10",Sikkim:"11","Arunachal Pradesh":"12",Nagaland:"13",Manipur:"14",Mizoram:"15",Tripura:"16",Meghalaya:"17",Assam:"18","West Bengal":"19",Jharkhand:"20",Odisha:"21",Chhattisgarh:"22","Madhya Pradesh":"23",Gujarat:"24",Maharashtra:"27",Karnataka:"29",Goa:"30",Kerala:"32","Tamil Nadu":"33",Puducherry:"34",Telangana:"36","Andhra Pradesh":"37"};function Dt(t="",e=""){if(e&&/^\d{2}/.test(e))return e.slice(0,2);const n=String(t||"").replace(/\s*\(New\)$/i,"").trim();return st[n]||st[Object.keys(st).find(a=>a.toLowerCase()===n.toLowerCase())]||"-"}function $a(t){const e=Math.round(Math.abs(Number(t||0)));if(e===0)return"Zero Rupees Only";const n=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"],a=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"],i=u=>u<20?n[u]:`${a[Math.floor(u/10)]}${u%10?" "+n[u%10]:""}`,l=u=>{const d=Math.floor(u/100),g=u%100;return`${d?n[d]+" Hundred":""}${d&&g?" ":""}${g?i(g):""}`.trim()};let r=[];const p=Math.floor(e/1e7),c=Math.floor(e%1e7/1e5),s=Math.floor(e%1e5/1e3),v=e%1e3;return p&&r.push(`${i(p)} Crore`),c&&r.push(`${i(c)} Lakh`),s&&r.push(`${i(s)} Thousand`),v&&r.push(l(v)),`${r.join(" ")} Rupees Only`}function Ne(t){return new Intl.NumberFormat("en-IN",{minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(t||0))}function ka(t="",e=""){if(!t)return{holder:e||"-",acc:"-",ifsc:"-",bank:"-",branch:"-"};if(typeof t=="object")return{holder:t.holder||e||"-",acc:t.account_no||t.acc||"-",ifsc:t.ifsc||"-",bank:t.bank_name||t.bank||"-",branch:t.branch||"-"};const n=String(t),a=n.match(/(?:A\/C|Account(?:\s*No\.?)?|Acc)[:\s-]*([A-Z0-9]+)/i),i=n.match(/IFSC[:\s-]*([A-Z0-9]{11})/i),l=n.match(/Bank(?:\s*Name)?[:\s-]*([^\n,|]+)/i),r=n.match(/Branch[:\s-]*([^\n,|]+)/i),p=n.match(/Holder(?:\s*Name)?[:\s-]*([^\n,|]+)/i);return{holder:p?p[1].trim():e||"-",acc:a?a[1].trim():n.trim(),ifsc:i?i[1].trim():"-",bank:l?l[1].trim():"-",branch:r?r[1].trim():"-"}}const bt={show_bank_upi:!0,show_signature:!0,show_terms:!0,opt_export:!0,opt_transport:!0,opt_other:!0,opt_additional:!0,doc_receive_payment:!0,doc_cash_discount:!0,doc_additional_charges:!0,doc_round_off:!0,doc_party_balance:!1,doc_party_limit:!1,doc_auto_eway:!1,doc_tcs:!1,doc_tax_inclusive:!1,doc_notes:!1,receiver_signature:!1,show_business_slogan:!0,business_slogan:"Thank you for doing business with us",show_bottom_slogan:!0,bottom_slogan:"Thank you for your business",show_header:!0,show_copy_box:!0,show_watermark:!1,watermark:"ORIGINAL"};function xt(){try{const t=JSON.parse(localStorage.getItem("nb_invoice_settings")||"{}");return{...bt,...t}}catch{return{...bt}}}function zt(t={}){const e={...xt(),...t};try{localStorage.setItem("nb_invoice_settings",JSON.stringify(e))}catch{}return e}function Ba(){try{localStorage.removeItem("nb_invoice_settings")}catch{}return{...bt}}function ie(t,e={},n="Tax Invoice",a=""){var O;const i=xt();let l=a;if(!l)try{if(n==="Credit Note"||n==="Sales Return")l=localStorage.getItem("nb_cn_template")||"Classic";else if(n==="Purchase Invoice"||n==="Bill Of Supply")l=localStorage.getItem("nb_pur_template")||"Classic";else{const U=n==="Quotation"?"nb_quotation_template":n==="Debit Note"||n==="Purchase Return"?"nb_dn_template":n==="Delivery Challan"||n==="Inward Delivery Challan"?"nb_dc_template":"nb_invoice_template";l=localStorage.getItem(U)||localStorage.getItem("nb_invoice_template")||"Classic"}}catch{l="Classic"}const r=String(l||"Classic").toLowerCase(),p=ze(e.logo_url),c=ze(t.signature_url||""),s=t.items||[],v=Number(t.igst_total||0)>0,u=s.reduce((U,Q)=>U+Number(Q.quantity||0),0),d=Number(t.cgst_total||0)+Number(t.sgst_total||0)+Number(t.igst_total||0),g=typeof t.extra_details=="object"&&t.extra_details?t.extra_details:{},f=ka(g.bank||e.bank_details,e.name),m=e.state||"",b=t.place_of_supply||t.customer_state||m,h=Dt(m,e.gstin),I=Dt(b,t.customer_gstin),A=t.terms_conditions||e.terms_conditions||`1. This is an electronically generated document.
-2. All disputes are subject to seller city jurisdiction.`,S=String(A).split(/\r?\n/).filter(Boolean).map(U=>`<div>${o(U)}</div>`).join(""),_=Math.max(0,11-s.length),B=s.map((U,Q)=>{const K=Number(U.quantity||0),M=Number(U.rate||0),G=Number(U.gst_rate||0),Y=Number(U.taxable_amount??K*M),X=Number(U.cgst??(v?0:Y*G/200)),J=Number(U.sgst??(v?0:Y*G/200)),te=Number(U.igst??(v?Y*G/100:0)),le=Number(U.total??Y+X+J+te);return`
+    </div>`,document.getElementById("helpBackBtn").onclick=()=>e.back(),document.getElementById("helpCallExpertBtn").onclick=()=>ht(e),document.getElementById("hcPhone").onclick=()=>pe(ce.phoneHref),document.getElementById("hcEmail").onclick=()=>pe(ce.mailtoHref),document.getElementById("hcWa").onclick=()=>pe(ce.whatsappUrl)}const st={"Jammu and Kashmir":"01","Himachal Pradesh":"02",Punjab:"03",Chandigarh:"04",Uttarakhand:"05",Haryana:"06",Delhi:"07",Rajasthan:"08","Uttar Pradesh":"09",Bihar:"10",Sikkim:"11","Arunachal Pradesh":"12",Nagaland:"13",Manipur:"14",Mizoram:"15",Tripura:"16",Meghalaya:"17",Assam:"18","West Bengal":"19",Jharkhand:"20",Odisha:"21",Chhattisgarh:"22","Madhya Pradesh":"23",Gujarat:"24",Maharashtra:"27",Karnataka:"29",Goa:"30",Kerala:"32","Tamil Nadu":"33",Puducherry:"34",Telangana:"36","Andhra Pradesh":"37"};function zt(t="",e=""){if(e&&/^\d{2}/.test(e))return e.slice(0,2);const n=String(t||"").replace(/\s*\(New\)$/i,"").trim();return st[n]||st[Object.keys(st).find(a=>a.toLowerCase()===n.toLowerCase())]||"-"}function $a(t){const e=Math.round(Math.abs(Number(t||0)));if(e===0)return"Zero Rupees Only";const n=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"],a=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"],i=p=>p<20?n[p]:`${a[Math.floor(p/10)]}${p%10?" "+n[p%10]:""}`,l=p=>{const d=Math.floor(p/100),f=p%100;return`${d?n[d]+" Hundred":""}${d&&f?" ":""}${f?i(f):""}`.trim()};let r=[];const u=Math.floor(e/1e7),c=Math.floor(e%1e7/1e5),s=Math.floor(e%1e5/1e3),v=e%1e3;return u&&r.push(`${i(u)} Crore`),c&&r.push(`${i(c)} Lakh`),s&&r.push(`${i(s)} Thousand`),v&&r.push(l(v)),`${r.join(" ")} Rupees Only`}function Ce(t){return new Intl.NumberFormat("en-IN",{minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(t||0))}function ka(t="",e=""){if(!t)return{holder:e||"-",acc:"-",ifsc:"-",bank:"-",branch:"-"};if(typeof t=="object")return{holder:t.holder||e||"-",acc:t.account_no||t.acc||"-",ifsc:t.ifsc||"-",bank:t.bank_name||t.bank||"-",branch:t.branch||"-"};const n=String(t),a=n.match(/(?:A\/C|Account(?:\s*No\.?)?|Acc)[:\s-]*([A-Z0-9]+)/i),i=n.match(/IFSC[:\s-]*([A-Z0-9]{11})/i),l=n.match(/Bank(?:\s*Name)?[:\s-]*([^\n,|]+)/i),r=n.match(/Branch[:\s-]*([^\n,|]+)/i),u=n.match(/Holder(?:\s*Name)?[:\s-]*([^\n,|]+)/i);return{holder:u?u[1].trim():e||"-",acc:a?a[1].trim():n.trim(),ifsc:i?i[1].trim():"-",bank:l?l[1].trim():"-",branch:r?r[1].trim():"-"}}const bt={show_bank_upi:!0,show_signature:!0,show_terms:!0,opt_export:!0,opt_transport:!0,opt_other:!0,opt_additional:!0,doc_receive_payment:!0,doc_cash_discount:!0,doc_additional_charges:!0,doc_round_off:!0,doc_party_balance:!1,doc_party_limit:!1,doc_auto_eway:!1,doc_tcs:!1,doc_tax_inclusive:!1,doc_notes:!1,receiver_signature:!1,show_business_slogan:!0,business_slogan:"Thank you for doing business with us",show_bottom_slogan:!0,bottom_slogan:"Thank you for your business",show_header:!0,show_copy_box:!0,show_watermark:!1,watermark:"ORIGINAL"};function xt(){try{const t=JSON.parse(localStorage.getItem("nb_invoice_settings")||"{}");return{...bt,...t}}catch{return{...bt}}}function qt(t={}){const e={...xt(),...t};try{localStorage.setItem("nb_invoice_settings",JSON.stringify(e))}catch{}return e}function Ba(){try{localStorage.removeItem("nb_invoice_settings")}catch{}return{...bt}}function ie(t,e={},n="Tax Invoice",a=""){var O;const i=xt();let l=a;if(!l)try{if(n==="Credit Note"||n==="Sales Return")l=localStorage.getItem("nb_cn_template")||"Classic";else if(n==="Purchase Invoice"||n==="Bill Of Supply")l=localStorage.getItem("nb_pur_template")||"Classic";else{const U=n==="Quotation"?"nb_quotation_template":n==="Debit Note"||n==="Purchase Return"?"nb_dn_template":n==="Delivery Challan"||n==="Inward Delivery Challan"?"nb_dc_template":"nb_invoice_template";l=localStorage.getItem(U)||localStorage.getItem("nb_invoice_template")||"Classic"}}catch{l="Classic"}const r=String(l||"Classic").toLowerCase(),u=qe(e.logo_url),c=qe(t.signature_url||""),s=t.items||[],v=Number(t.igst_total||0)>0,p=s.reduce((U,Q)=>U+Number(Q.quantity||0),0),d=Number(t.cgst_total||0)+Number(t.sgst_total||0)+Number(t.igst_total||0),f=typeof t.extra_details=="object"&&t.extra_details?t.extra_details:{},y=ka(f.bank||e.bank_details,e.name),m=e.state||"",b=t.place_of_supply||t.customer_state||m,g=zt(m,e.gstin),P=zt(b,t.customer_gstin),A=t.terms_conditions||e.terms_conditions||`1. This is an electronically generated document.
+2. All disputes are subject to seller city jurisdiction.`,I=String(A).split(/\r?\n/).filter(Boolean).map(U=>`<div>${o(U)}</div>`).join(""),w=Math.max(0,11-s.length),B=s.map((U,Q)=>{const ee=Number(U.quantity||0),V=Number(U.rate||0),j=Number(U.gst_rate||0),W=Number(U.taxable_amount??ee*V),te=Number(U.cgst??(v?0:W*j/200)),Z=Number(U.sgst??(v?0:W*j/200)),Y=Number(U.igst??(v?W*j/100:0)),le=Number(U.total??W+te+Z+Y);return`
       <tr>
         <td class="c">${Q+1}</td>
         <td><strong>${o(U.product_name||U.description||"Item")}</strong>${U.description&&U.product_name?`<br><span class="muted">${o(U.description)}</span>`:""}</td>
         <td class="c">${o(U.hsn_sac||"-")}</td>
-        <td class="r">${Ne(K)}</td>
+        <td class="r">${Ce(ee)}</td>
         <td class="c">${o(U.unit||"PCS")}</td>
-        <td class="r">${Ne(M)}</td>
-        <td class="r">${T(Y)}</td>
+        <td class="r">${Ce(V)}</td>
+        <td class="r">${T(W)}</td>
         ${v?`
-          <td class="r">${G.toFixed(2)}%</td>
-          <td class="r">${T(te)}</td>
+          <td class="r">${j.toFixed(2)}%</td>
+          <td class="r">${T(Y)}</td>
         `:`
-          <td class="r">${(G/2).toFixed(2)}%</td>
-          <td class="r">${T(X)}</td>
-          <td class="r">${(G/2).toFixed(2)}%</td>
-          <td class="r">${T(J)}</td>
+          <td class="r">${(j/2).toFixed(2)}%</td>
+          <td class="r">${T(te)}</td>
+          <td class="r">${(j/2).toFixed(2)}%</td>
+          <td class="r">${T(Z)}</td>
         `}
         <td class="r"><strong>${T(le)}</strong></td>
-      </tr>`}).join("")+Array.from({length:_}).map(()=>`
+      </tr>`}).join("")+Array.from({length:w}).map(()=>`
     <tr class="blank-row">
       <td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td>
       ${v?"<td></td><td></td>":"<td></td><td></td><td></td><td></td>"}
       <td></td>
-    </tr>`).join(""),k=r==="tally",$=r==="clean",x=r==="detailed"||r==="modern",y=r==="minimal";if((n==="Delivery Challan"||n==="Inward Delivery Challan")&&!k&&!$&&!x&&!y){const U=ne=>new Intl.NumberFormat("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(ne||0)),Q=s.map((ne,cn)=>{const wt=Number(ne.quantity||0),_t=Number(ne.rate||0),$t=Number(ne.taxable_amount??wt*_t),pn=Number(ne.total??$t);return`
+    </tr>`).join(""),k=r==="tally",_=r==="clean",h=r==="detailed"||r==="modern",E=r==="minimal";if((n==="Delivery Challan"||n==="Inward Delivery Challan")&&!k&&!_&&!h&&!E){const U=ne=>new Intl.NumberFormat("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(ne||0)),Q=s.map((ne,cn)=>{const _t=Number(ne.quantity||0),$t=Number(ne.rate||0),kt=Number(ne.taxable_amount??_t*$t),pn=Number(ne.total??kt);return`
         <tr>
           <td class="c">${cn+1}</td>
           <td><strong>${o(ne.product_name||ne.description||"Item")}</strong>${ne.description&&ne.product_name?`<br><span class="muted">${o(ne.description)}</span>`:""}</td>
-          <td class="c">${Ne(wt)}</td>
+          <td class="c">${Ce(_t)}</td>
           <td class="c">${o(ne.unit||"")}</td>
-          <td class="r">${U(_t)}</td>
           <td class="r">${U($t)}</td>
+          <td class="r">${U(kt)}</td>
           <td class="r"><strong>${U(pn)}</strong></td>
-        </tr>`}).join(""),K=Math.max(0,14-s.length),M=Array.from({length:K}).map(()=>`
-      <tr class="blank-row"><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join(""),G=i.show_business_slogan?i.business_slogan||"Thank you for doing business with us":"",Y=i.show_bottom_slogan?i.bottom_slogan||"Thank you for your business":"",X=n.toUpperCase(),J=n==="Inward Delivery Challan"?"Inward Delivery Challan Number":"Delivery Challan Number",te=n==="Inward Delivery Challan"?"Inward Delivery Challan Date":"Delivery Challan Date",le=t.terms_conditions||e.terms_conditions||"1. This is an electronically generated document. 2. All disputes are subject to buyer city jurisdiction.",de=String(le).split(/\r?\n/).filter(Boolean).map(ne=>`<div>${o(ne)}</div>`).join(""),Ee=Number(t.taxable_total??t.grand_total??0),Pe=Number(t.grand_total??Ee);return`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        </tr>`}).join(""),ee=Math.max(0,14-s.length),V=Array.from({length:ee}).map(()=>`
+      <tr class="blank-row"><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join(""),j=i.show_business_slogan?i.business_slogan||"Thank you for doing business with us":"",W=i.show_bottom_slogan?i.bottom_slogan||"Thank you for your business":"",te=n.toUpperCase(),Z=n==="Inward Delivery Challan"?"Inward Delivery Challan Number":"Delivery Challan Number",Y=n==="Inward Delivery Challan"?"Inward Delivery Challan Date":"Delivery Challan Date",le=t.terms_conditions||e.terms_conditions||"1. This is an electronically generated document. 2. All disputes are subject to buyer city jurisdiction.",de=String(le).split(/\r?\n/).filter(Boolean).map(ne=>`<div>${o(ne)}</div>`).join(""),Pe=Number(t.taxable_total??t.grand_total??0),Ne=Number(t.grand_total??Pe);return`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
       <title>${o(n)} - ${o(t.number||"")}</title>
       <style>
         * { box-sizing: border-box; }
@@ -1116,7 +1116,7 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
         .made-pill { margin: 8px auto 0; display: table; background: #f3f4f6; border-radius: 8px; padding: 5px 12px; font-size: 10px; color: #374151; }
       </style>
     </head><body>
-      ${G?`<div class="slogan-top">${o(G)}</div>`:""}
+      ${j?`<div class="slogan-top">${o(j)}</div>`:""}
       <div class="sheet">
         <div class="hdr">
           <div class="hdr-name">${o(e.name||"Nest Books")}</div>
@@ -1124,19 +1124,19 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
           <div class="hdr-contact">${e.phone?`📞 ${o(e.phone)}`:""}${e.email?` &nbsp; ✉ ${o(e.email)}`:""}</div>
         </div>
         <div class="title-band">
-          <div class="title-text">${o(X)}</div>
+          <div class="title-text">${o(te)}</div>
           <div class="orig-lbl">Original For Recipient</div>
         </div>
         <div class="meta-box">
-          <div class="meta-row"><span>${J}</span><strong>${o(t.number||"1")}</strong></div>
-          <div class="meta-row"><span>${te}</span><strong>${j(t.invoice_date)}</strong></div>
+          <div class="meta-row"><span>${Z}</span><strong>${o(t.number||"1")}</strong></div>
+          <div class="meta-row"><span>${Y}</span><strong>${M(t.invoice_date)}</strong></div>
           <div class="meta-row"><span>State</span><strong>${o(m||"-")}</strong></div>
         </div>
         <div class="challan-for-band">Challan For</div>
         <div class="party-box">
           <div class="party-name">${o(t.customer_name||"Cash Sale")}</div>
           ${t.billing_address?`<div style="font-size:10.5px;color:#374151;margin-bottom:4px">${o(t.billing_address)}</div>`:""}
-          <span class="state-pill">State Code : ${o(I||"None")}</span>
+          <span class="state-pill">State Code : ${o(P||"None")}</span>
         </div>
         <div class="items-wrap">
           <div class="wm-layer"><div class="wm-text">${o(e.name||"Nest Books")}</div></div>
@@ -1154,16 +1154,16 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
             </thead>
             <tbody>
               ${Q}
-              ${M}
+              ${V}
             </tbody>
             <tfoot>
               <tr>
                 <td colspan="2" class="r">Total Quantity</td>
-                <td class="c">${Ne(u)}</td>
+                <td class="c">${Ce(p)}</td>
                 <td></td>
                 <td></td>
-                <td class="r">${Ee.toFixed(2)}</td>
-                <td class="r">${U(Pe)}</td>
+                <td class="r">${Pe.toFixed(2)}</td>
+                <td class="r">${U(Ne)}</td>
               </tr>
             </tfoot>
           </table>
@@ -1172,7 +1172,7 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
           <div class="b-left">
             <div class="words-box">
               <div style="font-weight:700;margin-bottom:4px">TOTAL AMOUNT IN WORDS :-</div>
-              <div style="font-weight:700">${o(numberToWords(Pe))} /-</div>
+              <div style="font-weight:700">${o(numberToWords(Ne))} /-</div>
             </div>
             ${i.show_terms?`
               <div class="terms-box">
@@ -1182,8 +1182,8 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
             `:""}
           </div>
           <div class="b-right">
-            <div class="tot-row"><span>Total Amount Before Tax</span><strong>${U(Ee)}</strong></div>
-            <div class="tot-row grand"><span>Total Amount</span><strong>${U(Pe)}</strong></div>
+            <div class="tot-row"><span>Total Amount Before Tax</span><strong>${U(Pe)}</strong></div>
+            <div class="tot-row grand"><span>Total Amount</span><strong>${U(Ne)}</strong></div>
             <div class="sig-box">
               <div>
                 <div>Certified that the particular given above are true and correct</div>
@@ -1198,52 +1198,52 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
           </div>
         </div>
       </div>
-      ${Y?`<div class="footer-note">${o(Y)}</div>`:""}
+      ${W?`<div class="footer-note">${o(W)}</div>`:""}
       <div class="made-pill">Document Made From &nbsp;<strong>Nest Books</strong></div>
-    </body></html>`}const E=k?"#f8fafc":"#dbeafe",z=$||y?"#cbd5e1":"#1e293b",w=`
+    </body></html>`}const S=k?"#f8fafc":"#dbeafe",q=_||E?"#cbd5e1":"#1e293b",$=`
     * { box-sizing: border-box; }
     body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 14px; font-size: 11px; line-height: 1.35; }
-    .sheet { border: ${$||y?"none":`1.5px solid ${z}`}; width: 100%; min-height: 1020px; display: flex; flex-direction: column; background: #fff; }
-    .top-banner { display: flex; align-items: center; padding: 10px 12px; border-bottom: ${$?"2px solid #1e3a8a":`1.5px solid ${z}`}; gap: 12px; }
+    .sheet { border: ${_||E?"none":`1.5px solid ${q}`}; width: 100%; min-height: 1020px; display: flex; flex-direction: column; background: #fff; }
+    .top-banner { display: flex; align-items: center; padding: 10px 12px; border-bottom: ${_?"2px solid #1e3a8a":`1.5px solid ${q}`}; gap: 12px; }
     .logo-wrap { width: 72px; height: 72px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
     .logo-wrap img { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; border: 1px solid #cbd5e1; }
-    .biz-center { flex: 1; text-align: ${$||x?"left":"center"}; }
+    .biz-center { flex: 1; text-align: ${_||h?"left":"center"}; }
     .biz-name { font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 2px; }
-    .title-strip { display: flex; align-items: stretch; border-bottom: 1.5px solid ${z}; background: ${E}; }
+    .title-strip { display: flex; align-items: stretch; border-bottom: 1.5px solid ${q}; background: ${S}; }
     .title-main { flex: 1; text-align: center; font-size: 15px; font-weight: 800; letter-spacing: 0.5px; padding: 5px 8px; }
-    .copy-box { width: 170px; border-left: 1px solid ${z}; background: ${k?"#fff":"#eff6ff"}; font-size: 9.5px; }
+    .copy-box { width: 170px; border-left: 1px solid ${q}; background: ${k?"#fff":"#eff6ff"}; font-size: 9.5px; }
     .copy-row { display: flex; align-items: center; border-bottom: 1px solid #94a3b8; }
     .copy-row:last-child { border-bottom: none; }
     .copy-chk { width: 22px; text-align: center; font-weight: 700; border-right: 1px solid #94a3b8; padding: 2px 0; }
     .copy-lbl { padding: 2px 6px; }
-    .grid-2 { display: table; width: 100%; border-collapse: collapse; border-bottom: 1.5px solid ${z}; }
+    .grid-2 { display: table; width: 100%; border-collapse: collapse; border-bottom: 1.5px solid ${q}; }
     .col-2 { display: table-cell; width: 50%; vertical-align: top; padding: 6px 8px; }
-    .col-2 + .col-2 { border-left: 1.5px solid ${z}; }
+    .col-2 + .col-2 { border-left: 1.5px solid ${q}; }
     .kv-row { display: flex; margin-bottom: 2px; }
     .kv-k { width: 112px; color: #1e293b; }
     .kv-v { flex: 1; font-weight: 600; }
-    .subhead { background: ${E}; font-weight: 800; text-align: ${$?"left":"center"}; padding: 4px 6px; border-bottom: 1px solid ${z}; font-size: 11px; }
+    .subhead { background: ${S}; font-weight: 800; text-align: ${_?"left":"center"}; padding: 4px 6px; border-bottom: 1px solid ${q}; font-size: 11px; }
     table.items { width: 100%; border-collapse: collapse; }
-    table.items th { background: ${k?"#fff":"#dbeafe"}; border: ${$?"none":`1px solid ${z}`}; border-bottom: 1.5px solid ${$?"#1e3a8a":z}; padding: 4px 5px; font-size: 10px; text-align: center; }
-    table.items td { border-left: ${$?"none":`1px solid ${z}`}; border-right: ${$?"none":`1px solid ${z}`}; ${$?"border-bottom: 1px solid #e2e8f0;":""} padding: 4px 5px; vertical-align: top; }
-    ${x||!k&&!$?"table.items td:nth-child(7), table.items th:nth-child(7) { background: #dbeafe; }":""}
+    table.items th { background: ${k?"#fff":"#dbeafe"}; border: ${_?"none":`1px solid ${q}`}; border-bottom: 1.5px solid ${_?"#1e3a8a":q}; padding: 4px 5px; font-size: 10px; text-align: center; }
+    table.items td { border-left: ${_?"none":`1px solid ${q}`}; border-right: ${_?"none":`1px solid ${q}`}; ${_?"border-bottom: 1px solid #e2e8f0;":""} padding: 4px 5px; vertical-align: top; }
+    ${h||!k&&!_?"table.items td:nth-child(7), table.items th:nth-child(7) { background: #dbeafe; }":""}
     table.items tr.blank-row td { height: 22px; }
-    table.items tfoot td { border-top: 1.5px solid ${z}; border-bottom: 1.5px solid ${z}; background: ${k||$?"#f8fafc":"#dbeafe"}; font-weight: 800; padding: 5px; }
+    table.items tfoot td { border-top: 1.5px solid ${q}; border-bottom: 1.5px solid ${q}; background: ${k||_?"#f8fafc":"#dbeafe"}; font-weight: 800; padding: 5px; }
     .c { text-align: center; }
     .r { text-align: right; }
     .muted { color: #475569; font-size: 10px; }
-    .bottom-grid { display: table; width: 100%; border-collapse: collapse; margin-top: auto; border-top: 1.5px solid ${z}; }
-    .b-left { display: table-cell; width: 58%; vertical-align: top; border-right: ${$?"none":`1.5px solid ${z}`}; }
+    .bottom-grid { display: table; width: 100%; border-collapse: collapse; margin-top: auto; border-top: 1.5px solid ${q}; }
+    .b-left { display: table-cell; width: 58%; vertical-align: top; border-right: ${_?"none":`1.5px solid ${q}`}; }
     .b-right { display: table-cell; width: 42%; vertical-align: top; }
-    .b-block { padding: 6px 8px; border-bottom: 1px solid ${z}; }
+    .b-block { padding: 6px 8px; border-bottom: 1px solid ${q}; }
     .b-block:last-child { border-bottom: none; }
     .tot-line { display: flex; justify-content: space-between; padding: 3px 8px; border-bottom: 1px solid #cbd5e1; }
-    .tot-line.hi { background: ${k?"#f8fafc":"#dbeafe"}; font-weight: 800; font-size: 12px; border-top: 1px solid ${z}; border-bottom: 1.5px solid ${z}; }
+    .tot-line.hi { background: ${k?"#f8fafc":"#dbeafe"}; font-weight: 800; font-size: 12px; border-top: 1px solid ${q}; border-bottom: 1.5px solid ${q}; }
     .sign-box { padding: 8px; text-align: center; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; }
-    .meta-cell { display: table-cell; border: 1px solid ${z}; padding: 3px 6px; font-size: 10px; }
-  `;let L=`
+    .meta-cell { display: table-cell; border: 1px solid ${q}; padding: 3px 6px; font-size: 10px; }
+  `;let z=`
     <div class="top-banner">
-      ${p?`<div class="logo-wrap"><img src="${o(p)}" alt="Logo"></div>`:""}
+      ${u?`<div class="logo-wrap"><img src="${o(u)}" alt="Logo"></div>`:""}
       <div class="biz-center">
         <div class="biz-name">${o(e.name||"Nest Books Business")}</div>
         <div><strong>${o(e.address||"")}</strong></div>
@@ -1251,65 +1251,65 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
         ${e.email?`<div><strong>${o(e.email)}</strong></div>`:""}
         ${e.gstin?`<div><strong>GSTIN : ${o(e.gstin)}</strong></div>`:""}
       </div>
-      ${$?`<div style="text-align:right"><div style="font-size:17px;font-weight:800;color:#1e3a8a">${o(n.toUpperCase())}</div><div class="muted">Original For Recipient</div></div>`:""}
-    </div>`;return k?L=`
+      ${_?`<div style="text-align:right"><div style="font-size:17px;font-weight:800;color:#1e3a8a">${o(n.toUpperCase())}</div><div class="muted">Original For Recipient</div></div>`:""}
+    </div>`;return k?z=`
       <div style="text-align:center;font-size:15px;font-weight:800;padding:6px;border-bottom:1.5px solid #1e293b;letter-spacing:0.5px">${o(n.toUpperCase())}</div>
       <div class="grid-2">
         <div class="col-2">
           <div class="biz-name">${o(e.name||"Nest Books Business")}</div>
           <div>${o(e.address||"")}</div>
           <div>${o(e.phone||"")}${e.email?` · ${o(e.email)}`:""}</div>
-          ${e.gstin?`<div><strong>GSTIN: ${o(e.gstin)}</strong> &nbsp; State Code: ${o(h)}</div>`:""}
+          ${e.gstin?`<div><strong>GSTIN: ${o(e.gstin)}</strong> &nbsp; State Code: ${o(g)}</div>`:""}
           <div style="margin-top:8px;padding-top:6px;border-top:1px solid #cbd5e1">
             <div style="font-weight:800;margin-bottom:2px">Buyer (Billed To): ${o(t.customer_name||"-")}</div>
             <div>${o(t.billing_address||t.customer_address||"-")}</div>
-            <div>GSTIN: ${o(t.customer_gstin||"-")} · State: ${o(b||"-")} (${o(I)})</div>
+            <div>GSTIN: ${o(t.customer_gstin||"-")} · State: ${o(b||"-")} (${o(P)})</div>
           </div>
         </div>
         <div class="col-2" style="padding:0">
           <div style="display:table;width:100%;border-collapse:collapse">
-            <div style="display:table-row"><div class="meta-cell"><strong>${n==="Quotation"?"Quotation No":"Invoice No"}</strong><br>${o(t.number||"-")}</div><div class="meta-cell"><strong>Date</strong><br>${j(t.invoice_date||t.quotation_date)}</div></div>
-            <div style="display:table-row"><div class="meta-cell"><strong>${n==="Quotation"?"Valid Until":"Due Date"}</strong><br>${j(t.valid_until||t.due_date||t.invoice_date)}</div><div class="meta-cell"><strong>Place of Supply</strong><br>${o(b||"-")}</div></div>
-            <div style="display:table-row"><div class="meta-cell"><strong>Challan No</strong><br>${o(g.challan_no||"-")}</div><div class="meta-cell"><strong>Vehicle No</strong><br>${o(g.vehicle_no||"-")}</div></div>
-            <div style="display:table-row"><div class="meta-cell"><strong>Reverse Charge</strong><br>${o(g.reverse_charge||"No")}</div><div class="meta-cell"><strong>Date of Supply</strong><br>${j(g.supply_date||t.invoice_date||t.quotation_date)}</div></div>
+            <div style="display:table-row"><div class="meta-cell"><strong>${n==="Quotation"?"Quotation No":"Invoice No"}</strong><br>${o(t.number||"-")}</div><div class="meta-cell"><strong>Date</strong><br>${M(t.invoice_date||t.quotation_date)}</div></div>
+            <div style="display:table-row"><div class="meta-cell"><strong>${n==="Quotation"?"Valid Until":"Due Date"}</strong><br>${M(t.valid_until||t.due_date||t.invoice_date)}</div><div class="meta-cell"><strong>Place of Supply</strong><br>${o(b||"-")}</div></div>
+            <div style="display:table-row"><div class="meta-cell"><strong>Challan No</strong><br>${o(f.challan_no||"-")}</div><div class="meta-cell"><strong>Vehicle No</strong><br>${o(f.vehicle_no||"-")}</div></div>
+            <div style="display:table-row"><div class="meta-cell"><strong>Reverse Charge</strong><br>${o(f.reverse_charge||"No")}</div><div class="meta-cell"><strong>Date of Supply</strong><br>${M(f.supply_date||t.invoice_date||t.quotation_date)}</div></div>
           </div>
         </div>
-      </div>`:x&&(L=`
+      </div>`:h&&(z=`
       <div style="text-align:center;font-size:15px;font-weight:800;padding:5px;border-bottom:1.5px solid #1e293b;background:#eff6ff">${o(n.toUpperCase())}</div>
       <div class="grid-2">
         <div class="col-2" style="display:flex;gap:10px;align-items:center">
-          ${p?`<div class="logo-wrap"><img src="${o(p)}" alt="Logo"></div>`:""}
+          ${u?`<div class="logo-wrap"><img src="${o(u)}" alt="Logo"></div>`:""}
           <div>
             <div class="biz-name">${o(e.name||"Nest Books Business")}</div>
             <div>${o(e.address||"")}</div>
             <div>${o(e.phone||"")} ${e.email?`· ${o(e.email)}`:""}</div>
-            ${e.gstin?`<div><strong>GSTIN: ${o(e.gstin)}</strong> (Code: ${o(h)})</div>`:""}
+            ${e.gstin?`<div><strong>GSTIN: ${o(e.gstin)}</strong> (Code: ${o(g)})</div>`:""}
           </div>
         </div>
         <div class="col-2" style="padding:0">
           <div style="display:table;width:100%;border-collapse:collapse">
-            <div style="display:table-row"><div class="meta-cell"><strong>${n==="Quotation"?"Quotation No":"Invoice Number"}</strong><br>${o(t.number||"-")}</div><div class="meta-cell"><strong>Date</strong><br>${j(t.invoice_date||t.quotation_date)}</div><div class="meta-cell"><strong>Due / Valid</strong><br>${j(t.valid_until||t.due_date)}</div></div>
-            <div style="display:table-row"><div class="meta-cell"><strong>Place of Supply</strong><br>${o(b||"-")}</div><div class="meta-cell"><strong>Supply Date</strong><br>${j(g.supply_date||t.invoice_date)}</div><div class="meta-cell"><strong>Rev. Charge</strong><br>${o(g.reverse_charge||"No")}</div></div>
-            <div style="display:table-row"><div class="meta-cell"><strong>Challan No</strong><br>${o(g.challan_no||"-")}</div><div class="meta-cell"><strong>Vehicle No</strong><br>${o(g.vehicle_no||"-")}</div><div class="meta-cell"><strong>State Code</strong><br>${o(h)}</div></div>
+            <div style="display:table-row"><div class="meta-cell"><strong>${n==="Quotation"?"Quotation No":"Invoice Number"}</strong><br>${o(t.number||"-")}</div><div class="meta-cell"><strong>Date</strong><br>${M(t.invoice_date||t.quotation_date)}</div><div class="meta-cell"><strong>Due / Valid</strong><br>${M(t.valid_until||t.due_date)}</div></div>
+            <div style="display:table-row"><div class="meta-cell"><strong>Place of Supply</strong><br>${o(b||"-")}</div><div class="meta-cell"><strong>Supply Date</strong><br>${M(f.supply_date||t.invoice_date)}</div><div class="meta-cell"><strong>Rev. Charge</strong><br>${o(f.reverse_charge||"No")}</div></div>
+            <div style="display:table-row"><div class="meta-cell"><strong>Challan No</strong><br>${o(f.challan_no||"-")}</div><div class="meta-cell"><strong>Vehicle No</strong><br>${o(f.vehicle_no||"-")}</div><div class="meta-cell"><strong>State Code</strong><br>${o(g)}</div></div>
           </div>
         </div>
       </div>
       <div style="padding:5px 8px;border-bottom:1.5px solid #1e293b;font-size:10px;background:#f8fafc">
-        <strong>Dispatch From (Consignor):</strong> ${o(e.name||"-")} · ${o(e.address||"-")} · State: ${o(m||"-")} (Code: ${o(h)})
+        <strong>Dispatch From (Consignor):</strong> ${o(e.name||"-")} · ${o(e.address||"-")} · State: ${o(m||"-")} (Code: ${o(g)})
       </div>`),`<!doctype html>
 <html>
 <head>
 <meta charset="utf-8">
 <title>${o(n)} - ${o(t.number||"")}</title>
-<style>${w}</style>
+<style>${$}</style>
 </head>
 <body>
   <div class="sheet" style="position:relative">
     ${i.show_watermark&&i.watermark?`<div style="position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-28deg);font-size:46px;font-weight:900;color:rgba(15,23,42,0.06);letter-spacing:6px;pointer-events:none;white-space:nowrap">${o(i.watermark)}</div>`:""}
     ${i.show_business_slogan&&i.business_slogan?`<div style="text-align:center;font-size:9px;color:#475569;padding:3px 6px;border-bottom:1px solid #e2e8f0">▲ ${o(i.business_slogan)}</div>`:""}
-    ${i.show_header?L:""}
+    ${i.show_header?z:""}
 
-    ${!k&&!$&&!x?`
+    ${!k&&!_&&!h?`
     <div class="title-strip">
       <div class="title-main">${o(n.toUpperCase())}</div>
       ${i.show_copy_box?`
@@ -1322,24 +1322,24 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
 
     <div class="grid-2">
       <div class="col-2">
-        <div class="kv-row"><span class="kv-k">Reverse Charge</span><span class="kv-v">: ${o(g.reverse_charge||"No")}</span></div>
+        <div class="kv-row"><span class="kv-k">Reverse Charge</span><span class="kv-v">: ${o(f.reverse_charge||"No")}</span></div>
         <div class="kv-row"><span class="kv-k">${n==="Quotation"?"Quotation No.":"Invoice No."}</span><span class="kv-v">: ${o(t.number||"-")}</span></div>
-        <div class="kv-row"><span class="kv-k">${n==="Quotation"?"Quotation Date":"Invoice Date"}</span><span class="kv-v">: ${j(t.invoice_date||t.quotation_date)}</span></div>
-        <div class="kv-row"><span class="kv-k">State</span><span class="kv-v">: ${o(m||"-")} &nbsp; State Code : ${o(h)}</span></div>
+        <div class="kv-row"><span class="kv-k">${n==="Quotation"?"Quotation Date":"Invoice Date"}</span><span class="kv-v">: ${M(t.invoice_date||t.quotation_date)}</span></div>
+        <div class="kv-row"><span class="kv-k">State</span><span class="kv-v">: ${o(m||"-")} &nbsp; State Code : ${o(g)}</span></div>
       </div>
       <div class="col-2">
-        <div class="kv-row"><span class="kv-k">${n==="Quotation"?"Valid Until":"Challan No."}</span><span class="kv-v">: ${n==="Quotation"?j(t.valid_until):o(g.challan_no||"-")}</span></div>
-        <div class="kv-row"><span class="kv-k">Vehicle No.</span><span class="kv-v">: ${o(g.vehicle_no||"-")}</span></div>
-        <div class="kv-row"><span class="kv-k">Date of Supply</span><span class="kv-v">: ${j(g.supply_date||t.invoice_date||t.quotation_date)}</span></div>
+        <div class="kv-row"><span class="kv-k">${n==="Quotation"?"Valid Until":"Challan No."}</span><span class="kv-v">: ${n==="Quotation"?M(t.valid_until):o(f.challan_no||"-")}</span></div>
+        <div class="kv-row"><span class="kv-k">Vehicle No.</span><span class="kv-v">: ${o(f.vehicle_no||"-")}</span></div>
+        <div class="kv-row"><span class="kv-k">Date of Supply</span><span class="kv-v">: ${M(f.supply_date||t.invoice_date||t.quotation_date)}</span></div>
         <div class="kv-row"><span class="kv-k">Place of Supply</span><span class="kv-v">: ${o(b||"-")}</span></div>
       </div>
     </div>
     <div style="padding:4px 8px;border-bottom:1.5px solid #1e293b;font-size:10px;background:#f8fafc">
-      <strong>Dispatch From (Consignor):</strong> ${o(e.name||"-")} · ${o(e.address||"-")} · State: ${o(m||"-")} (Code: ${o(h)})
+      <strong>Dispatch From (Consignor):</strong> ${o(e.name||"-")} · ${o(e.address||"-")} · State: ${o(m||"-")} (Code: ${o(g)})
     </div>
     `:""}
 
-    ${$?`
+    ${_?`
     <div style="display:table;width:100%;border-bottom:1.5px solid #cbd5e1;padding:6px 0">
       <div style="display:table-cell;width:34%;padding:6px 8px;vertical-align:top">
         <div style="font-weight:800;color:#1e3a8a;margin-bottom:3px">Details of Receiver | Billed to:</div>
@@ -1351,11 +1351,11 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
         <div style="font-weight:800;color:#1e3a8a;margin-bottom:3px">Consignee | Shipped to:</div>
         <div><strong>${o(t.customer_name||"-")}</strong></div>
         <div>${o(t.shipping_address||t.billing_address||t.customer_address||"-")}</div>
-        <div>State: ${o(b||"-")} (${o(I)})</div>
+        <div>State: ${o(b||"-")} (${o(P)})</div>
       </div>
       <div style="display:table-cell;width:33%;padding:6px 8px;vertical-align:top;border-left:1px solid #e2e8f0">
         <div class="kv-row"><span class="kv-k" style="width:85px">Number</span><span class="kv-v">: ${o(t.number||"-")}</span></div>
-        <div class="kv-row"><span class="kv-k" style="width:85px">Date</span><span class="kv-v">: ${j(t.invoice_date||t.quotation_date)}</span></div>
+        <div class="kv-row"><span class="kv-k" style="width:85px">Date</span><span class="kv-v">: ${M(t.invoice_date||t.quotation_date)}</span></div>
         <div class="kv-row"><span class="kv-k" style="width:85px">Supply</span><span class="kv-v">: ${o(b||"-")}</span></div>
       </div>
     </div>
@@ -1368,7 +1368,7 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
           <div class="kv-row"><span class="kv-k" style="width:65px">Address</span><span class="kv-v">: ${o(t.billing_address||t.customer_address||"-")}</span></div>
           <div class="kv-row"><span class="kv-k" style="width:65px">GSTIN</span><span class="kv-v">: ${o(t.customer_gstin||"-")}</span></div>
           <div class="kv-row"><span class="kv-k" style="width:65px">MOBILE</span><span class="kv-v">: ${o(t.customer_phone||"-")}</span></div>
-          <div class="kv-row"><span class="kv-k" style="width:65px">State</span><span class="kv-v">: ${o(b||"-")} &nbsp; State Code : ${o(I)}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:65px">State</span><span class="kv-v">: ${o(b||"-")} &nbsp; State Code : ${o(P)}</span></div>
         </div>
       </div>
       <div class="col-2" style="padding:0">
@@ -1378,7 +1378,7 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
           <div class="kv-row"><span class="kv-k" style="width:65px">Address</span><span class="kv-v">: ${o(t.shipping_address||t.billing_address||t.customer_address||"-")}</span></div>
           <div class="kv-row"><span class="kv-k" style="width:65px">GSTIN</span><span class="kv-v">: ${o(t.customer_gstin||"-")}</span></div>
           <div class="kv-row"><span class="kv-k" style="width:65px">MOBILE</span><span class="kv-v">: ${o(t.customer_phone||"-")}</span></div>
-          <div class="kv-row"><span class="kv-k" style="width:65px">State</span><span class="kv-v">: ${o(b||"-")} &nbsp; State Code : ${o(I)}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:65px">State</span><span class="kv-v">: ${o(b||"-")} &nbsp; State Code : ${o(P)}</span></div>
         </div>
       </div>
     </div>
@@ -1405,7 +1405,7 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
       <tfoot>
         <tr>
           <td colspan="3" class="c">Total Quantity</td>
-          <td class="r">${Ne(u)}</td>
+          <td class="r">${Ce(p)}</td>
           <td colspan="2"></td>
           <td class="r">${T(t.taxable_total)}</td>
           ${v?`
@@ -1429,7 +1429,7 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
       <tbody>
         <tr>
           <td class="c">${o(((O=s[0])==null?void 0:O.hsn_sac)||"-")}</td>
-          <td class="r">${Ne(u)}</td>
+          <td class="r">${Ce(p)}</td>
           <td class="r">${T(t.taxable_total)}</td>
           <td class="r">${v?`IGST ${T(t.igst_total)}`:`CGST ${T(t.cgst_total)} + SGST ${T(t.sgst_total)}`}</td>
           <td class="r"><strong>${T(d)}</strong></td>
@@ -1447,16 +1447,16 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
         ${i.show_bank_upi?`
         <div class="b-block">
           <div style="font-weight:800;text-align:center;margin-bottom:4px">Bank &amp; Payment Details</div>
-          <div class="kv-row"><span class="kv-k" style="width:130px">Account Holder Name</span><span class="kv-v">: ${o(f.holder)}</span></div>
-          <div class="kv-row"><span class="kv-k" style="width:130px">Bank Account Number</span><span class="kv-v">: ${o(f.acc)}</span></div>
-          <div class="kv-row"><span class="kv-k" style="width:130px">Bank IFSC Code</span><span class="kv-v">: ${o(f.ifsc)}</span></div>
-          <div class="kv-row"><span class="kv-k" style="width:130px">Bank Name</span><span class="kv-v">: ${o(f.bank)}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:130px">Account Holder Name</span><span class="kv-v">: ${o(y.holder)}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:130px">Bank Account Number</span><span class="kv-v">: ${o(y.acc)}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:130px">Bank IFSC Code</span><span class="kv-v">: ${o(y.ifsc)}</span></div>
+          <div class="kv-row"><span class="kv-k" style="width:130px">Bank Name</span><span class="kv-v">: ${o(y.bank)}</span></div>
           ${e.upi_id?`<div class="kv-row"><span class="kv-k" style="width:130px">UPI ID</span><span class="kv-v">: ${o(e.upi_id)}</span></div>`:""}
         </div>`:""}
         ${i.show_terms?`
         <div class="b-block">
           <div style="font-weight:800;margin-bottom:3px">Terms And Conditions</div>
-          ${S}
+          ${I}
           ${t.notes?`<div style="margin-top:4px"><strong>Note:</strong> ${o(t.notes)}</div>`:""}
         </div>`:""}
       </div>
@@ -1485,7 +1485,7 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
     ${i.show_bottom_slogan&&i.bottom_slogan?`<div style="text-align:center;font-size:9px;color:#475569;padding:4px;border-top:1px solid #cbd5e1">${o(i.bottom_slogan)} · Document Made From Nest Books</div>`:""}
   </div>
 </body>
-</html>`}const Le=[{id:"all",label:"All Dates"},{id:"today",label:"Today"},{id:"month",label:"This Month"},{id:"30d",label:"30 Days"}];async function qt(t,e,n="all"){const a=`invoices:${n}`,i=e.getScreenState?e.getScreenState(a,{activeChip:"All",dateRange:"all",searchQ:""}):{};let l=i.activeChip||"All",r=i.dateRange||"all",p=i.searchQ||"",c=25;const s=()=>{var g;return(g=e.setScreenState)==null?void 0:g.call(e,a,{activeChip:l,dateRange:r,searchQ:p})};async function v(){t.innerHTML=`
+</html>`}const Ie=[{id:"all",label:"All Dates"},{id:"today",label:"Today"},{id:"month",label:"This Month"},{id:"30d",label:"30 Days"}];async function Ft(t,e,n="all"){const a=`invoices:${n}`,i=e.getScreenState?e.getScreenState(a,{activeChip:"All",dateRange:"all",searchQ:""}):{};let l=i.activeChip||"All",r=i.dateRange||"all",u=i.searchQ||"",c=25;const s=()=>{var f;return(f=e.setScreenState)==null?void 0:f.call(e,a,{activeChip:l,dateRange:r,searchQ:u})};async function v(){t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="invListBackBtn">←</button>
@@ -1493,7 +1493,7 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
         </div>
         <button type="button" class="ref-rec-pay-btn" style="color:#111827;font-size:15px" id="invListCreateBtn">📝 Create New</button>
       </div>
-      <div class="page-body">${ee(4)}</div>`,document.getElementById("invListBackBtn").onclick=()=>e.back();try{const f=await P(n==="retail"?"/api/invoices?type=Retail":"/api/invoices");d(f)}catch(g){C(g.message)}}function u(g){const f=String(g||"").toLowerCase();return f==="paid"?"ref-badge-status paid":f==="partial"?"ref-badge-status partial":f==="draft"||f==="cancelled"?"ref-badge-status draft":"ref-badge-status"}function d(g){const f=g.filter(h=>{if(l==="E-Invoices"&&!String(h.invoice_type||"").toLowerCase().includes("e-invoice")&&!h.irn||l==="Export Invoices"&&!String(h.invoice_type||"").toLowerCase().includes("export")||["Unpaid","Partial","Paid","Draft","Cancelled"].includes(l)&&String(h.status)!==l||!Ie(h.invoice_date,r))return!1;if(p.trim()){const I=p.toLowerCase();return String(h.number||"").toLowerCase().includes(I)||String(h.customer_name||"").toLowerCase().includes(I)}return!0}),m=f.slice(0,c);if(n==="retail"&&!g.length){t.innerHTML=`
+      <div class="page-body">${X(4)}</div>`,document.getElementById("invListBackBtn").onclick=()=>e.back();try{const y=await N(n==="retail"?"/api/invoices?type=Retail":"/api/invoices");d(y)}catch(f){C(f.message)}}function p(f){const y=String(f||"").toLowerCase();return y==="paid"?"ref-badge-status paid":y==="partial"?"ref-badge-status partial":y==="draft"||y==="cancelled"?"ref-badge-status draft":"ref-badge-status"}function d(f){const y=f.filter(g=>{if(l==="E-Invoices"&&!String(g.invoice_type||"").toLowerCase().includes("e-invoice")&&!g.irn||l==="Export Invoices"&&!String(g.invoice_type||"").toLowerCase().includes("export")||["Unpaid","Partial","Paid","Draft","Cancelled"].includes(l)&&String(g.status)!==l||!_e(g.invoice_date,r))return!1;if(u.trim()){const P=u.toLowerCase();return String(g.number||"").toLowerCase().includes(P)||String(g.customer_name||"").toLowerCase().includes(P)}return!0}),m=y.slice(0,c);if(n==="retail"&&!f.length){t.innerHTML=`
         <div class="sub-header yellow-top">
           <div class="sub-header-left">
             <button type="button" class="icon-btn-circle" id="invListBackBtn">←</button>
@@ -1516,49 +1516,49 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
         <div class="ref-search-row">
           <div class="ref-search-box">
             <span style="color:#94a3b8;font-size:16px">🔍</span>
-            <input id="invSearchInput" value="${o(p)}" placeholder="Search">
+            <input id="invSearchInput" value="${o(u)}" placeholder="Search">
           </div>
           <button type="button" class="ref-filter-icon-btn" id="invFilterSlidersBtn" aria-label="Filters">🎛</button>
         </div>
 
         <div class="ref-chip-row">
-          ${["All","E-Invoices","Export Invoices","Unpaid","Paid","Partial","Draft"].map(h=>`<button type="button" class="ref-chip ${l===h?"active":""}" data-ichip="${h}">${h}</button>`).join("")}
+          ${["All","E-Invoices","Export Invoices","Unpaid","Paid","Partial","Draft"].map(g=>`<button type="button" class="ref-chip ${l===g?"active":""}" data-ichip="${g}">${g}</button>`).join("")}
         </div>
 
-        ${m.length?m.map(h=>{const I=Math.max(0,Number(h.grand_total)-Number(h.paid_amount||0));return`
-          <div class="ref-inv-card" data-id="${h.id}">
+        ${m.length?m.map(g=>{const P=Math.max(0,Number(g.grand_total)-Number(g.paid_amount||0));return`
+          <div class="ref-inv-card" data-id="${g.id}">
             <div class="flex-between" style="align-items:flex-start">
-              <div style="font-size:16px;font-weight:600;color:#111827;flex:1;line-height:1.3">${o(h.customer_name||"Customer")}</div>
-              <div style="font-size:16px;font-weight:700;color:#111827;white-space:nowrap">₹ ${new Intl.NumberFormat("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(h.grand_total||0))}</div>
+              <div style="font-size:16px;font-weight:600;color:#111827;flex:1;line-height:1.3">${o(g.customer_name||"Customer")}</div>
+              <div style="font-size:16px;font-weight:700;color:#111827;white-space:nowrap">₹ ${new Intl.NumberFormat("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(g.grand_total||0))}</div>
             </div>
             <div class="flex-between" style="align-items:center">
               <div>
-                <div style="font-size:14px;font-weight:700;color:#111827">${o(h.number)}</div>
-                <div class="text-xs muted" style="margin-top:2px">${j(h.invoice_date)}</div>
+                <div style="font-size:14px;font-weight:700;color:#111827">${o(g.number)}</div>
+                <div class="text-xs muted" style="margin-top:2px">${M(g.invoice_date)}</div>
               </div>
-              <span class="${u(h.status)}">${o(h.status||"Unpaid")}</span>
+              <span class="${p(g.status)}">${o(g.status||"Unpaid")}</span>
             </div>
             <div class="ref-inv-card-foot">
-              <button type="button" class="ref-rec-pay-btn inv-card-pay" data-id="${h.id}" data-cid="${h.customer_id}" data-bal="${I}">
+              <button type="button" class="ref-rec-pay-btn inv-card-pay" data-id="${g.id}" data-cid="${g.customer_id}" data-bal="${P}">
                 <span>🧾</span>
-                <span>${I<=0&&h.status==="Paid"?"View Receipt / PDF":"Record Payment"}</span>
+                <span>${P<=0&&g.status==="Paid"?"View Receipt / PDF":"Record Payment"}</span>
               </button>
-              <button type="button" class="inv-card-more" data-id="${h.id}" style="font-size:20px;padding:2px 8px;color:#334155">⋮</button>
+              <button type="button" class="inv-card-more" data-id="${g.id}" style="font-size:20px;padding:2px 8px;color:#334155">⋮</button>
             </div>
           </div>`}).join(""):'<div class="section-card muted" style="text-align:center;padding:28px">No invoices yet. Tap <strong>Create New</strong> above.</div>'}
 
-        ${f.length>m.length?`<button type="button" class="btn btn-outline" id="loadMoreInvBtn">Load More (${f.length-m.length} remaining)</button>`:""}
-      </div>`,document.getElementById("invListBackBtn").onclick=()=>e.back(),document.getElementById("invListCreateBtn").onclick=()=>e.navigate("invoice-create",{invoiceType:n==="retail"?"Retail":"Tax"}),document.getElementById("invSearchInput").oninput=h=>{p=h.target.value,s(),d(g)},document.querySelectorAll("[data-ichip]").forEach(h=>{h.onclick=()=>{l=h.dataset.ichip,s(),d(g)}});const b=document.getElementById("loadMoreInvBtn");b&&(b.onclick=()=>{c+=25,d(g)}),document.getElementById("invFilterSlidersBtn").onclick=()=>{q({title:"Filter Invoices",html:`
+        ${y.length>m.length?`<button type="button" class="btn btn-outline" id="loadMoreInvBtn">Load More (${y.length-m.length} remaining)</button>`:""}
+      </div>`,document.getElementById("invListBackBtn").onclick=()=>e.back(),document.getElementById("invListCreateBtn").onclick=()=>e.navigate("invoice-create",{invoiceType:n==="retail"?"Retail":"Tax"}),document.getElementById("invSearchInput").oninput=g=>{u=g.target.value,s(),d(f)},document.querySelectorAll("[data-ichip]").forEach(g=>{g.onclick=()=>{l=g.dataset.ichip,s(),d(f)}});const b=document.getElementById("loadMoreInvBtn");b&&(b.onclick=()=>{c+=25,d(f)}),document.getElementById("invFilterSlidersBtn").onclick=()=>{F({title:"Filter Invoices",html:`
           <div class="field"><label>Date Range</label>
             <div class="filter-chips">
-              ${Le.map(h=>`<button type="button" class="filter-chip ${r===h.id?"active":""}" data-fdr="${h.id}">${h.label}</button>`).join("")}
+              ${Ie.map(g=>`<button type="button" class="filter-chip ${r===g.id?"active":""}" data-fdr="${g.id}">${g.label}</button>`).join("")}
             </div>
           </div>
           <div class="field"><label>Status</label>
             <div class="filter-chips">
-              ${["All","Unpaid","Partial","Paid","Draft","Cancelled"].map(h=>`<button type="button" class="filter-chip ${l===h?"active":""}" data-fst="${h}">${h}</button>`).join("")}
+              ${["All","Unpaid","Partial","Paid","Draft","Cancelled"].map(g=>`<button type="button" class="filter-chip ${l===g?"active":""}" data-fst="${g}">${g}</button>`).join("")}
             </div>
-          </div>`,onOpen:()=>{document.querySelectorAll("[data-fdr]").forEach(h=>{h.onclick=()=>{r=h.dataset.fdr,s(),D(),d(g)}}),document.querySelectorAll("[data-fst]").forEach(h=>{h.onclick=()=>{l=h.dataset.fst,s(),D(),d(g)}})}})},document.querySelectorAll(".ref-inv-card").forEach(h=>{h.onclick=I=>{I.target.closest(".inv-card-pay")||I.target.closest(".inv-card-more")||et(Number(h.dataset.id),e,{onDone:v})}}),document.querySelectorAll(".inv-card-pay").forEach(h=>{h.onclick=I=>{I.stopPropagation();const A=Number(h.dataset.bal||0);if(A<=0){et(Number(h.dataset.id),e,{onDone:v});return}xe("customer",{party_id:Number(h.dataset.cid),document_id:Number(h.dataset.id),amount:A},v,e)}}),document.querySelectorAll(".inv-card-more").forEach(h=>{h.onclick=I=>{I.stopPropagation(),on(Number(h.dataset.id),v,e)}})}v()}async function et(t,e,{onDone:n}={}){var f;const a=document.getElementById("nbDraftOverlay");a&&a.remove();const i=await P(`/api/invoices/${t}`),l=((f=e.boot)==null?void 0:f.business)||{},r=i.invoice_type==="Retail"?"Retail Invoice":i.invoice_type==="Proforma"?"Proforma Invoice":"Tax Invoice",p=ie(i,l,r);Math.max(0,Number(i.grand_total)-Number(i.paid_amount||0));const c=document.createElement("div");c.id="nbDraftOverlay",c.className="ref-overlay-page",c.innerHTML=`
+          </div>`,onOpen:()=>{document.querySelectorAll("[data-fdr]").forEach(g=>{g.onclick=()=>{r=g.dataset.fdr,s(),D(),d(f)}}),document.querySelectorAll("[data-fst]").forEach(g=>{g.onclick=()=>{l=g.dataset.fst,s(),D(),d(f)}})}})},document.querySelectorAll(".ref-inv-card").forEach(g=>{g.onclick=P=>{P.target.closest(".inv-card-pay")||P.target.closest(".inv-card-more")||et(Number(g.dataset.id),e,{onDone:v})}}),document.querySelectorAll(".inv-card-pay").forEach(g=>{g.onclick=P=>{P.stopPropagation();const A=Number(g.dataset.bal||0);if(A<=0){et(Number(g.dataset.id),e,{onDone:v});return}xe("customer",{party_id:Number(g.dataset.cid),document_id:Number(g.dataset.id),amount:A},v,e)}}),document.querySelectorAll(".inv-card-more").forEach(g=>{g.onclick=P=>{P.stopPropagation(),sn(Number(g.dataset.id),v,e)}})}v()}async function et(t,e,{onDone:n}={}){var y;const a=document.getElementById("nbDraftOverlay");a&&a.remove();const i=await N(`/api/invoices/${t}`),l=((y=e.boot)==null?void 0:y.business)||{},r=i.invoice_type==="Retail"?"Retail Invoice":i.invoice_type==="Proforma"?"Proforma Invoice":"Tax Invoice",u=ie(i,l,r);Math.max(0,Number(i.grand_total)-Number(i.paid_amount||0));const c=document.createElement("div");c.id="nbDraftOverlay",c.className="ref-overlay-page",c.innerHTML=`
     <div class="sub-header yellow-top">
       <div class="sub-header-left">
         <button type="button" class="icon-btn-circle" id="draftCloseBtn">←</button>
@@ -1578,10 +1578,10 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
         <button type="button" class="btn btn-primary" id="draftSharePdfBtn">Send PDF</button>
         <button type="button" class="btn btn-outline" id="draftDoneBtn">Done</button>
       </div>
-    </div>`,document.body.appendChild(c);const s=document.getElementById("draftPdfFrame");s.srcdoc=p;const v=()=>{c.remove(),n&&n()};document.getElementById("draftCloseBtn").onclick=v,document.getElementById("draftDoneBtn").onclick=v,document.getElementById("draftEditTopBtn").onclick=()=>{c.remove(),e.navigate("invoice-create",{editId:i.id})},document.getElementById("draftPrintBtn").onclick=()=>re(p,i.number);const u=i.invoice_type==="Retail"?"retail_invoice":i.invoice_type==="Proforma"?"proforma_invoice":"invoice",d=fe(u,i.number,i.customer_name||l.name),g=ge(i.customer_name||l.name,l.name);document.getElementById("draftSharePdfBtn").onclick=()=>oe({html:p,filename:d,title:`${r} ${i.number}`,text:g,phone:i.customer_phone||""}),document.getElementById("draftWaBtn").onclick=()=>oe({html:p,filename:d,title:`${r} ${i.number}`,text:g,phone:i.customer_phone||"",preferWhatsApp:!0})}async function on(t,e,n){var c;const a=await P(`/api/invoices/${t}`),i=((c=n.boot)==null?void 0:c.business)||{},l=Math.max(0,Number(a.grand_total)-Number(a.paid_amount||0)),r=a.invoice_type==="Retail"?"Retail Invoice":a.invoice_type==="Proforma"?"Proforma Invoice":"Tax Invoice",p=a.payments||[];q({title:`${a.number} (${a.status})`,html:`
+    </div>`,document.body.appendChild(c);const s=document.getElementById("draftPdfFrame");s.srcdoc=u;const v=()=>{c.remove(),n&&n()};document.getElementById("draftCloseBtn").onclick=v,document.getElementById("draftDoneBtn").onclick=v,document.getElementById("draftEditTopBtn").onclick=()=>{c.remove(),e.navigate("invoice-create",{editId:i.id})},document.getElementById("draftPrintBtn").onclick=()=>re(u,i.number);const p=i.invoice_type==="Retail"?"retail_invoice":i.invoice_type==="Proforma"?"proforma_invoice":"invoice",d=fe(p,i.number,i.customer_name||l.name),f=ge(i.customer_name||l.name,l.name);document.getElementById("draftSharePdfBtn").onclick=()=>oe({html:u,filename:d,title:`${r} ${i.number}`,text:f,phone:i.customer_phone||""}),document.getElementById("draftWaBtn").onclick=()=>oe({html:u,filename:d,title:`${r} ${i.number}`,text:f,phone:i.customer_phone||"",preferWhatsApp:!0})}async function sn(t,e,n){var c;const a=await N(`/api/invoices/${t}`),i=((c=n.boot)==null?void 0:c.business)||{},l=Math.max(0,Number(a.grand_total)-Number(a.paid_amount||0)),r=a.invoice_type==="Retail"?"Retail Invoice":a.invoice_type==="Proforma"?"Proforma Invoice":"Tax Invoice",u=a.payments||[];F({title:`${a.number} (${a.status})`,html:`
       <div class="doc-card" style="background:#f8fafc;margin-bottom:10px">
         <div class="fw-700" style="font-size:15px">${o(a.customer_name)}</div>
-        <div class="text-xs muted">Date: ${j(a.invoice_date)} · Due: ${j(a.due_date)} · ${o(a.invoice_type||"Tax")}</div>
+        <div class="text-xs muted">Date: ${M(a.invoice_date)} · Due: ${M(a.due_date)} · ${o(a.invoice_type||"Tax")}</div>
         <div class="text-xs muted" style="margin-top:4px">Grand Total: <strong>${T(a.grand_total)}</strong> · Paid: <strong>${T(a.paid_amount||0)}</strong> · Balance: <strong style="color:#dc2626">${T(l)}</strong></div>
       </div>
 
@@ -1595,12 +1595,12 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
             </div>`).join("")}
         </div>`:""}
 
-      ${p.length?`
+      ${u.length?`
         <div style="margin-bottom:10px;border:1px solid #dcfce7;border-radius:10px;padding:8px 10px;background:#f0fdf4">
-          <div class="text-xs fw-700" style="color:#15803d;margin-bottom:4px">PAYMENTS RECORDED (${p.length})</div>
-          ${p.map(s=>`
+          <div class="text-xs fw-700" style="color:#15803d;margin-bottom:4px">PAYMENTS RECORDED (${u.length})</div>
+          ${u.map(s=>`
             <div class="flex-between text-xs" style="padding:2px 0">
-              <span>${j(s.payment_date)} · ${o(s.payment_mode||s.mode||"UPI")}</span>
+              <span>${M(s.payment_date)} · ${o(s.payment_mode||s.mode||"UPI")}</span>
               <strong style="color:#15803d">${T(s.amount)}</strong>
             </div>`).join("")}
         </div>`:""}
@@ -1621,14 +1621,14 @@ UPI Link: ${p}`)},document.getElementById("upiOpenBtn").onclick=()=>{if(!l.value
         <button type="button" class="btn btn-outline btn-sm" id="actInvShareFile">Share File</button>
         <button type="button" class="btn btn-danger btn-sm" id="actInvDel">Delete</button>
       </div>
-      ${a.status!=="Cancelled"?'<button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-top:8px" id="actInvCancel">Cancel Invoice</button>':""}`,onOpen:()=>{const s=ie(a,i,r),v=a.invoice_type==="Retail"?"retail_invoice":a.invoice_type==="Proforma"?"proforma_invoice":"invoice",u=fe(v,a.number,a.customer_name||i.name),d=ge(a.customer_name||i.name,i.name);document.getElementById("actInvPrint").onclick=()=>re(s,a.number),document.getElementById("actInvShareFile").onclick=()=>oe({html:s,filename:u,title:`${r} ${a.number}`,text:d,phone:a.customer_phone||""}),document.getElementById("actInvEdit").onclick=()=>{D(),n.navigate("invoice-create",{editId:a.id})},document.getElementById("actInvWa").onclick=()=>oe({html:s,filename:u,title:`${r} ${a.number}`,text:d,phone:a.customer_phone||"",preferWhatsApp:!0}),document.getElementById("actInvEmail").onclick=()=>{Jt({to:a.customer_email||"",subject:`${r} ${a.number} - ${i.name||"Nest Books"}`,body:`Dear ${a.customer_name},
+      ${a.status!=="Cancelled"?'<button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-top:8px" id="actInvCancel">Cancel Invoice</button>':""}`,onOpen:()=>{const s=ie(a,i,r),v=a.invoice_type==="Retail"?"retail_invoice":a.invoice_type==="Proforma"?"proforma_invoice":"invoice",p=fe(v,a.number,a.customer_name||i.name),d=ge(a.customer_name||i.name,i.name);document.getElementById("actInvPrint").onclick=()=>re(s,a.number),document.getElementById("actInvShareFile").onclick=()=>oe({html:s,filename:p,title:`${r} ${a.number}`,text:d,phone:a.customer_phone||""}),document.getElementById("actInvEdit").onclick=()=>{D(),n.navigate("invoice-create",{editId:a.id})},document.getElementById("actInvWa").onclick=()=>oe({html:s,filename:p,title:`${r} ${a.number}`,text:d,phone:a.customer_phone||"",preferWhatsApp:!0}),document.getElementById("actInvEmail").onclick=()=>{Yt({to:a.customer_email||"",subject:`${r} ${a.number} - ${i.name||"Nest Books"}`,body:`Dear ${a.customer_name},
 
-Please find ${r} ${a.number} (${j(a.invoice_date)}).
+Please find ${r} ${a.number} (${M(a.invoice_date)}).
 Grand Total: ${T(a.grand_total)}
 Balance Due: ${T(l)}
 
 Regards,
-${i.name||"Nest Books"}`})},document.getElementById("actInvPay").onclick=()=>{D(),xe("customer",{party_id:a.customer_id,document_id:a.id,amount:l||a.grand_total},e,n)},document.getElementById("actInvDup").onclick=async()=>{const f=await P(`/api/invoices/${a.id}/duplicate`,{method:"POST",body:"{}"});D(),C(`Duplicated as ${f.number}`),e()};const g=document.getElementById("actInvCancel");g&&(g.onclick=async()=>{await ke({title:"Cancel Invoice",message:`Mark ${a.number} as Cancelled?`,confirmLabel:"Cancel Invoice",danger:!0})&&(await P(`/api/invoices/${a.id}/cancel`,{method:"POST",body:"{}"}),D(),C("Invoice cancelled"),e())}),document.getElementById("actInvDel").onclick=async()=>{await ke({title:"Delete Invoice",message:`Move ${a.number} to Restore Deleted Documents? Stock quantities will be restored.`,confirmLabel:"Delete",danger:!0})&&(await P(`/api/invoices/${a.id}`,{method:"DELETE"}),D(),C("Invoice moved to Restore Deleted Docs"),await n.reloadBoot(),e())}}})}async function Sa(t,e){const n=e.getScreenState?e.getScreenState("quotations",{qSearch:"",qStatus:"All",dateRange:"all",showFilters:!1}):{};let a=n.qSearch||"",i=n.qStatus||"All",l=n.dateRange||"all",r=!!n.showFilters;const p=()=>{var u;return(u=e.setScreenState)==null?void 0:u.call(e,"quotations",{qSearch:a,qStatus:i,dateRange:l,showFilters:r})};async function c(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="qBackBtn">←</button><h1>Quotations</h1></div><button type="button" id="qCreateBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button></div><div class="page-body">${ee(3)}</div>`,document.getElementById("qBackBtn").onclick=()=>e.back();const u=await P("/api/quotations");v(u)}function s(u,d){const g=String(u||"Pending");return d==="All"?!0:d==="Pending"?g==="Pending"||g==="Draft"||g==="Sent":d==="Accepted"?g==="Accepted"||g==="Converted":d==="Cancelled"?g==="Cancelled"||g==="Rejected":g===d}function v(u){const d=u.filter(b=>!(!s(b.status,i)||!Ie(b.quotation_date,l)||a&&!String((b.number||"")+(b.customer_name||"")).toLowerCase().includes(a.toLowerCase()))),g=!u.length&&!a&&i==="All"&&l==="all";t.innerHTML=`
+${i.name||"Nest Books"}`})},document.getElementById("actInvPay").onclick=()=>{D(),xe("customer",{party_id:a.customer_id,document_id:a.id,amount:l||a.grand_total},e,n)},document.getElementById("actInvDup").onclick=async()=>{const y=await N(`/api/invoices/${a.id}/duplicate`,{method:"POST",body:"{}"});D(),C(`Duplicated as ${y.number}`),e()};const f=document.getElementById("actInvCancel");f&&(f.onclick=async()=>{await Be({title:"Cancel Invoice",message:`Mark ${a.number} as Cancelled?`,confirmLabel:"Cancel Invoice",danger:!0})&&(await N(`/api/invoices/${a.id}/cancel`,{method:"POST",body:"{}"}),D(),C("Invoice cancelled"),e())}),document.getElementById("actInvDel").onclick=async()=>{await Be({title:"Delete Invoice",message:`Move ${a.number} to Restore Deleted Documents? Stock quantities will be restored.`,confirmLabel:"Delete",danger:!0})&&(await N(`/api/invoices/${a.id}`,{method:"DELETE"}),D(),C("Invoice moved to Restore Deleted Docs"),await n.reloadBoot(),e())}}})}async function Sa(t,e){const n=e.getScreenState?e.getScreenState("quotations",{qSearch:"",qStatus:"All",dateRange:"all",showFilters:!1}):{};let a=n.qSearch||"",i=n.qStatus||"All",l=n.dateRange||"all",r=!!n.showFilters;const u=()=>{var p;return(p=e.setScreenState)==null?void 0:p.call(e,"quotations",{qSearch:a,qStatus:i,dateRange:l,showFilters:r})};async function c(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="qBackBtn">←</button><h1>Quotations</h1></div><button type="button" id="qCreateBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button></div><div class="page-body">${X(3)}</div>`,document.getElementById("qBackBtn").onclick=()=>e.back();const p=await N("/api/quotations");v(p)}function s(p,d){const f=String(p||"Pending");return d==="All"?!0:d==="Pending"?f==="Pending"||f==="Draft"||f==="Sent":d==="Accepted"?f==="Accepted"||f==="Converted":d==="Cancelled"?f==="Cancelled"||f==="Rejected":f===d}function v(p){const d=p.filter(b=>!(!s(b.status,i)||!_e(b.quotation_date,l)||a&&!String((b.number||"")+(b.customer_name||"")).toLowerCase().includes(a.toLowerCase()))),f=!p.length&&!a&&i==="All"&&l==="all";t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="qBackBtn">←</button><h1>Quotations</h1></div>
         <button type="button" id="qCreateBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
@@ -1646,7 +1646,7 @@ ${i.name||"Nest Books"}`})},document.getElementById("actInvPay").onclick=()=>{D(
 
         ${r?`
           <div class="filter-chips" style="margin-bottom:8px">
-            ${Le.map(b=>`<button type="button" class="filter-chip ${l===b.id?"active":""}" data-qdr="${b.id}">${b.label}</button>`).join("")}
+            ${Ie.map(b=>`<button type="button" class="filter-chip ${l===b.id?"active":""}" data-qdr="${b.id}">${b.label}</button>`).join("")}
           </div>
         `:""}
 
@@ -1654,7 +1654,7 @@ ${i.name||"Nest Books"}`})},document.getElementById("actInvPay").onclick=()=>{D(
           ${["All","Pending","Accepted","Cancelled"].map(b=>`<button type="button" class="ref-chip ${i===b?"active":""}" data-qst="${b}">${b}</button>`).join("")}
         </div>
 
-        ${g?`
+        ${f?`
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 16px 24px;text-align:center">
             <svg width="132" height="120" viewBox="0 0 140 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <circle cx="70" cy="60" r="46" fill="#EFE4D2"/>
@@ -1682,16 +1682,16 @@ ${i.name||"Nest Books"}`})},document.getElementById("actInvPay").onclick=()=>{D(
             <div class="flex-between" style="align-items:flex-start">
               <div>
                 <div class="fw-700" style="font-size:15px;color:#111827">${o(b.customer_name)}</div>
-                <div class="text-xs muted" style="margin-top:3px">#${o(b.number)} · ${j(b.quotation_date)}${b.valid_until?` · Valid till ${j(b.valid_until)}`:""}</div>
+                <div class="text-xs muted" style="margin-top:3px">#${o(b.number)} · ${M(b.quotation_date)}${b.valid_until?` · Valid till ${M(b.valid_until)}`:""}</div>
               </div>
               <div style="text-align:right">
                 <div class="fw-700" style="font-size:15px;color:#111827">${T(b.grand_total)}</div>
-                <span class="${be(b.status)}" style="margin-top:4px;display:inline-block">${o(b.status)}</span>
+                <span class="${me(b.status)}" style="margin-top:4px;display:inline-block">${o(b.status)}</span>
               </div>
             </div>
           </div>
         `).join(""):'<div class="section-card muted" style="text-align:center">No quotations match current filter.</div>'}
-      </div>`,document.getElementById("qBackBtn").onclick=()=>e.back();const f=()=>e.navigate("quotation-create");document.getElementById("qCreateBtn").onclick=f;const m=document.getElementById("qEmptyCreateBtn");m&&(m.onclick=f),document.getElementById("qToggleFilterBtn").onclick=()=>{r=!r,p(),v(u)},document.getElementById("qSearchInp").oninput=b=>{a=b.target.value,p(),v(u)},document.querySelectorAll("[data-qdr]").forEach(b=>{b.onclick=()=>{l=b.dataset.qdr,p(),v(u)}}),document.querySelectorAll("[data-qst]").forEach(b=>{b.onclick=()=>{i=b.dataset.qst,p(),v(u)}}),document.querySelectorAll(".q-card").forEach(b=>{b.onclick=()=>Ea(Number(b.dataset.id),c,e)})}c()}async function Ia(t,e,n={}){var d;const{onDone:a}=n,i=await P(`/api/quotations/${t}`),l=((d=e.boot)==null?void 0:d.business)||{},r=ie(i,l,"Quotation"),p=document.createElement("div");p.className="ref-overlay-page",p.innerHTML=`
+      </div>`,document.getElementById("qBackBtn").onclick=()=>e.back();const y=()=>e.navigate("quotation-create");document.getElementById("qCreateBtn").onclick=y;const m=document.getElementById("qEmptyCreateBtn");m&&(m.onclick=y),document.getElementById("qToggleFilterBtn").onclick=()=>{r=!r,u(),v(p)},document.getElementById("qSearchInp").oninput=b=>{a=b.target.value,u(),v(p)},document.querySelectorAll("[data-qdr]").forEach(b=>{b.onclick=()=>{l=b.dataset.qdr,u(),v(p)}}),document.querySelectorAll("[data-qst]").forEach(b=>{b.onclick=()=>{i=b.dataset.qst,u(),v(p)}}),document.querySelectorAll(".q-card").forEach(b=>{b.onclick=()=>Ia(Number(b.dataset.id),c,e)})}c()}async function Ea(t,e,n={}){var d;const{onDone:a}=n,i=await N(`/api/quotations/${t}`),l=((d=e.boot)==null?void 0:d.business)||{},r=ie(i,l,"Quotation"),u=document.createElement("div");u.className="ref-overlay-page",u.innerHTML=`
     <div class="ref-overlay-header" style="background:#f5c518">
       <div style="display:flex;align-items:center;gap:12px">
         <button type="button" id="qDraftCloseBtn" style="font-size:22px;color:#111827">←</button>
@@ -1711,10 +1711,10 @@ ${i.name||"Nest Books"}`})},document.getElementById("actInvPay").onclick=()=>{D(
         <button type="button" class="btn btn-primary" id="qDraftSharePdfBtn">Send PDF</button>
         <button type="button" class="btn btn-outline" id="qDraftDoneBtn">Done</button>
       </div>
-    </div>`,document.body.appendChild(p);const c=document.getElementById("qDraftPdfFrame");c.srcdoc=r;const s=()=>{p.remove(),a&&a()};document.getElementById("qDraftCloseBtn").onclick=s,document.getElementById("qDraftDoneBtn").onclick=s,document.getElementById("qDraftEditTopBtn").onclick=()=>{p.remove(),e.navigate("quotation-create",{editId:i.id})},document.getElementById("qDraftPrintBtn").onclick=()=>re(r,i.number);const v=fe("quotation",i.number,i.customer_name||l.name),u=ge(i.customer_name||l.name,l.name);document.getElementById("qDraftSharePdfBtn").onclick=()=>oe({html:r,filename:v,title:`Quotation ${i.number}`,text:u,phone:i.customer_phone||""}),document.getElementById("qDraftWaBtn").onclick=()=>oe({html:r,filename:v,title:`Quotation ${i.number}`,text:u,phone:i.customer_phone||"",preferWhatsApp:!0})}async function Ea(t,e,n){var l;const a=await P(`/api/quotations/${t}`),i=((l=n.boot)==null?void 0:l.business)||{};q({title:`Quotation ${a.number}`,html:`
+    </div>`,document.body.appendChild(u);const c=document.getElementById("qDraftPdfFrame");c.srcdoc=r;const s=()=>{u.remove(),a&&a()};document.getElementById("qDraftCloseBtn").onclick=s,document.getElementById("qDraftDoneBtn").onclick=s,document.getElementById("qDraftEditTopBtn").onclick=()=>{u.remove(),e.navigate("quotation-create",{editId:i.id})},document.getElementById("qDraftPrintBtn").onclick=()=>re(r,i.number);const v=fe("quotation",i.number,i.customer_name||l.name),p=ge(i.customer_name||l.name,l.name);document.getElementById("qDraftSharePdfBtn").onclick=()=>oe({html:r,filename:v,title:`Quotation ${i.number}`,text:p,phone:i.customer_phone||""}),document.getElementById("qDraftWaBtn").onclick=()=>oe({html:r,filename:v,title:`Quotation ${i.number}`,text:p,phone:i.customer_phone||"",preferWhatsApp:!0})}async function Ia(t,e,n){var l;const a=await N(`/api/quotations/${t}`),i=((l=n.boot)==null?void 0:l.business)||{};F({title:`Quotation ${a.number}`,html:`
       <div class="doc-card" style="background:#f8fafc;margin-bottom:10px">
         <div class="fw-700">${o(a.customer_name)}</div>
-        <div class="text-xs muted">Date: ${j(a.quotation_date)} · Valid: ${j(a.valid_until)} · Total: <strong>${T(a.grand_total)}</strong></div>
+        <div class="text-xs muted">Date: ${M(a.quotation_date)} · Valid: ${M(a.valid_until)} · Total: <strong>${T(a.grand_total)}</strong></div>
       </div>
       ${(a.items||[]).length?`
         <div style="margin-bottom:10px;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;background:#fff">
@@ -1732,12 +1732,12 @@ ${i.name||"Nest Books"}`})},document.getElementById("actInvPay").onclick=()=>{D(
       <div class="row-2">
         <button type="button" class="btn btn-outline btn-sm" id="qEditBtn">Edit</button>
         <button type="button" class="btn btn-danger btn-sm" id="qDelBtn">Delete</button>
-      </div>`,onOpen:()=>{document.getElementById("qPrintBtn").onclick=()=>re(ie(a,i,"Quotation"),a.number);const r=document.getElementById("qConvertBtn");a.converted_invoice_id&&(r.disabled=!0),r.onclick=async()=>{const p=await P(`/api/quotations/${a.id}/convert`,{method:"POST",body:"{}"});D(),C(`Converted to Invoice ${p.number}`),await n.reloadBoot(),e()},document.getElementById("qWaBtn").onclick=()=>oe({html:ie(a,i,"Quotation"),filename:fe("quotation",a.number,a.customer_name||i.name),title:`Quotation ${a.number}`,text:ge(a.customer_name||i.name,i.name),phone:a.customer_phone||"",preferWhatsApp:!0}),document.getElementById("qMailBtn").onclick=()=>{Jt({subject:`Quotation ${a.number} - ${i.name||"Nest Books"}`,body:`Dear ${a.customer_name},
+      </div>`,onOpen:()=>{document.getElementById("qPrintBtn").onclick=()=>re(ie(a,i,"Quotation"),a.number);const r=document.getElementById("qConvertBtn");a.converted_invoice_id&&(r.disabled=!0),r.onclick=async()=>{const u=await N(`/api/quotations/${a.id}/convert`,{method:"POST",body:"{}"});D(),C(`Converted to Invoice ${u.number}`),await n.reloadBoot(),e()},document.getElementById("qWaBtn").onclick=()=>oe({html:ie(a,i,"Quotation"),filename:fe("quotation",a.number,a.customer_name||i.name),title:`Quotation ${a.number}`,text:ge(a.customer_name||i.name,i.name),phone:a.customer_phone||"",preferWhatsApp:!0}),document.getElementById("qMailBtn").onclick=()=>{Yt({subject:`Quotation ${a.number} - ${i.name||"Nest Books"}`,body:`Dear ${a.customer_name},
 
 Please find Quotation ${a.number} for ${T(a.grand_total)}.
 
 Regards,
-${i.name||"Nest Books"}`})},document.getElementById("qEditBtn").onclick=()=>{D(),n.navigate("quotation-create",{editId:a.id})},document.getElementById("qDelBtn").onclick=async()=>{await ke({title:"Delete Quotation",message:`Archive ${a.number}?`,confirmLabel:"Delete",danger:!0})&&(await P(`/api/quotations/${a.id}`,{method:"DELETE"}),D(),C("Quotation moved to Restore Deleted Docs"),e())}}})}async function Pa(t,e){const n=e.getScreenState?e.getScreenState("proforma",{q:"",dateRange:"all",showFilters:!1}):{};let a=n.q||"",i=n.dateRange||"all",l=!!n.showFilters;const r=()=>{var s;return(s=e.setScreenState)==null?void 0:s.call(e,"proforma",{q:a,dateRange:i,showFilters:l})};async function p(){t.innerHTML=`
+${i.name||"Nest Books"}`})},document.getElementById("qEditBtn").onclick=()=>{D(),n.navigate("quotation-create",{editId:a.id})},document.getElementById("qDelBtn").onclick=async()=>{await Be({title:"Delete Quotation",message:`Archive ${a.number}?`,confirmLabel:"Delete",danger:!0})&&(await N(`/api/quotations/${a.id}`,{method:"DELETE"}),D(),C("Quotation moved to Restore Deleted Docs"),e())}}})}async function Pa(t,e){const n=e.getScreenState?e.getScreenState("proforma",{q:"",dateRange:"all",showFilters:!1}):{};let a=n.q||"",i=n.dateRange||"all",l=!!n.showFilters;const r=()=>{var s;return(s=e.setScreenState)==null?void 0:s.call(e,"proforma",{q:a,dateRange:i,showFilters:l})};async function u(){t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="pfBackBtn">←</button>
@@ -1745,7 +1745,7 @@ ${i.name||"Nest Books"}`})},document.getElementById("qEditBtn").onclick=()=>{D()
         </div>
         <button type="button" id="pfCreateTopBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
       </div>
-      <div class="page-body">${ee(3)}</div>`,document.getElementById("pfBackBtn").onclick=()=>e.back();const s=await P("/api/invoices?type=Proforma");c(s)}function c(s){const v=s.filter(f=>!(!Ie(f.invoice_date,i)||a&&!String((f.number||"")+(f.customer_name||"")).toLowerCase().includes(a.toLowerCase()))),u=!s.length&&!a&&i==="all";t.innerHTML=`
+      <div class="page-body">${X(3)}</div>`,document.getElementById("pfBackBtn").onclick=()=>e.back();const s=await N("/api/invoices?type=Proforma");c(s)}function c(s){const v=s.filter(y=>!(!_e(y.invoice_date,i)||a&&!String((y.number||"")+(y.customer_name||"")).toLowerCase().includes(a.toLowerCase()))),p=!s.length&&!a&&i==="all";t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="pfBackBtn">←</button>
@@ -1766,11 +1766,11 @@ ${i.name||"Nest Books"}`})},document.getElementById("qEditBtn").onclick=()=>{D()
 
         ${l?`
           <div class="filter-chips" style="margin-bottom:8px">
-            ${Le.map(f=>`<button type="button" class="filter-chip ${i===f.id?"active":""}" data-pfdr="${f.id}">${f.label}</button>`).join("")}
+            ${Ie.map(y=>`<button type="button" class="filter-chip ${i===y.id?"active":""}" data-pfdr="${y.id}">${y.label}</button>`).join("")}
           </div>
         `:""}
 
-        ${u?`
+        ${p?`
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:38px 16px 24px;text-align:center">
             <svg width="132" height="120" viewBox="0 0 140 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <circle cx="70" cy="60" r="46" fill="#EFE4D2"/>
@@ -1793,21 +1793,21 @@ ${i.name||"Nest Books"}`})},document.getElementById("qEditBtn").onclick=()=>{D()
               <span>📝</span><span>Create Proforma Invoice</span>
             </button>
           </div>
-        `:v.length?v.map(f=>`
-          <div class="ref-inv-card pf-card" data-id="${f.id}">
+        `:v.length?v.map(y=>`
+          <div class="ref-inv-card pf-card" data-id="${y.id}">
             <div class="flex-between" style="align-items:flex-start">
               <div>
-                <div class="fw-700" style="font-size:15px;color:#111827">${o(f.customer_name)}</div>
-                <div class="text-xs muted" style="margin-top:3px">#${o(f.number)} · ${j(f.invoice_date)}</div>
+                <div class="fw-700" style="font-size:15px;color:#111827">${o(y.customer_name)}</div>
+                <div class="text-xs muted" style="margin-top:3px">#${o(y.number)} · ${M(y.invoice_date)}</div>
               </div>
               <div style="text-align:right">
-                <div class="fw-700" style="font-size:15px;color:#111827">${T(f.grand_total)}</div>
-                <span class="${be(f.status)}" style="margin-top:4px;display:inline-block">${o(f.status||"Unpaid")}</span>
+                <div class="fw-700" style="font-size:15px;color:#111827">${T(y.grand_total)}</div>
+                <span class="${me(y.status)}" style="margin-top:4px;display:inline-block">${o(y.status||"Unpaid")}</span>
               </div>
             </div>
           </div>
         `).join(""):'<div class="section-card muted" style="text-align:center">No Proforma Invoices match current filter.</div>'}
-      </div>`,document.getElementById("pfBackBtn").onclick=()=>e.back();const d=()=>e.navigate("invoice-create",{invoiceType:"Proforma"});document.getElementById("pfCreateTopBtn").onclick=d;const g=document.getElementById("pfEmptyCreateBtn");g&&(g.onclick=d),document.getElementById("pfFilterBtn").onclick=()=>{l=!l,r(),c(s)},document.getElementById("pfSearchInp").oninput=f=>{a=f.target.value,r(),c(s)},document.querySelectorAll("[data-pfdr]").forEach(f=>{f.onclick=()=>{i=f.dataset.pfdr,r(),c(s)}}),document.querySelectorAll(".pf-card").forEach(f=>{f.onclick=()=>on(Number(f.dataset.id),p,e)})}p()}const tt={"debit-notes":{moduleKey:"debit-notes",title:"Debit Notes",searchPlaceholder:"Search",subTabs:["All","Debit Notes","Purchase Return"],subMatch:{"Debit Notes":"Debit Note","Purchase Return":"Purchase Return"},emptyHeading:"Create Debit Note",ctaLabel:"Create Debit Note",invoiceType:"DebitNote",defaultSubType:"Debit Note",pdfPrefix:"debit_note",defaultDocPrefix:"DN"},"credit-notes":{moduleKey:"credit-notes",title:"Credit Notes",searchPlaceholder:"Search Credit Notes",subTabs:["All","Credit Notes","Sales Return"],subMatch:{"Credit Notes":"Credit Note","Sales Return":"Sales Return"},emptyHeading:"Create your first Credit Note",ctaLabel:"Create Credit Note",invoiceType:"CreditNote",defaultSubType:"Credit Note",pdfPrefix:"credit_note",defaultDocPrefix:"CN"},"delivery-challans":{moduleKey:"delivery-challans",title:"Delivery Challan",searchPlaceholder:"Search Challan",subTabs:["All","Delivery Challan","Inward Delivery Challan"],subMatch:{"Delivery Challan":"Delivery Challan","Inward Delivery Challan":"Inward Delivery Challan"},emptyHeading:"No Delivery challan create yet",emptyStyle:"challan",ctaLabel:"Create Delivery Challan",invoiceType:"DeliveryChallan",defaultSubType:"Delivery Challan",pdfPrefix:"delivery_challan",defaultDocPrefix:"DC"}};async function Na(t,e,n){const a=e.getScreenState?e.getScreenState(n.moduleKey,{q:"",subType:"All",dateRange:"all",showFilters:!1}):{};let i=a.q||"",l=a.subType||"All",r=a.dateRange||"all",p=!!a.showFilters;const c=()=>{var u;return(u=e.setScreenState)==null?void 0:u.call(e,n.moduleKey,{q:i,subType:l,dateRange:r,showFilters:p})};async function s(){t.innerHTML=`
+      </div>`,document.getElementById("pfBackBtn").onclick=()=>e.back();const d=()=>e.navigate("invoice-create",{invoiceType:"Proforma"});document.getElementById("pfCreateTopBtn").onclick=d;const f=document.getElementById("pfEmptyCreateBtn");f&&(f.onclick=d),document.getElementById("pfFilterBtn").onclick=()=>{l=!l,r(),c(s)},document.getElementById("pfSearchInp").oninput=y=>{a=y.target.value,r(),c(s)},document.querySelectorAll("[data-pfdr]").forEach(y=>{y.onclick=()=>{i=y.dataset.pfdr,r(),c(s)}}),document.querySelectorAll(".pf-card").forEach(y=>{y.onclick=()=>sn(Number(y.dataset.id),u,e)})}u()}const tt={"debit-notes":{moduleKey:"debit-notes",title:"Debit Notes",searchPlaceholder:"Search",subTabs:["All","Debit Notes","Purchase Return"],subMatch:{"Debit Notes":"Debit Note","Purchase Return":"Purchase Return"},emptyHeading:"Create Debit Note",ctaLabel:"Create Debit Note",invoiceType:"DebitNote",defaultSubType:"Debit Note",pdfPrefix:"debit_note",defaultDocPrefix:"DN"},"credit-notes":{moduleKey:"credit-notes",title:"Credit Notes",searchPlaceholder:"Search Credit Notes",subTabs:["All","Credit Notes","Sales Return"],subMatch:{"Credit Notes":"Credit Note","Sales Return":"Sales Return"},emptyHeading:"Create your first Credit Note",ctaLabel:"Create Credit Note",invoiceType:"CreditNote",defaultSubType:"Credit Note",pdfPrefix:"credit_note",defaultDocPrefix:"CN"},"delivery-challans":{moduleKey:"delivery-challans",title:"Delivery Challan",searchPlaceholder:"Search Challan",subTabs:["All","Delivery Challan","Inward Delivery Challan"],subMatch:{"Delivery Challan":"Delivery Challan","Inward Delivery Challan":"Inward Delivery Challan"},emptyHeading:"No Delivery challan create yet",emptyStyle:"challan",ctaLabel:"Create Delivery Challan",invoiceType:"DeliveryChallan",defaultSubType:"Delivery Challan",pdfPrefix:"delivery_challan",defaultDocPrefix:"DC"},"job-work":{moduleKey:"job-work",title:"Job Work",searchPlaceholder:"Search Job Work",subTabs:["Job Work","Job Work Return"],subMatch:{"Job Work":"Job Work","Job Work Return":"Job Work Return"},emptyHeading:"No Job Work created yet",emptyStyle:"challan",ctaLabel:"Create Job Work",invoiceType:"JobWork",defaultSubType:"Job Work",pdfPrefix:"job_work",defaultDocPrefix:"JW"}};async function Na(t,e,n){const a=e.getScreenState?e.getScreenState(n.moduleKey,{q:"",subType:"All",dateRange:"all",showFilters:!1}):{};let i=a.q||"",l=a.subType||"All",r=a.dateRange||"all",u=!!a.showFilters;const c=()=>{var p;return(p=e.setScreenState)==null?void 0:p.call(e,n.moduleKey,{q:i,subType:l,dateRange:r,showFilters:u})};async function s(){t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="dnBackBtn">←</button>
@@ -1815,7 +1815,7 @@ ${i.name||"Nest Books"}`})},document.getElementById("qEditBtn").onclick=()=>{D()
         </div>
         <button type="button" id="dnCreateTopBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
       </div>
-      <div class="page-body">${ee(3)}</div>`,document.getElementById("dnBackBtn").onclick=()=>e.back();const u=await P(`/api/module-records?module=${encodeURIComponent(n.moduleKey)}`);v(u)}function v(u){const d=u.filter(b=>{const I=(typeof b.data=="string"?(()=>{try{return JSON.parse(b.data)}catch{return{}}})():b.data||{}).sub_type||n.defaultSubType;return!(l!=="All"&&n.subMatch[l]&&I!==n.subMatch[l]||!Ie(b.record_date,r)||i&&!String((b.doc_number||"")+(b.party_name||"")+(b.title||"")).toLowerCase().includes(i.toLowerCase()))}),g=!u.length&&!i&&l==="All"&&r==="all";t.innerHTML=`
+      <div class="page-body">${X(3)}</div>`,document.getElementById("dnBackBtn").onclick=()=>e.back();const p=await N(`/api/module-records?module=${encodeURIComponent(n.moduleKey)}`);v(p)}function v(p){const d=p.filter(b=>{const P=(typeof b.data=="string"?(()=>{try{return JSON.parse(b.data)}catch{return{}}})():b.data||{}).sub_type||n.defaultSubType;return!(l!=="All"&&n.subMatch[l]&&P!==n.subMatch[l]||!_e(b.record_date,r)||i&&!String((b.doc_number||"")+(b.party_name||"")+(b.title||"")).toLowerCase().includes(i.toLowerCase()))}),f=!p.length&&!i&&l==="All"&&r==="all";t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="dnBackBtn">←</button>
@@ -1834,9 +1834,9 @@ ${i.name||"Nest Books"}`})},document.getElementById("qEditBtn").onclick=()=>{D()
           </button>
         </div>
 
-        ${p?`
+        ${u?`
           <div class="filter-chips" style="margin-bottom:8px">
-            ${Le.map(b=>`<button type="button" class="filter-chip ${r===b.id?"active":""}" data-dndr="${b.id}">${b.label}</button>`).join("")}
+            ${Ie.map(b=>`<button type="button" class="filter-chip ${r===b.id?"active":""}" data-dndr="${b.id}">${b.label}</button>`).join("")}
           </div>
         `:""}
 
@@ -1844,7 +1844,7 @@ ${i.name||"Nest Books"}`})},document.getElementById("qEditBtn").onclick=()=>{D()
           ${n.subTabs.map(b=>`<button type="button" class="ref-chip ${l===b?"active":""}" data-dnst="${b}">${b}</button>`).join("")}
         </div>
 
-        ${g?n.emptyStyle==="challan"?`
+        ${f?n.emptyStyle==="challan"?`
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 16px 24px;text-align:center">
             <svg width="160" height="110" viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <rect x="20" y="48" width="44" height="10" rx="5" fill="#E5E7EB"/>
@@ -1895,16 +1895,16 @@ ${i.name||"Nest Books"}`})},document.getElementById("qEditBtn").onclick=()=>{D()
             <div class="flex-between" style="align-items:flex-start">
               <div>
                 <div class="fw-700" style="font-size:15px;color:#111827">${o(b.party_name||b.title||"Party")}</div>
-                <div class="text-xs muted" style="margin-top:3px">#${o(b.doc_number||`${n.defaultDocPrefix}-${b.id}`)} · ${j(b.record_date)}</div>
+                <div class="text-xs muted" style="margin-top:3px">#${o(b.doc_number||`${n.defaultDocPrefix}-${b.id}`)} · ${M(b.record_date)}</div>
               </div>
               <div style="text-align:right">
                 <div class="fw-700" style="font-size:15px;color:#111827">${T(b.amount)}</div>
-                <span class="${be(b.status)}" style="margin-top:4px;display:inline-block">${o(b.status||"Active")}</span>
+                <span class="${me(b.status)}" style="margin-top:4px;display:inline-block">${o(b.status||"Active")}</span>
               </div>
             </div>
           </div>
         `).join(""):`<div class="section-card muted" style="text-align:center">No ${o(n.title)} match current filter.</div>`}
-      </div>`,document.getElementById("dnBackBtn").onclick=()=>e.back();const f=()=>e.navigate("invoice-create",{invoiceType:n.invoiceType});document.getElementById("dnCreateTopBtn").onclick=f;const m=document.getElementById("dnEmptyCreateBtn");m&&(m.onclick=f),document.getElementById("dnFilterBtn").onclick=()=>{p=!p,c(),v(u)},document.getElementById("dnSearchInp").oninput=b=>{i=b.target.value,c(),v(u)},document.querySelectorAll("[data-dndr]").forEach(b=>{b.onclick=()=>{r=b.dataset.dndr,c(),v(u)}}),document.querySelectorAll("[data-dnst]").forEach(b=>{b.onclick=()=>{l=b.dataset.dnst,c(),v(u)}}),document.querySelectorAll(".dn-card").forEach(b=>{b.onclick=()=>{const h=u.find(I=>String(I.id)===b.dataset.id);h&&sn(h,e,{moduleKey:n.moduleKey,onDone:s})}})}s()}function sn(t,e,n={}){var b;const{onDone:a}=n,i=n.moduleKey||t.module_key||"debit-notes",l=tt[i]||tt["debit-notes"],r=((b=e.boot)==null?void 0:b.business)||{},p=typeof t.data=="string"?(()=>{try{return JSON.parse(t.data)}catch{return{}}})():t.data||{},c=p.sub_type||l.defaultSubType,s=Array.isArray(p.items)&&p.items.length?p.items:[{product_name:t.title||c,quantity:1,unit:"NOS",rate:t.amount,total:t.amount}],v={number:t.doc_number||`${l.defaultDocPrefix}-${t.id}`,invoice_date:t.record_date,customer_name:t.party_name||"Party",billing_address:p.billing_address||"",customer_gstin:p.customer_gstin||"",customer_phone:p.customer_phone||"",taxable_total:p.taxable_total??t.amount,cgst_total:p.cgst_total||0,sgst_total:p.sgst_total||0,igst_total:p.igst_total||0,grand_total:t.amount,notes:t.notes||"",terms_conditions:p.terms_conditions||"",items:s},u=ie(v,r,c),d=document.createElement("div");d.className="ref-overlay-page",d.innerHTML=`
+      </div>`,document.getElementById("dnBackBtn").onclick=()=>e.back();const y=()=>e.navigate("invoice-create",{invoiceType:n.invoiceType});document.getElementById("dnCreateTopBtn").onclick=y;const m=document.getElementById("dnEmptyCreateBtn");m&&(m.onclick=y),document.getElementById("dnFilterBtn").onclick=()=>{u=!u,c(),v(p)},document.getElementById("dnSearchInp").oninput=b=>{i=b.target.value,c(),v(p)},document.querySelectorAll("[data-dndr]").forEach(b=>{b.onclick=()=>{r=b.dataset.dndr,c(),v(p)}}),document.querySelectorAll("[data-dnst]").forEach(b=>{b.onclick=()=>{l=b.dataset.dnst,c(),v(p)}}),document.querySelectorAll(".dn-card").forEach(b=>{b.onclick=()=>{const g=p.find(P=>String(P.id)===b.dataset.id);g&&wt(g,e,{moduleKey:n.moduleKey,onDone:s})}})}s()}function wt(t,e,n={}){var b;const{onDone:a}=n,i=n.moduleKey||t.module_key||"debit-notes",l=tt[i]||tt["debit-notes"],r=((b=e.boot)==null?void 0:b.business)||{},u=typeof t.data=="string"?(()=>{try{return JSON.parse(t.data)}catch{return{}}})():t.data||{},c=u.sub_type||l.defaultSubType,s=Array.isArray(u.items)&&u.items.length?u.items:[{product_name:t.title||c,quantity:1,unit:"NOS",rate:t.amount,total:t.amount}],v={number:t.doc_number||`${l.defaultDocPrefix}-${t.id}`,invoice_date:t.record_date,customer_name:t.party_name||"Party",billing_address:u.billing_address||"",customer_gstin:u.customer_gstin||"",customer_phone:u.customer_phone||"",taxable_total:u.taxable_total??t.amount,cgst_total:u.cgst_total||0,sgst_total:u.sgst_total||0,igst_total:u.igst_total||0,grand_total:t.amount,notes:t.notes||"",terms_conditions:u.terms_conditions||"",items:s},p=ie(v,r,c),d=document.createElement("div");d.className="ref-overlay-page",d.innerHTML=`
     <div class="ref-overlay-header" style="background:#f5c518">
       <div style="display:flex;align-items:center;gap:12px">
         <button type="button" id="dnDraftCloseBtn" style="font-size:22px;color:#111827">←</button>
@@ -1924,7 +1924,91 @@ ${i.name||"Nest Books"}`})},document.getElementById("qEditBtn").onclick=()=>{D()
         <button type="button" class="btn btn-primary" id="dnDraftShareBtn">Send PDF</button>
         <button type="button" class="btn btn-outline" id="dnDraftDoneBtn">Done</button>
       </div>
-    </div>`,document.body.appendChild(d),d.querySelector("#dnDraftFrame").srcdoc=u;const g=()=>{d.remove(),a&&a()};d.querySelector("#dnDraftCloseBtn").onclick=g,d.querySelector("#dnDraftDoneBtn").onclick=g,d.querySelector("#dnDraftEditBtn").onclick=()=>{d.remove(),e.navigate("invoice-create",{invoiceType:l.invoiceType,editModuleId:t.id})},d.querySelector("#dnDraftPrintBtn").onclick=()=>re(u,v.number);const f=fe(l.pdfPrefix,v.number,v.customer_name||r.name),m=ge(v.customer_name||r.name,r.name);d.querySelector("#dnDraftShareBtn").onclick=()=>oe({html:u,filename:f,title:`${c} ${v.number}`,text:m,phone:v.customer_phone||""}),d.querySelector("#dnDraftWaBtn").onclick=()=>oe({html:u,filename:f,title:`${c} ${v.number}`,text:m,phone:v.customer_phone||"",preferWhatsApp:!0})}async function Ca(t,e,{moduleKey:n,title:a}){if(n==="proforma")return Pa(t,e);if(tt[n])return Na(t,e,tt[n]);let i="",l="all";async function r(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="modBackBtn">←</button><h1>${o(a)}</h1></div><button type="button" class="btn btn-sm btn-dark" id="modAddBtn">+ New</button></div><div class="page-body">${ee(3)}</div>`,document.getElementById("modBackBtn").onclick=()=>e.back();const s=await P(`/api/module-records?module=${encodeURIComponent(n)}`);p(s)}function p(s){const v=s.filter(u=>!(!Ie(u.record_date,l)||i&&!String((u.title||"")+(u.party_name||"")+(u.doc_number||"")).toLowerCase().includes(i.toLowerCase())));t.innerHTML=`
+    </div>`,document.body.appendChild(d),d.querySelector("#dnDraftFrame").srcdoc=p;const f=()=>{d.remove(),a&&a()};d.querySelector("#dnDraftCloseBtn").onclick=f,d.querySelector("#dnDraftDoneBtn").onclick=f,d.querySelector("#dnDraftEditBtn").onclick=()=>{d.remove(),e.navigate("invoice-create",{invoiceType:l.invoiceType,editModuleId:t.id})},d.querySelector("#dnDraftPrintBtn").onclick=()=>re(p,v.number);const y=fe(l.pdfPrefix,v.number,v.customer_name||r.name),m=ge(v.customer_name||r.name,r.name);d.querySelector("#dnDraftShareBtn").onclick=()=>oe({html:p,filename:y,title:`${c} ${v.number}`,text:m,phone:v.customer_phone||""}),d.querySelector("#dnDraftWaBtn").onclick=()=>oe({html:p,filename:y,title:`${c} ${v.number}`,text:m,phone:v.customer_phone||"",preferWhatsApp:!0})}function Ca(t,e){let n="sort",a={...t};const i=document.createElement("div");i.className="ref-overlay-page";const l=[["sort","Sort by"],["date","Date"],["ret","Job Work Return Status"],["eway","E-Waybill Status"],["amt","Job Work Amount"]];function r(){let u="";const c=(p,d,f)=>`
+      <button type="button" class="jwf-opt" data-v="${p}" style="width:100%;text-align:left;padding:12px 14px;border-radius:10px;border:1.5px solid ${f===p?"#f5c518":"transparent"};background:${f===p?"#fefce8":"transparent"};display:flex;align-items:center;gap:12px;margin-bottom:6px;font-size:15px;font-weight:${f===p?"600":"400"};color:#111827">
+        <span style="width:18px;height:18px;border-radius:50%;border:2px solid ${f===p?"#eab308":"#9ca3af"};display:inline-flex;align-items:center;justify-content:center">${f===p?'<span style="width:9px;height:9px;border-radius:50%;background:#eab308"></span>':""}</span>
+        <span>${d}</span>
+      </button>`;n==="sort"?u=[["latest","Latest First"],["oldest","Oldest First"],["high","Amount (High to Low)"],["low","Amount (Low to High)"]].map(([p,d])=>c(p,d,a.sortBy)).join(""):n==="date"?u=Ie.map(p=>c(p.id,p.label,a.dateRange)).join(""):n==="ret"?u=["All","Pending","Returned"].map(p=>c(p,p,a.retStatus)).join(""):n==="eway"?u=["All","Generated","Not Generated"].map(p=>c(p,p,a.ewayStatus)).join(""):u=`
+        <div class="field"><label>Min Amount (₹)</label><input class="input" type="number" id="jwfMin" value="${o(a.minAmt)}"></div>
+        <div class="field"><label>Max Amount (₹)</label><input class="input" type="number" id="jwfMax" value="${o(a.maxAmt)}"></div>`,i.innerHTML=`
+      <div class="ref-overlay-header" style="background:#fff;border-bottom:1px solid #e5e7eb">
+        <h2 style="margin:0;font-size:19px;font-weight:500">Sort and Filters</h2>
+        <button type="button" id="jwfCloseBtn" style="font-size:22px;color:#374151">✕</button>
+      </div>
+      <div style="flex:1;display:flex;padding-top:56px;padding-bottom:76px;background:#fff;overflow:hidden">
+        <div style="width:136px;border-right:1px solid #e5e7eb;background:#fff">
+          ${l.map(([p,d])=>`
+            <button type="button" class="jwf-cat" data-cat="${p}" style="width:100%;text-align:left;padding:14px 12px;font-size:14px;line-height:1.35;font-weight:${n===p?"700":"400"};background:${n===p?"#fefce8":"#fff"};color:${n===p?"#111827":"#4b5563"}">${d}</button>
+          `).join("")}
+        </div>
+        <div style="flex:1;padding:12px 14px;overflow:auto">${u}</div>
+      </div>
+      <div class="ref-sticky-footer" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <button type="button" class="btn btn-outline" id="jwfClearBtn" style="border-radius:10px">Clear filter</button>
+        <button type="button" class="btn btn-primary" id="jwfApplyBtn" style="border-radius:10px">Apply</button>
+      </div>`,i.querySelector("#jwfCloseBtn").onclick=()=>i.remove(),i.querySelectorAll(".jwf-cat").forEach(p=>{p.onclick=()=>{n=p.dataset.cat,r()}}),i.querySelectorAll(".jwf-opt").forEach(p=>{p.onclick=()=>{const d=p.dataset.v;n==="sort"?a.sortBy=d:n==="date"?a.dateRange=d:n==="ret"?a.retStatus=d:n==="eway"&&(a.ewayStatus=d),r()}});const s=i.querySelector("#jwfMin");s&&(s.oninput=p=>{a.minAmt=p.target.value});const v=i.querySelector("#jwfMax");v&&(v.oninput=p=>{a.maxAmt=p.target.value}),i.querySelector("#jwfClearBtn").onclick=()=>{a={sortBy:"latest",dateRange:"all",retStatus:"All",ewayStatus:"All",minAmt:"",maxAmt:""},i.remove(),e(a)},i.querySelector("#jwfApplyBtn").onclick=()=>{i.remove(),e(a)}}document.body.appendChild(i),r()}async function Aa(t,e){let n="Job Work",a="",i={sortBy:"latest",dateRange:"all",retStatus:"All",ewayStatus:"All",minAmt:"",maxAmt:""};async function l(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="jwBackBtn">←</button><h1>Job Work</h1></div></div><div class="page-body">${X(3)}</div>`,document.getElementById("jwBackBtn").onclick=()=>e.back();const u=await N("/api/module-records?module=job-work").catch(()=>[]);r(Array.isArray(u)?u:[])}function r(u){let c=u.filter(y=>!(((typeof y.data=="string"?(()=>{try{return JSON.parse(y.data)}catch{return{}}})():y.data||{}).sub_type||"Job Work")!==n||!_e(y.record_date,i.dateRange)||i.minAmt!==""&&Number(y.amount||0)<Number(i.minAmt)||i.maxAmt!==""&&Number(y.amount||0)>Number(i.maxAmt)||a&&!String((y.doc_number||"")+(y.party_name||"")+(y.title||"")).toLowerCase().includes(a.toLowerCase())));c=[...c].sort((y,m)=>i.sortBy==="oldest"?Number(y.id)-Number(m.id):i.sortBy==="high"?Number(m.amount||0)-Number(y.amount||0):i.sortBy==="low"?Number(y.amount||0)-Number(m.amount||0):Number(m.id)-Number(y.id));const s=!c.length&&!a&&i.dateRange==="all",v=n==="Job Work Return"?"No Job Work Return created yet":"No Job Work created yet",p=n==="Job Work Return"?"Create Job Work Return":"Create Job Work";t.innerHTML=`
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="jwBackBtn">←</button><h1>Job Work</h1></div>
+      </div>
+      <div class="page-body" style="padding-bottom:92px">
+        <div class="ref-search-row">
+          <div class="ref-search-box" style="height:44px;flex:1">
+            <span>🔍</span>
+            <input id="jwSearchInp" value="${o(a)}" placeholder="Search Job Work">
+          </div>
+          <button type="button" class="ref-filter-icon-btn" id="jwFilterBtn" title="Sort and Filters">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="10" cy="18" r="2" fill="#fff"/></svg>
+          </button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px">
+          ${["Job Work","Job Work Return"].map(y=>`
+            <button type="button" class="jw-tab-btn" data-jtab="${y}" style="padding:11px 8px;border-radius:999px;font-size:14.5px;font-weight:500;background:${n===y?"#31398c":"#e2e8f0"};color:${n===y?"#fff":"#111827"}">${y}</button>
+          `).join("")}
+        </div>
+
+        ${s?`
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:74px 16px 24px;text-align:center">
+            <svg width="160" height="110" viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="20" y="48" width="44" height="10" rx="5" fill="#E5E7EB"/>
+              <rect x="10" y="64" width="54" height="10" rx="5" fill="#E5E7EB"/>
+              <rect x="30" y="80" width="38" height="10" rx="5" fill="#E5E7EB"/>
+              <rect x="122" y="34" width="38" height="10" rx="5" fill="#E5E7EB"/>
+              <rect x="128" y="52" width="42" height="10" rx="5" fill="#E5E7EB"/>
+              <rect x="124" y="70" width="32" height="10" rx="5" fill="#E5E7EB"/>
+              <circle cx="163" cy="75" r="5" fill="#E5E7EB"/>
+              <rect x="64" y="24" width="54" height="72" rx="6" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2" transform="rotate(-4 64 24)"/>
+              <rect x="74" y="18" width="54" height="74" rx="6" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="2"/>
+              <path d="M112 18V32H128" fill="#E5E7EB"/>
+              <rect x="82" y="36" width="34" height="5" rx="2.5" fill="#E5E7EB"/>
+              <rect x="82" y="48" width="36" height="5" rx="2.5" fill="#E5E7EB"/>
+              <rect x="82" y="60" width="36" height="5" rx="2.5" fill="#E5E7EB"/>
+              <rect x="82" y="72" width="26" height="5" rx="2.5" fill="#E5E7EB"/>
+            </svg>
+            <div style="font-size:14px;font-weight:500;color:#64748b;margin:14px 0 18px">${v}</div>
+            <button type="button" class="btn btn-primary" id="jwEmptyCreateBtn" style="padding:12px 24px;border-radius:10px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(245,197,24,0.35)">
+              <span>📝</span><span>${p}</span>
+            </button>
+          </div>
+        `:c.length?c.map(y=>`
+          <div class="ref-inv-card jw-card" data-id="${y.id}">
+            <div class="flex-between" style="align-items:flex-start">
+              <div>
+                <div class="fw-700" style="font-size:15px;color:#111827">${o(y.party_name||y.title||"Party")}</div>
+                <div class="text-xs muted" style="margin-top:3px">#${o(y.doc_number||`JW-${y.id}`)} · ${M(y.record_date)}</div>
+              </div>
+              <div style="text-align:right">
+                <div class="fw-700" style="font-size:15px;color:#111827">${T(y.amount)}</div>
+                <span class="${me(y.status)}" style="margin-top:4px;display:inline-block">${o(y.status||"Active")}</span>
+              </div>
+            </div>
+          </div>
+        `).join(""):`<div class="section-card muted" style="text-align:center">No ${o(n)} match current filter.</div>`}
+      </div>
+
+      <button type="button" id="jwBottomFabBtn" style="position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#f5d04c;color:#111827;padding:13px 26px;border-radius:999px;font-size:15px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,0.22);display:inline-flex;align-items:center;gap:8px;white-space:nowrap;z-index:20">
+        <span style="font-size:18px">+</span><span>${p}</span>
+      </button>`,document.getElementById("jwBackBtn").onclick=()=>e.back();const d=()=>e.navigate("invoice-create",{invoiceType:"JobWork",subType:n}),f=document.getElementById("jwEmptyCreateBtn");f&&(f.onclick=d),document.getElementById("jwBottomFabBtn").onclick=d,document.getElementById("jwSearchInp").oninput=y=>{a=y.target.value,r(u)},document.getElementById("jwFilterBtn").onclick=()=>{Ca(i,y=>{i=y,r(u)})},t.querySelectorAll(".jw-tab-btn").forEach(y=>{y.onclick=()=>{n=y.dataset.jtab,r(u)}}),t.querySelectorAll(".jw-card").forEach(y=>{y.onclick=()=>{const m=u.find(b=>String(b.id)===y.dataset.id);m&&wt(m,e,{moduleKey:"job-work",onDone:l})}})}l()}async function Ta(t,e,{moduleKey:n,title:a}){if(n==="proforma")return Pa(t,e);if(n==="job-work")return Aa(t,e);if(tt[n])return Na(t,e,tt[n]);let i="",l="all";async function r(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="modBackBtn">←</button><h1>${o(a)}</h1></div><button type="button" class="btn btn-sm btn-dark" id="modAddBtn">+ New</button></div><div class="page-body">${X(3)}</div>`,document.getElementById("modBackBtn").onclick=()=>e.back();const s=await N(`/api/module-records?module=${encodeURIComponent(n)}`);u(s)}function u(s){const v=s.filter(p=>!(!_e(p.record_date,l)||i&&!String((p.title||"")+(p.party_name||"")+(p.doc_number||"")).toLowerCase().includes(i.toLowerCase())));t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="modBackBtn">←</button><h1>${o(a)} (${v.length})</h1></div>
         <button type="button" class="btn btn-sm btn-dark" id="modAddBtn">+ New</button>
@@ -1932,19 +2016,19 @@ ${i.name||"Nest Books"}`})},document.getElementById("qEditBtn").onclick=()=>{D()
       <div class="page-body">
         <input class="input" id="modSearchInp" value="${o(i)}" placeholder="Search ${o(a)}...">
         <div class="filter-chips">
-          ${Le.map(u=>`<button type="button" class="filter-chip ${l===u.id?"active":""}" data-mdr="${u.id}">${u.label}</button>`).join("")}
+          ${Ie.map(p=>`<button type="button" class="filter-chip ${l===p.id?"active":""}" data-mdr="${p.id}">${p.label}</button>`).join("")}
         </div>
-        ${v.length?v.map(u=>{var d;return`
-          <div class="doc-card mod-rec-card" data-id="${u.id}">
+        ${v.length?v.map(p=>{var d;return`
+          <div class="doc-card mod-rec-card" data-id="${p.id}">
             <div class="doc-card-top">
-              <div><div class="fw-700">${o(u.title||u.doc_number||a)}</div><div class="text-xs muted">${o(u.party_name||((d=u.data)==null?void 0:d.party)||"-")} · ${j(u.record_date)}${u.doc_number?` · ${o(u.doc_number)}`:""}</div></div>
-              <div style="text-align:right"><div class="fw-700">${T(u.amount)}</div><span class="${be(u.status)}">${o(u.status)}</span></div>
+              <div><div class="fw-700">${o(p.title||p.doc_number||a)}</div><div class="text-xs muted">${o(p.party_name||((d=p.data)==null?void 0:d.party)||"-")} · ${M(p.record_date)}${p.doc_number?` · ${o(p.doc_number)}`:""}</div></div>
+              <div style="text-align:right"><div class="fw-700">${T(p.amount)}</div><span class="${me(p.status)}">${o(p.status)}</span></div>
             </div>
-            ${u.notes?`<div class="text-xs muted">${o(u.notes)}</div>`:""}
+            ${p.notes?`<div class="text-xs muted">${o(p.notes)}</div>`:""}
           </div>
         `}).join(""):`<div class="section-card muted" style="text-align:center">No ${o(a)} records yet. Tap + New to add one.</div>`}
-      </div>`,document.getElementById("modBackBtn").onclick=()=>e.back(),document.getElementById("modSearchInp").oninput=u=>{i=u.target.value,p(s)},document.querySelectorAll("[data-mdr]").forEach(u=>{u.onclick=()=>{l=u.dataset.mdr,p(s)}}),document.getElementById("modAddBtn").onclick=()=>c(null),document.querySelectorAll(".mod-rec-card").forEach(u=>{u.onclick=()=>{const d=s.find(g=>String(g.id)===u.dataset.id);d&&c(d)}})}async function c(s){var m,b;const v=((m=e.boot)==null?void 0:m.business)||{},u=typeof(s==null?void 0:s.data)=="string"?(()=>{try{return JSON.parse(s.data)}catch{return{}}})():(s==null?void 0:s.data)||{};let d=[];try{d=await P("/api/invoices")}catch{}const g=((b=e.boot)==null?void 0:b.customers)||[],f=()=>n==="e-invoice"?`<div class="row-2"><div class="field"><label>IRN</label><input class="input" name="irn" value="${o(u.irn||"")}" placeholder="64-char IRN hash"></div><div class="field"><label>Ack No.</label><input class="input" name="ack_no" value="${o(u.ack_no||"")}"></div></div>`:n==="eway-bills"?`<div class="row-2"><div class="field"><label>e-Way Bill No.</label><input class="input" name="ewb_no" value="${o(u.ewb_no||"")}"></div><div class="field"><label>Vehicle No.</label><input class="input" name="vehicle_no" value="${o(u.vehicle_no||"")}" placeholder="MH12AB1234"></div></div>
-          <div class="row-2"><div class="field"><label>Transporter</label><input class="input" name="transporter" value="${o(u.transporter||"")}"></div><div class="field"><label>Distance (km)</label><input class="input" name="distance_km" type="number" value="${o(u.distance_km||"")}"></div></div>`:n==="debit-notes"||n==="credit-notes"?`<div class="row-2"><div class="field"><label>Linked Invoice No.</label><input class="input" name="linked_invoice" value="${o(u.linked_invoice||"")}"></div><div class="field"><label>Reason</label><input class="input" name="reason" value="${o(u.reason||"Sales/Purchase Return")}"></div></div>`:n==="delivery-challans"||n==="job-work"?`<div class="row-2"><div class="field"><label>Vehicle / Dispatch Ref</label><input class="input" name="vehicle_no" value="${o(u.vehicle_no||"")}"></div><div class="field"><label>Challan Purpose</label><input class="input" name="purpose" value="${o(u.purpose||(n==="job-work"?"Job Work":"Supply on Approval"))}"></div></div>`:n==="proforma-invoices"?`<div class="field"><label>Valid Until</label><input class="input" type="date" name="valid_until" value="${o(u.valid_until||$e(W(),15))}"></div>`:"";q({title:s?`Edit ${a}`:`New ${a}`,html:`
+      </div>`,document.getElementById("modBackBtn").onclick=()=>e.back(),document.getElementById("modSearchInp").oninput=p=>{i=p.target.value,u(s)},document.querySelectorAll("[data-mdr]").forEach(p=>{p.onclick=()=>{l=p.dataset.mdr,u(s)}}),document.getElementById("modAddBtn").onclick=()=>c(null),document.querySelectorAll(".mod-rec-card").forEach(p=>{p.onclick=()=>{const d=s.find(f=>String(f.id)===p.dataset.id);d&&c(d)}})}async function c(s){var m,b;const v=((m=e.boot)==null?void 0:m.business)||{},p=typeof(s==null?void 0:s.data)=="string"?(()=>{try{return JSON.parse(s.data)}catch{return{}}})():(s==null?void 0:s.data)||{};let d=[];try{d=await N("/api/invoices")}catch{}const f=((b=e.boot)==null?void 0:b.customers)||[],y=()=>n==="e-invoice"?`<div class="row-2"><div class="field"><label>IRN</label><input class="input" name="irn" value="${o(p.irn||"")}" placeholder="64-char IRN hash"></div><div class="field"><label>Ack No.</label><input class="input" name="ack_no" value="${o(p.ack_no||"")}"></div></div>`:n==="eway-bills"?`<div class="row-2"><div class="field"><label>e-Way Bill No.</label><input class="input" name="ewb_no" value="${o(p.ewb_no||"")}"></div><div class="field"><label>Vehicle No.</label><input class="input" name="vehicle_no" value="${o(p.vehicle_no||"")}" placeholder="MH12AB1234"></div></div>
+          <div class="row-2"><div class="field"><label>Transporter</label><input class="input" name="transporter" value="${o(p.transporter||"")}"></div><div class="field"><label>Distance (km)</label><input class="input" name="distance_km" type="number" value="${o(p.distance_km||"")}"></div></div>`:n==="debit-notes"||n==="credit-notes"?`<div class="row-2"><div class="field"><label>Linked Invoice No.</label><input class="input" name="linked_invoice" value="${o(p.linked_invoice||"")}"></div><div class="field"><label>Reason</label><input class="input" name="reason" value="${o(p.reason||"Sales/Purchase Return")}"></div></div>`:n==="delivery-challans"||n==="job-work"?`<div class="row-2"><div class="field"><label>Vehicle / Dispatch Ref</label><input class="input" name="vehicle_no" value="${o(p.vehicle_no||"")}"></div><div class="field"><label>Challan Purpose</label><input class="input" name="purpose" value="${o(p.purpose||(n==="job-work"?"Job Work":"Supply on Approval"))}"></div></div>`:n==="proforma-invoices"?`<div class="field"><label>Valid Until</label><input class="input" type="date" name="valid_until" value="${o(p.valid_until||ke(G(),15))}"></div>`:"";F({title:s?`Edit ${a}`:`New ${a}`,html:`
         <form id="modRecForm">
           <div class="row-2" style="margin-bottom:8px">
             <button type="button" class="btn btn-outline btn-sm" id="modLinkCustBtn">Pick Customer</button>
@@ -1953,14 +2037,14 @@ ${i.name||"Nest Books"}`})},document.getElementById("qEditBtn").onclick=()=>{D()
           <div class="field"><label>Title / Reference</label><input class="input" name="title" id="modTitleInp" value="${o((s==null?void 0:s.title)||"")}" required></div>
           <div class="row-2">
             <div class="field"><label>Document No.</label><input class="input" name="doc_number" id="modDocNoInp" value="${o((s==null?void 0:s.doc_number)||"")}" placeholder="Auto or custom"></div>
-            <div class="field"><label>Date</label><input class="input" type="date" name="record_date" value="${o((s==null?void 0:s.record_date)||W())}" required></div>
+            <div class="field"><label>Date</label><input class="input" type="date" name="record_date" value="${o((s==null?void 0:s.record_date)||G())}" required></div>
           </div>
           <div class="row-2">
             <div class="field"><label>Party Name</label><input class="input" name="party_name" id="modPartyInp" value="${o((s==null?void 0:s.party_name)||"")}"></div>
             <div class="field"><label>Amount (₹)</label><input class="input" type="number" step="0.01" name="amount" id="modAmtInp" value="${Number((s==null?void 0:s.amount)||0)}"></div>
           </div>
-          ${f()}
-          <div class="field"><label>Status</label><select class="select" name="status">${["Draft","Active","Pending","Generated","Completed","Cancelled"].map(h=>`<option ${((s==null?void 0:s.status)||"Active")===h?"selected":""}>${h}</option>`).join("")}</select></div>
+          ${y()}
+          <div class="field"><label>Status</label><select class="select" name="status">${["Draft","Active","Pending","Generated","Completed","Cancelled"].map(g=>`<option ${((s==null?void 0:s.status)||"Active")===g?"selected":""}>${g}</option>`).join("")}</select></div>
           <div class="field"><label>Notes</label><textarea class="textarea" name="notes" id="modNotesInp">${o((s==null?void 0:s.notes)||"")}</textarea></div>
           ${s?`
             <div class="row-2" style="margin-bottom:8px">
@@ -1973,11 +2057,11 @@ ${i.name||"Nest Books"}`})},document.getElementById("qEditBtn").onclick=()=>{D()
             ${s?'<button type="button" class="btn btn-danger" id="modDelBtn">Delete</button>':'<button type="button" class="btn btn-outline" id="modCancelBtn">Cancel</button>'}
             <button type="submit" class="btn btn-primary">Save</button>
           </div>
-        </form>`,onOpen:()=>{const h=document.getElementById("modCancelBtn");if(h&&(h.onclick=D),document.getElementById("modLinkCustBtn").onclick=()=>Ze({title:"Pick Customer",items:g,labelFn:S=>S.name,subFn:S=>S.gstin||S.phone||S.state||"",onSelect:S=>{document.getElementById("modPartyInp").value=S.name}}),document.getElementById("modLinkInvBtn").onclick=()=>Ze({title:"Link Existing Invoice",items:d,labelFn:S=>`${S.number} · ${S.customer_name||"Customer"}`,subFn:S=>`${j(S.invoice_date)} · ${T(S.grand_total)}`,onSelect:S=>{document.getElementById("modTitleInp").value||(document.getElementById("modTitleInp").value=`${a} - ${S.number}`),document.getElementById("modPartyInp").value=S.customer_name||"",document.getElementById("modAmtInp").value=Number(S.grand_total||0),document.getElementById("modDocNoInp").value||(document.getElementById("modDocNoInp").value=S.number);const _=document.querySelector('#modRecForm input[name="linked_invoice"]');_&&(_.value=S.number)}}),s){document.getElementById("modPrintBtn").onclick=()=>{const _={number:s.doc_number||`${n.toUpperCase()}-${s.id}`,invoice_date:s.record_date,customer_name:s.party_name||"Party",taxable_total:s.amount,grand_total:s.amount,notes:s.notes,items:[{product_name:s.title||a,quantity:1,unit:"NOS",rate:s.amount,total:s.amount}]};re(ie(_,v,a),_.number)},document.getElementById("modWaBtn").onclick=()=>{Ye(`${a}: ${s.title||s.doc_number}
+        </form>`,onOpen:()=>{const g=document.getElementById("modCancelBtn");if(g&&(g.onclick=D),document.getElementById("modLinkCustBtn").onclick=()=>Ze({title:"Pick Customer",items:f,labelFn:I=>I.name,subFn:I=>I.gstin||I.phone||I.state||"",onSelect:I=>{document.getElementById("modPartyInp").value=I.name}}),document.getElementById("modLinkInvBtn").onclick=()=>Ze({title:"Link Existing Invoice",items:d,labelFn:I=>`${I.number} · ${I.customer_name||"Customer"}`,subFn:I=>`${M(I.invoice_date)} · ${T(I.grand_total)}`,onSelect:I=>{document.getElementById("modTitleInp").value||(document.getElementById("modTitleInp").value=`${a} - ${I.number}`),document.getElementById("modPartyInp").value=I.customer_name||"",document.getElementById("modAmtInp").value=Number(I.grand_total||0),document.getElementById("modDocNoInp").value||(document.getElementById("modDocNoInp").value=I.number);const w=document.querySelector('#modRecForm input[name="linked_invoice"]');w&&(w.value=I.number)}}),s){document.getElementById("modPrintBtn").onclick=()=>{const w={number:s.doc_number||`${n.toUpperCase()}-${s.id}`,invoice_date:s.record_date,customer_name:s.party_name||"Party",taxable_total:s.amount,grand_total:s.amount,notes:s.notes,items:[{product_name:s.title||a,quantity:1,unit:"NOS",rate:s.amount,total:s.amount}]};re(ie(w,v,a),w.number)},document.getElementById("modWaBtn").onclick=()=>{Ye(`${a}: ${s.title||s.doc_number}
 Party: ${s.party_name||"-"}
-Date: ${j(s.record_date)}
+Date: ${M(s.record_date)}
 Amount: ${T(s.amount)}
-- ${v.name||"Nest Books"}`)};const S=document.getElementById("modConvertProformaBtn");S&&(S.onclick=async()=>{var $,x;const _=g.find(y=>(y.name||"").toLowerCase()===(s.party_name||"").toLowerCase())||g[0],B=(x=($=e.boot)==null?void 0:$.products)==null?void 0:x[0];if(!_||!B)return C("Ensure at least 1 customer and 1 product exist");const k=await P("/api/invoices",{method:"POST",body:JSON.stringify({customer_id:_.id,invoice_type:"Tax",invoice_date:W(),notes:`Converted from Proforma ${s.doc_number||s.title}`,items:[{product_id:B.id,quantity:1,rate:Number(s.amount||B.sale_price||0),gst_rate:Number(B.gst_rate??18)}]})});await P(`/api/module-records/${s.id}`,{method:"PUT",body:JSON.stringify({...s,status:"Completed"})}),D(),C(`Converted to Tax Invoice ${k.number}`),r()})}const I=document.getElementById("modRecForm");I.onsubmit=async S=>{S.preventDefault();const _=Object.fromEntries(new FormData(I).entries()),B=["title","doc_number","record_date","party_name","amount","status","notes"],k={};Object.entries(_).forEach(([x,y])=>{B.includes(x)||(k[x]=y)});const $={module_key:n,title:_.title,doc_number:_.doc_number,record_date:_.record_date,party_name:_.party_name,amount:Number(_.amount||0),status:_.status,notes:_.notes,data:k};s?await P(`/api/module-records/${s.id}`,{method:"PUT",body:JSON.stringify($)}):await P("/api/module-records",{method:"POST",body:JSON.stringify($)}),D(),C(`${a} saved`),r()};const A=document.getElementById("modDelBtn");A&&(A.onclick=async()=>{await P(`/api/module-records/${s.id}`,{method:"DELETE"}),D(),C("Moved to Restore Deleted Docs"),r()})}})}r()}async function Ft(t,e,n="customer",a="Payment Receipts"){const i=n==="customer",l=i?"Payment Receipt":"Payment Made",r=e.getScreenState?e.getScreenState(`pay:${n}`,{q:"",dateRange:"all",showFilters:!1}):{};let p=r.q||"",c=r.dateRange||"all",s=!!r.showFilters;const v=()=>{var g;return(g=e.setScreenState)==null?void 0:g.call(e,`pay:${n}`,{q:p,dateRange:c,showFilters:s})};async function u(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="pBackBtn">←</button><h1>${o(l)}</h1></div><button type="button" id="pAddBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button></div><div class="page-body">${ee(3)}</div>`,document.getElementById("pBackBtn").onclick=()=>e.back();const g=await P(`/api/payments?party_type=${n}`);d(g)}function d(g){const f=g.filter(I=>!(!Ie(I.payment_date,c)||p&&!String((I.party_name||"")+(I.reference||"")+(I.payment_mode||I.mode||"")).toLowerCase().includes(p.toLowerCase()))),m=!g.length&&!p&&c==="all";t.innerHTML=`
+- ${v.name||"Nest Books"}`)};const I=document.getElementById("modConvertProformaBtn");I&&(I.onclick=async()=>{var _,h;const w=f.find(E=>(E.name||"").toLowerCase()===(s.party_name||"").toLowerCase())||f[0],B=(h=(_=e.boot)==null?void 0:_.products)==null?void 0:h[0];if(!w||!B)return C("Ensure at least 1 customer and 1 product exist");const k=await N("/api/invoices",{method:"POST",body:JSON.stringify({customer_id:w.id,invoice_type:"Tax",invoice_date:G(),notes:`Converted from Proforma ${s.doc_number||s.title}`,items:[{product_id:B.id,quantity:1,rate:Number(s.amount||B.sale_price||0),gst_rate:Number(B.gst_rate??18)}]})});await N(`/api/module-records/${s.id}`,{method:"PUT",body:JSON.stringify({...s,status:"Completed"})}),D(),C(`Converted to Tax Invoice ${k.number}`),r()})}const P=document.getElementById("modRecForm");P.onsubmit=async I=>{I.preventDefault();const w=Object.fromEntries(new FormData(P).entries()),B=["title","doc_number","record_date","party_name","amount","status","notes"],k={};Object.entries(w).forEach(([h,E])=>{B.includes(h)||(k[h]=E)});const _={module_key:n,title:w.title,doc_number:w.doc_number,record_date:w.record_date,party_name:w.party_name,amount:Number(w.amount||0),status:w.status,notes:w.notes,data:k};s?await N(`/api/module-records/${s.id}`,{method:"PUT",body:JSON.stringify(_)}):await N("/api/module-records",{method:"POST",body:JSON.stringify(_)}),D(),C(`${a} saved`),r()};const A=document.getElementById("modDelBtn");A&&(A.onclick=async()=>{await N(`/api/module-records/${s.id}`,{method:"DELETE"}),D(),C("Moved to Restore Deleted Docs"),r()})}})}r()}async function Lt(t,e,n="customer",a="Payment Receipts"){const i=n==="customer",l=i?"Payment Receipt":"Payment Made",r=e.getScreenState?e.getScreenState(`pay:${n}`,{q:"",dateRange:"all",showFilters:!1}):{};let u=r.q||"",c=r.dateRange||"all",s=!!r.showFilters;const v=()=>{var f;return(f=e.setScreenState)==null?void 0:f.call(e,`pay:${n}`,{q:u,dateRange:c,showFilters:s})};async function p(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="pBackBtn">←</button><h1>${o(l)}</h1></div><button type="button" id="pAddBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button></div><div class="page-body">${X(3)}</div>`,document.getElementById("pBackBtn").onclick=()=>e.back();const f=await N(`/api/payments?party_type=${n}`);d(f)}function d(f){const y=f.filter(P=>!(!_e(P.payment_date,c)||u&&!String((P.party_name||"")+(P.reference||"")+(P.payment_mode||P.mode||"")).toLowerCase().includes(u.toLowerCase()))),m=!f.length&&!u&&c==="all";t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="pBackBtn">←</button><h1>${o(l)}</h1></div>
         <button type="button" id="pAddBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
@@ -1986,7 +2070,7 @@ Amount: ${T(s.amount)}
         <div class="ref-search-row">
           <div class="ref-search-box">
             <span>🔍</span>
-            <input id="paySearchInp" value="${o(p)}" placeholder="Search">
+            <input id="paySearchInp" value="${o(u)}" placeholder="Search">
           </div>
           <button type="button" class="ref-filter-icon-btn" id="payFilterToggleBtn" title="Date filter">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="10" cy="18" r="2" fill="#fff"/></svg>
@@ -1995,7 +2079,7 @@ Amount: ${T(s.amount)}
 
         ${s?`
           <div class="filter-chips" style="margin-bottom:8px">
-            ${Le.map(I=>`<button type="button" class="filter-chip ${c===I.id?"active":""}" data-pdr="${I.id}">${I.label}</button>`).join("")}
+            ${Ie.map(P=>`<button type="button" class="filter-chip ${c===P.id?"active":""}" data-pdr="${P.id}">${P.label}</button>`).join("")}
           </div>
         `:""}
 
@@ -2016,27 +2100,27 @@ Amount: ${T(s.amount)}
               <span>+</span><span>Create New Receipt</span>
             </button>
           </div>
-        `:f.length?f.map(I=>`
-          <div class="ref-inv-card pay-row-card" data-id="${I.id}">
+        `:y.length?y.map(P=>`
+          <div class="ref-inv-card pay-row-card" data-id="${P.id}">
             <div class="flex-between" style="align-items:flex-start">
               <div>
-                <div class="fw-700" style="font-size:15px;color:#111827">${o(I.party_name||"-")}</div>
-                <div class="text-xs muted" style="margin-top:3px">${I.reference?`#${o(I.reference)} · `:""}${j(I.payment_date)} · ${o(I.payment_mode||I.mode||"Cash")}</div>
+                <div class="fw-700" style="font-size:15px;color:#111827">${o(P.party_name||"-")}</div>
+                <div class="text-xs muted" style="margin-top:3px">${P.reference?`#${o(P.reference)} · `:""}${M(P.payment_date)} · ${o(P.payment_mode||P.mode||"Cash")}</div>
               </div>
-              <strong style="font-size:15px;color:${i?"#16a34a":"#dc2626"}">${T(I.amount)}</strong>
+              <strong style="font-size:15px;color:${i?"#16a34a":"#dc2626"}">${T(P.amount)}</strong>
             </div>
           </div>
         `).join(""):'<div class="section-card muted" style="text-align:center">No records match filter.</div>'}
-      </div>`,document.getElementById("pBackBtn").onclick=()=>e.back();const b=()=>e.navigate(i?"receipt-create":"payment-made-create");document.getElementById("pAddBtn").onclick=b;const h=document.getElementById("payEmptyCreateBtn");h&&(h.onclick=b),document.getElementById("payFilterToggleBtn").onclick=()=>{s=!s,v(),d(g)},document.getElementById("paySearchInp").oninput=I=>{p=I.target.value,v(),d(g)},document.querySelectorAll("[data-pdr]").forEach(I=>{I.onclick=()=>{c=I.dataset.pdr,v(),d(g)}}),document.querySelectorAll(".pay-row-card").forEach(I=>{I.onclick=()=>{var $;const A=f.find(x=>String(x.id)===I.dataset.id);if(!A)return;const S=A.payment_mode||A.mode||"Cash",_=(($=e.boot)==null?void 0:$.business)||{},B={number:A.reference||`REC-${A.id}`,invoice_date:A.payment_date,customer_name:A.party_name,taxable_total:A.amount,grand_total:A.amount,items:[{product_name:`${i?"Payment Receipt":"Payment"} (${S})${A.reference?` · ${A.reference}`:""}`,quantity:1,unit:"NOS",rate:A.amount,total:A.amount}]},k=ie(B,_,l);q({title:`${i?"Payment Receipt":"Payment Voucher"} #${A.reference||A.id}`,html:`
+      </div>`,document.getElementById("pBackBtn").onclick=()=>e.back();const b=()=>e.navigate(i?"receipt-create":"payment-made-create");document.getElementById("pAddBtn").onclick=b;const g=document.getElementById("payEmptyCreateBtn");g&&(g.onclick=b),document.getElementById("payFilterToggleBtn").onclick=()=>{s=!s,v(),d(f)},document.getElementById("paySearchInp").oninput=P=>{u=P.target.value,v(),d(f)},document.querySelectorAll("[data-pdr]").forEach(P=>{P.onclick=()=>{c=P.dataset.pdr,v(),d(f)}}),document.querySelectorAll(".pay-row-card").forEach(P=>{P.onclick=()=>{var _;const A=y.find(h=>String(h.id)===P.dataset.id);if(!A)return;const I=A.payment_mode||A.mode||"Cash",w=((_=e.boot)==null?void 0:_.business)||{},B={number:A.reference||`REC-${A.id}`,invoice_date:A.payment_date,customer_name:A.party_name,taxable_total:A.amount,grand_total:A.amount,items:[{product_name:`${i?"Payment Receipt":"Payment"} (${I})${A.reference?` · ${A.reference}`:""}`,quantity:1,unit:"NOS",rate:A.amount,total:A.amount}]},k=ie(B,w,l);F({title:`${i?"Payment Receipt":"Payment Voucher"} #${A.reference||A.id}`,html:`
             <div class="doc-card" style="background:#f8fafc;margin-bottom:10px">
               <div class="fw-700">${o(A.party_name||"-")}</div>
-              <div class="text-xs muted">${j(A.payment_date)} · Mode: ${o(S)}</div>
+              <div class="text-xs muted">${M(A.payment_date)} · Mode: ${o(I)}</div>
               <div class="fw-700" style="font-size:16px;margin-top:4px">${T(A.amount)}</div>
             </div>
             <div class="row-2">
               <button type="button" class="btn btn-primary btn-sm" id="pRecPrintBtn">Print Receipt</button>
               <button type="button" class="btn btn-outline btn-sm" id="pRecWaBtn">WhatsApp PDF</button>
-            </div>`,onOpen:()=>{document.getElementById("pRecPrintBtn").onclick=()=>re(k,B.number),document.getElementById("pRecWaBtn").onclick=()=>oe({html:k,filename:fe("payment_receipt",B.number,A.party_name||_.name),title:`${l} ${B.number}`,text:ge(A.party_name||_.name,_.name),preferWhatsApp:!0})}})}})}u()}async function Aa(t,e){async function n(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="soBackBtn">←</button><h1>Sales Orders</h1></div><button type="button" class="btn btn-sm btn-dark" id="soAddBtn">+ New</button></div><div class="page-body">${ee(3)}</div>`,document.getElementById("soBackBtn").onclick=()=>e.back();const a=await P("/api/sales-orders");t.innerHTML=`
+            </div>`,onOpen:()=>{document.getElementById("pRecPrintBtn").onclick=()=>re(k,B.number),document.getElementById("pRecWaBtn").onclick=()=>oe({html:k,filename:fe("payment_receipt",B.number,A.party_name||w.name),title:`${l} ${B.number}`,text:ge(A.party_name||w.name,w.name),preferWhatsApp:!0})}})}})}p()}async function Da(t,e){async function n(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="soBackBtn">←</button><h1>Sales Orders</h1></div><button type="button" class="btn btn-sm btn-dark" id="soAddBtn">+ New</button></div><div class="page-body">${X(3)}</div>`,document.getElementById("soBackBtn").onclick=()=>e.back();const a=await N("/api/sales-orders");t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="soBackBtn">←</button><h1>Sales Orders (${a.length})</h1></div>
         <button type="button" class="btn btn-sm btn-dark" id="soAddBtn">+ New</button>
@@ -2045,8 +2129,8 @@ Amount: ${T(s.amount)}
         ${a.length?a.map(i=>`
           <div class="doc-card">
             <div class="doc-card-top">
-              <div><div class="fw-700">${o(i.customer_name)}</div><div class="text-xs muted">${o(i.number)} · ${j(i.order_date)}</div></div>
-              <div style="text-align:right"><div class="fw-700">${T(i.grand_total)}</div><span class="${be(i.status)}">${o(i.status)}</span></div>
+              <div><div class="fw-700">${o(i.customer_name)}</div><div class="text-xs muted">${o(i.number)} · ${M(i.order_date)}</div></div>
+              <div style="text-align:right"><div class="fw-700">${T(i.grand_total)}</div><span class="${me(i.status)}">${o(i.status)}</span></div>
             </div>
             <div class="doc-actions-row">
               ${i.converted_invoice_id?"":`<button type="button" class="btn btn-primary btn-sm so-conv" data-id="${i.id}">Convert to Invoice</button>`}
@@ -2054,7 +2138,7 @@ Amount: ${T(s.amount)}
             </div>
           </div>
         `).join(""):'<div class="section-card muted" style="text-align:center">No Sales Orders yet.</div>'}
-      </div>`,document.getElementById("soBackBtn").onclick=()=>e.back(),document.getElementById("soAddBtn").onclick=()=>Ta(n,e),t.querySelectorAll(".so-conv").forEach(i=>{i.onclick=async()=>{await P(`/api/sales-orders/${i.dataset.id}/convert`,{method:"POST",body:"{}"}),C("Converted to Invoice"),await e.reloadBoot(),n()}}),t.querySelectorAll(".so-del").forEach(i=>{i.onclick=async()=>{await P(`/api/sales-orders/${i.dataset.id}`,{method:"DELETE"}),C("Moved to trash"),n()}})}n()}function Ta(t,e){var r,p,c;const n=((r=e.boot)==null?void 0:r.customers)||[],a=((p=e.boot)==null?void 0:p.products)||[],i={customer_id:((c=n[0])==null?void 0:c.id)||"",order_date:W(),due_date:$e(W(),10),items:a[0]?[{product_id:a[0].id,product_name:a[0].name,quantity:1,rate:Number(a[0].sale_price||100),gst_rate:Number(a[0].gst_rate??18)}]:[]};function l(){q({title:"Create Sales Order",html:`
+      </div>`,document.getElementById("soBackBtn").onclick=()=>e.back(),document.getElementById("soAddBtn").onclick=()=>za(n,e),t.querySelectorAll(".so-conv").forEach(i=>{i.onclick=async()=>{await N(`/api/sales-orders/${i.dataset.id}/convert`,{method:"POST",body:"{}"}),C("Converted to Invoice"),await e.reloadBoot(),n()}}),t.querySelectorAll(".so-del").forEach(i=>{i.onclick=async()=>{await N(`/api/sales-orders/${i.dataset.id}`,{method:"DELETE"}),C("Moved to trash"),n()}})}n()}function za(t,e){var r,u,c;const n=((r=e.boot)==null?void 0:r.customers)||[],a=((u=e.boot)==null?void 0:u.products)||[],i={customer_id:((c=n[0])==null?void 0:c.id)||"",order_date:G(),due_date:ke(G(),10),items:a[0]?[{product_id:a[0].id,product_name:a[0].name,quantity:1,rate:Number(a[0].sale_price||100),gst_rate:Number(a[0].gst_rate??18)}]:[]};function l(){F({title:"Create Sales Order",html:`
         <form id="soForm">
           <div class="field"><label>Customer</label><select class="select" id="soCustSel">${n.map(s=>`<option value="${s.id}" ${String(s.id)===String(i.customer_id)?"selected":""}>${o(s.name)}</option>`).join("")}</select></div>
           <div class="row-2"><div class="field"><label>Order Date</label><input class="input" type="date" id="soDate" value="${i.order_date}"></div><div class="field"><label>Due Date</label><input class="input" type="date" id="soDue" value="${i.due_date}"></div></div>
@@ -2073,8 +2157,8 @@ Amount: ${T(s.amount)}
               </div>`).join("")}
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%">Save Sales Order</button>
-        </form>`,onOpen:()=>{document.getElementById("soCustSel").onchange=s=>{i.customer_id=s.target.value},document.getElementById("soDate").onchange=s=>{i.order_date=s.target.value},document.getElementById("soDue").onchange=s=>{i.due_date=s.target.value},document.getElementById("soAddItemBtn").onclick=()=>Ze({title:"Add Product",items:a,labelFn:s=>s.name,subFn:s=>`${T(s.sale_price||0)} · Stock ${Number(s.current_stock??0)}`,onSelect:s=>{i.items.push({product_id:s.id,product_name:s.name,quantity:1,rate:Number(s.sale_price||0),gst_rate:Number(s.gst_rate??18)}),l()}}),document.querySelectorAll(".so-rem").forEach(s=>{s.onclick=()=>{i.items.length>1&&(i.items.splice(Number(s.dataset.idx),1),l())}}),document.querySelectorAll(".so-qty").forEach(s=>{s.oninput=()=>{i.items[Number(s.dataset.idx)].quantity=Number(s.value||1)}}),document.querySelectorAll(".so-rate").forEach(s=>{s.oninput=()=>{i.items[Number(s.dataset.idx)].rate=Number(s.value||0)}}),document.getElementById("soForm").onsubmit=async s=>{s.preventDefault(),await P("/api/sales-orders",{method:"POST",body:JSON.stringify({customer_id:Number(i.customer_id),order_date:i.order_date,due_date:i.due_date,items:i.items.map(v=>({product_id:Number(v.product_id),quantity:Number(v.quantity),rate:Number(v.rate),gst_rate:Number(v.gst_rate||18)}))})}),D(),C("Sales Order saved"),t()}}})}l()}function Da(t=""){const e=String(t||"").split(",").map(i=>i.trim()).filter(Boolean);let n="",a="";if(e.length&&/\b\d{6}\b/.test(e[e.length-1])){const i=e[e.length-1].match(/(\d{6})/);i&&(n=i[1])}return e.length>=2&&(a=e[e.length-1].replace(/[-\s]*\d{6}/,"").trim()||e[e.length-2]||""),{city:a,pincode:n}}async function za(t,e,n={}){var S;const a=((S=e.boot)==null?void 0:S.business)||{},i=n.editId||null,l=n.editModuleId||null,r=n.invoiceType||"Tax";let p=`mob_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,c=!1,s=!0,v=null;const u={reverse_charge:"No",challan_no:"",vehicle_no:"",transporter:"",supply_date:W(),po_number:"",bank:null,additional_fields:[],opt_f1:"",opt_v1:"",opt_f2:"",opt_v2:""};let d={invoice_type:r,sub_type:r==="PurchaseInvoice"?"Purchase Invoice":r==="DeliveryChallan"?"Delivery Challan":r==="CreditNote"?"Credit Note":r==="DebitNote"?"Debit Note":"",retail_prefix:"",customer_id:"",number:"",invoice_date:W(),due_date:r==="Retail"?W():$e(W(),15),place_of_supply:a.state||"Andhra Pradesh",billing_address:"",shipping_address:"",customer_gstin:"",tax_inclusive:!1,cash_discount:0,additional_charges:0,round_off_auto:!0,terms_conditions:r==="Retail"?"This is an electronically generated document.":a.terms_conditions||`1. This is an electronically generated document.
-2. All disputes are subject to seller city jurisdiction.`,notes:"",include_signature:!0,attachment_url:n.attachmentUrl||"",payment_status:r==="Retail"?"Paid":"Unpaid",record_payment_amount:"",record_payment_mode:r==="Retail"?"Cash":"UPI",extra:u,items:[]};function g(_){var $,x,y,N;const k=(d.invoice_type==="PurchaseInvoice"?(($=e.boot)==null?void 0:$.suppliers)||[]:((x=e.boot)==null?void 0:x.customers)||[]).find(E=>String(E.id)===String(_));k&&(d.customer_gstin=k.gstin||"",d.billing_address=k.billing_address||k.address||"",d.shipping_address=k.shipping_address||k.billing_address||k.address||"",d.place_of_supply=k.state||((N=(y=e.boot)==null?void 0:y.business)==null?void 0:N.state)||"Andhra Pradesh")}if(i)try{const _=await P(`/api/invoices/${i}`);d={...d,invoice_type:_.invoice_type||"Tax",customer_id:_.customer_id,number:_.number||"",invoice_date:_.invoice_date||W(),due_date:_.due_date||$e(W(),15),place_of_supply:_.place_of_supply||a.state||"Andhra Pradesh",billing_address:_.billing_address||_.customer_address||"",shipping_address:_.shipping_address||"",customer_gstin:_.customer_gstin||"",cash_discount:Number(_.cash_discount||0),additional_charges:Number(_.additional_charges||0),round_off_auto:Number(_.round_off||0)!==0,terms_conditions:_.terms_conditions||a.terms_conditions||d.terms_conditions,notes:_.notes||"",include_signature:_.include_signature!==0,attachment_url:_.attachment_url||"",payment_status:_.status||"Unpaid",items:(_.items||[]).map(B=>({product_id:B.product_id,name:B.product_name||"",hsn_sac:B.hsn_sac||"",quantity:Number(B.quantity||1),unit:B.unit||"PCS",rate:Number(B.rate||0),discount_rate:Number(B.discount_rate||0),gst_rate:Number(B.gst_rate||0)}))}}catch(_){C(_.message)}else if(l)try{const k=(await P(`/api/module-records?module=${encodeURIComponent(r==="DeliveryChallan"?"delivery-challans":r==="CreditNote"?"credit-notes":"debit-notes")}`)).find($=>String($.id)===String(l));if(k){const $=typeof k.data=="string"?(()=>{try{return JSON.parse(k.data)}catch{return{}}})():k.data||{};d={...d,sub_type:$.sub_type||d.sub_type,customer_id:$.customer_id||"",number:k.doc_number||"",invoice_date:k.record_date||W(),billing_address:$.billing_address||"",customer_gstin:$.customer_gstin||"",notes:k.notes||"",terms_conditions:$.terms_conditions||d.terms_conditions,items:Array.isArray($.items)?$.items.map(x=>({product_id:x.product_id,name:x.product_name||x.name||"Item",hsn_sac:x.hsn_sac||"",quantity:Number(x.quantity||1),unit:x.unit||"PCS",rate:Number(x.rate||0),discount_rate:Number(x.discount_rate||0),gst_rate:Number(x.gst_rate||0)})):[]}}}catch(_){C(_.message)}function f(){var U;const _=((U=e.boot)==null?void 0:U.business)||a,B=(d.place_of_supply||_.state)&&_.state&&d.place_of_supply!==_.state;let k=0,$=0,x=0,y=0,N=0,E=0;const z=d.items.map(Q=>{const K=Number(Q.quantity||0),M=Number(Q.rate||0),G=Number(Q.discount_rate||0),Y=Number(Q.gst_rate||0),X=d.tax_inclusive&&Y>0?M/(1+Y/100):M,J=K*X,te=J*(G/100),le=Math.max(0,J-te),de=le*(Y/100),Ee=B?de:0,Pe=B?0:de/2,ne=B?0:de/2;return k+=J,$+=te,x+=le,y+=Pe,N+=ne,E+=Ee,{...Q,effective_rate:Number(X.toFixed(4)),taxable_amount:le,cgst:Pe,sgst:ne,igst:Ee,total:le+de}}),w=x+y+N+E-Number(d.cash_discount||0)+Number(d.additional_charges||0),L=d.round_off_auto?Math.round(w)-w:0,O=Math.max(0,w+L);return{interState:B,subtotal:k,discountTotal:$,taxable:x,cgst:y,sgst:N,igst:E,roundOff:L,grand:O,computedItems:z}}function m(_){const B=d.items[_];B&&q({title:`Edit ${B.name}`,html:`
+        </form>`,onOpen:()=>{document.getElementById("soCustSel").onchange=s=>{i.customer_id=s.target.value},document.getElementById("soDate").onchange=s=>{i.order_date=s.target.value},document.getElementById("soDue").onchange=s=>{i.due_date=s.target.value},document.getElementById("soAddItemBtn").onclick=()=>Ze({title:"Add Product",items:a,labelFn:s=>s.name,subFn:s=>`${T(s.sale_price||0)} · Stock ${Number(s.current_stock??0)}`,onSelect:s=>{i.items.push({product_id:s.id,product_name:s.name,quantity:1,rate:Number(s.sale_price||0),gst_rate:Number(s.gst_rate??18)}),l()}}),document.querySelectorAll(".so-rem").forEach(s=>{s.onclick=()=>{i.items.length>1&&(i.items.splice(Number(s.dataset.idx),1),l())}}),document.querySelectorAll(".so-qty").forEach(s=>{s.oninput=()=>{i.items[Number(s.dataset.idx)].quantity=Number(s.value||1)}}),document.querySelectorAll(".so-rate").forEach(s=>{s.oninput=()=>{i.items[Number(s.dataset.idx)].rate=Number(s.value||0)}}),document.getElementById("soForm").onsubmit=async s=>{s.preventDefault(),await N("/api/sales-orders",{method:"POST",body:JSON.stringify({customer_id:Number(i.customer_id),order_date:i.order_date,due_date:i.due_date,items:i.items.map(v=>({product_id:Number(v.product_id),quantity:Number(v.quantity),rate:Number(v.rate),gst_rate:Number(v.gst_rate||18)}))})}),D(),C("Sales Order saved"),t()}}})}l()}function qa(t=""){const e=String(t||"").split(",").map(i=>i.trim()).filter(Boolean);let n="",a="";if(e.length&&/\b\d{6}\b/.test(e[e.length-1])){const i=e[e.length-1].match(/(\d{6})/);i&&(n=i[1])}return e.length>=2&&(a=e[e.length-1].replace(/[-\s]*\d{6}/,"").trim()||e[e.length-2]||""),{city:a,pincode:n}}async function Fa(t,e,n={}){var I;const a=((I=e.boot)==null?void 0:I.business)||{},i=n.editId||null,l=n.editModuleId||null,r=n.invoiceType||"Tax";let u=`mob_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,c=!1,s=!0,v=null;const p={reverse_charge:"No",challan_no:"",vehicle_no:"",transporter:"",supply_date:G(),po_number:"",bank:null,additional_fields:[],opt_f1:"",opt_v1:"",opt_f2:"",opt_v2:""};let d={invoice_type:r,sub_type:n.subType||(r==="JobWork"?"Job Work":r==="PurchaseInvoice"?"Purchase Invoice":r==="DeliveryChallan"?"Delivery Challan":r==="CreditNote"?"Credit Note":r==="DebitNote"?"Debit Note":""),retail_prefix:"",customer_id:"",number:"",invoice_date:G(),due_date:r==="Retail"?G():ke(G(),15),place_of_supply:a.state||"Andhra Pradesh",billing_address:"",shipping_address:"",customer_gstin:"",tax_inclusive:!1,cash_discount:0,additional_charges:0,round_off_auto:!0,terms_conditions:r==="Retail"?"This is an electronically generated document.":a.terms_conditions||`1. This is an electronically generated document.
+2. All disputes are subject to seller city jurisdiction.`,notes:"",include_signature:!0,attachment_url:n.attachmentUrl||"",payment_status:r==="Retail"?"Paid":"Unpaid",record_payment_amount:"",record_payment_mode:r==="Retail"?"Cash":"UPI",extra:p,items:[]};function f(w){var _,h,E,x;const k=(d.invoice_type==="PurchaseInvoice"?((_=e.boot)==null?void 0:_.suppliers)||[]:((h=e.boot)==null?void 0:h.customers)||[]).find(S=>String(S.id)===String(w));k&&(d.customer_gstin=k.gstin||"",d.billing_address=k.billing_address||k.address||"",d.shipping_address=k.shipping_address||k.billing_address||k.address||"",d.place_of_supply=k.state||((x=(E=e.boot)==null?void 0:E.business)==null?void 0:x.state)||"Andhra Pradesh")}if(i)try{const w=await N(`/api/invoices/${i}`);d={...d,invoice_type:w.invoice_type||"Tax",customer_id:w.customer_id,number:w.number||"",invoice_date:w.invoice_date||G(),due_date:w.due_date||ke(G(),15),place_of_supply:w.place_of_supply||a.state||"Andhra Pradesh",billing_address:w.billing_address||w.customer_address||"",shipping_address:w.shipping_address||"",customer_gstin:w.customer_gstin||"",cash_discount:Number(w.cash_discount||0),additional_charges:Number(w.additional_charges||0),round_off_auto:Number(w.round_off||0)!==0,terms_conditions:w.terms_conditions||a.terms_conditions||d.terms_conditions,notes:w.notes||"",include_signature:w.include_signature!==0,attachment_url:w.attachment_url||"",payment_status:w.status||"Unpaid",items:(w.items||[]).map(B=>({product_id:B.product_id,name:B.product_name||"",hsn_sac:B.hsn_sac||"",quantity:Number(B.quantity||1),unit:B.unit||"PCS",rate:Number(B.rate||0),discount_rate:Number(B.discount_rate||0),gst_rate:Number(B.gst_rate||0)}))}}catch(w){C(w.message)}else if(l)try{const k=(await N(`/api/module-records?module=${encodeURIComponent(r==="JobWork"?"job-work":r==="DeliveryChallan"?"delivery-challans":r==="CreditNote"?"credit-notes":"debit-notes")}`)).find(_=>String(_.id)===String(l));if(k){const _=typeof k.data=="string"?(()=>{try{return JSON.parse(k.data)}catch{return{}}})():k.data||{};d={...d,sub_type:_.sub_type||d.sub_type,customer_id:_.customer_id||"",number:k.doc_number||"",invoice_date:k.record_date||G(),billing_address:_.billing_address||"",customer_gstin:_.customer_gstin||"",notes:k.notes||"",terms_conditions:_.terms_conditions||d.terms_conditions,items:Array.isArray(_.items)?_.items.map(h=>({product_id:h.product_id,name:h.product_name||h.name||"Item",hsn_sac:h.hsn_sac||"",quantity:Number(h.quantity||1),unit:h.unit||"PCS",rate:Number(h.rate||0),discount_rate:Number(h.discount_rate||0),gst_rate:Number(h.gst_rate||0)})):[]}}}catch(w){C(w.message)}function y(){var U;const w=((U=e.boot)==null?void 0:U.business)||a,B=(d.place_of_supply||w.state)&&w.state&&d.place_of_supply!==w.state;let k=0,_=0,h=0,E=0,x=0,S=0;const q=d.items.map(Q=>{const ee=Number(Q.quantity||0),V=Number(Q.rate||0),j=Number(Q.discount_rate||0),W=Number(Q.gst_rate||0),te=d.tax_inclusive&&W>0?V/(1+W/100):V,Z=ee*te,Y=Z*(j/100),le=Math.max(0,Z-Y),de=le*(W/100),Pe=B?de:0,Ne=B?0:de/2,ne=B?0:de/2;return k+=Z,_+=Y,h+=le,E+=Ne,x+=ne,S+=Pe,{...Q,effective_rate:Number(te.toFixed(4)),taxable_amount:le,cgst:Ne,sgst:ne,igst:Pe,total:le+de}}),$=h+E+x+S-Number(d.cash_discount||0)+Number(d.additional_charges||0),z=d.round_off_auto?Math.round($)-$:0,O=Math.max(0,$+z);return{interState:B,subtotal:k,discountTotal:_,taxable:h,cgst:E,sgst:x,igst:S,roundOff:z,grand:O,computedItems:q}}function m(w){const B=d.items[w];B&&F({title:`Edit ${B.name}`,html:`
         <form id="editLineForm">
           <div class="row-2">
             <div class="field"><label>Quantity</label><input class="input" type="number" step="0.001" min="0.001" name="quantity" value="${B.quantity}" required></div>
@@ -2085,50 +2169,50 @@ Amount: ${T(s.amount)}
             <div class="field"><label>Disc %</label><input class="input" type="number" step="0.01" min="0" max="100" name="discount_rate" value="${B.discount_rate||0}"></div>
           </div>
           <div class="row-2">
-            <div class="field"><label>GST %</label><select class="select" name="gst_rate">${je.map(k=>`<option value="${k}" ${Number(B.gst_rate)===k?"selected":""}>${k}%</option>`).join("")}</select></div>
+            <div class="field"><label>GST %</label><select class="select" name="gst_rate">${Me.map(k=>`<option value="${k}" ${Number(B.gst_rate)===k?"selected":""}>${k}%</option>`).join("")}</select></div>
             <div class="field"><label>HSN / SAC</label><input class="input" name="hsn_sac" value="${o(B.hsn_sac||"")}"></div>
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%">Update Item</button>
-        </form>`,onOpen:()=>{document.getElementById("editLineForm").onsubmit=k=>{k.preventDefault();const $=Object.fromEntries(new FormData(k.target).entries());d.items[_]={...B,quantity:Number($.quantity||1),unit:$.unit,rate:Number($.rate||0),discount_rate:Number($.discount_rate||0),gst_rate:Number($.gst_rate||0),hsn_sac:$.hsn_sac},D(),b()}}})}function b(){var U,Q,K;if(d.invoice_type==="Retail"){I();return}const _=((U=e.boot)==null?void 0:U.business)||{},B=d.invoice_type==="PurchaseInvoice"?((Q=e.boot)==null?void 0:Q.suppliers)||[]:((K=e.boot)==null?void 0:K.customers)||[],k=f(),$=B.find(M=>String(M.id)===String(d.customer_id)),x=d.invoice_type==="Retail"?"Retail Invoice":d.invoice_type==="Proforma"?"Proforma Invoice":d.invoice_type==="DebitNote"?"Debit Note":d.invoice_type==="CreditNote"?d.sub_type||"Credit Note":d.invoice_type==="DeliveryChallan"?d.sub_type||"Delivery Challan":d.invoice_type==="PurchaseInvoice"?d.sub_type||"Purchase Invoice":d.invoice_type==="Export"?"Export Invoice":"Tax Invoice/E-Invoice",y=d.invoice_type==="Proforma",N=d.invoice_type==="DebitNote",E=d.invoice_type==="CreditNote",z=d.invoice_type==="DeliveryChallan",w=d.invoice_type==="PurchaseInvoice",L=N||E||z,O=i||l?w?"Edit Purchase Invoice":z?`Edit ${d.sub_type||"Delivery Challan"}`:E?"Edit Credit Note":N?"Edit Debit Note":y?"Edit Proforma Invoice":"Edit Invoice":w?"Create Purchase Invoice":z?`Create ${d.sub_type||"Delivery Challan"}`:E?"Create Credit Note":N?"Create Debit Note":y?"Create Proforma Invoice":"Create Invoice";t.innerHTML=`
+        </form>`,onOpen:()=>{document.getElementById("editLineForm").onsubmit=k=>{k.preventDefault();const _=Object.fromEntries(new FormData(k.target).entries());d.items[w]={...B,quantity:Number(_.quantity||1),unit:_.unit,rate:Number(_.rate||0),discount_rate:Number(_.discount_rate||0),gst_rate:Number(_.gst_rate||0),hsn_sac:_.hsn_sac},D(),b()}}})}function b(){var Q,ee,V;if(d.invoice_type==="Retail"){P();return}const w=((Q=e.boot)==null?void 0:Q.business)||{},B=d.invoice_type==="PurchaseInvoice"?((ee=e.boot)==null?void 0:ee.suppliers)||[]:((V=e.boot)==null?void 0:V.customers)||[],k=y(),_=B.find(j=>String(j.id)===String(d.customer_id)),h=d.invoice_type==="Retail"?"Retail Invoice":d.invoice_type==="Proforma"?"Proforma Invoice":d.invoice_type==="DebitNote"?"Debit Note":d.invoice_type==="CreditNote"?d.sub_type||"Credit Note":d.invoice_type==="DeliveryChallan"?d.sub_type||"Delivery Challan":d.invoice_type==="PurchaseInvoice"?d.sub_type||"Purchase Invoice":d.invoice_type==="Export"?"Export Invoice":"Tax Invoice/E-Invoice",E=d.invoice_type==="Proforma",x=d.invoice_type==="DebitNote",S=d.invoice_type==="CreditNote",q=d.invoice_type==="DeliveryChallan",$=d.invoice_type==="JobWork",z=d.invoice_type==="PurchaseInvoice",O=x||S||q||$,U=i||l?$?`Edit ${d.sub_type||"Job Work"}`:z?"Edit Purchase Invoice":q?`Edit ${d.sub_type||"Delivery Challan"}`:S?"Edit Credit Note":x?"Edit Debit Note":E?"Edit Proforma Invoice":"Edit Invoice":$?`Create ${d.sub_type||"Job Work"}`:z?"Create Purchase Invoice":q?`Create ${d.sub_type||"Delivery Challan"}`:S?"Create Credit Note":x?"Create Debit Note":E?"Create Proforma Invoice":"Create Invoice";t.innerHTML=`
       <div class="sub-header yellow-top" style="padding-bottom:8px">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="invFormBackBtn">←</button>
-          <h1>${o(O)}</h1>
+          <h1>${o(U)}</h1>
         </div>
-        <button type="button" id="invGearBtn" style="font-size:22px;padding:4px 8px;color:#111827" aria-label="Invoice Settings">⚙</button>
+        ${$?"":'<button type="button" id="invGearBtn" style="font-size:22px;padding:4px 8px;color:#111827" aria-label="Invoice Settings">⚙</button>'}
       </div>
 
-      ${E?`
+      ${S?`
         <div class="ref-type-bar" style="background:#f5c518;border-bottom:1px solid #e5b714;padding:6px 16px 12px;display:flex;align-items:center;gap:28px">
-          ${["Credit Note","Sales Return"].map(M=>`
+          ${["Credit Note","Sales Return"].map(j=>`
             <label style="display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:500;color:#334155;cursor:pointer">
-              <input type="radio" name="cnSubType" value="${M}" ${(d.sub_type||"Credit Note")===M?"checked":""} style="width:18px;height:18px;accent-color:#31398c">
-              <span>${M}</span>
+              <input type="radio" name="cnSubType" value="${j}" ${(d.sub_type||"Credit Note")===j?"checked":""} style="width:18px;height:18px;accent-color:#31398c">
+              <span>${j}</span>
+            </label>
+          `).join("")}
+        </div>
+      `:q?`
+        <div class="ref-type-bar" style="background:#fff;border-bottom:1px solid #e2e8f0;padding:10px 16px;display:flex;align-items:center;gap:20px;overflow-x:auto">
+          ${["Delivery Challan","Inward Delivery Challan"].map(j=>`
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#111827;white-space:nowrap;cursor:pointer">
+              <input type="radio" name="dcSubType" value="${j}" ${(d.sub_type||"Delivery Challan")===j?"checked":""} style="width:18px;height:18px;accent-color:#31398c">
+              <span>${j}</span>
             </label>
           `).join("")}
         </div>
       `:z?`
-        <div class="ref-type-bar" style="background:#fff;border-bottom:1px solid #e2e8f0;padding:10px 16px;display:flex;align-items:center;gap:20px;overflow-x:auto">
-          ${["Delivery Challan","Inward Delivery Challan"].map(M=>`
-            <label style="display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#111827;white-space:nowrap;cursor:pointer">
-              <input type="radio" name="dcSubType" value="${M}" ${(d.sub_type||"Delivery Challan")===M?"checked":""} style="width:18px;height:18px;accent-color:#31398c">
-              <span>${M}</span>
-            </label>
-          `).join("")}
-        </div>
-      `:w?`
         <div class="ref-type-bar" style="background:#fff;border-bottom:1px solid #e2e8f0;padding:10px 16px;display:flex;align-items:center;gap:24px;overflow-x:auto">
-          ${["Purchase Invoice","Bill Of Supply"].map(M=>`
+          ${["Purchase Invoice","Bill Of Supply"].map(j=>`
             <label style="display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#111827;white-space:nowrap;cursor:pointer">
-              <input type="radio" name="purSubType" value="${M}" ${(d.sub_type||"Purchase Invoice")===M?"checked":""} style="width:18px;height:18px;accent-color:#31398c">
-              <span>${M}</span>
+              <input type="radio" name="purSubType" value="${j}" ${(d.sub_type||"Purchase Invoice")===j?"checked":""} style="width:18px;height:18px;accent-color:#31398c">
+              <span>${j}</span>
             </label>
           `).join("")}
         </div>
-      `:`
+      `:$?"":`
         <div class="ref-type-bar">
           <button type="button" class="ref-type-select-btn" id="invTypePickBtn">
-            <span>${o(x)}</span>
+            <span>${o(h)}</span>
             <span style="font-size:13px">▾</span>
           </button>
         </div>
@@ -2139,9 +2223,9 @@ Amount: ${T(s.amount)}
         <button type="button" class="ref-block" id="invMetaBlockBtn" style="text-align:left;cursor:pointer">
           <div class="flex-between" style="width:100%">
             <div>
-              <div style="font-size:15px;color:#111827">${L||w?`<strong style="color:#31398c">${o(d.number||"1")}</strong>`:`Invoice No: <strong style="color:#31398c">${o(d.number||"Auto")}</strong>`}</div>
+              <div style="font-size:15px;color:#111827">${O||z?`<strong style="color:#31398c">${o(d.number||"1")}</strong>`:`Invoice No: <strong style="color:#31398c">${o(d.number||"Auto")}</strong>`}</div>
               <div class="text-sm muted" style="margin-top:4px;display:flex;align-items:center;gap:6px">
-                <span>📅</span><span>${j(d.invoice_date)}</span>
+                <span>📅</span><span>${M(d.invoice_date)}</span>
               </div>
             </div>
             <span style="font-size:20px;color:#475569">›</span>
@@ -2152,14 +2236,14 @@ Amount: ${T(s.amount)}
         <div class="ref-block">
           <button type="button" id="invEditBizRowBtn" class="flex-between" style="width:100%;text-align:left;padding:2px 0">
             <div>
-              <div style="font-size:16px;font-weight:600;color:#111827">${o(_.name||"My Company")}</div>
-              ${_.gstin?`<div class="text-xs muted">GSTIN: ${o(_.gstin)} · ${o(_.state||"")}</div>`:""}
+              <div style="font-size:16px;font-weight:600;color:#111827">${o(w.name||"My Company")}</div>
+              ${w.gstin?`<div class="text-xs muted">GSTIN: ${o(w.gstin)} · ${o(w.state||"")}</div>`:""}
             </div>
             <span style="font-size:20px;color:#475569">›</span>
           </button>
           <div style="display:flex;justify-content:flex-end">
             <button type="button" class="btn-pill-indigo" id="invDispatchBtn">
-              ${d.shipping_address?E||w?"✓ Shipping Address":"✓ Dispatch Address":E||w?"+ Shipping Address":"+ Dispatch Address"}
+              ${d.shipping_address?S||z?"✓ Shipping Address":"✓ Dispatch Address":S||z?"+ Shipping Address":"+ Dispatch Address"}
             </button>
           </div>
         </div>
@@ -2167,20 +2251,20 @@ Amount: ${T(s.amount)}
         <!-- Block 3: Buyer / Seller Details -->
         <div class="ref-block">
           <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#111827">
-            <span>👤</span><span>${w?"Seller Details":"Buyer Details"}</span>
+            <span>👤</span><span>${z?"Seller Details":"Buyer Details"}</span>
           </div>
-          ${$?`
+          ${_?`
             <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#fffbeb">
               <div class="flex-between">
-                <strong style="font-size:15px;color:#111827">${o($.name)}</strong>
+                <strong style="font-size:15px;color:#111827">${o(_.name)}</strong>
                 <button type="button" class="btn-pill-indigo" id="selectBuyerBtn">Change</button>
               </div>
-              ${$.gstin?`<div class="text-xs muted" style="margin-top:2px">GSTIN: ${o($.gstin)}</div>`:""}
+              ${_.gstin?`<div class="text-xs muted" style="margin-top:2px">GSTIN: ${o(_.gstin)}</div>`:""}
               ${d.billing_address?`<div class="text-xs muted" style="margin-top:2px">${o(d.billing_address)}</div>`:""}
               <div class="text-xs muted" style="margin-top:2px">Place of Supply: ${o(d.place_of_supply)}</div>
             </div>
           `:`
-            <button type="button" class="btn-soft-yellow" id="selectBuyerBtn" style="width:100%">${w?"+ Add Seller":"+ Select Buyer"}</button>
+            <button type="button" class="btn-soft-yellow" id="selectBuyerBtn" style="width:100%">${z?"+ Add Seller":"+ Select Buyer"}</button>
           `}
         </div>
 
@@ -2193,17 +2277,17 @@ Amount: ${T(s.amount)}
             ${d.items.length?`<label class="text-xs muted" style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="invTaxIncChk" ${d.tax_inclusive?"checked":""}> Tax Incl.</label>`:""}
           </div>
 
-          ${k.computedItems.map((M,G)=>`
+          ${k.computedItems.map((j,W)=>`
             <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#f8fafc">
               <div class="flex-between">
-                <strong style="font-size:14px;color:#111827">${o(M.name)}</strong>
-                <strong style="font-size:14px;color:#111827">${T(M.total)}</strong>
+                <strong style="font-size:14px;color:#111827">${o(j.name)}</strong>
+                <strong style="font-size:14px;color:#111827">${T(j.total)}</strong>
               </div>
               <div class="flex-between text-xs muted" style="margin-top:4px">
-                <span>${M.quantity} ${o(M.unit)} × ${T(M.rate)} · GST ${M.gst_rate}%</span>
+                <span>${j.quantity} ${o(j.unit)} × ${T(j.rate)} · GST ${j.gst_rate}%</span>
                 <div style="display:flex;gap:10px">
-                  <button type="button" class="fw-700 edit-line-btn" data-idx="${G}" style="color:#31398c">Edit</button>
-                  <button type="button" class="fw-700 rem-line-btn" data-idx="${G}" style="color:#dc2626">Remove</button>
+                  <button type="button" class="fw-700 edit-line-btn" data-idx="${W}" style="color:#31398c">Edit</button>
+                  <button type="button" class="fw-700 rem-line-btn" data-idx="${W}" style="color:#dc2626">Remove</button>
                 </div>
               </div>
             </div>
@@ -2213,7 +2297,7 @@ Amount: ${T(s.amount)}
         </div>
 
         <!-- Receive Payment Pill Row -->
-        ${!i&&!L&&!w?`
+        ${!i&&!O&&!z?`
           <div style="padding:4px 16px;display:flex;justify-content:flex-end">
             <button type="button" class="btn-soft-yellow" id="recPaySheetBtn" style="min-height:38px;padding:6px 14px;font-size:13px">
               ${Number(d.record_payment_amount||0)>0?`✓ Received ${T(d.record_payment_amount)} (${o(d.record_payment_mode)})`:"+ Receive Payment"}
@@ -2234,28 +2318,28 @@ Amount: ${T(s.amount)}
               <button type="button" class="btn-pill-indigo" id="optTransportBtn">${d.extra.vehicle_no||d.extra.challan_no?"Edit":"+ Add"}</button>
             </div>
 
-            ${z||w?`
+            ${q||z||$?`
               <div class="ref-opt-row">
                 <div style="display:flex;align-items:center;gap:10px"><span>📋</span><span style="font-size:15px">Notes</span></div>
                 <button type="button" class="btn-pill-indigo" id="optNotesBtn">${d.notes?"Edit":"+ Add"}</button>
               </div>
             `:""}
 
-            ${w?`
+            ${z?`
               <div style="padding:10px 0;border-bottom:1px solid #f1f5f9">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span>📎</span><span style="font-size:15px">Attach Purchase Document</span></div>
                 <button type="button" id="optAttachDocBtn" style="width:104px;height:124px;border:1.5px dashed #94a3b8;border-radius:12px;background:#f3f4f6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden">
-                  ${d.attachment_url?`<img src="${o(ze(d.attachment_url))}" alt="Attached bill" style="width:100%;height:100%;object-fit:cover">`:'<span style="font-size:24px;color:#334155">+</span>'}
+                  ${d.attachment_url?`<img src="${o(qe(d.attachment_url))}" alt="Attached bill" style="width:100%;height:100%;object-fit:cover">`:'<span style="font-size:24px;color:#334155">+</span>'}
                 </button>
               </div>
             `:""}
 
             <div style="padding:8px 0;border-bottom:1px solid #f1f5f9">
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span>📑</span><span style="font-size:15px">Additional Fields</span></div>
-              ${d.extra.additional_fields.map((M,G)=>`
+              ${d.extra.additional_fields.map((j,W)=>`
                 <div class="flex-between text-xs" style="background:#f8fafc;padding:6px 10px;border-radius:8px;margin-bottom:6px">
-                  <span><strong>${o(M.label)}:</strong> ${o(M.value)}</span>
-                  <button type="button" class="rem-add-field" data-i="${G}" style="color:#dc2626">✕</button>
+                  <span><strong>${o(j.label)}:</strong> ${o(j.value)}</span>
+                  <button type="button" class="rem-add-field" data-i="${W}" style="color:#dc2626">✕</button>
                 </div>
               `).join("")}
               <button type="button" id="optAddFieldBtn" style="display:inline-flex;align-items:center;gap:6px;color:#31398c;font-weight:600;font-size:13px;padding-left:6px">
@@ -2271,7 +2355,7 @@ Amount: ${T(s.amount)}
 
             <div class="ref-opt-row">
               <div style="display:flex;align-items:center;gap:10px"><span>🏦</span><span style="font-size:15px">Bank Details</span></div>
-              <button type="button" class="btn-pill-indigo" id="optBankBtn">${_.bank_details?"Edit":"+ Add"}</button>
+              <button type="button" class="btn-pill-indigo" id="optBankBtn">${w.bank_details?"Edit":"+ Add"}</button>
             </div>
 
             <div style="padding:8px 0;border-bottom:1px solid #f1f5f9">
@@ -2300,56 +2384,56 @@ Amount: ${T(s.amount)}
           <strong style="font-size:16px">₹ ${new Intl.NumberFormat("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}).format(k.grand)}</strong>
         </button>
         <button type="button" class="btn btn-primary" id="saveInvoiceBtn" style="width:100%;font-size:16px;min-height:48px;border-radius:10px">
-          ${i||l?w?"Update Purchase Invoice":L?"Update":y?"Update Proforma Invoice":"Update Invoice":w?"Save Purchase Invoice":L?"Save":y?"Save Proforma Invoice":"Save Invoice"}
+          ${i||l?z?"Update Purchase Invoice":O?"Update":E?"Update Proforma Invoice":"Update Invoice":z?"Save Purchase Invoice":O?"Save":E?"Save Proforma Invoice":"Save Invoice"}
         </button>
       </div>
-    `,h()}function h(){document.getElementById("invFormBackBtn").onclick=()=>e.back(),document.getElementById("invGearBtn").onclick=()=>{var z;const y=f(),N=(((z=e.boot)==null?void 0:z.customers)||[]).find(w=>String(w.id)===String(d.customer_id)),E={number:d.number||"INV1",invoice_date:d.invoice_date,due_date:d.due_date,invoice_type:d.invoice_type,customer_name:(N==null?void 0:N.name)||"Sample Buyer",billing_address:d.billing_address||(N==null?void 0:N.billing_address)||"",customer_gstin:d.customer_gstin||(N==null?void 0:N.gstin)||"",customer_phone:(N==null?void 0:N.phone)||"",customer_state:d.place_of_supply,taxable_total:y.taxable,cgst_total:y.cgst,sgst_total:y.sgst,igst_total:y.igst,grand_total:y.grand,terms_conditions:d.terms_conditions,include_signature:d.include_signature?1:0,items:y.computedItems.map(w=>({product_name:w.name,hsn_sac:w.hsn_sac,quantity:w.quantity,unit:w.unit,rate:w.rate,discount_rate:w.discount_rate,gst_rate:w.gst_rate,total:w.total}))};qa(e,E,d,()=>b())},document.querySelectorAll('input[name="cnSubType"]').forEach(y=>{y.onchange=()=>{y.checked&&(d.sub_type=y.value)}}),document.querySelectorAll('input[name="dcSubType"]').forEach(y=>{y.onchange=()=>{y.checked&&(d.sub_type=y.value,b())}}),document.querySelectorAll('input[name="purSubType"]').forEach(y=>{y.onchange=()=>{y.checked&&(d.sub_type=y.value)}});const _=document.getElementById("optAttachDocBtn");_&&(_.onclick=async()=>{const y=await Se();if(!y)return;const N=await P("/api/uploads",{method:"POST",body:JSON.stringify({dataBase64:y.dataBase64,folder:"purchases",filename:y.filename})});d.attachment_url=N.url,C("Purchase document attached"),b()});const B=document.getElementById("optNotesBtn");B&&(B.onclick=()=>{q({title:"Notes",html:`<form id="dcNotesForm"><div class="field"><label>Notes / Remarks</label><textarea class="textarea" name="notes">${o(d.notes)}</textarea></div><button type="submit" class="btn btn-primary" style="width:100%">Save</button></form>`,onOpen:()=>{document.getElementById("dcNotesForm").onsubmit=y=>{y.preventDefault(),d.notes=y.target.notes.value.trim(),D(),b()}}})});const k=document.getElementById("invTypePickBtn");k&&(k.onclick=()=>{q({title:"Select Invoice Type",html:`
+    `,g()}function g(){document.getElementById("invFormBackBtn").onclick=()=>e.back();const w=document.getElementById("invGearBtn");w&&(w.onclick=()=>{var $;const x=y(),S=((($=e.boot)==null?void 0:$.customers)||[]).find(z=>String(z.id)===String(d.customer_id)),q={number:d.number||"INV1",invoice_date:d.invoice_date,due_date:d.due_date,invoice_type:d.invoice_type,customer_name:(S==null?void 0:S.name)||"Sample Buyer",billing_address:d.billing_address||(S==null?void 0:S.billing_address)||"",customer_gstin:d.customer_gstin||(S==null?void 0:S.gstin)||"",customer_phone:(S==null?void 0:S.phone)||"",customer_state:d.place_of_supply,taxable_total:x.taxable,cgst_total:x.cgst,sgst_total:x.sgst,igst_total:x.igst,grand_total:x.grand,terms_conditions:d.terms_conditions,include_signature:d.include_signature?1:0,items:x.computedItems.map(z=>({product_name:z.name,hsn_sac:z.hsn_sac,quantity:z.quantity,unit:z.unit,rate:z.rate,discount_rate:z.discount_rate,gst_rate:z.gst_rate,total:z.total}))};La(e,q,d,()=>b())}),document.querySelectorAll('input[name="cnSubType"]').forEach(x=>{x.onchange=()=>{x.checked&&(d.sub_type=x.value)}}),document.querySelectorAll('input[name="dcSubType"]').forEach(x=>{x.onchange=()=>{x.checked&&(d.sub_type=x.value,b())}}),document.querySelectorAll('input[name="purSubType"]').forEach(x=>{x.onchange=()=>{x.checked&&(d.sub_type=x.value)}});const B=document.getElementById("optAttachDocBtn");B&&(B.onclick=async()=>{const x=await Ee();if(!x)return;const S=await N("/api/uploads",{method:"POST",body:JSON.stringify({dataBase64:x.dataBase64,folder:"purchases",filename:x.filename})});d.attachment_url=S.url,C("Purchase document attached"),b()});const k=document.getElementById("optNotesBtn");k&&(k.onclick=()=>{F({title:"Notes",html:`<form id="dcNotesForm"><div class="field"><label>Notes / Remarks</label><textarea class="textarea" name="notes">${o(d.notes)}</textarea></div><button type="submit" class="btn btn-primary" style="width:100%">Save</button></form>`,onOpen:()=>{document.getElementById("dcNotesForm").onsubmit=x=>{x.preventDefault(),d.notes=x.target.notes.value.trim(),D(),b()}}})});const _=document.getElementById("invTypePickBtn");_&&(_.onclick=()=>{F({title:"Select Invoice Type",html:`
           <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:8px" data-picktype="Tax">Tax Invoice / E-Invoice</button>
           <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:8px" data-picktype="Proforma">Proforma Invoice</button>
           <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:8px" data-picktype="Retail">Retail Invoice (POS / Cash)</button>
-          <button type="button" class="btn btn-outline" style="width:100%" data-picktype="Export">Export Invoice</button>`,onOpen:()=>{document.querySelectorAll("[data-picktype]").forEach(y=>{y.onclick=()=>{var N;if(d.invoice_type=y.dataset.picktype,d.invoice_type==="Retail"){const E=(((N=e.boot)==null?void 0:N.customers)||[]).find(z=>/cash|walk[-\s]?in/i.test(z.name||""));E&&!d.customer_id&&(d.customer_id=E.id,g(E.id)),d.payment_status="Paid"}D(),b()}})}})}),document.getElementById("invMetaBlockBtn").onclick=()=>{q({title:"Invoice Number & Date",html:`
+          <button type="button" class="btn btn-outline" style="width:100%" data-picktype="Export">Export Invoice</button>`,onOpen:()=>{document.querySelectorAll("[data-picktype]").forEach(x=>{x.onclick=()=>{var S;if(d.invoice_type=x.dataset.picktype,d.invoice_type==="Retail"){const q=(((S=e.boot)==null?void 0:S.customers)||[]).find($=>/cash|walk[-\s]?in/i.test($.name||""));q&&!d.customer_id&&(d.customer_id=q.id,f(q.id)),d.payment_status="Paid"}D(),b()}})}})}),document.getElementById("invMetaBlockBtn").onclick=()=>{F({title:"Invoice Number & Date",html:`
           <form id="metaSheetForm">
             <div class="row-2">
               <div class="field"><label>Invoice No.</label><input class="input" name="number" value="${o(d.number)}" placeholder="Auto-generated"></div>
-              <div class="field"><label>Status</label><select class="select" name="payment_status">${["Unpaid","Paid","Partial","Draft"].map(y=>`<option ${d.payment_status===y?"selected":""}>${y}</option>`).join("")}</select></div>
+              <div class="field"><label>Status</label><select class="select" name="payment_status">${["Unpaid","Paid","Partial","Draft"].map(x=>`<option ${d.payment_status===x?"selected":""}>${x}</option>`).join("")}</select></div>
             </div>
             <div class="row-2">
               <div class="field"><label>Invoice Date</label><input class="input" type="date" name="invoice_date" value="${o(d.invoice_date)}"></div>
               <div class="field"><label>Due Date</label><input class="input" type="date" name="due_date" value="${o(d.due_date)}"></div>
             </div>
-            <div class="field"><label>Place of Supply</label><select class="select" name="place_of_supply">${Fe.map(y=>`<option ${y===d.place_of_supply?"selected":""}>${o(y)}</option>`).join("")}</select></div>
+            <div class="field"><label>Place of Supply</label><select class="select" name="place_of_supply">${Le.map(x=>`<option ${x===d.place_of_supply?"selected":""}>${o(x)}</option>`).join("")}</select></div>
             <button type="submit" class="btn btn-primary" style="width:100%">Apply</button>
-          </form>`,onOpen:()=>{document.getElementById("metaSheetForm").onsubmit=y=>{y.preventDefault();const N=Object.fromEntries(new FormData(y.target).entries());d.number=N.number,d.payment_status=N.payment_status,d.invoice_date=N.invoice_date,d.due_date=N.due_date,d.place_of_supply=N.place_of_supply,D(),b()}}})},document.getElementById("invEditBizRowBtn").onclick=()=>Be(e,()=>b()),document.getElementById("invDispatchBtn").onclick=()=>{q({title:"Dispatch / Shipping Address",html:`
+          </form>`,onOpen:()=>{document.getElementById("metaSheetForm").onsubmit=x=>{x.preventDefault();const S=Object.fromEntries(new FormData(x.target).entries());d.number=S.number,d.payment_status=S.payment_status,d.invoice_date=S.invoice_date,d.due_date=S.due_date,d.place_of_supply=S.place_of_supply,D(),b()}}})},document.getElementById("invEditBizRowBtn").onclick=()=>Se(e,()=>b()),document.getElementById("invDispatchBtn").onclick=()=>{F({title:"Dispatch / Shipping Address",html:`
           <form id="dispForm">
             <div class="field"><label>Billing Address</label><textarea class="textarea" name="billing">${o(d.billing_address)}</textarea></div>
             <div class="field"><label>Dispatch / Shipping Address</label><textarea class="textarea" name="shipping">${o(d.shipping_address)}</textarea></div>
             <button type="submit" class="btn btn-primary" style="width:100%">Save Address</button>
-          </form>`,onOpen:()=>{document.getElementById("dispForm").onsubmit=y=>{y.preventDefault(),d.billing_address=y.target.billing.value,d.shipping_address=y.target.shipping.value,D(),b()}}})},document.getElementById("selectBuyerBtn").onclick=()=>qe(e,y=>{d.customer_id=y.id,g(y.id),b()},{mode:d.invoice_type==="PurchaseInvoice"?"seller":"buyer"}),document.getElementById("addItemOverlayBtn").onclick=()=>Me(e,d.items,y=>{d.items=y,b()});const $=document.getElementById("invTaxIncChk");$&&($.onchange=y=>{d.tax_inclusive=y.target.checked,b()}),document.querySelectorAll(".edit-line-btn").forEach(y=>{y.onclick=()=>m(Number(y.dataset.idx))}),document.querySelectorAll(".rem-line-btn").forEach(y=>{y.onclick=()=>{d.items.splice(Number(y.dataset.idx),1),b()}});const x=document.getElementById("recPaySheetBtn");x&&(x.onclick=()=>{const y=f().grand;q({title:"Receive Payment",html:`
+          </form>`,onOpen:()=>{document.getElementById("dispForm").onsubmit=x=>{x.preventDefault(),d.billing_address=x.target.billing.value,d.shipping_address=x.target.shipping.value,D(),b()}}})},document.getElementById("selectBuyerBtn").onclick=()=>Fe(e,x=>{d.customer_id=x.id,f(x.id),b()},{mode:d.invoice_type==="PurchaseInvoice"?"seller":"buyer"}),document.getElementById("addItemOverlayBtn").onclick=()=>je(e,d.items,x=>{d.items=x,b()});const h=document.getElementById("invTaxIncChk");h&&(h.onchange=x=>{d.tax_inclusive=x.target.checked,b()}),document.querySelectorAll(".edit-line-btn").forEach(x=>{x.onclick=()=>m(Number(x.dataset.idx))}),document.querySelectorAll(".rem-line-btn").forEach(x=>{x.onclick=()=>{d.items.splice(Number(x.dataset.idx),1),b()}});const E=document.getElementById("recPaySheetBtn");E&&(E.onclick=()=>{const x=y().grand;F({title:"Receive Payment",html:`
             <form id="invPaySheetForm">
               <div class="row-2">
-                <div class="field"><label>Amount Received (₹)</label><input class="input" type="number" step="0.01" min="0" name="amount" value="${o(d.record_payment_amount||(y?y.toFixed(2):""))}" required></div>
-                <div class="field"><label>Mode</label><select class="select" name="mode">${["Cash","UPI","Bank Transfer","Card","Cheque"].map(N=>`<option ${d.record_payment_mode===N?"selected":""}>${N}</option>`).join("")}</select></div>
+                <div class="field"><label>Amount Received (₹)</label><input class="input" type="number" step="0.01" min="0" name="amount" value="${o(d.record_payment_amount||(x?x.toFixed(2):""))}" required></div>
+                <div class="field"><label>Mode</label><select class="select" name="mode">${["Cash","UPI","Bank Transfer","Card","Cheque"].map(S=>`<option ${d.record_payment_mode===S?"selected":""}>${S}</option>`).join("")}</select></div>
               </div>
               <button type="submit" class="btn btn-primary" style="width:100%">Apply Payment</button>
-            </form>`,onOpen:()=>{document.getElementById("invPaySheetForm").onsubmit=N=>{N.preventDefault();const E=Number(N.target.amount.value||0);d.record_payment_amount=E>0?String(E):"",d.record_payment_mode=N.target.mode.value,E>=y&&y>0?d.payment_status="Paid":E>0&&(d.payment_status="Partial"),D(),b()}}})}),document.getElementById("toggleOptionalBtn").onclick=()=>{s=!s,b()},s&&(document.getElementById("optTransportBtn").onclick=()=>{q({title:"Transport Details",html:`<form id="trpForm">
+            </form>`,onOpen:()=>{document.getElementById("invPaySheetForm").onsubmit=S=>{S.preventDefault();const q=Number(S.target.amount.value||0);d.record_payment_amount=q>0?String(q):"",d.record_payment_mode=S.target.mode.value,q>=x&&x>0?d.payment_status="Paid":q>0&&(d.payment_status="Partial"),D(),b()}}})}),document.getElementById("toggleOptionalBtn").onclick=()=>{s=!s,b()},s&&(document.getElementById("optTransportBtn").onclick=()=>{F({title:"Transport Details",html:`<form id="trpForm">
             <div class="row-2"><div class="field"><label>Challan No.</label><input class="input" name="challan_no" value="${o(d.extra.challan_no)}"></div><div class="field"><label>Vehicle No.</label><input class="input" name="vehicle_no" value="${o(d.extra.vehicle_no)}" placeholder="AP31AB1234"></div></div>
             <div class="row-2"><div class="field"><label>Date of Supply</label><input class="input" type="date" name="supply_date" value="${o(d.extra.supply_date)}"></div><div class="field"><label>Reverse Charge</label><select class="select" name="reverse_charge"><option ${d.extra.reverse_charge==="No"?"selected":""}>No</option><option ${d.extra.reverse_charge==="Yes"?"selected":""}>Yes</option></select></div></div>
             <button type="submit" class="btn btn-primary" style="width:100%">Save Transport</button>
-          </form>`,onOpen:()=>{document.getElementById("trpForm").onsubmit=y=>{y.preventDefault();const N=Object.fromEntries(new FormData(y.target).entries());d.extra={...d.extra,...N},D(),b()}}})},document.getElementById("optAddFieldBtn").onclick=()=>{q({title:"Add Custom Field",html:'<form id="afForm"><div class="field"><label>Label (e.g. PO No)</label><input class="input" name="label" required></div><div class="field"><label>Value</label><input class="input" name="value" required></div><button type="submit" class="btn btn-primary" style="width:100%">Add</button></form>',onOpen:()=>{document.getElementById("afForm").onsubmit=y=>{y.preventDefault(),d.extra.additional_fields.push({label:y.target.label.value,value:y.target.value.value}),D(),b()}}})},document.querySelectorAll(".rem-add-field").forEach(y=>{y.onclick=()=>{d.extra.additional_fields.splice(Number(y.dataset.i),1),b()}}),document.getElementById("optOtherBtn").onclick=()=>{q({title:"Other Details & Charges",html:`<form id="othForm">
+          </form>`,onOpen:()=>{document.getElementById("trpForm").onsubmit=x=>{x.preventDefault();const S=Object.fromEntries(new FormData(x.target).entries());d.extra={...d.extra,...S},D(),b()}}})},document.getElementById("optAddFieldBtn").onclick=()=>{F({title:"Add Custom Field",html:'<form id="afForm"><div class="field"><label>Label (e.g. PO No)</label><input class="input" name="label" required></div><div class="field"><label>Value</label><input class="input" name="value" required></div><button type="submit" class="btn btn-primary" style="width:100%">Add</button></form>',onOpen:()=>{document.getElementById("afForm").onsubmit=x=>{x.preventDefault(),d.extra.additional_fields.push({label:x.target.label.value,value:x.target.value.value}),D(),b()}}})},document.querySelectorAll(".rem-add-field").forEach(x=>{x.onclick=()=>{d.extra.additional_fields.splice(Number(x.dataset.i),1),b()}}),document.getElementById("optOtherBtn").onclick=()=>{F({title:"Other Details & Charges",html:`<form id="othForm">
             <div class="row-2"><div class="field"><label>Cash Discount (₹)</label><input class="input" type="number" step="0.01" name="cash_discount" value="${d.cash_discount}"></div><div class="field"><label>Additional Charges (₹)</label><input class="input" type="number" step="0.01" name="additional_charges" value="${d.additional_charges}"></div></div>
             <div class="list-row"><span>Auto Round-Off Total</span><label class="switch"><input type="checkbox" name="round_off" ${d.round_off_auto?"checked":""}><span class="slider"></span></label></div>
             <div class="field" style="margin-top:8px"><label>Notes / Remarks</label><textarea class="textarea" name="notes">${o(d.notes)}</textarea></div>
             <button type="submit" class="btn btn-primary" style="width:100%">Save</button>
-          </form>`,onOpen:()=>{document.getElementById("othForm").onsubmit=y=>{y.preventDefault(),d.cash_discount=Number(y.target.cash_discount.value||0),d.additional_charges=Number(y.target.additional_charges.value||0),d.round_off_auto=y.target.round_off.checked,d.notes=y.target.notes.value,D(),b()}}})},document.getElementById("optBankBtn").onclick=()=>{var N;const y=((N=e.boot)==null?void 0:N.business)||{};q({title:"Bank Details for Invoice",html:`<form id="bnkInvForm">
-            <div class="field"><label>Bank Details (Holder, A/c No, IFSC, Bank, Branch)</label><textarea class="textarea" name="bank_details" placeholder="Holder Name: ...&#10;A/C: ...&#10;IFSC: ...&#10;Bank: ...&#10;Branch: ...">${o(y.bank_details||"")}</textarea></div>
-            <div class="field"><label>UPI ID (for QR / Link)</label><input class="input" name="upi_id" value="${o(y.upi_id||"")}"></div>
+          </form>`,onOpen:()=>{document.getElementById("othForm").onsubmit=x=>{x.preventDefault(),d.cash_discount=Number(x.target.cash_discount.value||0),d.additional_charges=Number(x.target.additional_charges.value||0),d.round_off_auto=x.target.round_off.checked,d.notes=x.target.notes.value,D(),b()}}})},document.getElementById("optBankBtn").onclick=()=>{var S;const x=((S=e.boot)==null?void 0:S.business)||{};F({title:"Bank Details for Invoice",html:`<form id="bnkInvForm">
+            <div class="field"><label>Bank Details (Holder, A/c No, IFSC, Bank, Branch)</label><textarea class="textarea" name="bank_details" placeholder="Holder Name: ...&#10;A/C: ...&#10;IFSC: ...&#10;Bank: ...&#10;Branch: ...">${o(x.bank_details||"")}</textarea></div>
+            <div class="field"><label>UPI ID (for QR / Link)</label><input class="input" name="upi_id" value="${o(x.upi_id||"")}"></div>
             <button type="submit" class="btn btn-primary" style="width:100%">Save Bank Details</button>
-          </form>`,onOpen:()=>{document.getElementById("bnkInvForm").onsubmit=async E=>{E.preventDefault(),await P("/api/business",{method:"PUT",body:JSON.stringify({...y,bank_details:E.target.bank_details.value,upi_id:E.target.upi_id.value})}),await e.reloadBoot(),D(),C("Bank details saved"),b()}}})},document.getElementById("optTermsBoxBtn").onclick=()=>{q({title:"Terms and Conditions",html:`<form id="trmForm"><textarea class="textarea" name="terms" style="min-height:110px">${o(d.terms_conditions)}</textarea><button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px">Update Terms</button></form>`,onOpen:()=>{document.getElementById("trmForm").onsubmit=y=>{y.preventDefault(),d.terms_conditions=y.target.terms.value,D(),b()}}})},document.getElementById("optSigBtn").onclick=()=>{q({title:"Signature and Stamp",html:`<div class="list-row"><span>Show Authorised Signature on PDF</span><label class="switch"><input type="checkbox" id="sigModChk" ${d.include_signature?"checked":""}><span class="slider"></span></label></div>`,onOpen:()=>{document.getElementById("sigModChk").onchange=y=>{d.include_signature=y.target.checked,b()}}})}),document.getElementById("totBreakupBtn").onclick=()=>{const y=f();q({title:"Invoice Tax & Amount Summary",html:`
-          <div class="list-row"><span>Subtotal</span><strong>${T(y.subtotal)}</strong></div>
-          <div class="list-row"><span>Taxable Value</span><strong>${T(y.taxable)}</strong></div>
-          ${y.interState?`<div class="list-row"><span>IGST</span><strong>${T(y.igst)}</strong></div>`:`<div class="list-row"><span>CGST</span><strong>${T(y.cgst)}</strong></div><div class="list-row"><span>SGST</span><strong>${T(y.sgst)}</strong></div>`}
-          <div class="list-row"><span>Round Off</span><strong>${T(y.roundOff)}</strong></div>
-          <div class="list-row" style="font-size:16px"><strong>Total Invoice Amount</strong><strong style="color:#16a34a">${T(y.grand)}</strong></div>`})},document.getElementById("saveInvoiceBtn").onclick=()=>A()}function I(){var E,z;const _=((E=e.boot)==null?void 0:E.business)||{},B=((z=e.boot)==null?void 0:z.customers)||[],k=f(),$=B.find(w=>String(w.id)===String(d.customer_id)),x=Number((k.cgst+k.sgst+k.igst).toFixed(2)),y=w=>Number(w||0).toFixed(2),N=w=>Number(w||0)%1===0?String(Number(w||0)):Number(w||0).toFixed(2);if(t.innerHTML=`
+          </form>`,onOpen:()=>{document.getElementById("bnkInvForm").onsubmit=async q=>{q.preventDefault(),await N("/api/business",{method:"PUT",body:JSON.stringify({...x,bank_details:q.target.bank_details.value,upi_id:q.target.upi_id.value})}),await e.reloadBoot(),D(),C("Bank details saved"),b()}}})},document.getElementById("optTermsBoxBtn").onclick=()=>{F({title:"Terms and Conditions",html:`<form id="trmForm"><textarea class="textarea" name="terms" style="min-height:110px">${o(d.terms_conditions)}</textarea><button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px">Update Terms</button></form>`,onOpen:()=>{document.getElementById("trmForm").onsubmit=x=>{x.preventDefault(),d.terms_conditions=x.target.terms.value,D(),b()}}})},document.getElementById("optSigBtn").onclick=()=>{F({title:"Signature and Stamp",html:`<div class="list-row"><span>Show Authorised Signature on PDF</span><label class="switch"><input type="checkbox" id="sigModChk" ${d.include_signature?"checked":""}><span class="slider"></span></label></div>`,onOpen:()=>{document.getElementById("sigModChk").onchange=x=>{d.include_signature=x.target.checked,b()}}})}),document.getElementById("totBreakupBtn").onclick=()=>{const x=y();F({title:"Invoice Tax & Amount Summary",html:`
+          <div class="list-row"><span>Subtotal</span><strong>${T(x.subtotal)}</strong></div>
+          <div class="list-row"><span>Taxable Value</span><strong>${T(x.taxable)}</strong></div>
+          ${x.interState?`<div class="list-row"><span>IGST</span><strong>${T(x.igst)}</strong></div>`:`<div class="list-row"><span>CGST</span><strong>${T(x.cgst)}</strong></div><div class="list-row"><span>SGST</span><strong>${T(x.sgst)}</strong></div>`}
+          <div class="list-row"><span>Round Off</span><strong>${T(x.roundOff)}</strong></div>
+          <div class="list-row" style="font-size:16px"><strong>Total Invoice Amount</strong><strong style="color:#16a34a">${T(x.grand)}</strong></div>`})},document.getElementById("saveInvoiceBtn").onclick=()=>A()}function P(){var S,q;const w=((S=e.boot)==null?void 0:S.business)||{},B=((q=e.boot)==null?void 0:q.customers)||[],k=y(),_=B.find($=>String($.id)===String(d.customer_id)),h=Number((k.cgst+k.sgst+k.igst).toFixed(2)),E=$=>Number($||0).toFixed(2),x=$=>Number($||0)%1===0?String(Number($||0)):Number($||0).toFixed(2);if(t.innerHTML=`
       <div class="sub-header yellow-top" style="padding-bottom:6px">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="invFormBackBtn">←</button>
@@ -2379,9 +2463,9 @@ Amount: ${T(s.amount)}
         <div class="ret-sec-bar">Supplier Details</div>
         <div class="ret-white-row" style="align-items:flex-start">
           <div style="flex:1;min-width:0">
-            <div style="font-size:16px;color:#111827;font-weight:500">${o(_.name||"Flybirdmedia")}</div>
-            ${_.address?`<div class="text-sm muted" style="margin-top:3px;line-height:1.4">${o(_.address)}</div>`:""}
-            ${_.state?`<div class="text-sm muted">${o(_.state)}</div>`:""}
+            <div style="font-size:16px;color:#111827;font-weight:500">${o(w.name||"Flybirdmedia")}</div>
+            ${w.address?`<div class="text-sm muted" style="margin-top:3px;line-height:1.4">${o(w.address)}</div>`:""}
+            ${w.state?`<div class="text-sm muted">${o(w.state)}</div>`:""}
           </div>
           <button type="button" class="ret-circle-icon-btn" id="retEditBizBtn" aria-label="Edit Business">✏️</button>
         </div>
@@ -2390,10 +2474,10 @@ Amount: ${T(s.amount)}
         <div class="ret-white-row">
           <button type="button" id="retAddBuyerBtn" style="display:flex;align-items:center;gap:12px;flex:1;text-align:left">
             <span style="font-size:22px;color:#e0bc3d">👤+</span>
-            ${$?`
+            ${_?`
               <div>
-                <div style="font-size:15px;font-weight:600;color:#111827">${o($.name)}</div>
-                ${$.phone||$.email?`<div class="text-xs muted">${o($.phone||$.email)}</div>`:""}
+                <div style="font-size:15px;font-weight:600;color:#111827">${o(_.name)}</div>
+                ${_.phone||_.email?`<div class="text-xs muted">${o(_.phone||_.email)}</div>`:""}
               </div>
             `:'<span style="font-size:16px;color:#dcc05a">Add Buyer</span>'}
           </button>
@@ -2401,18 +2485,18 @@ Amount: ${T(s.amount)}
         </div>
 
         <div class="ret-sec-bar">Product Details</div>
-        ${d.items.map((w,L)=>{const O=Number(w.quantity||0)*Number(w.rate||0)*(1-Number(w.discount_rate||0)/100);return`
+        ${d.items.map(($,z)=>{const O=Number($.quantity||0)*Number($.rate||0)*(1-Number($.discount_rate||0)/100);return`
             <div class="ret-line-row">
               <div class="flex-between">
-                <div style="font-size:15px;color:#111827;font-weight:500">${o(w.name)}</div>
+                <div style="font-size:15px;color:#111827;font-weight:500">${o($.name)}</div>
                 <div style="display:flex;align-items:center;gap:12px">
-                  <button type="button" class="edit-line-btn" data-idx="${L}" style="font-size:15px">✏️</button>
-                  <button type="button" class="rem-line-btn" data-idx="${L}" style="width:22px;height:22px;border-radius:50%;background:#b91c1c;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center">✕</button>
+                  <button type="button" class="edit-line-btn" data-idx="${z}" style="font-size:15px">✏️</button>
+                  <button type="button" class="rem-line-btn" data-idx="${z}" style="width:22px;height:22px;border-radius:50%;background:#b91c1c;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center">✕</button>
                 </div>
               </div>
               <div class="flex-between" style="margin-top:6px">
-                <span class="text-sm muted">${N(w.quantity)} x ${N(w.rate)}</span>
-                <strong style="color:#4d9e3d;font-size:14px">${N(O)}</strong>
+                <span class="text-sm muted">${x($.quantity)} x ${x($.rate)}</span>
+                <strong style="color:#4d9e3d;font-size:14px">${x(O)}</strong>
               </div>
             </div>`}).join("")}
 
@@ -2426,14 +2510,14 @@ Amount: ${T(s.amount)}
         ${d.items.length>0||v?`
           <div class="ret-sec-bar" style="display:flex;justify-content:space-between;align-items:center">
             <span>Amount</span>
-            <strong style="color:#111827">${y(k.subtotal)}</strong>
+            <strong style="color:#111827">${E(k.subtotal)}</strong>
           </div>
           <div style="background:#fff;padding:10px 14px;display:flex;flex-direction:column;gap:8px;font-size:14px;color:#475569">
-            <div class="flex-between"><span>Taxable amount</span><span>${y(k.taxable)}</span></div>
-            <div class="flex-between"><span>GST</span><span>${y(x)}</span></div>
+            <div class="flex-between"><span>Taxable amount</span><span>${E(k.taxable)}</span></div>
+            <div class="flex-between"><span>GST</span><span>${E(h)}</span></div>
             <div class="flex-between"><span>CESS</span><span>0.00</span></div>
-            <div class="flex-between" style="padding-bottom:6px;border-bottom:1px solid #e5e7eb"><span>Total Tax</span><span>${y(x)}</span></div>
-            <div class="flex-between" style="color:#111827;font-size:15px;font-weight:700;padding-top:2px"><span>Total Amount</span><span>${y(k.grand)}</span></div>
+            <div class="flex-between" style="padding-bottom:6px;border-bottom:1px solid #e5e7eb"><span>Total Tax</span><span>${E(h)}</span></div>
+            <div class="flex-between" style="color:#111827;font-size:15px;font-weight:700;padding-top:2px"><span>Total Amount</span><span>${E(k.grand)}</span></div>
           </div>
         `:""}
 
@@ -2464,11 +2548,11 @@ Amount: ${T(s.amount)}
           <button type="button" class="ret-bar-item" id="retBarPrint"><span style="font-size:18px">🖨</span><span>Print</span></button>
         </div>
       `:""}
-    `,document.getElementById("invFormBackBtn").onclick=()=>e.back(),document.getElementById("retDateInp").onchange=w=>{d.invoice_date=w.target.value},document.getElementById("retPrefixInp").oninput=w=>{d.retail_prefix=w.target.value},document.getElementById("retNoInp").oninput=w=>{d.number=w.target.value},document.getElementById("retEditBizBtn").onclick=()=>Be(e,()=>b()),document.getElementById("retAddBuyerBtn").onclick=()=>Fa(e,w=>{d.customer_id=w.id,g(w.id),b()}),document.getElementById("retPickBuyerListBtn").onclick=()=>qe(e,w=>{d.customer_id=w.id,g(w.id),b()}),document.getElementById("retAddProdBtn").onclick=()=>Me(e,d.items,w=>{d.items=w,b()},{defaultGstZero:!0}),document.querySelectorAll(".edit-line-btn").forEach(w=>{w.onclick=()=>m(Number(w.dataset.idx))}),document.querySelectorAll(".rem-line-btn").forEach(w=>{w.onclick=()=>{d.items.splice(Number(w.dataset.idx),1),b()}}),document.getElementById("retOptF1").oninput=w=>{d.extra.opt_f1=w.target.value},document.getElementById("retOptV1").oninput=w=>{d.extra.opt_v1=w.target.value},document.getElementById("retOptF2").oninput=w=>{d.extra.opt_f2=w.target.value},document.getElementById("retOptV2").oninput=w=>{d.extra.opt_v2=w.target.value},document.getElementById("retTermsInp").oninput=w=>{d.terms_conditions=w.target.value},document.getElementById("saveInvoiceBtn").onclick=()=>A(),v){const w=v,L=ie(w,_,"Retail Invoice"),O=fe("retail_invoice",w.number,w.customer_name||_.name),U=ge(w.customer_name||_.name,_.name);document.getElementById("retBarPreview").onclick=()=>et(w.id,e),document.getElementById("retBarSend").onclick=()=>oe({html:L,filename:O,title:`Retail Invoice ${w.number}`,text:U,phone:w.customer_phone||"",preferWhatsApp:!0}),document.getElementById("retBarShare").onclick=()=>oe({html:L,filename:O,title:`Retail Invoice ${w.number}`,text:U,phone:w.customer_phone||"",preferWhatsApp:!1}),document.getElementById("retBarDownload").onclick=()=>oe({html:L,filename:O,title:`Retail Invoice ${w.number}`,text:""}),document.getElementById("retBarPrint").onclick=()=>re(L,w.number)}}async function A(){var B,k,$;if(c)return;if(!d.customer_id&&d.invoice_type==="Retail"){const x=((B=e.boot)==null?void 0:B.customers)||[],y=x.find(N=>/cash|walk[-\s]?in/i.test(N.name||""))||x[0];y&&(d.customer_id=y.id)}if(!d.customer_id){C("Select a Buyer first");return}if(!d.items.length){C("Add at least one item");return}c=!0;const _=document.getElementById("saveInvoiceBtn");_&&(_.disabled=!0,_.textContent="Saving...");try{const x=f(),y=[d.extra.opt_f1&&d.extra.opt_v1?`${d.extra.opt_f1}: ${d.extra.opt_v1}`:"",d.extra.opt_f2&&d.extra.opt_v2?`${d.extra.opt_f2}: ${d.extra.opt_v2}`:""].filter(Boolean),N=[d.notes,d.extra.vehicle_no?`Vehicle: ${d.extra.vehicle_no}`:"",d.extra.challan_no?`Challan: ${d.extra.challan_no}`:"",...y,...d.extra.additional_fields.map(O=>`${O.label}: ${O.value}`)].filter(Boolean).join(" | ");let E=d.number.trim();E&&d.retail_prefix.trim()&&!E.startsWith(d.retail_prefix.trim())&&(E=`${d.retail_prefix.trim()}${E}`);const z={customer_id:Number(d.customer_id),number:E||void 0,invoice_date:d.invoice_date,due_date:d.due_date,place_of_supply:d.place_of_supply,invoice_type:d.invoice_type,billing_address:d.billing_address,shipping_address:d.shipping_address,customer_gstin:d.customer_gstin,cash_discount:Number(d.cash_discount||0),additional_charges:Number(d.additional_charges||0),round_off:Number(x.roundOff.toFixed(2)),terms_conditions:d.terms_conditions,notes:N,attachment_url:d.attachment_url||null,include_signature:d.include_signature?1:0,status:d.payment_status,client_request_id:p,record_payment_amount:d.record_payment_amount?Number(d.record_payment_amount):0,record_payment_mode:d.record_payment_mode,items:x.computedItems.map(O=>({product_id:Number(O.product_id),hsn_sac:O.hsn_sac,quantity:Number(O.quantity||1),unit:O.unit,rate:Number(O.effective_rate||0),discount_rate:Number(O.discount_rate||0),gst_rate:Number(O.gst_rate||0)}))};if(d.invoice_type==="PurchaseInvoice"){await P("/api/purchases",{method:"POST",body:JSON.stringify({supplier_id:Number(d.customer_id),supplier_invoice_number:z.number||void 0,purchase_date:d.invoice_date,notes:N,attachment_url:d.attachment_url||null,items:x.computedItems.map(O=>({product_id:Number(O.product_id),quantity:Number(O.quantity||1),unit:O.unit,rate:Number(O.effective_rate||0),gst_rate:Number(O.gst_rate||0)}))})}),await e.reloadBoot(),C("Purchase Invoice saved & stock increased"),e.navigate("purchases");return}if(d.invoice_type==="DebitNote"||d.invoice_type==="CreditNote"||d.invoice_type==="DeliveryChallan"){const O=d.invoice_type==="CreditNote",U=d.invoice_type==="DeliveryChallan",Q=U?"delivery-challans":O?"credit-notes":"debit-notes",K=U?d.sub_type||"Delivery Challan":O?d.sub_type||"Credit Note":d.sub_type||"Debit Note",M=U?"DC":O?"CN":"DN",G=(((k=e.boot)==null?void 0:k.customers)||[]).find(J=>String(J.id)===String(d.customer_id)),Y={module_key:Q,doc_number:z.number||`${M}-${Date.now().toString().slice(-4)}`,title:`${K} - ${(G==null?void 0:G.name)||"Party"}`,party_name:(G==null?void 0:G.name)||"Party",record_date:d.invoice_date,amount:Number(x.grand.toFixed(2)),status:"Active",notes:N,data:{sub_type:K,customer_id:Number(d.customer_id),customer_gstin:d.customer_gstin||(G==null?void 0:G.gstin)||"",customer_phone:(G==null?void 0:G.phone)||"",billing_address:d.billing_address,taxable_total:Number(x.taxable.toFixed(2)),cgst_total:Number(x.cgst.toFixed(2)),sgst_total:Number(x.sgst.toFixed(2)),igst_total:Number(x.igst.toFixed(2)),terms_conditions:d.terms_conditions,items:x.computedItems.map(J=>({product_id:J.product_id,product_name:J.name,hsn_sac:J.hsn_sac,quantity:J.quantity,unit:J.unit,rate:J.rate,discount_rate:J.discount_rate,gst_rate:J.gst_rate,total:J.total}))}};let X;l?(X=await P(`/api/module-records/${l}`,{method:"PUT",body:JSON.stringify(Y)}),X={id:l,...Y,...X},C(`${K} updated`)):(X={id:(await P("/api/module-records",{method:"POST",body:JSON.stringify(Y)})).id,...Y},C(`${K} saved — opening PDF Draft`)),await sn(X,e,{moduleKey:Q,onDone:()=>e.navigate(`module-${Q}`)});return}const w=i||(v==null?void 0:v.id)||null;let L=w;if(w)await P(`/api/invoices/${w}`,{method:"PUT",body:JSON.stringify(z)}),C("Invoice updated");else{const O=await P("/api/invoices",{method:"POST",body:JSON.stringify(z)});L=O.id,O.number&&(d.number=O.number)}if(await e.reloadBoot(),d.invoice_type==="Retail"&&L)v=await P(`/api/invoices/${L}`),b(),La(v,(($=e.boot)==null?void 0:$.business)||{});else if(L){C("Invoice saved — opening PDF Draft");const O=d.invoice_type==="Proforma"?"module-proforma":"invoices";await et(L,e,{onDone:()=>e.navigate(O)})}else e.navigate(d.invoice_type==="Proforma"?"module-proforma":"invoices")}catch(x){C(x.message)}finally{c=!1,_&&(_.disabled=!1,_.textContent=d.invoice_type==="Retail"?v?"Update":i?"Save":"Create":i?"Update Invoice":"Save Invoice")}}b()}function qa(t,e,n,a){var m;const i=((m=t.boot)==null?void 0:m.business)||{},l=e.invoice_type==="DebitNote",r=e.invoice_type==="CreditNote",p=e.invoice_type==="DeliveryChallan",c=e.invoice_type==="PurchaseInvoice",s=c?"nb_pur_template":p?"nb_dc_template":r?"nb_cn_template":l?"nb_dn_template":"nb_invoice_template";let v=r||c?"Classic":localStorage.getItem(s)||localStorage.getItem("nb_invoice_template")||"Classic";const u={optional:!0,primary:!0,doc:!0,pdf:!0},d=document.createElement("div");d.className="ref-overlay-page";function g(b,h){return`<label class="switch"><input type="checkbox" class="is-cfg-chk" data-cfg="${b}" ${h?"checked":""}><span class="slider"></span></label>`}function f(){const b=xt(),h=c?(n==null?void 0:n.sub_type)||"Purchase Invoice":p?(n==null?void 0:n.sub_type)||"Delivery Challan":r?(n==null?void 0:n.sub_type)||"Credit Note":l?"Debit Note":e.invoice_type==="Proforma"?"Proforma Invoice":e.invoice_type==="Retail"?"Retail Invoice":"Tax Invoice",I=(e.items||[]).length>0,A={...e,number:e.number||"INV-1",customer_name:I?e.customer_name:"Sample Buyer Enterprises",billing_address:I?e.billing_address:"MG Road, Visakhapatnam, Andhra Pradesh, 530001",customer_gstin:I?e.customer_gstin:"37AABCU9603R1ZM",taxable_total:I?e.taxable_total:2375,cgst_total:I?e.cgst_total:213.75,sgst_total:I?e.sgst_total:213.75,grand_total:I?e.grand_total:2802.5,include_signature:b.show_signature?1:0,items:I?e.items:[{product_name:"Demo Product A",hsn_sac:"8471",quantity:2,unit:"PCS",rate:1e3,discount_rate:5,gst_rate:18,taxable_amount:1900,cgst:171,sgst:171,total:2242},{product_name:"Demo Service B",hsn_sac:"9983",quantity:1,unit:"NOS",rate:500,discount_rate:5,gst_rate:18,taxable_amount:475,cgst:42.75,sgst:42.75,total:560.5}]},S=ie(A,i,h,v);d.innerHTML=`
+    `,document.getElementById("invFormBackBtn").onclick=()=>e.back(),document.getElementById("retDateInp").onchange=$=>{d.invoice_date=$.target.value},document.getElementById("retPrefixInp").oninput=$=>{d.retail_prefix=$.target.value},document.getElementById("retNoInp").oninput=$=>{d.number=$.target.value},document.getElementById("retEditBizBtn").onclick=()=>Se(e,()=>b()),document.getElementById("retAddBuyerBtn").onclick=()=>Ra(e,$=>{d.customer_id=$.id,f($.id),b()}),document.getElementById("retPickBuyerListBtn").onclick=()=>Fe(e,$=>{d.customer_id=$.id,f($.id),b()}),document.getElementById("retAddProdBtn").onclick=()=>je(e,d.items,$=>{d.items=$,b()},{defaultGstZero:!0}),document.querySelectorAll(".edit-line-btn").forEach($=>{$.onclick=()=>m(Number($.dataset.idx))}),document.querySelectorAll(".rem-line-btn").forEach($=>{$.onclick=()=>{d.items.splice(Number($.dataset.idx),1),b()}}),document.getElementById("retOptF1").oninput=$=>{d.extra.opt_f1=$.target.value},document.getElementById("retOptV1").oninput=$=>{d.extra.opt_v1=$.target.value},document.getElementById("retOptF2").oninput=$=>{d.extra.opt_f2=$.target.value},document.getElementById("retOptV2").oninput=$=>{d.extra.opt_v2=$.target.value},document.getElementById("retTermsInp").oninput=$=>{d.terms_conditions=$.target.value},document.getElementById("saveInvoiceBtn").onclick=()=>A(),v){const $=v,z=ie($,w,"Retail Invoice"),O=fe("retail_invoice",$.number,$.customer_name||w.name),U=ge($.customer_name||w.name,w.name);document.getElementById("retBarPreview").onclick=()=>et($.id,e),document.getElementById("retBarSend").onclick=()=>oe({html:z,filename:O,title:`Retail Invoice ${$.number}`,text:U,phone:$.customer_phone||"",preferWhatsApp:!0}),document.getElementById("retBarShare").onclick=()=>oe({html:z,filename:O,title:`Retail Invoice ${$.number}`,text:U,phone:$.customer_phone||"",preferWhatsApp:!1}),document.getElementById("retBarDownload").onclick=()=>oe({html:z,filename:O,title:`Retail Invoice ${$.number}`,text:""}),document.getElementById("retBarPrint").onclick=()=>re(z,$.number)}}async function A(){var B,k,_;if(c)return;if(!d.customer_id&&d.invoice_type==="Retail"){const h=((B=e.boot)==null?void 0:B.customers)||[],E=h.find(x=>/cash|walk[-\s]?in/i.test(x.name||""))||h[0];E&&(d.customer_id=E.id)}if(!d.customer_id){C("Select a Buyer first");return}if(!d.items.length){C("Add at least one item");return}c=!0;const w=document.getElementById("saveInvoiceBtn");w&&(w.disabled=!0,w.textContent="Saving...");try{const h=y(),E=[d.extra.opt_f1&&d.extra.opt_v1?`${d.extra.opt_f1}: ${d.extra.opt_v1}`:"",d.extra.opt_f2&&d.extra.opt_v2?`${d.extra.opt_f2}: ${d.extra.opt_v2}`:""].filter(Boolean),x=[d.notes,d.extra.vehicle_no?`Vehicle: ${d.extra.vehicle_no}`:"",d.extra.challan_no?`Challan: ${d.extra.challan_no}`:"",...E,...d.extra.additional_fields.map(O=>`${O.label}: ${O.value}`)].filter(Boolean).join(" | ");let S=d.number.trim();S&&d.retail_prefix.trim()&&!S.startsWith(d.retail_prefix.trim())&&(S=`${d.retail_prefix.trim()}${S}`);const q={customer_id:Number(d.customer_id),number:S||void 0,invoice_date:d.invoice_date,due_date:d.due_date,place_of_supply:d.place_of_supply,invoice_type:d.invoice_type,billing_address:d.billing_address,shipping_address:d.shipping_address,customer_gstin:d.customer_gstin,cash_discount:Number(d.cash_discount||0),additional_charges:Number(d.additional_charges||0),round_off:Number(h.roundOff.toFixed(2)),terms_conditions:d.terms_conditions,notes:x,attachment_url:d.attachment_url||null,include_signature:d.include_signature?1:0,status:d.payment_status,client_request_id:u,record_payment_amount:d.record_payment_amount?Number(d.record_payment_amount):0,record_payment_mode:d.record_payment_mode,items:h.computedItems.map(O=>({product_id:Number(O.product_id),hsn_sac:O.hsn_sac,quantity:Number(O.quantity||1),unit:O.unit,rate:Number(O.effective_rate||0),discount_rate:Number(O.discount_rate||0),gst_rate:Number(O.gst_rate||0)}))};if(d.invoice_type==="PurchaseInvoice"){await N("/api/purchases",{method:"POST",body:JSON.stringify({supplier_id:Number(d.customer_id),supplier_invoice_number:q.number||void 0,purchase_date:d.invoice_date,notes:x,attachment_url:d.attachment_url||null,items:h.computedItems.map(O=>({product_id:Number(O.product_id),quantity:Number(O.quantity||1),unit:O.unit,rate:Number(O.effective_rate||0),gst_rate:Number(O.gst_rate||0)}))})}),await e.reloadBoot(),C("Purchase Invoice saved & stock increased"),e.navigate("purchases");return}if(d.invoice_type==="DebitNote"||d.invoice_type==="CreditNote"||d.invoice_type==="DeliveryChallan"||d.invoice_type==="JobWork"){const O=d.invoice_type==="CreditNote",U=d.invoice_type==="DeliveryChallan",Q=d.invoice_type==="JobWork",ee=Q?"job-work":U?"delivery-challans":O?"credit-notes":"debit-notes",V=Q?d.sub_type||"Job Work":U?d.sub_type||"Delivery Challan":O?d.sub_type||"Credit Note":d.sub_type||"Debit Note",j=Q?"JW":U?"DC":O?"CN":"DN",W=(((k=e.boot)==null?void 0:k.customers)||[]).find(Y=>String(Y.id)===String(d.customer_id)),te={module_key:ee,doc_number:q.number||`${j}-${Date.now().toString().slice(-4)}`,title:`${V} - ${(W==null?void 0:W.name)||"Party"}`,party_name:(W==null?void 0:W.name)||"Party",record_date:d.invoice_date,amount:Number(h.grand.toFixed(2)),status:"Active",notes:x,data:{sub_type:V,customer_id:Number(d.customer_id),customer_gstin:d.customer_gstin||(W==null?void 0:W.gstin)||"",customer_phone:(W==null?void 0:W.phone)||"",billing_address:d.billing_address,taxable_total:Number(h.taxable.toFixed(2)),cgst_total:Number(h.cgst.toFixed(2)),sgst_total:Number(h.sgst.toFixed(2)),igst_total:Number(h.igst.toFixed(2)),terms_conditions:d.terms_conditions,items:h.computedItems.map(Y=>({product_id:Y.product_id,product_name:Y.name,hsn_sac:Y.hsn_sac,quantity:Y.quantity,unit:Y.unit,rate:Y.rate,discount_rate:Y.discount_rate,gst_rate:Y.gst_rate,total:Y.total}))}};let Z;l?(Z=await N(`/api/module-records/${l}`,{method:"PUT",body:JSON.stringify(te)}),Z={id:l,...te,...Z},C(`${V} updated`)):(Z={id:(await N("/api/module-records",{method:"POST",body:JSON.stringify(te)})).id,...te},C(`${V} saved — opening PDF Draft`)),await wt(Z,e,{moduleKey:ee,onDone:()=>e.navigate(`module-${ee}`)});return}const $=i||(v==null?void 0:v.id)||null;let z=$;if($)await N(`/api/invoices/${$}`,{method:"PUT",body:JSON.stringify(q)}),C("Invoice updated");else{const O=await N("/api/invoices",{method:"POST",body:JSON.stringify(q)});z=O.id,O.number&&(d.number=O.number)}if(await e.reloadBoot(),d.invoice_type==="Retail"&&z)v=await N(`/api/invoices/${z}`),b(),Oa(v,((_=e.boot)==null?void 0:_.business)||{});else if(z){C("Invoice saved — opening PDF Draft");const O=d.invoice_type==="Proforma"?"module-proforma":"invoices";await et(z,e,{onDone:()=>e.navigate(O)})}else e.navigate(d.invoice_type==="Proforma"?"module-proforma":"invoices")}catch(h){C(h.message)}finally{c=!1,w&&(w.disabled=!1,w.textContent=d.invoice_type==="Retail"?v?"Update":i?"Save":"Create":i?"Update Invoice":"Save Invoice")}}b()}function La(t,e,n,a){var m;const i=((m=t.boot)==null?void 0:m.business)||{},l=e.invoice_type==="DebitNote",r=e.invoice_type==="CreditNote",u=e.invoice_type==="DeliveryChallan",c=e.invoice_type==="PurchaseInvoice",s=c?"nb_pur_template":u?"nb_dc_template":r?"nb_cn_template":l?"nb_dn_template":"nb_invoice_template";let v=r||c?"Classic":localStorage.getItem(s)||localStorage.getItem("nb_invoice_template")||"Classic";const p={optional:!0,primary:!0,doc:!0,pdf:!0},d=document.createElement("div");d.className="ref-overlay-page";function f(b,g){return`<label class="switch"><input type="checkbox" class="is-cfg-chk" data-cfg="${b}" ${g?"checked":""}><span class="slider"></span></label>`}function y(){const b=xt(),g=c?(n==null?void 0:n.sub_type)||"Purchase Invoice":u?(n==null?void 0:n.sub_type)||"Delivery Challan":r?(n==null?void 0:n.sub_type)||"Credit Note":l?"Debit Note":e.invoice_type==="Proforma"?"Proforma Invoice":e.invoice_type==="Retail"?"Retail Invoice":"Tax Invoice",P=(e.items||[]).length>0,A={...e,number:e.number||"INV-1",customer_name:P?e.customer_name:"Sample Buyer Enterprises",billing_address:P?e.billing_address:"MG Road, Visakhapatnam, Andhra Pradesh, 530001",customer_gstin:P?e.customer_gstin:"37AABCU9603R1ZM",taxable_total:P?e.taxable_total:2375,cgst_total:P?e.cgst_total:213.75,sgst_total:P?e.sgst_total:213.75,grand_total:P?e.grand_total:2802.5,include_signature:b.show_signature?1:0,items:P?e.items:[{product_name:"Demo Product A",hsn_sac:"8471",quantity:2,unit:"PCS",rate:1e3,discount_rate:5,gst_rate:18,taxable_amount:1900,cgst:171,sgst:171,total:2242},{product_name:"Demo Service B",hsn_sac:"9983",quantity:1,unit:"NOS",rate:500,discount_rate:5,gst_rate:18,taxable_amount:475,cgst:42.75,sgst:42.75,total:560.5}]},I=ie(A,i,g,v);d.innerHTML=`
       <div class="ref-overlay-header">
         <div style="display:flex;align-items:center;gap:12px">
           <button type="button" id="isBackBtn" style="font-size:22px;color:#111827">←</button>
-          <h2 style="margin:0;font-size:19px;font-weight:500">${c?"Purchase Settings":p?"Delivery Challan Settings":r?"Credit Note Settings":l?"Debit Note Settings":"Invoice Settings"}</h2>
+          <h2 style="margin:0;font-size:19px;font-weight:500">${c?"Purchase Settings":u?"Delivery Challan Settings":r?"Credit Note Settings":l?"Debit Note Settings":"Invoice Settings"}</h2>
         </div>
         <button type="button" id="isHelpBtn" style="font-size:20px;color:#111827">📞</button>
       </div>
@@ -2492,21 +2576,21 @@ Amount: ${T(s.amount)}
         <div style="background:#fff;border-radius:12px;padding:14px 12px;margin-bottom:12px">
           <div class="flex-between" style="margin-bottom:12px">
             <span style="display:inline-flex;align-items:center;gap:6px;color:#31398c;font-weight:700;font-size:15px"><span>🎨</span><span>Customise</span></span>
-            <strong style="font-size:16px;color:#1e293b">${c?"Purchase PDF":p?"Delivery Challan PDF":r?"Credit Note PDF":l?"Debit Note PDF":"Invoice PDF"}</strong>
+            <strong style="font-size:16px;color:#1e293b">${c?"Purchase PDF":u?"Delivery Challan PDF":r?"Credit Note PDF":l?"Debit Note PDF":"Invoice PDF"}</strong>
           </div>
 
           <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:6px">
-            ${(r||c?[["Classic","#dbeafe","1px solid #1e293b",c?"PURCHASE INVOICE":"CREDIT NOTE"]]:[["Classic","#dbeafe","1px solid #1e293b","TAX INVOICE"],["Tally","#fff","1px solid #111827","TALLY GRID"],["Clean","#fff","none","CLEAN"],["Detailed","#dbeafe","1px solid #1e3a8a","DETAILED"]]).map(([$,x,y,N])=>`
-              <button type="button" class="is-tpl-card" data-tpl="${$}" style="text-align:center;background:#fff;border:2px solid ${v===$?"#31398c":"#e2e8f0"};border-radius:10px;padding:6px;min-width:96px;flex-shrink:0">
+            ${(r||c?[["Classic","#dbeafe","1px solid #1e293b",c?"PURCHASE INVOICE":"CREDIT NOTE"]]:[["Classic","#dbeafe","1px solid #1e293b","TAX INVOICE"],["Tally","#fff","1px solid #111827","TALLY GRID"],["Clean","#fff","none","CLEAN"],["Detailed","#dbeafe","1px solid #1e3a8a","DETAILED"]]).map(([_,h,E,x])=>`
+              <button type="button" class="is-tpl-card" data-tpl="${_}" style="text-align:center;background:#fff;border:2px solid ${v===_?"#31398c":"#e2e8f0"};border-radius:10px;padding:6px;min-width:96px;flex-shrink:0">
                 <div style="height:106px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;padding:6px;font-size:6.5px;color:#334155;text-align:left">
-                  <div style="font-weight:800;color:#111827;background:${x};padding:3px 4px;border-bottom:${y==="none"?"1.5px solid #1e3a8a":y}">${N}</div>
+                  <div style="font-weight:800;color:#111827;background:${h};padding:3px 4px;border-bottom:${E==="none"?"1.5px solid #1e3a8a":E}">${x}</div>
                   <div style="display:flex;gap:3px;height:40px">
-                    <div style="flex:1;border:${y==="none"?"none":"1px solid #cbd5e1"};border-bottom:1px solid #cbd5e1"></div>
-                    ${$==="Tally"||$==="Detailed"?`<div style="flex:1;border:1px solid #cbd5e1;background:${$==="Detailed"?"#dbeafe":"#fff"}"></div>`:""}
+                    <div style="flex:1;border:${E==="none"?"none":"1px solid #cbd5e1"};border-bottom:1px solid #cbd5e1"></div>
+                    ${_==="Tally"||_==="Detailed"?`<div style="flex:1;border:1px solid #cbd5e1;background:${_==="Detailed"?"#dbeafe":"#fff"}"></div>`:""}
                   </div>
                   <div style="font-weight:700;text-align:right;border-top:1px solid #cbd5e1;padding-top:2px">Total ₹</div>
                 </div>
-                <div style="margin-top:6px;font-size:13px;font-weight:700;color:${v===$?"#31398c":"#334155"}">${$}</div>
+                <div style="margin-top:6px;font-size:13px;font-weight:700;color:${v===_?"#31398c":"#334155"}">${_}</div>
               </button>
             `).join("")}
           </div>
@@ -2514,13 +2598,13 @@ Amount: ${T(s.amount)}
 
         <!-- Quick Toggle Cards -->
         <div style="display:grid;grid-template-columns:repeat(${r?2:3},1fr);gap:10px;margin-bottom:12px">
-          ${(r?[["✍","Signature","show_signature"],["📋","Terms & Conditions","show_terms"]]:[["🏛","Bank & UPI","show_bank_upi"],["✍","Signature","show_signature"],["📋","Terms & Conditions","show_terms"]]).map(([$,x,y])=>`
+          ${(r?[["✍","Signature","show_signature"],["📋","Terms & Conditions","show_terms"]]:[["🏛","Bank & UPI","show_bank_upi"],["✍","Signature","show_signature"],["📋","Terms & Conditions","show_terms"]]).map(([_,h,E])=>`
             <div style="background:#fff;border-radius:10px;padding:10px 8px;display:flex;flex-direction:column;gap:10px">
               <div class="flex-between">
-                <span style="font-size:18px">${$}</span>
-                ${g(y,b[y])}
+                <span style="font-size:18px">${_}</span>
+                ${f(E,b[E])}
               </div>
-              <div style="font-size:12px;font-weight:600;color:#1e293b;line-height:1.25">${x}</div>
+              <div style="font-size:12px;font-weight:600;color:#1e293b;line-height:1.25">${h}</div>
             </div>
           `).join("")}
         </div>
@@ -2528,14 +2612,14 @@ Amount: ${T(s.amount)}
         <!-- Optional Details -->
         <div style="background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px">
           <button type="button" class="flex-between is-sec-toggle" data-sec="optional" style="width:100%;font-size:16px;font-weight:700;color:#334155">
-            <span>Optional Details</span><span>${u.optional?"⌃":"⌄"}</span>
+            <span>Optional Details</span><span>${p.optional?"⌃":"⌄"}</span>
           </button>
-          ${u.optional?`
+          ${p.optional?`
             <div style="margin-top:10px">
-              ${[["📦","Export Details","opt_export"],["🚚","Transport Details","opt_transport"],["📄","Other Details","opt_other"],["⊞","Additional Fields","opt_additional"]].map(([$,x,y])=>`
+              ${[["📦","Export Details","opt_export"],["🚚","Transport Details","opt_transport"],["📄","Other Details","opt_other"],["⊞","Additional Fields","opt_additional"]].map(([_,h,E])=>`
                 <div class="list-row" style="padding:10px 0">
-                  <span class="list-row-left"><span style="font-size:18px">${$}</span><span>${x}</span></span>
-                  ${g(y,b[y])}
+                  <span class="list-row-left"><span style="font-size:18px">${_}</span><span>${h}</span></span>
+                  ${f(E,b[E])}
                 </div>
               `).join("")}
               <button type="button" id="isAddFieldsBtn" style="margin-top:8px;display:inline-flex;align-items:center;gap:8px;color:#31398c;font-weight:600;font-size:14px">
@@ -2548,9 +2632,9 @@ Amount: ${T(s.amount)}
         <!-- Primary Details -->
         <div style="background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px">
           <button type="button" class="flex-between is-sec-toggle" data-sec="primary" style="width:100%;font-size:16px;font-weight:700;color:#334155">
-            <span>Primary Details</span><span>${u.primary?"⌃":"⌄"}</span>
+            <span>Primary Details</span><span>${p.primary?"⌃":"⌄"}</span>
           </button>
-          ${u.primary?`
+          ${p.primary?`
             <div style="margin-top:8px">
               <button type="button" class="list-row is-prim-row" data-act="voucher"><span class="list-row-left"><span>📋</span><span>Voucher &amp; E-Invoice Details</span></span><span>›</span></button>
               <button type="button" class="list-row is-prim-row" data-act="company"><span class="list-row-left"><span>💼</span><span>Manage Company Details</span></span><span>›</span></button>
@@ -2563,16 +2647,16 @@ Amount: ${T(s.amount)}
         <!-- Document Settings -->
         <div style="background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px">
           <button type="button" class="flex-between is-sec-toggle" data-sec="doc" style="width:100%;font-size:16px;font-weight:700;color:#334155">
-            <span>Document Settings</span><span>${u.doc?"⌃":"⌄"}</span>
+            <span>Document Settings</span><span>${p.doc?"⌃":"⌄"}</span>
           </button>
-          ${u.doc?`
+          ${p.doc?`
             <div style="margin-top:8px">
-              ${[["Receive Payment When Creating Invoice","doc_receive_payment"],["Enable Cash Discount","doc_cash_discount"],["Enable Additional Charges","doc_additional_charges"],["Enable Round off","doc_round_off"],["Enable Party Balance","doc_party_balance"],["Enable Party-wise Limit","doc_party_limit"],["Auto Generate E-waybill","doc_auto_eway"],["Enable TCS For All Buyers","doc_tcs"],["Tax Inclusive Rates","doc_tax_inclusive"]].map(([$,x])=>`
-                <div class="list-row" style="padding:10px 0"><span>${$}</span>${g(x,b[x])}</div>
+              ${[["Receive Payment When Creating Invoice","doc_receive_payment"],["Enable Cash Discount","doc_cash_discount"],["Enable Additional Charges","doc_additional_charges"],["Enable Round off","doc_round_off"],["Enable Party Balance","doc_party_balance"],["Enable Party-wise Limit","doc_party_limit"],["Auto Generate E-waybill","doc_auto_eway"],["Enable TCS For All Buyers","doc_tcs"],["Tax Inclusive Rates","doc_tax_inclusive"]].map(([_,h])=>`
+                <div class="list-row" style="padding:10px 0"><span>${_}</span>${f(h,b[h])}</div>
               `).join("")}
               <button type="button" class="list-row is-prim-row" data-act="prefix" style="padding:10px 0"><span>Prefix Management</span><span>›</span></button>
-              <div class="list-row" style="padding:10px 0"><span>Notes</span>${g("doc_notes",b.doc_notes)}</div>
-              <div class="list-row" style="padding:10px 0;border-bottom:none"><span>Receiver Signature</span>${g("receiver_signature",b.receiver_signature)}</div>
+              <div class="list-row" style="padding:10px 0"><span>Notes</span>${f("doc_notes",b.doc_notes)}</div>
+              <div class="list-row" style="padding:10px 0;border-bottom:none"><span>Receiver Signature</span>${f("receiver_signature",b.receiver_signature)}</div>
             </div>
           `:""}
         </div>
@@ -2580,17 +2664,17 @@ Amount: ${T(s.amount)}
         <!-- PDF Settings -->
         <div style="background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px">
           <button type="button" class="flex-between is-sec-toggle" data-sec="pdf" style="width:100%;font-size:16px;font-weight:700;color:#334155">
-            <span>PDF Settings</span><span>${u.pdf?"⌃":"⌄"}</span>
+            <span>PDF Settings</span><span>${p.pdf?"⌃":"⌄"}</span>
           </button>
-          ${u.pdf?`
+          ${p.pdf?`
             <div style="margin-top:8px">
-              ${[["Business Slogan","show_business_slogan","business_slogan"],["Bottom Slogan","show_bottom_slogan","bottom_slogan"],["Document Header","show_header",""],["Original / Duplicate / Triplicate","show_copy_box",""],["Watermark","show_watermark","watermark"]].map(([$,x,y])=>`
+              ${[["Business Slogan","show_business_slogan","business_slogan"],["Bottom Slogan","show_bottom_slogan","bottom_slogan"],["Document Header","show_header",""],["Original / Duplicate / Triplicate","show_copy_box",""],["Watermark","show_watermark","watermark"]].map(([_,h,E])=>`
                 <div class="list-row" style="padding:10px 0">
                   <span style="display:inline-flex;align-items:center;gap:8px">
-                    <span>${$}</span>
-                    ${y?`<button type="button" class="is-edit-pdf-txt" data-ek="${y}" data-lbl="${$}" style="color:#31398c;font-size:14px">✎</button>`:""}
+                    <span>${_}</span>
+                    ${E?`<button type="button" class="is-edit-pdf-txt" data-ek="${E}" data-lbl="${_}" style="color:#31398c;font-size:14px">✎</button>`:""}
                   </span>
-                  ${g(x,b[x])}
+                  ${f(h,b[h])}
                 </div>
               `).join("")}
             </div>
@@ -2604,7 +2688,7 @@ Amount: ${T(s.amount)}
         <button type="button" id="isResetDefaultBtn" style="width:100%;background:#fff;border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;color:#dc2626">
           <span>↺</span><span>Reset to default</span>
         </button>
-      </div>`;const _=d.querySelector("#isPreviewScaler"),B=d.querySelector("#isPreviewFrame");if(B&&_){const $=_.clientWidth||window.innerWidth-40,x=Math.min(.48,$/794);B.style.transform=`scale(${x})`,_.style.height=`${Math.round(1070*x)}px`,B.onload=()=>{var y,N;try{const E=(N=(y=B.contentDocument)==null?void 0:y.body)==null?void 0:N.scrollHeight;E&&(B.style.height=`${E+20}px`,_.style.height=`${Math.round((E+16)*x)}px`)}catch{}},B.srcdoc=S}d.querySelector("#isBackBtn").onclick=()=>{d.remove(),a&&a()},d.querySelector("#isHelpBtn").onclick=()=>Oe(),d.querySelector("#isGetItBtn").onclick=()=>Be(t,()=>f()),d.querySelectorAll(".is-tpl-card").forEach($=>{$.onclick=()=>{v=$.dataset.tpl,localStorage.setItem(s,v),C(`${v} template selected`),f()}}),d.querySelectorAll(".is-sec-toggle").forEach($=>{$.onclick=()=>{u[$.dataset.sec]=!u[$.dataset.sec],f()}}),d.querySelectorAll(".is-cfg-chk").forEach($=>{$.onchange=x=>{const y=$.dataset.cfg,N=x.target.checked;zt({[y]:N}),y==="doc_round_off"&&(n.round_off_auto=N),y==="doc_tax_inclusive"&&(n.tax_inclusive=N),y==="show_signature"&&(n.include_signature=N),f()}});const k=d.querySelector("#isAddFieldsBtn");k&&(k.onclick=()=>{const $=window.prompt("Custom Field Name (e.g. PO Number)");if(!$)return;const x=window.prompt(`Default value for ${$}:`)||"";n.extra.additional_fields.push({label:$.trim(),value:x.trim()}),C(`Added field ${$}`)}),d.querySelectorAll(".is-prim-row").forEach($=>{$.onclick=()=>{const x=$.dataset.act;if(x==="company")return Be(t,()=>f());if(x==="party")return qe(t,()=>f());if(x==="items")return Me(t,n.items,y=>{n.items=y,f()});C("Configured in Invoice Form")}}),d.querySelectorAll(".is-edit-pdf-txt").forEach($=>{$.onclick=()=>{const x=$.dataset.ek,y=b[x]||"",N=window.prompt(`Edit ${$.dataset.lbl}`,y);N!==null&&(zt({[x]:N.trim()}),f())}}),d.querySelector("#isRenameLabelsBtn").onclick=()=>C("Custom labels follow active template"),d.querySelector("#isResetDefaultBtn").onclick=()=>{Ba(),v="Classic",localStorage.setItem("nb_invoice_template","Classic"),C("Invoice settings reset to default"),f()}}document.body.appendChild(d),f()}function Be(t,e){var c;const n={...((c=t.boot)==null?void 0:c.business)||{}},a=Da(n.address||"");let i=n.logo_url||"",l=[];const r=document.createElement("div");r.className="ref-overlay-page";function p(){const s=ze(i);r.innerHTML=`
+      </div>`;const w=d.querySelector("#isPreviewScaler"),B=d.querySelector("#isPreviewFrame");if(B&&w){const _=w.clientWidth||window.innerWidth-40,h=Math.min(.48,_/794);B.style.transform=`scale(${h})`,w.style.height=`${Math.round(1070*h)}px`,B.onload=()=>{var E,x;try{const S=(x=(E=B.contentDocument)==null?void 0:E.body)==null?void 0:x.scrollHeight;S&&(B.style.height=`${S+20}px`,w.style.height=`${Math.round((S+16)*h)}px`)}catch{}},B.srcdoc=I}d.querySelector("#isBackBtn").onclick=()=>{d.remove(),a&&a()},d.querySelector("#isHelpBtn").onclick=()=>Oe(),d.querySelector("#isGetItBtn").onclick=()=>Se(t,()=>y()),d.querySelectorAll(".is-tpl-card").forEach(_=>{_.onclick=()=>{v=_.dataset.tpl,localStorage.setItem(s,v),C(`${v} template selected`),y()}}),d.querySelectorAll(".is-sec-toggle").forEach(_=>{_.onclick=()=>{p[_.dataset.sec]=!p[_.dataset.sec],y()}}),d.querySelectorAll(".is-cfg-chk").forEach(_=>{_.onchange=h=>{const E=_.dataset.cfg,x=h.target.checked;qt({[E]:x}),E==="doc_round_off"&&(n.round_off_auto=x),E==="doc_tax_inclusive"&&(n.tax_inclusive=x),E==="show_signature"&&(n.include_signature=x),y()}});const k=d.querySelector("#isAddFieldsBtn");k&&(k.onclick=()=>{const _=window.prompt("Custom Field Name (e.g. PO Number)");if(!_)return;const h=window.prompt(`Default value for ${_}:`)||"";n.extra.additional_fields.push({label:_.trim(),value:h.trim()}),C(`Added field ${_}`)}),d.querySelectorAll(".is-prim-row").forEach(_=>{_.onclick=()=>{const h=_.dataset.act;if(h==="company")return Se(t,()=>y());if(h==="party")return Fe(t,()=>y());if(h==="items")return je(t,n.items,E=>{n.items=E,y()});C("Configured in Invoice Form")}}),d.querySelectorAll(".is-edit-pdf-txt").forEach(_=>{_.onclick=()=>{const h=_.dataset.ek,E=b[h]||"",x=window.prompt(`Edit ${_.dataset.lbl}`,E);x!==null&&(qt({[h]:x.trim()}),y())}}),d.querySelector("#isRenameLabelsBtn").onclick=()=>C("Custom labels follow active template"),d.querySelector("#isResetDefaultBtn").onclick=()=>{Ba(),v="Classic",localStorage.setItem("nb_invoice_template","Classic"),C("Invoice settings reset to default"),y()}}document.body.appendChild(d),y()}function Se(t,e){var c;const n={...((c=t.boot)==null?void 0:c.business)||{}},a=qa(n.address||"");let i=n.logo_url||"",l=[];const r=document.createElement("div");r.className="ref-overlay-page";function u(){const s=qe(i);r.innerHTML=`
       <div class="ref-overlay-header">
         <div class="flex-between" style="gap:12px">
           <button type="button" id="bizOvCloseBtn" style="font-size:22px;color:#111827">✕</button>
@@ -2619,7 +2703,7 @@ Amount: ${T(s.amount)}
         <div class="ref-outline-field"><label>Address</label><input id="bzAddr" value="${o(n.address||"")}" placeholder="Street, Building"></div>
         <div class="ref-outline-field"><label>City</label><input id="bzCity" value="${o(a.city||"")}" placeholder="Visakhapatnam"></div>
         <div class="ref-outline-field"><label>State</label>
-          <select id="bzState">${Fe.map(v=>`<option ${v===(n.state||"Andhra Pradesh")?"selected":""}>${o(v)}</option>`).join("")}</select>
+          <select id="bzState">${Le.map(v=>`<option ${v===(n.state||"Andhra Pradesh")?"selected":""}>${o(v)}</option>`).join("")}</select>
         </div>
         <div class="ref-outline-field"><label>Pincode</label><input id="bzPin" value="${o(a.pincode||"")}" placeholder="531011"></div>
         <div class="ref-outline-field"><label>PAN Number</label><input id="bzPan" value="${o(n.pan||"")}"></div>
@@ -2634,13 +2718,13 @@ Amount: ${T(s.amount)}
 
         <div style="border-top:1px solid #eef0f3;padding-top:12px">
           <div style="display:flex;align-items:center;gap:8px;font-size:15px;color:#475569;margin-bottom:8px"><span>📑</span><span>Additional Fields</span></div>
-          ${l.map((v,u)=>`<div class="flex-between text-xs" style="background:#f8fafc;padding:6px 10px;border-radius:8px;margin-bottom:6px"><span><strong>${o(v.label)}:</strong> ${o(v.value)}</span><button type="button" data-re="${u}">✕</button></div>`).join("")}
+          ${l.map((v,p)=>`<div class="flex-between text-xs" style="background:#f8fafc;padding:6px 10px;border-radius:8px;margin-bottom:6px"><span><strong>${o(v.label)}:</strong> ${o(v.value)}</span><button type="button" data-re="${p}">✕</button></div>`).join("")}
           <button type="button" id="bzAddFieldBtn" style="display:inline-flex;align-items:center;gap:8px;color:#31398c;font-weight:600;font-size:14px">
             <span style="background:#31398c;color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center">+</span>
             <span>Add Fields</span>
           </button>
         </div>
-      </div>`,document.getElementById("bizOvCloseBtn").onclick=()=>r.remove(),document.getElementById("bzLogoBtn").onclick=async()=>{const v=await Se();if(!v)return;i=(await P("/api/uploads",{method:"POST",body:JSON.stringify({dataBase64:v.dataBase64,folder:"logos",filename:v.filename})})).url,C("Logo uploaded"),p()},document.getElementById("bzAddFieldBtn").onclick=()=>{const v=window.prompt("Field Name (e.g. MSME / Udyam No)");if(!v)return;const u=window.prompt(`Value for ${v}`)||"";l.push({label:v,value:u}),p()},document.getElementById("bizOvSaveBtn").onclick=async()=>{const v=document.getElementById("bzAddr").value.trim(),u=document.getElementById("bzCity").value.trim(),d=document.getElementById("bzPin").value.trim();let g=v;u&&!v.toLowerCase().includes(u.toLowerCase())&&(g=[g,u].filter(Boolean).join(", ")),d&&!g.includes(d)&&(g=[g,d].filter(Boolean).join(" - ")),await P("/api/business",{method:"PUT",body:JSON.stringify({...n,gstin:document.getElementById("bzGstin").value.trim(),name:document.getElementById("bzName").value.trim()||n.name,phone:document.getElementById("bzPhone").value.trim(),address:g,state:document.getElementById("bzState").value,pan:document.getElementById("bzPan").value.trim(),email:document.getElementById("bzEmail").value.trim(),logo_url:i})}),await t.reloadBoot(),r.remove(),C("Business details saved"),e&&e()}}document.body.appendChild(r),p()}function qe(t,e,n={}){const a=n.mode==="seller";let i="",l=!1,r="all",p=[];try{p=JSON.parse(localStorage.getItem("nb_fav_parties")||"[]")}catch{p=[]}const c=document.createElement("div");c.className="ref-overlay-page";function s(){var d,g;const v=a?((d=t.boot)==null?void 0:d.suppliers)||[]:((g=t.boot)==null?void 0:g.customers)||[],u=v.filter(f=>{if(l&&!p.includes(f.id)||r==="gst"&&!f.gstin||r==="unreg"&&f.gstin)return!1;if(i.trim()){const m=i.toLowerCase();return((f.name||"")+" "+(f.gstin||"")+" "+(f.phone||"")).toLowerCase().includes(m)}return!0});c.innerHTML=`
+      </div>`,document.getElementById("bizOvCloseBtn").onclick=()=>r.remove(),document.getElementById("bzLogoBtn").onclick=async()=>{const v=await Ee();if(!v)return;i=(await N("/api/uploads",{method:"POST",body:JSON.stringify({dataBase64:v.dataBase64,folder:"logos",filename:v.filename})})).url,C("Logo uploaded"),u()},document.getElementById("bzAddFieldBtn").onclick=()=>{const v=window.prompt("Field Name (e.g. MSME / Udyam No)");if(!v)return;const p=window.prompt(`Value for ${v}`)||"";l.push({label:v,value:p}),u()},document.getElementById("bizOvSaveBtn").onclick=async()=>{const v=document.getElementById("bzAddr").value.trim(),p=document.getElementById("bzCity").value.trim(),d=document.getElementById("bzPin").value.trim();let f=v;p&&!v.toLowerCase().includes(p.toLowerCase())&&(f=[f,p].filter(Boolean).join(", ")),d&&!f.includes(d)&&(f=[f,d].filter(Boolean).join(" - ")),await N("/api/business",{method:"PUT",body:JSON.stringify({...n,gstin:document.getElementById("bzGstin").value.trim(),name:document.getElementById("bzName").value.trim()||n.name,phone:document.getElementById("bzPhone").value.trim(),address:f,state:document.getElementById("bzState").value,pan:document.getElementById("bzPan").value.trim(),email:document.getElementById("bzEmail").value.trim(),logo_url:i})}),await t.reloadBoot(),r.remove(),C("Business details saved"),e&&e()}}document.body.appendChild(r),u()}function Fe(t,e,n={}){const a=n.mode==="seller";let i="",l=!1,r="all",u=[];try{u=JSON.parse(localStorage.getItem("nb_fav_parties")||"[]")}catch{u=[]}const c=document.createElement("div");c.className="ref-overlay-page";function s(){var d,f;const v=a?((d=t.boot)==null?void 0:d.suppliers)||[]:((f=t.boot)==null?void 0:f.customers)||[],p=v.filter(y=>{if(l&&!u.includes(y.id)||r==="gst"&&!y.gstin||r==="unreg"&&y.gstin)return!1;if(i.trim()){const m=i.toLowerCase();return((y.name||"")+" "+(y.gstin||"")+" "+(y.phone||"")).toLowerCase().includes(m)}return!0});c.innerHTML=`
       <div class="ref-overlay-header">
         <div class="flex-between" style="gap:10px">
           <button type="button" id="plBackBtn" style="font-size:20px;color:#111827">←</button>
@@ -2660,18 +2744,18 @@ Amount: ${T(s.amount)}
           <button type="button" class="ref-pill-btn" id="plImportBtn">⬇ Import</button>
         </div>
 
-        ${u.length?u.map(f=>{const m=p.includes(f.id),b=[f.billing_address,f.city,f.state,f.pincode].filter(Boolean).join(", ");return`
-          <div class="ref-party-card" data-cid="${f.id}">
+        ${p.length?p.map(y=>{const m=u.includes(y.id),b=[y.billing_address,y.city,y.state,y.pincode].filter(Boolean).join(", ");return`
+          <div class="ref-party-card" data-cid="${y.id}">
             <div class="ref-party-card-head">
-              <span>${o(f.name)}</span>
-              <button type="button" class="pl-star-btn" data-cid="${f.id}" style="font-size:16px">${m?"⭐":"☆"}</button>
+              <span>${o(y.name)}</span>
+              <button type="button" class="pl-star-btn" data-cid="${y.id}" style="font-size:16px">${m?"⭐":"☆"}</button>
             </div>
             <div class="ref-party-card-body">
               ${b?o(b):"<span>⭐ No address available</span>"}
-              ${f.gstin?`<div class="text-xs muted" style="margin-top:4px">GSTIN: ${o(f.gstin)}</div>`:""}
+              ${y.gstin?`<div class="text-xs muted" style="margin-top:4px">GSTIN: ${o(y.gstin)}</div>`:""}
             </div>
           </div>`}).join(""):'<div class="muted" style="text-align:center;padding:30px">No parties match. Tap <strong>+ Create New</strong> above.</div>'}
-      </div>`,document.getElementById("plBackBtn").onclick=()=>c.remove(),document.getElementById("plSearchInp").oninput=f=>{i=f.target.value,s()},document.getElementById("plFavBtn").onclick=()=>{l=!l,s()},document.getElementById("plViewBtn").onclick=()=>{r=r==="all"?"gst":r==="gst"?"unreg":"all",s()},document.getElementById("plImportBtn").onclick=()=>nt(t,()=>s(),{mode:n.mode}),document.getElementById("plNewBtn").onclick=()=>nt(t,f=>{var h,I;const b=(a?((h=t.boot)==null?void 0:h.suppliers)||[]:((I=t.boot)==null?void 0:I.customers)||[]).find(A=>String(A.id)===String(f));b?(c.remove(),e(b)):s()},{mode:n.mode}),c.querySelectorAll(".pl-star-btn").forEach(f=>{f.onclick=m=>{m.stopPropagation();const b=Number(f.dataset.cid);p=p.includes(b)?p.filter(h=>h!==b):[...p,b],localStorage.setItem("nb_fav_parties",JSON.stringify(p)),s()}}),c.querySelectorAll(".ref-party-card").forEach(f=>{f.onclick=()=>{const m=v.find(b=>String(b.id)===f.dataset.cid);c.remove(),m&&e&&e(m)}})}document.body.appendChild(c),s()}function Fa(t,e){const n=document.createElement("div");n.className="ref-overlay-page",n.innerHTML=`
+      </div>`,document.getElementById("plBackBtn").onclick=()=>c.remove(),document.getElementById("plSearchInp").oninput=y=>{i=y.target.value,s()},document.getElementById("plFavBtn").onclick=()=>{l=!l,s()},document.getElementById("plViewBtn").onclick=()=>{r=r==="all"?"gst":r==="gst"?"unreg":"all",s()},document.getElementById("plImportBtn").onclick=()=>nt(t,()=>s(),{mode:n.mode}),document.getElementById("plNewBtn").onclick=()=>nt(t,y=>{var g,P;const b=(a?((g=t.boot)==null?void 0:g.suppliers)||[]:((P=t.boot)==null?void 0:P.customers)||[]).find(A=>String(A.id)===String(y));b?(c.remove(),e(b)):s()},{mode:n.mode}),c.querySelectorAll(".pl-star-btn").forEach(y=>{y.onclick=m=>{m.stopPropagation();const b=Number(y.dataset.cid);u=u.includes(b)?u.filter(g=>g!==b):[...u,b],localStorage.setItem("nb_fav_parties",JSON.stringify(u)),s()}}),c.querySelectorAll(".ref-party-card").forEach(y=>{y.onclick=()=>{const m=v.find(b=>String(b.id)===y.dataset.cid);c.remove(),m&&e&&e(m)}})}document.body.appendChild(c),s()}function Ra(t,e){const n=document.createElement("div");n.className="ref-overlay-page",n.innerHTML=`
     <div class="sub-header yellow-top">
       <div class="sub-header-left">
         <button type="button" id="rabCloseBtn" style="font-size:20px;color:#111827;padding:4px 8px">⌄</button>
@@ -2692,7 +2776,7 @@ Amount: ${T(s.amount)}
         <div class="text-xs muted" style="margin-bottom:4px">Mobile Number</div>
         <input class="ret-underline-inp" type="tel" id="rabPhone" placeholder="10-digit mobile number">
       </div>
-    </div>`,document.body.appendChild(n),document.getElementById("rabCloseBtn").onclick=()=>n.remove(),document.getElementById("rabSaveBtn").onclick=async()=>{var c,s,v;const a=document.getElementById("rabName").value.trim();if(!a)return C("Enter Buyer Name");const i=document.getElementById("rabEmail").value.trim(),l=document.getElementById("rabPhone").value.trim(),r=await P("/api/customers",{method:"POST",body:JSON.stringify({name:a,email:i,phone:l,state:((s=(c=t.boot)==null?void 0:c.business)==null?void 0:s.state)||"Andhra Pradesh"})});await t.reloadBoot(),n.remove(),C("Buyer added");const p=(((v=t.boot)==null?void 0:v.customers)||[]).find(u=>String(u.id)===String(r.id))||{id:r.id,name:a,email:i,phone:l};e&&e(p)}}function La(t,e={}){q({html:`
+    </div>`,document.body.appendChild(n),document.getElementById("rabCloseBtn").onclick=()=>n.remove(),document.getElementById("rabSaveBtn").onclick=async()=>{var c,s,v;const a=document.getElementById("rabName").value.trim();if(!a)return C("Enter Buyer Name");const i=document.getElementById("rabEmail").value.trim(),l=document.getElementById("rabPhone").value.trim(),r=await N("/api/customers",{method:"POST",body:JSON.stringify({name:a,email:i,phone:l,state:((s=(c=t.boot)==null?void 0:c.business)==null?void 0:s.state)||"Andhra Pradesh"})});await t.reloadBoot(),n.remove(),C("Buyer added");const u=(((v=t.boot)==null?void 0:v.customers)||[]).find(p=>String(p.id)===String(r.id))||{id:r.id,name:a,email:i,phone:l};e&&e(u)}}function Oa(t,e={}){F({html:`
       <div style="text-align:center;padding:8px 6px 14px;position:relative">
         <button type="button" id="waSentCloseBtn" style="position:absolute;top:0;right:4px;font-size:22px;color:#111827">✕</button>
         <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin:10px auto 16px">
@@ -2704,7 +2788,7 @@ Amount: ${T(s.amount)}
           By default, We send all the documents that you create to the buyer or seller on WhatsApp. To disable this, you can change the setting from the WhatsApp Settings section.
         </p>
         <button type="button" class="btn btn-primary" id="waOpenShareNowBtn" style="width:100%">Send PDF on WhatsApp</button>
-      </div>`,onOpen:()=>{document.getElementById("waSentCloseBtn").onclick=()=>D(),document.getElementById("waOpenShareNowBtn").onclick=()=>{D();const n=t.invoice_type==="Retail"?"Retail Invoice":"Tax Invoice",a=t.invoice_type==="Retail"?"retail_invoice":"invoice",i=ie(t,e,n);oe({html:i,filename:fe(a,t.number,t.customer_name||e.name),title:`${n} ${t.number}`,text:ge(t.customer_name||e.name,e.name),phone:t.customer_phone||"",preferWhatsApp:!0})}}})}function Me(t,e,n,a={}){const i=a.defaultGstZero?0:null;let l="",r=!1,p=[];try{p=JSON.parse(localStorage.getItem("nb_fav_products")||"[]")}catch{p=[]}const c=e.map(u=>({...u})),s=document.createElement("div");s.className="ref-overlay-page";function v(){var f;const u=((f=t.boot)==null?void 0:f.products)||[],d=u.filter(m=>r&&!p.includes(m.id)?!1:l.trim()?((m.name||"")+" "+(m.hsn_sac||"")).toLowerCase().includes(l.toLowerCase()):!0),g=c.reduce((m,b)=>m+Number(b.quantity||0)*Number(b.rate||0)*(1+Number(b.gst_rate||0)/100),0);s.innerHTML=`
+      </div>`,onOpen:()=>{document.getElementById("waSentCloseBtn").onclick=()=>D(),document.getElementById("waOpenShareNowBtn").onclick=()=>{D();const n=t.invoice_type==="Retail"?"Retail Invoice":"Tax Invoice",a=t.invoice_type==="Retail"?"retail_invoice":"invoice",i=ie(t,e,n);oe({html:i,filename:fe(a,t.number,t.customer_name||e.name),title:`${n} ${t.number}`,text:ge(t.customer_name||e.name,e.name),phone:t.customer_phone||"",preferWhatsApp:!0})}}})}function je(t,e,n,a={}){const i=a.defaultGstZero?0:null;let l="",r=!1,u=[];try{u=JSON.parse(localStorage.getItem("nb_fav_products")||"[]")}catch{u=[]}const c=e.map(p=>({...p})),s=document.createElement("div");s.className="ref-overlay-page";function v(){var y;const p=((y=t.boot)==null?void 0:y.products)||[],d=p.filter(m=>r&&!u.includes(m.id)?!1:l.trim()?((m.name||"")+" "+(m.hsn_sac||"")).toLowerCase().includes(l.toLowerCase()):!0),f=c.reduce((m,b)=>m+Number(b.quantity||0)*Number(b.rate||0)*(1+Number(b.gst_rate||0)/100),0);s.innerHTML=`
       <div class="ref-overlay-header">
         <div class="flex-between" style="gap:10px">
           <button type="button" id="prlBackBtn" style="font-size:20px;color:#111827">←</button>
@@ -2725,7 +2809,7 @@ Amount: ${T(s.amount)}
         </div>
 
         <div>
-          ${d.length?d.map(m=>{const b=c.find(h=>String(h.product_id)===String(m.id));return`
+          ${d.length?d.map(m=>{const b=c.find(g=>String(g.product_id)===String(m.id));return`
             <div class="ref-prod-row">
               <div style="flex:1;min-width:0">
                 <div style="font-size:15px;font-weight:500;color:#111827">${o(m.name)}</div>
@@ -2746,19 +2830,19 @@ Amount: ${T(s.amount)}
       </div>
       <div class="ref-sticky-footer">
         <button type="button" class="btn btn-primary" id="prlDoneBtn" style="width:100%;font-size:15px;border-radius:10px">
-          Done (${c.length} ${c.length===1?"Item":"Items"} · ${T(g)})
+          Done (${c.length} ${c.length===1?"Item":"Items"} · ${T(f)})
         </button>
-      </div>`,document.getElementById("prlBackBtn").onclick=()=>s.remove(),document.getElementById("prlDoneBtn").onclick=()=>{s.remove(),n(c)},document.getElementById("prlSearchInp").oninput=m=>{l=m.target.value,v()},document.getElementById("prlFavBtn").onclick=()=>{r=!r,v()},document.getElementById("prlImportBtn").onclick=()=>vt(t,()=>v()),document.getElementById("prlNewBtn").onclick=()=>vt(t,m=>{c.push({product_id:m.id,name:m.name,hsn_sac:m.hsn_sac||"",quantity:1,unit:m.primary_unit||"PCS",rate:Number(m.sale_price||0),discount_rate:0,gst_rate:i!==null?i:Number(m.gst_rate??18)}),v()}),s.querySelectorAll(".prl-add-btn").forEach(m=>{m.onclick=()=>{const b=u.find(h=>String(h.id)===m.dataset.pid);b&&(c.push({product_id:b.id,name:b.name,hsn_sac:b.hsn_sac||"",quantity:1,unit:b.primary_unit||"PCS",rate:Number(b.sale_price||0),discount_rate:0,gst_rate:i!==null?i:Number(b.gst_rate??18)}),v())}}),s.querySelectorAll(".prl-inc").forEach(m=>{m.onclick=()=>{const b=c.find(h=>String(h.product_id)===m.dataset.pid);b&&(b.quantity=Number(b.quantity||0)+1,v())}}),s.querySelectorAll(".prl-dec").forEach(m=>{m.onclick=()=>{const b=c.findIndex(h=>String(h.product_id)===m.dataset.pid);b!==-1&&(c[b].quantity>1?c[b].quantity-=1:c.splice(b,1),v())}}),s.querySelectorAll(".prl-more-btn").forEach(m=>{m.onclick=()=>{const b=Number(m.dataset.pid);p=p.includes(b)?p.filter(h=>h!==b):[...p,b],localStorage.setItem("nb_fav_products",JSON.stringify(p)),C(p.includes(b)?"Marked Favourite":"Removed from Favourites")}})}document.body.appendChild(s),v()}function nt(t,e,n={}){const a=n.mode==="seller";q({title:a?"Add New Seller":"Add New Customer",html:`
+      </div>`,document.getElementById("prlBackBtn").onclick=()=>s.remove(),document.getElementById("prlDoneBtn").onclick=()=>{s.remove(),n(c)},document.getElementById("prlSearchInp").oninput=m=>{l=m.target.value,v()},document.getElementById("prlFavBtn").onclick=()=>{r=!r,v()},document.getElementById("prlImportBtn").onclick=()=>vt(t,()=>v()),document.getElementById("prlNewBtn").onclick=()=>vt(t,m=>{c.push({product_id:m.id,name:m.name,hsn_sac:m.hsn_sac||"",quantity:1,unit:m.primary_unit||"PCS",rate:Number(m.sale_price||0),discount_rate:0,gst_rate:i!==null?i:Number(m.gst_rate??18)}),v()}),s.querySelectorAll(".prl-add-btn").forEach(m=>{m.onclick=()=>{const b=p.find(g=>String(g.id)===m.dataset.pid);b&&(c.push({product_id:b.id,name:b.name,hsn_sac:b.hsn_sac||"",quantity:1,unit:b.primary_unit||"PCS",rate:Number(b.sale_price||0),discount_rate:0,gst_rate:i!==null?i:Number(b.gst_rate??18)}),v())}}),s.querySelectorAll(".prl-inc").forEach(m=>{m.onclick=()=>{const b=c.find(g=>String(g.product_id)===m.dataset.pid);b&&(b.quantity=Number(b.quantity||0)+1,v())}}),s.querySelectorAll(".prl-dec").forEach(m=>{m.onclick=()=>{const b=c.findIndex(g=>String(g.product_id)===m.dataset.pid);b!==-1&&(c[b].quantity>1?c[b].quantity-=1:c.splice(b,1),v())}}),s.querySelectorAll(".prl-more-btn").forEach(m=>{m.onclick=()=>{const b=Number(m.dataset.pid);u=u.includes(b)?u.filter(g=>g!==b):[...u,b],localStorage.setItem("nb_fav_products",JSON.stringify(u)),C(u.includes(b)?"Marked Favourite":"Removed from Favourites")}})}document.body.appendChild(s),v()}function nt(t,e,n={}){const a=n.mode==="seller";F({title:a?"Add New Seller":"Add New Customer",html:`
       <form id="qcForm">
         <div class="field"><label>${a?"Seller / Business Name":"Customer / Business Name"}</label><input class="input" name="name" required></div>
         <div class="row-2">
           <div class="field"><label>Phone</label><input class="input" name="phone" type="tel"></div>
           <div class="field"><label>GSTIN</label><input class="input" name="gstin" placeholder="Optional"></div>
         </div>
-        <div class="field"><label>State</label><select class="select" name="state">${Fe.map(i=>{var l,r;return`<option ${i===(((r=(l=t.boot)==null?void 0:l.business)==null?void 0:r.state)||"Andhra Pradesh")?"selected":""}>${o(i)}</option>`}).join("")}</select></div>
+        <div class="field"><label>State</label><select class="select" name="state">${Le.map(i=>{var l,r;return`<option ${i===(((r=(l=t.boot)==null?void 0:l.business)==null?void 0:r.state)||"Andhra Pradesh")?"selected":""}>${o(i)}</option>`}).join("")}</select></div>
         <div class="field"><label>Billing Address</label><input class="input" name="${a?"address":"billing_address"}" placeholder="Street, City"></div>
         <button type="submit" class="btn btn-primary" style="width:100%">${a?"Save Seller":"Save Customer"}</button>
-      </form>`,onOpen:()=>{const i=document.getElementById("qcForm");i.onsubmit=async l=>{l.preventDefault();const p=await P(a?"/api/suppliers":"/api/customers",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(i).entries()))});await t.reloadBoot(),D(),C(a?"Seller added":"Customer added"),e&&e(p.id)}}})}function vt(t,e){q({title:"Add Product",html:`
+      </form>`,onOpen:()=>{const i=document.getElementById("qcForm");i.onsubmit=async l=>{l.preventDefault();const u=await N(a?"/api/suppliers":"/api/customers",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(i).entries()))});await t.reloadBoot(),D(),C(a?"Seller added":"Customer added"),e&&e(u.id)}}})}function vt(t,e){F({title:"Add Product",html:`
       <form id="qpForm">
         <div style="display:flex;align-items:center;gap:24px;margin-bottom:12px;padding:6px 4px;border-bottom:1px solid #eef0f3">
           <label style="display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;cursor:pointer">
@@ -2776,7 +2860,7 @@ Amount: ${T(s.amount)}
           <div class="field"><label>Purchase Price (₹)</label><input class="input" name="purchase_price" type="number" step="0.01" value="0"></div>
         </div>
         <div class="row-2">
-          <div class="field"><label>GST Rate %</label><select class="select" name="gst_rate">${je.map(n=>`<option value="${n}" ${n===18?"selected":""}>${n}%</option>`).join("")}</select></div>
+          <div class="field"><label>GST Rate %</label><select class="select" name="gst_rate">${Me.map(n=>`<option value="${n}" ${n===18?"selected":""}>${n}%</option>`).join("")}</select></div>
           <div class="field"><label>Unit</label><select class="select" name="primary_unit">${at.map(n=>`<option>${n}</option>`).join("")}</select></div>
         </div>
         <div class="row-2">
@@ -2784,8 +2868,8 @@ Amount: ${T(s.amount)}
           <div class="field"><label>Opening Stock</label><input class="input" name="opening_stock" type="number" value="0"></div>
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%">Save</button>
-      </form>`,onOpen:()=>{const n=document.getElementById("qpForm"),a=document.getElementById("qpCodeLbl"),i=n.querySelector('input[name="hsn_sac"]');n.querySelectorAll('input[name="item_kind"]').forEach(l=>{l.onchange=()=>{if(l.checked){const r=l.value==="Service";a&&(a.textContent=r?"SAC":"HSN"),i&&(i.placeholder=r?"SAC code":"HSN code")}}}),n.onsubmit=async l=>{l.preventDefault();const r=Object.fromEntries(new FormData(n).entries());delete r.item_kind;const p=await P("/api/products",{method:"POST",body:JSON.stringify(r)});await t.reloadBoot(),D(),C("Product added"),e&&e({id:p.id,...r})}}})}function Ra(t=[]){const e=t.map(n=>Number(String(n.number||"").replace(/\D+/g,""))).filter(n=>Number.isFinite(n)&&n>0);return String((e.length?Math.max(...e):0)+1)}async function Oa(t,e,n={}){var g,f;const a=((g=e.boot)==null?void 0:g.business)||{},i=n.editId||null;let l=null;if(i)try{l=await P(`/api/quotations/${i}`)}catch(m){C(m.message||"Could not load quotation")}let r=!0,p=!1;const s={prefix:"",number:(l==null?void 0:l.number)||Ra(((f=e.boot)==null?void 0:f.quotations)||[]),quotation_date:(l==null?void 0:l.quotation_date)||W(),valid_until:(l==null?void 0:l.valid_until)||"",status:(l==null?void 0:l.status)||"Pending",customer_id:(l==null?void 0:l.customer_id)||"",place_of_supply:(l==null?void 0:l.customer_state)||a.state||"",notes:(l==null?void 0:l.notes)||"",terms_conditions:(l==null?void 0:l.terms_conditions)||a.terms_conditions||`1. This is an electronically generated document.
-2. All disputes are subject to seller city jurisdiction.`,include_signature:!0,contact_person:"",contact_phone:"",show_bank_details:!!(a.bank_name||a.upi_id),additional_fields:[],items:((l==null?void 0:l.items)||[]).map(m=>({product_id:m.product_id,name:m.product_name||m.name||"Item",hsn_sac:m.hsn_sac||"",quantity:Number(m.quantity||1),unit:m.unit||"PCS",rate:Number(m.rate||0),discount_rate:Number(m.discount_rate||0),gst_rate:Number(m.gst_rate??18)}))};function v(){var B,k;const m=(((B=e.boot)==null?void 0:B.customers)||[]).find($=>String($.id)===String(s.customer_id)),b=((k=e.boot)==null?void 0:k.business)||a,h=s.place_of_supply&&b.state&&s.place_of_supply!==b.state;let I=0,A=0;const S=s.items.map($=>{const x=Number($.quantity||0),y=Number($.rate||0),N=Number($.discount_rate||0),E=Math.max(0,x*y*(1-N/100)),z=E*(Number($.gst_rate||0)/100);return I+=E,A+=z,{...$,taxable:I,gst:z,total:E+z,isInter:h}}),_=I+A;return{taxable:I,gstTotal:A,grand:_,computedItems:S,cust:m}}function u(){const{cust:m,taxable:b,gstTotal:h,grand:I}=v();return{number:s.number||"1",quotation_date:s.quotation_date,valid_until:s.valid_until,status:s.status,customer_name:(m==null?void 0:m.name)||"Sample Buyer",billing_address:(m==null?void 0:m.billing_address)||"",customer_gstin:(m==null?void 0:m.gstin)||"",customer_phone:(m==null?void 0:m.phone)||"",customer_state:s.place_of_supply||(m==null?void 0:m.state)||"",taxable_total:b,cgst_total:h/2,sgst_total:h/2,igst_total:0,grand_total:I,notes:s.notes,terms_conditions:s.terms_conditions,include_signature:s.include_signature?1:0,items:s.items.map(A=>({product_name:A.name,hsn_sac:A.hsn_sac,quantity:A.quantity,unit:A.unit,rate:A.rate,discount_rate:A.discount_rate,gst_rate:A.gst_rate,total:Number(A.quantity||0)*Number(A.rate||0)*(1-Number(A.discount_rate||0)/100)*(1+Number(A.gst_rate||0)/100)}))}}function d(){var A;const m=((A=e.boot)==null?void 0:A.business)||a,{grand:b,cust:h}=v();t.innerHTML=`
+      </form>`,onOpen:()=>{const n=document.getElementById("qpForm"),a=document.getElementById("qpCodeLbl"),i=n.querySelector('input[name="hsn_sac"]');n.querySelectorAll('input[name="item_kind"]').forEach(l=>{l.onchange=()=>{if(l.checked){const r=l.value==="Service";a&&(a.textContent=r?"SAC":"HSN"),i&&(i.placeholder=r?"SAC code":"HSN code")}}}),n.onsubmit=async l=>{l.preventDefault();const r=Object.fromEntries(new FormData(n).entries());delete r.item_kind;const u=await N("/api/products",{method:"POST",body:JSON.stringify(r)});await t.reloadBoot(),D(),C("Product added"),e&&e({id:u.id,...r})}}})}function ja(t=[]){const e=t.map(n=>Number(String(n.number||"").replace(/\D+/g,""))).filter(n=>Number.isFinite(n)&&n>0);return String((e.length?Math.max(...e):0)+1)}async function Ma(t,e,n={}){var f,y;const a=((f=e.boot)==null?void 0:f.business)||{},i=n.editId||null;let l=null;if(i)try{l=await N(`/api/quotations/${i}`)}catch(m){C(m.message||"Could not load quotation")}let r=!0,u=!1;const s={prefix:"",number:(l==null?void 0:l.number)||ja(((y=e.boot)==null?void 0:y.quotations)||[]),quotation_date:(l==null?void 0:l.quotation_date)||G(),valid_until:(l==null?void 0:l.valid_until)||"",status:(l==null?void 0:l.status)||"Pending",customer_id:(l==null?void 0:l.customer_id)||"",place_of_supply:(l==null?void 0:l.customer_state)||a.state||"",notes:(l==null?void 0:l.notes)||"",terms_conditions:(l==null?void 0:l.terms_conditions)||a.terms_conditions||`1. This is an electronically generated document.
+2. All disputes are subject to seller city jurisdiction.`,include_signature:!0,contact_person:"",contact_phone:"",show_bank_details:!!(a.bank_name||a.upi_id),additional_fields:[],items:((l==null?void 0:l.items)||[]).map(m=>({product_id:m.product_id,name:m.product_name||m.name||"Item",hsn_sac:m.hsn_sac||"",quantity:Number(m.quantity||1),unit:m.unit||"PCS",rate:Number(m.rate||0),discount_rate:Number(m.discount_rate||0),gst_rate:Number(m.gst_rate??18)}))};function v(){var B,k;const m=(((B=e.boot)==null?void 0:B.customers)||[]).find(_=>String(_.id)===String(s.customer_id)),b=((k=e.boot)==null?void 0:k.business)||a,g=s.place_of_supply&&b.state&&s.place_of_supply!==b.state;let P=0,A=0;const I=s.items.map(_=>{const h=Number(_.quantity||0),E=Number(_.rate||0),x=Number(_.discount_rate||0),S=Math.max(0,h*E*(1-x/100)),q=S*(Number(_.gst_rate||0)/100);return P+=S,A+=q,{..._,taxable:P,gst:q,total:S+q,isInter:g}}),w=P+A;return{taxable:P,gstTotal:A,grand:w,computedItems:I,cust:m}}function p(){const{cust:m,taxable:b,gstTotal:g,grand:P}=v();return{number:s.number||"1",quotation_date:s.quotation_date,valid_until:s.valid_until,status:s.status,customer_name:(m==null?void 0:m.name)||"Sample Buyer",billing_address:(m==null?void 0:m.billing_address)||"",customer_gstin:(m==null?void 0:m.gstin)||"",customer_phone:(m==null?void 0:m.phone)||"",customer_state:s.place_of_supply||(m==null?void 0:m.state)||"",taxable_total:b,cgst_total:g/2,sgst_total:g/2,igst_total:0,grand_total:P,notes:s.notes,terms_conditions:s.terms_conditions,include_signature:s.include_signature?1:0,items:s.items.map(A=>({product_name:A.name,hsn_sac:A.hsn_sac,quantity:A.quantity,unit:A.unit,rate:A.rate,discount_rate:A.discount_rate,gst_rate:A.gst_rate,total:Number(A.quantity||0)*Number(A.rate||0)*(1-Number(A.discount_rate||0)/100)*(1+Number(A.gst_rate||0)/100)}))}}function d(){var A;const m=((A=e.boot)==null?void 0:A.business)||a,{grand:b,cust:g}=v();t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="qFormBackBtn">←</button>
@@ -2801,7 +2885,7 @@ Amount: ${T(s.amount)}
             <div>
               <div style="font-weight:700;color:#1e3a8a;font-size:15px">${o((s.prefix||"")+(s.number||"1"))}</div>
               <div class="text-xs muted" style="display:flex;align-items:center;gap:6px;margin-top:4px">
-                <span>📅</span><span>${j(s.quotation_date)}</span>
+                <span>📅</span><span>${M(s.quotation_date)}</span>
               </div>
             </div>
             <span style="font-size:20px;color:#475569">›</span>
@@ -2825,17 +2909,17 @@ Amount: ${T(s.amount)}
             <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#111827">
               <span>👤</span><span>Buyer Details</span>
             </div>
-            ${h?'<button type="button" class="section-link" id="qClearBuyerBtn">Clear</button>':""}
+            ${g?'<button type="button" class="section-link" id="qClearBuyerBtn">Clear</button>':""}
           </div>
-          ${h?`
+          ${g?`
             <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#fffbeb">
               <div class="flex-between">
-                <strong style="font-size:15px;color:#111827">${o(h.name)}</strong>
+                <strong style="font-size:15px;color:#111827">${o(g.name)}</strong>
                 <button type="button" class="btn-pill-indigo" id="qSelectBuyerBtn">Change</button>
               </div>
-              ${h.gstin?`<div class="text-xs muted" style="margin-top:2px">GSTIN: ${o(h.gstin)}</div>`:""}
-              ${h.billing_address?`<div class="text-xs muted" style="margin-top:2px">${o(h.billing_address)}</div>`:""}
-              ${h.phone?`<div class="text-xs muted" style="margin-top:2px">${o(h.phone)}</div>`:""}
+              ${g.gstin?`<div class="text-xs muted" style="margin-top:2px">GSTIN: ${o(g.gstin)}</div>`:""}
+              ${g.billing_address?`<div class="text-xs muted" style="margin-top:2px">${o(g.billing_address)}</div>`:""}
+              ${g.phone?`<div class="text-xs muted" style="margin-top:2px">${o(g.phone)}</div>`:""}
             </div>
           `:`
             <button type="button" class="btn-soft-yellow" id="qSelectBuyerBtn" style="width:100%">+ &nbsp; Select Buyer</button>
@@ -2849,17 +2933,17 @@ Amount: ${T(s.amount)}
               <span>📦</span><span>Items / Services ${s.items.length?`(${s.items.length})`:""}</span>
             </div>
           </div>
-          ${s.items.map((S,_)=>{const B=Number(S.quantity||0)*Number(S.rate||0)*(1-Number(S.discount_rate||0)/100)*(1+Number(S.gst_rate||0)/100);return`
+          ${s.items.map((I,w)=>{const B=Number(I.quantity||0)*Number(I.rate||0)*(1-Number(I.discount_rate||0)/100)*(1+Number(I.gst_rate||0)/100);return`
               <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#f8fafc">
                 <div class="flex-between">
-                  <strong class="q-edit-item" data-idx="${_}" style="font-size:14px;color:#111827;cursor:pointer">${o(S.name)}</strong>
+                  <strong class="q-edit-item" data-idx="${w}" style="font-size:14px;color:#111827;cursor:pointer">${o(I.name)}</strong>
                   <strong style="font-size:14px;color:#111827">${T(B)}</strong>
                 </div>
                 <div class="flex-between text-xs muted" style="margin-top:4px">
-                  <span>${S.quantity} ${o(S.unit)} × ${T(S.rate)} · GST ${S.gst_rate}%${S.discount_rate?` · Disc ${S.discount_rate}%`:""}</span>
+                  <span>${I.quantity} ${o(I.unit)} × ${T(I.rate)} · GST ${I.gst_rate}%${I.discount_rate?` · Disc ${I.discount_rate}%`:""}</span>
                   <div style="display:flex;gap:10px">
-                    <button type="button" class="fw-700 q-edit-item" data-idx="${_}" style="color:#31398c">Edit</button>
-                    <button type="button" class="fw-700 q-rem-item" data-idx="${_}" style="color:#dc2626">Remove</button>
+                    <button type="button" class="fw-700 q-edit-item" data-idx="${w}" style="color:#31398c">Edit</button>
+                    <button type="button" class="fw-700 q-rem-item" data-idx="${w}" style="color:#dc2626">Remove</button>
                   </div>
                 </div>
               </div>`}).join("")}
@@ -2876,10 +2960,10 @@ Amount: ${T(s.amount)}
           ${r?`
             <div style="padding:8px 0;border-bottom:1px solid #f1f5f9">
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span>🧾</span><span style="font-size:15px">Additional Fields</span></div>
-              ${s.additional_fields.map((S,_)=>`
+              ${s.additional_fields.map((I,w)=>`
                 <div class="flex-between text-xs" style="background:#f8fafc;padding:6px 10px;border-radius:8px;margin-bottom:6px">
-                  <span><strong>${o(S.label)}:</strong> ${o(S.value)}</span>
-                  <button type="button" class="q-del-af" data-idx="${_}" style="color:#dc2626;font-weight:700">✕</button>
+                  <span><strong>${o(I.label)}:</strong> ${o(I.value)}</span>
+                  <button type="button" class="q-del-af" data-idx="${w}" style="color:#dc2626;font-weight:700">✕</button>
                 </div>
               `).join("")}
               <button type="button" id="qAddFieldBtn" style="display:inline-flex;align-items:center;gap:8px;color:#31398c;font-weight:600;font-size:14px;padding-left:4px">
@@ -2937,7 +3021,7 @@ Amount: ${T(s.amount)}
           ${i?"Update Quotation":"Save Quotation"}
         </button>
       </div>
-    `,document.getElementById("qFormBackBtn").onclick=()=>e.back(),document.getElementById("qSettingsGearBtn").onclick=()=>Ma(e,u(),()=>d()),document.getElementById("qMetaRowBtn").onclick=()=>q({title:"Voucher Details",html:`
+    `,document.getElementById("qFormBackBtn").onclick=()=>e.back(),document.getElementById("qSettingsGearBtn").onclick=()=>Ua(e,p(),()=>d()),document.getElementById("qMetaRowBtn").onclick=()=>F({title:"Voucher Details",html:`
         <form id="qMetaForm">
           <div style="font-size:13px;font-weight:600;color:#475569;margin-bottom:6px">Quotation Number</div>
           <div class="row-2" style="margin-bottom:12px">
@@ -2958,7 +3042,7 @@ Amount: ${T(s.amount)}
             <input class="input" type="date" id="qmValid" value="${o(s.valid_until||"")}" placeholder="Set Validity Date">
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%;font-size:15px;border-radius:10px;margin-top:6px">Save</button>
-        </form>`,onOpen:()=>{document.getElementById("qMetaForm").onsubmit=S=>{S.preventDefault(),s.prefix=document.getElementById("qmPrefix").value,s.number=document.getElementById("qmNum").value.trim()||s.number,s.quotation_date=document.getElementById("qmDate").value||s.quotation_date,s.valid_until=document.getElementById("qmValid").value||"",D(),d()}}}),document.getElementById("qBizRowBtn").onclick=()=>Be(e,()=>d()),document.getElementById("qSelectBuyerBtn").onclick=()=>qe(e,S=>{s.customer_id=S.id,s.place_of_supply=S.state||s.place_of_supply,d()});const I=document.getElementById("qClearBuyerBtn");I&&(I.onclick=()=>{s.customer_id="",d()}),document.getElementById("qAddItemBtn").onclick=()=>Me(e,s.items,S=>{s.items=S,d()}),t.querySelectorAll(".q-rem-item").forEach(S=>{S.onclick=()=>{s.items.splice(Number(S.dataset.idx),1),d()}}),t.querySelectorAll(".q-edit-item").forEach(S=>{S.onclick=()=>{const _=Number(S.dataset.idx),B=s.items[_];q({title:`Edit ${B.name}`,html:`
+        </form>`,onOpen:()=>{document.getElementById("qMetaForm").onsubmit=I=>{I.preventDefault(),s.prefix=document.getElementById("qmPrefix").value,s.number=document.getElementById("qmNum").value.trim()||s.number,s.quotation_date=document.getElementById("qmDate").value||s.quotation_date,s.valid_until=document.getElementById("qmValid").value||"",D(),d()}}}),document.getElementById("qBizRowBtn").onclick=()=>Se(e,()=>d()),document.getElementById("qSelectBuyerBtn").onclick=()=>Fe(e,I=>{s.customer_id=I.id,s.place_of_supply=I.state||s.place_of_supply,d()});const P=document.getElementById("qClearBuyerBtn");P&&(P.onclick=()=>{s.customer_id="",d()}),document.getElementById("qAddItemBtn").onclick=()=>je(e,s.items,I=>{s.items=I,d()}),t.querySelectorAll(".q-rem-item").forEach(I=>{I.onclick=()=>{s.items.splice(Number(I.dataset.idx),1),d()}}),t.querySelectorAll(".q-edit-item").forEach(I=>{I.onclick=()=>{const w=Number(I.dataset.idx),B=s.items[w];F({title:`Edit ${B.name}`,html:`
             <form id="qEdItemForm">
               <div class="row-2">
                 <div class="field"><label>Qty</label><input class="input" type="number" step="0.01" min="0.01" id="qiQty" value="${B.quantity}"></div>
@@ -2966,19 +3050,19 @@ Amount: ${T(s.amount)}
               </div>
               <div class="row-2">
                 <div class="field"><label>Discount %</label><input class="input" type="number" step="0.01" min="0" max="100" id="qiDisc" value="${B.discount_rate}"></div>
-                <div class="field"><label>GST %</label><select class="select" id="qiGst">${je.map(k=>`<option value="${k}" ${Number(B.gst_rate)===k?"selected":""}>${k}%</option>`).join("")}</select></div>
+                <div class="field"><label>GST %</label><select class="select" id="qiGst">${Me.map(k=>`<option value="${k}" ${Number(B.gst_rate)===k?"selected":""}>${k}%</option>`).join("")}</select></div>
               </div>
               <button type="submit" class="btn btn-primary" style="width:100%">Update Item</button>
-            </form>`,onOpen:()=>{document.getElementById("qEdItemForm").onsubmit=k=>{k.preventDefault(),B.quantity=Number(document.getElementById("qiQty").value||1),B.rate=Number(document.getElementById("qiRate").value||0),B.discount_rate=Number(document.getElementById("qiDisc").value||0),B.gst_rate=Number(document.getElementById("qiGst").value||0),D(),d()}}})}}),document.getElementById("qOptToggleBtn").onclick=()=>{r=!r,d()},r&&(document.getElementById("qAddFieldBtn").onclick=()=>q({title:"Add Additional Field",html:`
+            </form>`,onOpen:()=>{document.getElementById("qEdItemForm").onsubmit=k=>{k.preventDefault(),B.quantity=Number(document.getElementById("qiQty").value||1),B.rate=Number(document.getElementById("qiRate").value||0),B.discount_rate=Number(document.getElementById("qiDisc").value||0),B.gst_rate=Number(document.getElementById("qiGst").value||0),D(),d()}}})}}),document.getElementById("qOptToggleBtn").onclick=()=>{r=!r,d()},r&&(document.getElementById("qAddFieldBtn").onclick=()=>F({title:"Add Additional Field",html:`
           <form id="qAfForm">
             <div class="field"><label>Field Name</label><input class="input" id="qAfLabel" placeholder="e.g. Delivery Time" required></div>
             <div class="field"><label>Field Value</label><input class="input" id="qAfVal" placeholder="e.g. 7 Working Days" required></div>
             <button type="submit" class="btn btn-primary" style="width:100%">Add Field</button>
-          </form>`,onOpen:()=>{document.getElementById("qAfForm").onsubmit=S=>{S.preventDefault(),s.additional_fields.push({label:document.getElementById("qAfLabel").value.trim(),value:document.getElementById("qAfVal").value.trim()}),D(),d()}}}),t.querySelectorAll(".q-del-af").forEach(S=>{S.onclick=()=>{s.additional_fields.splice(Number(S.dataset.idx),1),d()}}),document.getElementById("qEditNotesBtn").onclick=()=>q({title:"Quotation Notes",html:`
+          </form>`,onOpen:()=>{document.getElementById("qAfForm").onsubmit=I=>{I.preventDefault(),s.additional_fields.push({label:document.getElementById("qAfLabel").value.trim(),value:document.getElementById("qAfVal").value.trim()}),D(),d()}}}),t.querySelectorAll(".q-del-af").forEach(I=>{I.onclick=()=>{s.additional_fields.splice(Number(I.dataset.idx),1),d()}}),document.getElementById("qEditNotesBtn").onclick=()=>F({title:"Quotation Notes",html:`
           <form id="qNoteForm">
             <div class="field"><label>Notes</label><textarea class="input" id="qNoteText" rows="3" placeholder="Delivery schedule, validity notes...">${o(s.notes)}</textarea></div>
             <button type="submit" class="btn btn-primary" style="width:100%">Save Notes</button>
-          </form>`,onOpen:()=>{document.getElementById("qNoteForm").onsubmit=S=>{S.preventDefault(),s.notes=document.getElementById("qNoteText").value.trim(),D(),d()}}}),document.getElementById("qBankBtn").onclick=()=>q({title:"Bank Details on Quotation",html:`
+          </form>`,onOpen:()=>{document.getElementById("qNoteForm").onsubmit=I=>{I.preventDefault(),s.notes=document.getElementById("qNoteText").value.trim(),D(),d()}}}),document.getElementById("qBankBtn").onclick=()=>F({title:"Bank Details on Quotation",html:`
           <form id="qBankForm">
             <div class="field"><label>Bank Name</label><input class="input" id="qbBank" value="${o(m.bank_name||"")}"></div>
             <div class="field"><label>Account Number</label><input class="input" id="qbAcc" value="${o(m.bank_account||"")}"></div>
@@ -2987,7 +3071,7 @@ Amount: ${T(s.amount)}
               <div class="field"><label>UPI ID</label><input class="input" id="qbUpi" value="${o(m.upi_id||"")}"></div>
             </div>
             <button type="submit" class="btn btn-primary" style="width:100%">Save Bank Details</button>
-          </form>`,onOpen:()=>{document.getElementById("qBankForm").onsubmit=async S=>{S.preventDefault(),await P("/api/business",{method:"PUT",body:JSON.stringify({...m,bank_name:document.getElementById("qbBank").value.trim(),bank_account:document.getElementById("qbAcc").value.trim(),ifsc:document.getElementById("qbIfsc").value.trim(),upi_id:document.getElementById("qbUpi").value.trim()})}),s.show_bank_details=!0,await e.reloadBoot(),D(),C("Bank details saved"),d()}}}),document.getElementById("qTermsInp").oninput=S=>{s.terms_conditions=S.target.value},document.getElementById("qSignBtn").onclick=()=>q({title:"Signature & Stamp",html:`
+          </form>`,onOpen:()=>{document.getElementById("qBankForm").onsubmit=async I=>{I.preventDefault(),await N("/api/business",{method:"PUT",body:JSON.stringify({...m,bank_name:document.getElementById("qbBank").value.trim(),bank_account:document.getElementById("qbAcc").value.trim(),ifsc:document.getElementById("qbIfsc").value.trim(),upi_id:document.getElementById("qbUpi").value.trim()})}),s.show_bank_details=!0,await e.reloadBoot(),D(),C("Bank details saved"),d()}}}),document.getElementById("qTermsInp").oninput=I=>{s.terms_conditions=I.target.value},document.getElementById("qSignBtn").onclick=()=>F({title:"Signature & Stamp",html:`
           <div style="display:flex;flex-direction:column;gap:10px">
             <label class="flex-between" style="padding:10px;border:1px solid #e2e8f0;border-radius:10px">
               <span class="fw-700 text-sm">Show Signature on PDF</span>
@@ -2995,12 +3079,12 @@ Amount: ${T(s.amount)}
             </label>
             <button type="button" class="btn btn-outline" id="qSigUploadBtn">Upload Signature / Stamp Image</button>
             <button type="button" class="btn btn-primary" id="qSigDoneBtn">Done</button>
-          </div>`,onOpen:()=>{document.getElementById("qSigToggle").onchange=S=>{s.include_signature=S.target.checked},document.getElementById("qSigUploadBtn").onclick=async()=>{const S=await Se();if(!S)return;const _=await P("/api/uploads",{method:"POST",body:JSON.stringify({dataBase64:S.dataBase64,folder:"signatures",filename:S.filename})});await P("/api/business",{method:"PUT",body:JSON.stringify({...m,signature_url:_.url})}),await e.reloadBoot(),C("Signature updated")},document.getElementById("qSigDoneBtn").onclick=()=>{D(),d()}}}),document.getElementById("qContactBtn").onclick=()=>q({title:"Contact Person",html:`
+          </div>`,onOpen:()=>{document.getElementById("qSigToggle").onchange=I=>{s.include_signature=I.target.checked},document.getElementById("qSigUploadBtn").onclick=async()=>{const I=await Ee();if(!I)return;const w=await N("/api/uploads",{method:"POST",body:JSON.stringify({dataBase64:I.dataBase64,folder:"signatures",filename:I.filename})});await N("/api/business",{method:"PUT",body:JSON.stringify({...m,signature_url:w.url})}),await e.reloadBoot(),C("Signature updated")},document.getElementById("qSigDoneBtn").onclick=()=>{D(),d()}}}),document.getElementById("qContactBtn").onclick=()=>F({title:"Contact Person",html:`
           <form id="qCpForm">
             <div class="field"><label>Contact Person Name</label><input class="input" id="qCpName" value="${o(s.contact_person)}" required></div>
             <div class="field"><label>Phone Number</label><input class="input" type="tel" id="qCpPhone" value="${o(s.contact_phone)}"></div>
             <button type="submit" class="btn btn-primary" style="width:100%">Save Contact Person</button>
-          </form>`,onOpen:()=>{document.getElementById("qCpForm").onsubmit=S=>{S.preventDefault(),s.contact_person=document.getElementById("qCpName").value.trim(),s.contact_phone=document.getElementById("qCpPhone").value.trim(),D(),d()}}})),document.getElementById("saveQuotationBtn").onclick=async()=>{if(p)return;if(!s.customer_id)return C("Select a Buyer first");if(!s.items.length)return C("Add at least one item");p=!0;const S=document.getElementById("saveQuotationBtn");S&&(S.disabled=!0,S.textContent="Saving...");try{const _=[s.notes,s.contact_person?`Contact: ${s.contact_person}${s.contact_phone?` (${s.contact_phone})`:""}`:"",...s.additional_fields.map(x=>`${x.label}: ${x.value}`)].filter(Boolean).join(" | ");let B=s.number.trim();B&&s.prefix&&!B.startsWith(s.prefix)&&(B=`${s.prefix}${B}`);const k={customer_id:Number(s.customer_id),number:B||void 0,quotation_date:s.quotation_date,valid_until:s.valid_until||$e(s.quotation_date,15),place_of_supply:s.place_of_supply,status:s.status||"Pending",notes:_,terms_conditions:s.terms_conditions,items:s.items.map(x=>({product_id:Number(x.product_id),quantity:Number(x.quantity||1),unit:x.unit||"PCS",rate:Number(x.rate||0),discount_rate:Number(x.discount_rate||0),gst_rate:Number(x.gst_rate??18)}))};let $=i;i?(await P(`/api/quotations/${i}`,{method:"PUT",body:JSON.stringify(k)}),C("Quotation updated")):($=(await P("/api/quotations",{method:"POST",body:JSON.stringify(k)})).id,C("Quotation saved — opening PDF Draft")),await e.reloadBoot(),await Ia($,e,{onDone:()=>e.navigate("quotations")})}catch(_){C(_.message||"Could not save quotation")}finally{p=!1,S&&(S.disabled=!1,S.textContent=i?"Update Quotation":"Save Quotation")}}}d()}function Ma(t,e,n){var p;const a=((p=t.boot)==null?void 0:p.business)||{};let i=localStorage.getItem("nb_quotation_template")||"Classic";const l=document.createElement("div");l.className="ref-overlay-page";function r(){const c=ie(e,a,"Quotation",i);l.innerHTML=`
+          </form>`,onOpen:()=>{document.getElementById("qCpForm").onsubmit=I=>{I.preventDefault(),s.contact_person=document.getElementById("qCpName").value.trim(),s.contact_phone=document.getElementById("qCpPhone").value.trim(),D(),d()}}})),document.getElementById("saveQuotationBtn").onclick=async()=>{if(u)return;if(!s.customer_id)return C("Select a Buyer first");if(!s.items.length)return C("Add at least one item");u=!0;const I=document.getElementById("saveQuotationBtn");I&&(I.disabled=!0,I.textContent="Saving...");try{const w=[s.notes,s.contact_person?`Contact: ${s.contact_person}${s.contact_phone?` (${s.contact_phone})`:""}`:"",...s.additional_fields.map(h=>`${h.label}: ${h.value}`)].filter(Boolean).join(" | ");let B=s.number.trim();B&&s.prefix&&!B.startsWith(s.prefix)&&(B=`${s.prefix}${B}`);const k={customer_id:Number(s.customer_id),number:B||void 0,quotation_date:s.quotation_date,valid_until:s.valid_until||ke(s.quotation_date,15),place_of_supply:s.place_of_supply,status:s.status||"Pending",notes:w,terms_conditions:s.terms_conditions,items:s.items.map(h=>({product_id:Number(h.product_id),quantity:Number(h.quantity||1),unit:h.unit||"PCS",rate:Number(h.rate||0),discount_rate:Number(h.discount_rate||0),gst_rate:Number(h.gst_rate??18)}))};let _=i;i?(await N(`/api/quotations/${i}`,{method:"PUT",body:JSON.stringify(k)}),C("Quotation updated")):(_=(await N("/api/quotations",{method:"POST",body:JSON.stringify(k)})).id,C("Quotation saved — opening PDF Draft")),await e.reloadBoot(),await Ea(_,e,{onDone:()=>e.navigate("quotations")})}catch(w){C(w.message||"Could not save quotation")}finally{u=!1,I&&(I.disabled=!1,I.textContent=i?"Update Quotation":"Save Quotation")}}}d()}function Ua(t,e,n){var u;const a=((u=t.boot)==null?void 0:u.business)||{};let i=localStorage.getItem("nb_quotation_template")||"Classic";const l=document.createElement("div");l.className="ref-overlay-page";function r(){const c=ie(e,a,"Quotation",i);l.innerHTML=`
       <div class="ref-overlay-header">
         <div style="display:flex;align-items:center;gap:12px">
           <button type="button" id="qsBackBtn" style="font-size:22px;color:#111827">←</button>
@@ -3032,18 +3116,18 @@ Amount: ${T(s.amount)}
         </div>
 
         <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:8px">
-          ${["Classic","Modern","Minimal"].map(u=>`
-            <button type="button" class="qs-tpl-card" data-tpl="${u}" style="text-align:center;background:#fff;border:2px solid ${i===u?"#31398c":"#e2e8f0"};border-radius:10px;padding:6px;min-width:104px">
+          ${["Classic","Modern","Minimal"].map(p=>`
+            <button type="button" class="qs-tpl-card" data-tpl="${p}" style="text-align:center;background:#fff;border:2px solid ${i===p?"#31398c":"#e2e8f0"};border-radius:10px;padding:6px;min-width:104px">
               <div style="height:110px;background:#f8fafc;border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;padding:8px;font-size:8px;color:#475569;text-align:left">
                 <div style="font-weight:700;color:#111827;border-bottom:1px solid #cbd5e1;padding-bottom:3px">QUOTATION</div>
                 <div style="height:32px;border:1px solid #cbd5e1"></div>
                 <div style="font-weight:700;text-align:right">Total ₹</div>
               </div>
-              <div style="margin-top:6px;font-size:13px;font-weight:700;color:${i===u?"#31398c":"#334155"}">${u}</div>
+              <div style="margin-top:6px;font-size:13px;font-weight:700;color:${i===p?"#31398c":"#334155"}">${p}</div>
             </button>
           `).join("")}
         </div>
-      </div>`;const s=l.querySelector("#qsPreviewScaler"),v=l.querySelector("#qsPreviewFrame");if(v&&s){const u=s.clientWidth||window.innerWidth-40,d=Math.min(.48,u/794);v.style.transform=`scale(${d})`,s.style.height=`${Math.round(920*d)}px`,v.srcdoc=c}l.querySelector("#qsBackBtn").onclick=()=>{l.remove(),n&&n()},l.querySelector("#qsHelpBtn").onclick=()=>{l.remove(),t.navigate("help-center")},l.querySelector("#qsGetItBtn").onclick=()=>Be(t,()=>r()),l.querySelector("#qsCustomiseBtn").onclick=()=>Be(t,()=>r()),l.querySelectorAll(".qs-tpl-card").forEach(u=>{u.onclick=()=>{i=u.dataset.tpl,localStorage.setItem("nb_quotation_template",i),C(`${i} Quotation template selected`),r()}})}document.body.appendChild(l),r()}function ln(t={}){let e=[];try{e=JSON.parse(localStorage.getItem("nb_bank_accounts")||"[]")}catch{e=[]}return!e.length&&(t.bank_name||t.bank_details||t.upi_id)&&e.push({id:"default_biz",bank_name:t.bank_name||"Primary Business Account",account_holder:t.name||"",account_no:t.bank_account||"",ifsc:t.ifsc||"",upi_id:t.upi_id||"",branch:""}),e}function ja(t,e){const n=ln(e).filter(a=>a.id!=="default_biz");return n.unshift({id:`acc_${Date.now()}`,...t}),localStorage.setItem("nb_bank_accounts",JSON.stringify(n)),n}function Ua(t,e){var i;const n=((i=t.boot)==null?void 0:i.business)||{},a=document.createElement("div");a.className="ref-overlay-page",a.innerHTML=`
+      </div>`;const s=l.querySelector("#qsPreviewScaler"),v=l.querySelector("#qsPreviewFrame");if(v&&s){const p=s.clientWidth||window.innerWidth-40,d=Math.min(.48,p/794);v.style.transform=`scale(${d})`,s.style.height=`${Math.round(920*d)}px`,v.srcdoc=c}l.querySelector("#qsBackBtn").onclick=()=>{l.remove(),n&&n()},l.querySelector("#qsHelpBtn").onclick=()=>{l.remove(),t.navigate("help-center")},l.querySelector("#qsGetItBtn").onclick=()=>Se(t,()=>r()),l.querySelector("#qsCustomiseBtn").onclick=()=>Se(t,()=>r()),l.querySelectorAll(".qs-tpl-card").forEach(p=>{p.onclick=()=>{i=p.dataset.tpl,localStorage.setItem("nb_quotation_template",i),C(`${i} Quotation template selected`),r()}})}document.body.appendChild(l),r()}function ln(t={}){let e=[];try{e=JSON.parse(localStorage.getItem("nb_bank_accounts")||"[]")}catch{e=[]}return!e.length&&(t.bank_name||t.bank_details||t.upi_id)&&e.push({id:"default_biz",bank_name:t.bank_name||"Primary Business Account",account_holder:t.name||"",account_no:t.bank_account||"",ifsc:t.ifsc||"",upi_id:t.upi_id||"",branch:""}),e}function Ha(t,e){const n=ln(e).filter(a=>a.id!=="default_biz");return n.unshift({id:`acc_${Date.now()}`,...t}),localStorage.setItem("nb_bank_accounts",JSON.stringify(n)),n}function Ga(t,e){var i;const n=((i=t.boot)==null?void 0:i.business)||{},a=document.createElement("div");a.className="ref-overlay-page",a.innerHTML=`
     <div class="ref-overlay-header">
       <div style="display:flex;align-items:center;gap:12px">
         <button type="button" id="abBackBtn" style="font-size:22px;color:#111827">←</button>
@@ -3071,13 +3155,13 @@ Amount: ${T(s.amount)}
     </div>
     <div class="ref-sticky-footer">
       <button type="button" class="btn btn-primary" id="abSaveBtn" style="width:100%;min-height:48px;font-size:16px;font-weight:700;border-radius:10px">Save</button>
-    </div>`,document.body.appendChild(a),a.querySelector("#abBackBtn").onclick=()=>a.remove(),a.querySelector("#abSaveBtn").onclick=async()=>{const l=a.querySelector("#abBankName").value.trim();if(!l)return C("Bank name is required");const r={ifsc:a.querySelector("#abIfsc").value.trim().toUpperCase(),bank_name:l,account_holder:a.querySelector("#abHolder").value.trim(),account_no:a.querySelector("#abAccNo").value.trim(),upi_id:a.querySelector("#abUpi").value.trim(),branch:a.querySelector("#abBranch").value.trim()};ja(r,n);try{const p=`Bank: ${r.bank_name}${r.account_no?` | A/C: ${r.account_no}`:""}${r.ifsc?` | IFSC: ${r.ifsc}`:""}`;await P("/api/business",{method:"PUT",body:JSON.stringify({...n,bank_details:p,upi_id:r.upi_id||n.upi_id||""})}),await t.reloadBoot()}catch{}a.remove(),C("Bank account saved"),e&&e(r)}}async function Lt(t,e,n={}){var g;const a=n.partyType||"customer",i=a==="supplier",l=((g=e.boot)==null?void 0:g.business)||{};let r=[],p=[];try{const[f,m]=await Promise.all([P(`/api/payments?party_type=${a}`),P(i?"/api/purchases":"/api/invoices")]);r=f||[],p=m||[]}catch{}const s={prefix:"",number:String((r.length||0)+1),payment_date:W(),customer_id:"",amount:"",mode:"Cash",account:"",notes:""};let v=!1;function u(f){return f?p.filter(m=>String(i?m.supplier_id:m.customer_id)===String(f)&&m.status!=="Cancelled").reduce((m,b)=>m+Math.max(0,Number(b.grand_total||0)-Number(b.paid_amount||0)),0):0}function d(){var N,E,z;const f=((N=e.boot)==null?void 0:N.business)||l,b=(i?((E=e.boot)==null?void 0:E.suppliers)||[]:((z=e.boot)==null?void 0:z.customers)||[]).find(w=>String(w.id)===String(s.customer_id)),h=u(s.customer_id),I=Math.max(0,Number(s.amount||0)),A=Math.max(0,I-h),S=h-I,_=ln(f),B=`${s.prefix||""}${s.number||"1"}`,k=[["Cash","💵"],["Cheque","🏛"],["Net Banking","🏛"],["UPI","📱"],["Card","💳"]];t.innerHTML=`
+    </div>`,document.body.appendChild(a),a.querySelector("#abBackBtn").onclick=()=>a.remove(),a.querySelector("#abSaveBtn").onclick=async()=>{const l=a.querySelector("#abBankName").value.trim();if(!l)return C("Bank name is required");const r={ifsc:a.querySelector("#abIfsc").value.trim().toUpperCase(),bank_name:l,account_holder:a.querySelector("#abHolder").value.trim(),account_no:a.querySelector("#abAccNo").value.trim(),upi_id:a.querySelector("#abUpi").value.trim(),branch:a.querySelector("#abBranch").value.trim()};Ha(r,n);try{const u=`Bank: ${r.bank_name}${r.account_no?` | A/C: ${r.account_no}`:""}${r.ifsc?` | IFSC: ${r.ifsc}`:""}`;await N("/api/business",{method:"PUT",body:JSON.stringify({...n,bank_details:u,upi_id:r.upi_id||n.upi_id||""})}),await t.reloadBoot()}catch{}a.remove(),C("Bank account saved"),e&&e(r)}}async function Rt(t,e,n={}){var f;const a=n.partyType||"customer",i=a==="supplier",l=((f=e.boot)==null?void 0:f.business)||{};let r=[],u=[];try{const[y,m]=await Promise.all([N(`/api/payments?party_type=${a}`),N(i?"/api/purchases":"/api/invoices")]);r=y||[],u=m||[]}catch{}const s={prefix:"",number:String((r.length||0)+1),payment_date:G(),customer_id:"",amount:"",mode:"Cash",account:"",notes:""};let v=!1;function p(y){return y?u.filter(m=>String(i?m.supplier_id:m.customer_id)===String(y)&&m.status!=="Cancelled").reduce((m,b)=>m+Math.max(0,Number(b.grand_total||0)-Number(b.paid_amount||0)),0):0}function d(){var x,S,q;const y=((x=e.boot)==null?void 0:x.business)||l,b=(i?((S=e.boot)==null?void 0:S.suppliers)||[]:((q=e.boot)==null?void 0:q.customers)||[]).find($=>String($.id)===String(s.customer_id)),g=p(s.customer_id),P=Math.max(0,Number(s.amount||0)),A=Math.max(0,P-g),I=g-P,w=ln(y),B=`${s.prefix||""}${s.number||"1"}`,k=[["Cash","💵"],["Cheque","🏛"],["Net Banking","🏛"],["UPI","📱"],["Card","💳"]];t.innerHTML=`
       <div class="sub-header yellow-top" style="justify-content:space-between">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="recBackBtn">←</button>
           <h1>${i?"Create Payment Made":"Create Receipt"}</h1>
         </div>
-        ${b&&I>0?'<button type="button" id="recTopSaveBtn" style="font-size:15px;font-weight:700;color:#111827;padding:4px 8px">Save</button>':""}
+        ${b&&P>0?'<button type="button" id="recTopSaveBtn" style="font-size:15px;font-weight:700;color:#111827;padding:4px 8px">Save</button>':""}
       </div>
 
       <div class="ref-create-scroll" style="padding-bottom:128px">
@@ -3087,7 +3171,7 @@ Amount: ${T(s.amount)}
             <div>
               <div style="font-weight:700;color:#1e3a8a;font-size:15px">${o(B)}</div>
               <div class="text-xs muted" style="display:flex;align-items:center;gap:6px;margin-top:4px">
-                <span>📅</span><span>${j(s.payment_date)}</span>
+                <span>📅</span><span>${M(s.payment_date)}</span>
               </div>
             </div>
             <span style="font-size:20px;color:#475569">›</span>
@@ -3106,7 +3190,7 @@ Amount: ${T(s.amount)}
             <div style="margin-top:4px">
               <div class="fw-700" style="font-size:16px;color:#111827">${o(b.name)}</div>
               <div class="text-sm muted" style="margin-top:4px">
-                Party Balance: <strong style="color:#15803d">↙ ${T(h)}</strong>
+                Party Balance: <strong style="color:#15803d">↙ ${T(g)}</strong>
               </div>
             </div>
           `:`
@@ -3122,24 +3206,24 @@ Amount: ${T(s.amount)}
           </div>
 
           <div style="display:flex;gap:10px;overflow-x:auto;padding:4px 0">
-            ${k.map(([w,L])=>{const O=s.mode===w;return`
-                <button type="button" class="rec-mode-pill" data-mode="${w}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1.5px solid ${O?"#31398c":"#cbd5e1"};background:${O?"#eef2ff":"#fff"};color:#111827;font-weight:${O?"700":"500"};font-size:13px;white-space:nowrap;flex-shrink:0">
-                  <span>${L}</span><span>${w}</span>
+            ${k.map(([$,z])=>{const O=s.mode===$;return`
+                <button type="button" class="rec-mode-pill" data-mode="${$}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1.5px solid ${O?"#31398c":"#cbd5e1"};background:${O?"#eef2ff":"#fff"};color:#111827;font-weight:${O?"700":"500"};font-size:13px;white-space:nowrap;flex-shrink:0">
+                  <span>${z}</span><span>${$}</span>
                 </button>`}).join("")}
           </div>
 
           <select class="select" id="recAccountSel" style="height:50px;border-radius:8px;border-color:#94a3b8;font-size:15px">
             <option value="">Account</option>
-            ${_.map(w=>{const L=`${w.bank_name}${w.account_no?` (${w.account_no.slice(-4)})`:""}`;return`<option value="${o(L)}" ${s.account===L?"selected":""}>${o(L)}</option>`}).join("")}
+            ${w.map($=>{const z=`${$.bank_name}${$.account_no?` (${$.account_no.slice(-4)})`:""}`;return`<option value="${o(z)}" ${s.account===z?"selected":""}>${o(z)}</option>`}).join("")}
             <option value="__ADD_NEW__">+ Add Bank Account</option>
           </select>
         </div>
 
         <!-- Totals & Notes -->
         <div style="padding:8px 16px;display:flex;flex-direction:column;gap:8px;align-items:flex-end">
-          ${I>0?`
+          ${P>0?`
             ${A>0?`<div style="display:flex;gap:18px;font-size:14px;color:#475569"><span>Advance Amount:</span><span>${T(A)}</span></div>`:""}
-            <div style="display:flex;gap:18px;font-size:15px;font-weight:700;color:#111827"><span>Total Payment:</span><span>${T(I)}</span></div>
+            <div style="display:flex;gap:18px;font-size:15px;font-weight:700;color:#111827"><span>Total Payment:</span><span>${T(P)}</span></div>
           `:""}
           <button type="button" id="recAddNotesBtn" style="color:#31398c;font-weight:600;font-size:14px;margin-top:4px">
             ${s.notes?`📝 ${o(s.notes)}`:"+ Add Notes/Remarks"}
@@ -3147,18 +3231,18 @@ Amount: ${T(s.amount)}
         </div>
       </div>
 
-      ${b||I>0?`
+      ${b||P>0?`
         <div class="ref-sticky-footer">
           <div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:8px;font-size:14px">
             <span style="color:#475569">New Party Balance</span>
-            <strong style="color:${S<0?"#dc2626":"#15803d"}">${S<0?"↗":"↙"} ${T(Math.abs(S))}</strong>
+            <strong style="color:${I<0?"#dc2626":"#15803d"}">${I<0?"↗":"↙"} ${T(Math.abs(I))}</strong>
           </div>
           <button type="button" class="btn btn-primary" id="recSaveBtn" style="width:100%;min-height:48px;font-size:15px;font-weight:600;border-radius:10px">
             ${i?"Save Payment Made":"Save Receipt"}
           </button>
         </div>
       `:""}
-    `,document.getElementById("recBackBtn").onclick=()=>e.back(),document.getElementById("recPickBuyerBtn").onclick=()=>qe(e,w=>{s.customer_id=w.id,d()},{mode:i?"seller":"buyer"}),document.getElementById("recMetaBtn").onclick=()=>q({title:"Voucher Details",html:`
+    `,document.getElementById("recBackBtn").onclick=()=>e.back(),document.getElementById("recPickBuyerBtn").onclick=()=>Fe(e,$=>{s.customer_id=$.id,d()},{mode:i?"seller":"buyer"}),document.getElementById("recMetaBtn").onclick=()=>F({title:"Voucher Details",html:`
         <form id="recMetaForm">
           <div style="font-size:13px;font-weight:600;color:#475569;margin-bottom:6px">${i?"Payment Number":"Receipt Number"}</div>
           <div class="row-2" style="margin-bottom:12px">
@@ -3174,11 +3258,11 @@ Amount: ${T(s.amount)}
             <input class="input" type="date" id="rmDate" value="${o(s.payment_date)}" required>
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%;min-height:46px;font-size:15px;border-radius:10px">Save</button>
-        </form>`,onOpen:()=>{document.getElementById("recMetaForm").onsubmit=w=>{w.preventDefault(),s.prefix=document.getElementById("rmPrefix").value,s.number=document.getElementById("rmNum").value.trim()||s.number,s.payment_date=document.getElementById("rmDate").value||s.payment_date,D(),d()}}}),document.getElementById("recAmountInp").oninput=w=>{s.amount=w.target.value},document.getElementById("recAmountInp").onblur=()=>d(),t.querySelectorAll(".rec-mode-pill").forEach(w=>{w.onclick=()=>{s.mode=w.dataset.mode,d()}}),document.getElementById("recAccountSel").onchange=w=>{if(w.target.value==="__ADD_NEW__"){w.target.value=s.account,Ua(e,L=>{s.account=`${L.bank_name}${L.account_no?` (${L.account_no.slice(-4)})`:""}`,d()});return}s.account=w.target.value},document.getElementById("recAddNotesBtn").onclick=()=>q({title:"Notes / Remarks",html:`
+        </form>`,onOpen:()=>{document.getElementById("recMetaForm").onsubmit=$=>{$.preventDefault(),s.prefix=document.getElementById("rmPrefix").value,s.number=document.getElementById("rmNum").value.trim()||s.number,s.payment_date=document.getElementById("rmDate").value||s.payment_date,D(),d()}}}),document.getElementById("recAmountInp").oninput=$=>{s.amount=$.target.value},document.getElementById("recAmountInp").onblur=()=>d(),t.querySelectorAll(".rec-mode-pill").forEach($=>{$.onclick=()=>{s.mode=$.dataset.mode,d()}}),document.getElementById("recAccountSel").onchange=$=>{if($.target.value==="__ADD_NEW__"){$.target.value=s.account,Ga(e,z=>{s.account=`${z.bank_name}${z.account_no?` (${z.account_no.slice(-4)})`:""}`,d()});return}s.account=$.target.value},document.getElementById("recAddNotesBtn").onclick=()=>F({title:"Notes / Remarks",html:`
         <form id="recNoteForm">
           <div class="field"><textarea class="input" id="recNoteInp" rows="3" placeholder="Cheque no, transaction ID, remarks...">${o(s.notes)}</textarea></div>
           <button type="submit" class="btn btn-primary" style="width:100%">Save Notes</button>
-        </form>`,onOpen:()=>{document.getElementById("recNoteForm").onsubmit=w=>{w.preventDefault(),s.notes=document.getElementById("recNoteInp").value.trim(),D(),d()}}});const $=async()=>{var L;if(v)return;if(!s.customer_id)return C(i?"Select a Seller first":"Select a Buyer first");const w=Number(((L=document.getElementById("recAmountInp"))==null?void 0:L.value)||s.amount||0);if(!(w>0))return C("Enter Amount");v=!0;try{const O=p.find(Q=>String(i?Q.supplier_id:Q.customer_id)===String(s.customer_id)&&Number(Q.grand_total||0)-Number(Q.paid_amount||0)>0),U={party_type:a,party_id:Number(s.customer_id),amount:w,payment_date:s.payment_date,mode:s.mode,reference:`${s.prefix||""}${s.number||"1"}`,notes:[s.notes,s.account?`Account: ${s.account}`:""].filter(Boolean).join(" | "),document_id:O?Number(O.id):void 0};await P("/api/payments",{method:"POST",body:JSON.stringify(U)}),await e.reloadBoot(),C(i?"Payment Made saved":"Payment Receipt saved"),e.navigate(i?"payments-made":"payment-receipts")}catch(O){C(O.message||"Could not save receipt")}finally{v=!1}},x=document.getElementById("recTopSaveBtn");x&&(x.onclick=$);const y=document.getElementById("recSaveBtn");y&&(y.onclick=$)}d()}const Ha=[{id:"all",label:"All Dates"},{id:"today",label:"Today"},{id:"month",label:"This Month"},{id:"30d",label:"30 Days"}];function Ga(t){var a;(a=document.getElementById("purCreatePickerBd"))==null||a.remove();const e=Math.max(0,Number(localStorage.getItem("nb_ai_scans_left")??10)),n=document.createElement("div");n.id="purCreatePickerBd",n.className="sheet-backdrop center",n.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.52);display:flex;align-items:center;justify-content:center;padding:18px",n.innerHTML=`
+        </form>`,onOpen:()=>{document.getElementById("recNoteForm").onsubmit=$=>{$.preventDefault(),s.notes=document.getElementById("recNoteInp").value.trim(),D(),d()}}});const _=async()=>{var z;if(v)return;if(!s.customer_id)return C(i?"Select a Seller first":"Select a Buyer first");const $=Number(((z=document.getElementById("recAmountInp"))==null?void 0:z.value)||s.amount||0);if(!($>0))return C("Enter Amount");v=!0;try{const O=u.find(Q=>String(i?Q.supplier_id:Q.customer_id)===String(s.customer_id)&&Number(Q.grand_total||0)-Number(Q.paid_amount||0)>0),U={party_type:a,party_id:Number(s.customer_id),amount:$,payment_date:s.payment_date,mode:s.mode,reference:`${s.prefix||""}${s.number||"1"}`,notes:[s.notes,s.account?`Account: ${s.account}`:""].filter(Boolean).join(" | "),document_id:O?Number(O.id):void 0};await N("/api/payments",{method:"POST",body:JSON.stringify(U)}),await e.reloadBoot(),C(i?"Payment Made saved":"Payment Receipt saved"),e.navigate(i?"payments-made":"payment-receipts")}catch(O){C(O.message||"Could not save receipt")}finally{v=!1}},h=document.getElementById("recTopSaveBtn");h&&(h.onclick=_);const E=document.getElementById("recSaveBtn");E&&(E.onclick=_)}d()}const Wa=[{id:"all",label:"All Dates"},{id:"today",label:"Today"},{id:"month",label:"This Month"},{id:"30d",label:"30 Days"}];function Ja(t){var a;(a=document.getElementById("purCreatePickerBd"))==null||a.remove();const e=Math.max(0,Number(localStorage.getItem("nb_ai_scans_left")??10)),n=document.createElement("div");n.id="purCreatePickerBd",n.className="sheet-backdrop center",n.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.52);display:flex;align-items:center;justify-content:center;padding:18px",n.innerHTML=`
     <div style="background:#fff;border-radius:16px;width:90%;max-width:340px;padding:24px 18px;box-shadow:0 20px 44px rgba(15,23,42,0.28);display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:center">
       <button type="button" id="purPickNewBtn" style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 6px;border-radius:12px">
         <div style="width:74px;height:74px;border-radius:50%;background:#fde68a;display:flex;align-items:center;justify-content:center;font-size:28px;color:#854d0e">📄</div>
@@ -3189,19 +3273,19 @@ Amount: ${T(s.amount)}
         <span style="font-size:15px;font-weight:500;color:#111827">Scan with Nest AI</span>
         <span style="font-size:11px;color:#b45309">${e} free scans left</span>
       </button>
-    </div>`,document.body.appendChild(n),n.onclick=i=>{i.target===n&&n.remove()},n.querySelector("#purPickNewBtn").onclick=()=>{n.remove(),t.navigate("invoice-create",{invoiceType:"PurchaseInvoice"})},n.querySelector("#purPickScanBtn").onclick=async()=>{const i=await Se();if(i)try{const l=await P("/api/uploads",{method:"POST",body:JSON.stringify({dataBase64:i.dataBase64,folder:"purchases",filename:i.filename})});localStorage.setItem("nb_ai_scans_left",String(Math.max(0,e-1))),n.remove(),C("Purchase bill attached — review & save"),t.navigate("invoice-create",{invoiceType:"PurchaseInvoice",attachmentUrl:l.url})}catch(l){C(l.message)}}}function Wa(t,e){let n="sort",a={...t};const i=document.createElement("div");i.className="ref-overlay-page";function l(){const r=[["sort","Sort by"],["date","Date"],["pay","Payment Status"],["doc","Document Status"]];let p="";n==="sort"?p=[["latest","Latest First"],["oldest","Oldest First"],["high","Amount (High to Low)"],["low","Amount (Low to High)"]].map(([c,s])=>`
+    </div>`,document.body.appendChild(n),n.onclick=i=>{i.target===n&&n.remove()},n.querySelector("#purPickNewBtn").onclick=()=>{n.remove(),t.navigate("invoice-create",{invoiceType:"PurchaseInvoice"})},n.querySelector("#purPickScanBtn").onclick=async()=>{const i=await Ee();if(i)try{const l=await N("/api/uploads",{method:"POST",body:JSON.stringify({dataBase64:i.dataBase64,folder:"purchases",filename:i.filename})});localStorage.setItem("nb_ai_scans_left",String(Math.max(0,e-1))),n.remove(),C("Purchase bill attached — review & save"),t.navigate("invoice-create",{invoiceType:"PurchaseInvoice",attachmentUrl:l.url})}catch(l){C(l.message)}}}function Va(t,e){let n="sort",a={...t};const i=document.createElement("div");i.className="ref-overlay-page";function l(){const r=[["sort","Sort by"],["date","Date"],["pay","Payment Status"],["doc","Document Status"]];let u="";n==="sort"?u=[["latest","Latest First"],["oldest","Oldest First"],["high","Amount (High to Low)"],["low","Amount (Low to High)"]].map(([c,s])=>`
         <button type="button" class="sf-opt-btn ${a.sortBy===c?"active":""}" data-sfval="${c}" style="width:100%;text-align:left;padding:12px 14px;border-radius:10px;border:1.5px solid ${a.sortBy===c?"#f5c518":"transparent"};background:${a.sortBy===c?"#fefce8":"transparent"};display:flex;align-items:center;gap:12px;margin-bottom:6px;font-size:15px;font-weight:${a.sortBy===c?"600":"400"};color:#111827">
           <span style="width:18px;height:18px;border-radius:50%;border:2px solid ${a.sortBy===c?"#eab308":"#9ca3af"};display:inline-flex;align-items:center;justify-content:center">${a.sortBy===c?'<span style="width:9px;height:9px;border-radius:50%;background:#eab308"></span>':""}</span>
           <span>${s}</span>
-        </button>`).join(""):n==="date"?p=Ha.map(c=>`
+        </button>`).join(""):n==="date"?u=Wa.map(c=>`
         <button type="button" class="sf-opt-btn ${a.dateRange===c.id?"active":""}" data-sfval="${c.id}" style="width:100%;text-align:left;padding:12px 14px;border-radius:10px;border:1.5px solid ${a.dateRange===c.id?"#f5c518":"transparent"};background:${a.dateRange===c.id?"#fefce8":"transparent"};display:flex;align-items:center;gap:12px;margin-bottom:6px;font-size:15px;color:#111827">
           <span style="width:18px;height:18px;border-radius:50%;border:2px solid ${a.dateRange===c.id?"#eab308":"#9ca3af"};display:inline-flex;align-items:center;justify-content:center">${a.dateRange===c.id?'<span style="width:9px;height:9px;border-radius:50%;background:#eab308"></span>':""}</span>
           <span>${c.label}</span>
-        </button>`).join(""):n==="pay"?p=["All","Unpaid","Partial","Paid"].map(c=>`
+        </button>`).join(""):n==="pay"?u=["All","Unpaid","Partial","Paid"].map(c=>`
         <button type="button" class="sf-opt-btn ${a.st===c?"active":""}" data-sfval="${c}" style="width:100%;text-align:left;padding:12px 14px;border-radius:10px;border:1.5px solid ${a.st===c?"#f5c518":"transparent"};background:${a.st===c?"#fefce8":"transparent"};display:flex;align-items:center;gap:12px;margin-bottom:6px;font-size:15px;color:#111827">
           <span style="width:18px;height:18px;border-radius:50%;border:2px solid ${a.st===c?"#eab308":"#9ca3af"};display:inline-flex;align-items:center;justify-content:center">${a.st===c?'<span style="width:9px;height:9px;border-radius:50%;background:#eab308"></span>':""}</span>
           <span>${c}</span>
-        </button>`).join(""):p=["Created","All"].map(c=>`
+        </button>`).join(""):u=["Created","All"].map(c=>`
         <button type="button" class="sf-opt-btn ${a.docTab===c?"active":""}" data-sfval="${c}" style="width:100%;text-align:left;padding:12px 14px;border-radius:10px;border:1.5px solid ${a.docTab===c?"#f5c518":"transparent"};background:${a.docTab===c?"#fefce8":"transparent"};display:flex;align-items:center;gap:12px;margin-bottom:6px;font-size:15px;color:#111827">
           <span style="width:18px;height:18px;border-radius:50%;border:2px solid ${a.docTab===c?"#eab308":"#9ca3af"};display:inline-flex;align-items:center;justify-content:center">${a.docTab===c?'<span style="width:9px;height:9px;border-radius:50%;background:#eab308"></span>':""}</span>
           <span>${c}</span>
@@ -3216,17 +3300,17 @@ Amount: ${T(s.amount)}
             <button type="button" class="sf-cat-btn" data-cat="${c}" style="width:100%;text-align:left;padding:14px 12px;font-size:14px;font-weight:${n===c?"700":"400"};background:${n===c?"#fefce8":"#fff"};color:${n===c?"#111827":"#4b5563"}">${s}</button>
           `).join("")}
         </div>
-        <div style="flex:1;padding:12px 14px;overflow:auto">${p}</div>
+        <div style="flex:1;padding:12px 14px;overflow:auto">${u}</div>
       </div>
       <div class="ref-sticky-footer" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         <button type="button" class="btn btn-outline" id="sfClearBtn" style="border-radius:10px">Clear filter</button>
         <button type="button" class="btn btn-primary" id="sfApplyBtn" style="border-radius:10px">Apply</button>
-      </div>`,i.querySelector("#sfCloseBtn").onclick=()=>i.remove(),i.querySelectorAll(".sf-cat-btn").forEach(c=>{c.onclick=()=>{n=c.dataset.cat,l()}}),i.querySelectorAll(".sf-opt-btn").forEach(c=>{c.onclick=()=>{const s=c.dataset.sfval;n==="sort"?a.sortBy=s:n==="date"?a.dateRange=s:n==="pay"?a.st=s:a.docTab=s,l()}}),i.querySelector("#sfClearBtn").onclick=()=>{a={sortBy:"latest",dateRange:"all",st:"All",docTab:"Created"},i.remove(),e(a)},i.querySelector("#sfApplyBtn").onclick=()=>{i.remove(),e(a)}}document.body.appendChild(i),l()}async function Va(t,e){let n="",a="All",i="all",l="latest",r="Created";async function p(){t.innerHTML=`
+      </div>`,i.querySelector("#sfCloseBtn").onclick=()=>i.remove(),i.querySelectorAll(".sf-cat-btn").forEach(c=>{c.onclick=()=>{n=c.dataset.cat,l()}}),i.querySelectorAll(".sf-opt-btn").forEach(c=>{c.onclick=()=>{const s=c.dataset.sfval;n==="sort"?a.sortBy=s:n==="date"?a.dateRange=s:n==="pay"?a.st=s:a.docTab=s,l()}}),i.querySelector("#sfClearBtn").onclick=()=>{a={sortBy:"latest",dateRange:"all",st:"All",docTab:"Created"},i.remove(),e(a)},i.querySelector("#sfApplyBtn").onclick=()=>{i.remove(),e(a)}}document.body.appendChild(i),l()}async function Qa(t,e){let n="",a="All",i="all",l="latest",r="Created";async function u(){t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="purBackBtn">←</button><h1>Purchases</h1></div>
         <button type="button" id="purAddBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
       </div>
-      <div class="page-body">${ee(3)}</div>`,document.getElementById("purBackBtn").onclick=()=>e.back();const s=await P("/api/purchases");c(s)}function c(s){let v=s.filter(f=>!(a!=="All"&&String(f.status)!==a||!Ie(f.purchase_date,i)||n&&!String((f.number||"")+(f.supplier_name||"")+(f.supplier_invoice_number||"")).toLowerCase().includes(n.toLowerCase())));v=[...v].sort((f,m)=>l==="oldest"?Number(f.id)-Number(m.id):l==="high"?Number(m.grand_total||0)-Number(f.grand_total||0):l==="low"?Number(f.grand_total||0)-Number(m.grand_total||0):Number(m.id)-Number(f.id));const u=!s.length&&!n&&a==="All"&&i==="all";t.innerHTML=`
+      <div class="page-body">${X(3)}</div>`,document.getElementById("purBackBtn").onclick=()=>e.back();const s=await N("/api/purchases");c(s)}function c(s){let v=s.filter(y=>!(a!=="All"&&String(y.status)!==a||!_e(y.purchase_date,i)||n&&!String((y.number||"")+(y.supplier_name||"")+(y.supplier_invoice_number||"")).toLowerCase().includes(n.toLowerCase())));v=[...v].sort((y,m)=>l==="oldest"?Number(y.id)-Number(m.id):l==="high"?Number(m.grand_total||0)-Number(y.grand_total||0):l==="low"?Number(y.grand_total||0)-Number(m.grand_total||0):Number(m.id)-Number(y.id));const p=!s.length&&!n&&a==="All"&&i==="all";t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="purBackBtn">←</button><h1>Purchases</h1></div>
         <button type="button" id="purAddBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
@@ -3246,7 +3330,7 @@ Amount: ${T(s.amount)}
           <button type="button" class="ref-chip ${r==="Created"?"active":""}" data-putab="Created">Created</button>
         </div>
 
-        ${u?`
+        ${p?`
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 16px 24px;text-align:center">
             <svg width="132" height="120" viewBox="0 0 140 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <circle cx="70" cy="60" r="46" fill="#EFE4D2"/>
@@ -3270,35 +3354,35 @@ Amount: ${T(s.amount)}
               <span>📝</span><span>Create Purchase Invoice</span>
             </button>
           </div>
-        `:v.length?v.map(f=>`
-          <div class="ref-inv-card pur-row-card" data-id="${f.id}">
+        `:v.length?v.map(y=>`
+          <div class="ref-inv-card pur-row-card" data-id="${y.id}">
             <div class="flex-between" style="align-items:flex-start">
               <div>
-                <div class="fw-700" style="font-size:15px;color:#111827">${o(f.supplier_name||"Seller")}</div>
-                <div class="text-xs muted" style="margin-top:3px">${o(f.number)}${f.supplier_invoice_number?` · Ref ${o(f.supplier_invoice_number)}`:""} · ${j(f.purchase_date)}</div>
+                <div class="fw-700" style="font-size:15px;color:#111827">${o(y.supplier_name||"Seller")}</div>
+                <div class="text-xs muted" style="margin-top:3px">${o(y.number)}${y.supplier_invoice_number?` · Ref ${o(y.supplier_invoice_number)}`:""} · ${M(y.purchase_date)}</div>
               </div>
               <div style="text-align:right">
-                <div class="fw-700" style="font-size:15px;color:#111827">${T(f.grand_total)}</div>
-                <span class="${be(f.status)}" style="margin-top:4px;display:inline-block">${o(f.status)}</span>
+                <div class="fw-700" style="font-size:15px;color:#111827">${T(y.grand_total)}</div>
+                <span class="${me(y.status)}" style="margin-top:4px;display:inline-block">${o(y.status)}</span>
               </div>
             </div>
             <div class="flex-between text-xs muted" style="margin-top:6px">
-              <span>Paid: ${T(f.paid_amount||0)}</span>
-              <span>Due: ${T(Math.max(0,Number(f.grand_total)-Number(f.paid_amount||0)))}</span>
+              <span>Paid: ${T(y.paid_amount||0)}</span>
+              <span>Due: ${T(Math.max(0,Number(y.grand_total)-Number(y.paid_amount||0)))}</span>
             </div>
           </div>
         `).join(""):'<div class="section-card muted" style="text-align:center">No purchase invoices match filter.</div>'}
-      </div>`,document.getElementById("purBackBtn").onclick=()=>e.back(),document.getElementById("purSearchInp").oninput=f=>{n=f.target.value,c(s)},document.getElementById("purFilterBtn").onclick=()=>{Wa({sortBy:l,dateRange:i,st:a,docTab:r},f=>{l=f.sortBy,i=f.dateRange,a=f.st,r=f.docTab,c(s)})};const d=()=>Ga(e);document.getElementById("purAddBtn").onclick=d;const g=document.getElementById("purEmptyCreateBtn");g&&(g.onclick=d),document.querySelectorAll(".pur-row-card").forEach(f=>{f.onclick=()=>{const m=v.find(b=>String(b.id)===f.dataset.id);m&&Qa(m,p,e)}})}p()}function Qa(t,e,n){const a=Math.max(0,Number(t.grand_total)-Number(t.paid_amount||0));q({title:`Purchase ${t.number}`,html:`
+      </div>`,document.getElementById("purBackBtn").onclick=()=>e.back(),document.getElementById("purSearchInp").oninput=y=>{n=y.target.value,c(s)},document.getElementById("purFilterBtn").onclick=()=>{Va({sortBy:l,dateRange:i,st:a,docTab:r},y=>{l=y.sortBy,i=y.dateRange,a=y.st,r=y.docTab,c(s)})};const d=()=>Ja(e);document.getElementById("purAddBtn").onclick=d;const f=document.getElementById("purEmptyCreateBtn");f&&(f.onclick=d),document.querySelectorAll(".pur-row-card").forEach(y=>{y.onclick=()=>{const m=v.find(b=>String(b.id)===y.dataset.id);m&&Ya(m,u,e)}})}u()}function Ya(t,e,n){const a=Math.max(0,Number(t.grand_total)-Number(t.paid_amount||0));F({title:`Purchase ${t.number}`,html:`
       <div class="doc-card" style="background:#f8fafc;margin-bottom:12px">
         <div class="fw-700">${o(t.supplier_name)}</div>
-        <div class="text-xs muted">Date: ${j(t.purchase_date)} · Vendor Ref: ${o(t.supplier_invoice_number||"-")}</div>
+        <div class="text-xs muted">Date: ${M(t.purchase_date)} · Vendor Ref: ${o(t.supplier_invoice_number||"-")}</div>
         <div class="text-xs muted" style="margin-top:4px">Total: <strong>${T(t.grand_total)}</strong> · Due: <strong style="color:#dc2626">${T(a)}</strong></div>
       </div>
       <div class="row-2" style="margin-bottom:8px">
         <button type="button" class="btn btn-primary btn-sm" id="purDetPay" ${a<=0?"disabled":""}>${a<=0?"Fully Paid":"Record Payment"}</button>
         <button type="button" class="btn btn-dark btn-sm" id="purDetPrint">Print Bill</button>
       </div>
-      <button type="button" class="btn btn-danger btn-sm" style="width:100%" id="purDetDel">Delete Purchase</button>`,onOpen:()=>{document.getElementById("purDetPay").onclick=()=>{D(),xe("supplier",{party_id:t.supplier_id,document_id:t.id,amount:a||t.grand_total},e,n)},document.getElementById("purDetPrint").onclick=()=>{var l;const i={number:t.number,invoice_date:t.purchase_date,customer_name:t.supplier_name,taxable_total:t.taxable_total||t.grand_total,cgst_total:t.cgst_total||0,sgst_total:t.sgst_total||0,igst_total:t.igst_total||0,grand_total:t.grand_total,notes:t.notes,items:[{product_name:`Purchase Bill (${t.supplier_invoice_number||t.number})`,quantity:1,unit:"NOS",rate:t.taxable_total||t.grand_total,total:t.grand_total}]};re(ie(i,(l=n.boot)==null?void 0:l.business,"Purchase Invoice"),t.number)},document.getElementById("purDetDel").onclick=async()=>{await ke({title:"Delete Purchase",message:`Archive ${t.number}? Stock change will be reversed.`,confirmLabel:"Delete",danger:!0})&&(await P(`/api/purchases/${t.id}`,{method:"DELETE"}),D(),C("Purchase moved to Restore Deleted Docs"),await n.reloadBoot(),e())}}})}async function Ja(t,e){async function n(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="poBackBtn">←</button><h1>Purchase Orders</h1></div><button type="button" class="btn btn-sm btn-dark" id="poAddBtn">+ New</button></div><div class="page-body">${ee(3)}</div>`,document.getElementById("poBackBtn").onclick=()=>e.back();const a=await P("/api/purchase-orders");t.innerHTML=`
+      <button type="button" class="btn btn-danger btn-sm" style="width:100%" id="purDetDel">Delete Purchase</button>`,onOpen:()=>{document.getElementById("purDetPay").onclick=()=>{D(),xe("supplier",{party_id:t.supplier_id,document_id:t.id,amount:a||t.grand_total},e,n)},document.getElementById("purDetPrint").onclick=()=>{var l;const i={number:t.number,invoice_date:t.purchase_date,customer_name:t.supplier_name,taxable_total:t.taxable_total||t.grand_total,cgst_total:t.cgst_total||0,sgst_total:t.sgst_total||0,igst_total:t.igst_total||0,grand_total:t.grand_total,notes:t.notes,items:[{product_name:`Purchase Bill (${t.supplier_invoice_number||t.number})`,quantity:1,unit:"NOS",rate:t.taxable_total||t.grand_total,total:t.grand_total}]};re(ie(i,(l=n.boot)==null?void 0:l.business,"Purchase Invoice"),t.number)},document.getElementById("purDetDel").onclick=async()=>{await Be({title:"Delete Purchase",message:`Archive ${t.number}? Stock change will be reversed.`,confirmLabel:"Delete",danger:!0})&&(await N(`/api/purchases/${t.id}`,{method:"DELETE"}),D(),C("Purchase moved to Restore Deleted Docs"),await n.reloadBoot(),e())}}})}async function Za(t,e){async function n(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="poBackBtn">←</button><h1>Purchase Orders</h1></div><button type="button" class="btn btn-sm btn-dark" id="poAddBtn">+ New</button></div><div class="page-body">${X(3)}</div>`,document.getElementById("poBackBtn").onclick=()=>e.back();const a=await N("/api/purchase-orders");t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="poBackBtn">←</button><h1>Purchase Orders (${a.length})</h1></div>
         <button type="button" class="btn btn-sm btn-dark" id="poAddBtn">+ New</button>
@@ -3307,8 +3391,8 @@ Amount: ${T(s.amount)}
         ${a.length?a.map(i=>`
           <div class="doc-card">
             <div class="doc-card-top">
-              <div><div class="fw-700">${o(i.supplier_name)}</div><div class="text-xs muted">${o(i.number)} · ${j(i.order_date)}</div></div>
-              <div style="text-align:right"><div class="fw-700">${T(i.grand_total)}</div><span class="${be(i.status)}">${o(i.status)}</span></div>
+              <div><div class="fw-700">${o(i.supplier_name)}</div><div class="text-xs muted">${o(i.number)} · ${M(i.order_date)}</div></div>
+              <div style="text-align:right"><div class="fw-700">${T(i.grand_total)}</div><span class="${me(i.status)}">${o(i.status)}</span></div>
             </div>
             <div class="doc-actions-row">
               ${i.converted_purchase_id?"":`<button type="button" class="btn btn-primary btn-sm po-conv" data-id="${i.id}">Convert to Purchase</button>`}
@@ -3316,7 +3400,7 @@ Amount: ${T(s.amount)}
             </div>
           </div>
         `).join(""):'<div class="section-card muted" style="text-align:center">No Purchase Orders yet.</div>'}
-      </div>`,document.getElementById("poBackBtn").onclick=()=>e.back(),document.getElementById("poAddBtn").onclick=()=>Ya(n,e),t.querySelectorAll(".po-conv").forEach(i=>{i.onclick=async()=>{await P(`/api/purchase-orders/${i.dataset.id}/convert`,{method:"POST",body:"{}"}),C("Converted to Purchase & stock increased"),await e.reloadBoot(),n()}}),t.querySelectorAll(".po-del").forEach(i=>{i.onclick=async()=>{await P(`/api/purchase-orders/${i.dataset.id}`,{method:"DELETE"}),C("Moved to trash"),n()}})}n()}function Ya(t,e){var r,p,c;const n=((r=e.boot)==null?void 0:r.suppliers)||[],a=((p=e.boot)==null?void 0:p.products)||[],i={supplier_id:((c=n[0])==null?void 0:c.id)||"",order_date:W(),items:a[0]?[{product_id:a[0].id,product_name:a[0].name,quantity:1,rate:Number(a[0].purchase_price||100),gst_rate:Number(a[0].gst_rate??18)}]:[]};function l(){q({title:"Create Purchase Order",html:`
+      </div>`,document.getElementById("poBackBtn").onclick=()=>e.back(),document.getElementById("poAddBtn").onclick=()=>Ka(n,e),t.querySelectorAll(".po-conv").forEach(i=>{i.onclick=async()=>{await N(`/api/purchase-orders/${i.dataset.id}/convert`,{method:"POST",body:"{}"}),C("Converted to Purchase & stock increased"),await e.reloadBoot(),n()}}),t.querySelectorAll(".po-del").forEach(i=>{i.onclick=async()=>{await N(`/api/purchase-orders/${i.dataset.id}`,{method:"DELETE"}),C("Moved to trash"),n()}})}n()}function Ka(t,e){var r,u,c;const n=((r=e.boot)==null?void 0:r.suppliers)||[],a=((u=e.boot)==null?void 0:u.products)||[],i={supplier_id:((c=n[0])==null?void 0:c.id)||"",order_date:G(),items:a[0]?[{product_id:a[0].id,product_name:a[0].name,quantity:1,rate:Number(a[0].purchase_price||100),gst_rate:Number(a[0].gst_rate??18)}]:[]};function l(){F({title:"Create Purchase Order",html:`
         <form id="poForm">
           <div class="field"><label>Supplier</label><select class="select" id="poSupSel">${n.map(s=>`<option value="${s.id}" ${String(s.id)===String(i.supplier_id)?"selected":""}>${o(s.name)}</option>`).join("")}</select></div>
           <div class="field"><label>Order Date</label><input class="input" type="date" id="poDateInp" value="${i.order_date}"></div>
@@ -3335,7 +3419,7 @@ Amount: ${T(s.amount)}
               </div>`).join("")}
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%">Save Purchase Order</button>
-        </form>`,onOpen:()=>{document.getElementById("poSupSel").onchange=s=>{i.supplier_id=s.target.value},document.getElementById("poDateInp").onchange=s=>{i.order_date=s.target.value},document.getElementById("poAddItemBtn").onclick=()=>Ze({title:"Add PO Product",items:a,labelFn:s=>s.name,subFn:s=>`Buy: ${T(s.purchase_price||0)}`,onSelect:s=>{i.items.push({product_id:s.id,product_name:s.name,quantity:1,rate:Number(s.purchase_price||0),gst_rate:Number(s.gst_rate??18)}),l()}}),document.querySelectorAll(".po-rem").forEach(s=>{s.onclick=()=>{i.items.length>1&&(i.items.splice(Number(s.dataset.idx),1),l())}}),document.querySelectorAll(".po-qty").forEach(s=>{s.oninput=()=>{i.items[Number(s.dataset.idx)].quantity=Number(s.value||1)}}),document.querySelectorAll(".po-rate").forEach(s=>{s.oninput=()=>{i.items[Number(s.dataset.idx)].rate=Number(s.value||0)}}),document.getElementById("poForm").onsubmit=async s=>{s.preventDefault(),await P("/api/purchase-orders",{method:"POST",body:JSON.stringify({supplier_id:Number(i.supplier_id),order_date:i.order_date,items:i.items.map(v=>({product_id:Number(v.product_id),quantity:Number(v.quantity),rate:Number(v.rate),gst_rate:Number(v.gst_rate||18)}))})}),D(),C("Purchase Order saved"),t()}}})}l()}async function Za(t,e){async function n(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="vrBackBtn">←</button><h1>Vendor Refunds</h1></div><button type="button" class="btn btn-sm btn-dark" id="vrAddBtn">+ New</button></div><div class="page-body">${ee(2)}</div>`,document.getElementById("vrBackBtn").onclick=()=>e.back();const a=await P("/api/vendor-refund-vouchers");t.innerHTML=`
+        </form>`,onOpen:()=>{document.getElementById("poSupSel").onchange=s=>{i.supplier_id=s.target.value},document.getElementById("poDateInp").onchange=s=>{i.order_date=s.target.value},document.getElementById("poAddItemBtn").onclick=()=>Ze({title:"Add PO Product",items:a,labelFn:s=>s.name,subFn:s=>`Buy: ${T(s.purchase_price||0)}`,onSelect:s=>{i.items.push({product_id:s.id,product_name:s.name,quantity:1,rate:Number(s.purchase_price||0),gst_rate:Number(s.gst_rate??18)}),l()}}),document.querySelectorAll(".po-rem").forEach(s=>{s.onclick=()=>{i.items.length>1&&(i.items.splice(Number(s.dataset.idx),1),l())}}),document.querySelectorAll(".po-qty").forEach(s=>{s.oninput=()=>{i.items[Number(s.dataset.idx)].quantity=Number(s.value||1)}}),document.querySelectorAll(".po-rate").forEach(s=>{s.oninput=()=>{i.items[Number(s.dataset.idx)].rate=Number(s.value||0)}}),document.getElementById("poForm").onsubmit=async s=>{s.preventDefault(),await N("/api/purchase-orders",{method:"POST",body:JSON.stringify({supplier_id:Number(i.supplier_id),order_date:i.order_date,items:i.items.map(v=>({product_id:Number(v.product_id),quantity:Number(v.quantity),rate:Number(v.rate),gst_rate:Number(v.gst_rate||18)}))})}),D(),C("Purchase Order saved"),t()}}})}l()}async function Xa(t,e){async function n(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="vrBackBtn">←</button><h1>Vendor Refunds</h1></div><button type="button" class="btn btn-sm btn-dark" id="vrAddBtn">+ New</button></div><div class="page-body">${X(2)}</div>`,document.getElementById("vrBackBtn").onclick=()=>e.back();const a=await N("/api/vendor-refund-vouchers");t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="vrBackBtn">←</button><h1>Vendor Refunds (${a.length})</h1></div>
         <button type="button" class="btn btn-sm btn-dark" id="vrAddBtn">+ New</button>
@@ -3344,8 +3428,8 @@ Amount: ${T(s.amount)}
         ${a.length?a.map(i=>`
           <div class="doc-card">
             <div class="doc-card-top">
-              <div><div class="fw-700">${o(i.supplier_name||"-")}</div><div class="text-xs muted">${o(i.voucher_number)} · ${j(i.refund_date)} · ${o(i.payment_mode||"Bank Transfer")}</div></div>
-              <div style="text-align:right"><div class="fw-700">${T(i.amount)}</div><span class="${be(i.status)}">${o(i.status||"Recorded")}</span></div>
+              <div><div class="fw-700">${o(i.supplier_name||"-")}</div><div class="text-xs muted">${o(i.voucher_number)} · ${M(i.refund_date)} · ${o(i.payment_mode||"Bank Transfer")}</div></div>
+              <div style="text-align:right"><div class="fw-700">${T(i.amount)}</div><span class="${me(i.status)}">${o(i.status||"Recorded")}</span></div>
             </div>
             <div class="flex-between text-xs muted">
               <span>${o(i.notes||"")}</span>
@@ -3353,18 +3437,18 @@ Amount: ${T(s.amount)}
             </div>
           </div>
         `).join(""):'<div class="section-card muted" style="text-align:center">No vendor refund vouchers yet.</div>'}
-      </div>`,document.getElementById("vrBackBtn").onclick=()=>e.back(),t.querySelectorAll(".vr-del-btn").forEach(i=>{i.onclick=async()=>{await P(`/api/vendor-refund-vouchers/${i.dataset.id}`,{method:"DELETE"}),C("Deleted"),n()}}),document.getElementById("vrAddBtn").onclick=()=>{var l;const i=((l=e.boot)==null?void 0:l.suppliers)||[];q({title:"New Vendor Refund Voucher",html:`<form id="vrForm">
+      </div>`,document.getElementById("vrBackBtn").onclick=()=>e.back(),t.querySelectorAll(".vr-del-btn").forEach(i=>{i.onclick=async()=>{await N(`/api/vendor-refund-vouchers/${i.dataset.id}`,{method:"DELETE"}),C("Deleted"),n()}}),document.getElementById("vrAddBtn").onclick=()=>{var l;const i=((l=e.boot)==null?void 0:l.suppliers)||[];F({title:"New Vendor Refund Voucher",html:`<form id="vrForm">
           <div class="field"><label>Supplier</label><select class="select" name="supplier_id">${i.map(r=>`<option value="${r.id}">${o(r.name)}</option>`).join("")}</select></div>
-          <div class="row-2"><div class="field"><label>Date</label><input class="input" type="date" name="refund_date" value="${W()}"></div><div class="field"><label>Amount</label><input class="input" type="number" step="0.01" name="amount" required></div></div>
+          <div class="row-2"><div class="field"><label>Date</label><input class="input" type="date" name="refund_date" value="${G()}"></div><div class="field"><label>Amount</label><input class="input" type="number" step="0.01" name="amount" required></div></div>
           <div class="field"><label>Mode</label><select class="select" name="payment_mode"><option>Bank Transfer</option><option>UPI</option><option>Cash</option></select></div>
           <div class="field"><label>Notes</label><input class="input" name="notes"></div>
           <button type="submit" class="btn btn-primary" style="width:100%">Save Refund</button>
-        </form>`,onOpen:()=>{document.getElementById("vrForm").onsubmit=async r=>{r.preventDefault();const p=Object.fromEntries(new FormData(r.target).entries()),c=i.find(s=>String(s.id)===String(p.supplier_id));await P("/api/vendor-refund-vouchers",{method:"POST",body:JSON.stringify({...p,supplier_name:(c==null?void 0:c.name)||""})}),D(),C("Vendor refund saved"),n()}}})}}n()}async function Ka(t,e){let n="",a="all",i={sortBy:"newest",payStatus:"",expType:"",category:"All",from:"",to:"",minAmt:"",maxAmt:""},l=[];async function r(){t.innerHTML=`
+        </form>`,onOpen:()=>{document.getElementById("vrForm").onsubmit=async r=>{r.preventDefault();const u=Object.fromEntries(new FormData(r.target).entries()),c=i.find(s=>String(s.id)===String(u.supplier_id));await N("/api/vendor-refund-vouchers",{method:"POST",body:JSON.stringify({...u,supplier_name:(c==null?void 0:c.name)||""})}),D(),C("Vendor refund saved"),n()}}})}}n()}async function ei(t,e){let n="",a="all",i={sortBy:"newest",payStatus:"",expType:"",category:"All",from:"",to:"",minAmt:"",maxAmt:""},l=[];async function r(){t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="expBackBtn">←</button><h1>Expenses</h1></div>
         <button type="button" id="expAddBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
       </div>
-      <div class="page-body">${ee(3)}</div>`,document.getElementById("expBackBtn").onclick=()=>e.back();const[v,u]=await Promise.all([P("/api/expenses").catch(()=>[]),P("/api/expense-categories").catch(()=>[])]);l=(u||[]).map(d=>d.name),l.length||(l=["Office","Rent","Travel","Utilities","Salary","Freight","Marketing","Software","General"]),s(Array.isArray(v)?v:[])}function p(v){let u={...i};const d=document.createElement("div");d.className="ref-overlay-page";function g(m,b,h,I){const A=I===b;return`<button type="button" class="ef-pill" data-grp="${m}" data-val="${o(b)}" style="padding:8px 16px;border-radius:999px;font-size:14px;font-weight:${A?"600":"500"};background:${A?"#31398c":"#e2e8f0"};color:${A?"#fff":"#111827"}">${o(h)}</button>`}function f(){d.innerHTML=`
+      <div class="page-body">${X(3)}</div>`,document.getElementById("expBackBtn").onclick=()=>e.back();const[v,p]=await Promise.all([N("/api/expenses").catch(()=>[]),N("/api/expense-categories").catch(()=>[])]);l=(p||[]).map(d=>d.name),l.length||(l=["Office","Rent","Travel","Utilities","Salary","Freight","Marketing","Software","General"]),s(Array.isArray(v)?v:[])}function u(v){let p={...i};const d=document.createElement("div");d.className="ref-overlay-page";function f(m,b,g,P){const A=P===b;return`<button type="button" class="ef-pill" data-grp="${m}" data-val="${o(b)}" style="padding:8px 16px;border-radius:999px;font-size:14px;font-weight:${A?"600":"500"};background:${A?"#31398c":"#e2e8f0"};color:${A?"#fff":"#111827"}">${o(g)}</button>`}function y(){d.innerHTML=`
         <div class="ref-overlay-header" style="background:#fff;border-bottom:1px solid #e2e8f0">
           <h2 style="margin:0;font-size:20px;font-weight:600">Filters</h2>
           <button type="button" id="efClearBtn" style="font-size:14px;font-weight:600;color:#31398c">Clear All</button>
@@ -3372,61 +3456,61 @@ Amount: ${T(s.amount)}
         <div class="ref-overlay-body" style="padding:68px 16px 88px;background:#fff">
           <div style="font-size:14px;color:#475569;margin-bottom:8px">Sort by</div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px">
-            ${g("sortBy","newest","Newest first",u.sortBy)}
-            ${g("sortBy","oldest","Oldest first",u.sortBy)}
-            ${g("sortBy","high","Amount: high to low",u.sortBy)}
-            ${g("sortBy","low","Amount: low to high",u.sortBy)}
+            ${f("sortBy","newest","Newest first",p.sortBy)}
+            ${f("sortBy","oldest","Oldest first",p.sortBy)}
+            ${f("sortBy","high","Amount: high to low",p.sortBy)}
+            ${f("sortBy","low","Amount: low to high",p.sortBy)}
           </div>
 
           <div style="font-size:14px;color:#475569;margin-bottom:8px">Payment status</div>
           <div style="display:flex;gap:8px;margin-bottom:18px">
-            ${g("payStatus","Paid","Paid",u.payStatus)}
-            ${g("payStatus","Unpaid","Unpaid",u.payStatus)}
+            ${f("payStatus","Paid","Paid",p.payStatus)}
+            ${f("payStatus","Unpaid","Unpaid",p.payStatus)}
           </div>
 
           <div style="font-size:14px;color:#475569;margin-bottom:8px">Expense type</div>
           <div style="display:flex;gap:8px;margin-bottom:18px">
-            ${g("expType","non_gst","Simple (Non-GST)",u.expType)}
-            ${g("expType","gst","GST",u.expType)}
+            ${f("expType","non_gst","Simple (Non-GST)",p.expType)}
+            ${f("expType","gst","GST",p.expType)}
           </div>
 
           <div style="font-size:14px;color:#475569;margin-bottom:8px">Category</div>
           <select class="select" id="efCatSel" style="margin-bottom:18px;height:46px">
             <option value="All">All categories</option>
-            ${l.map(m=>`<option value="${o(m)}" ${u.category===m?"selected":""}>${o(m)}</option>`).join("")}
+            ${l.map(m=>`<option value="${o(m)}" ${p.category===m?"selected":""}>${o(m)}</option>`).join("")}
           </select>
 
           <div style="font-size:14px;color:#475569;margin-bottom:8px">Expense date</div>
           <div class="row-2" style="margin-bottom:18px">
-            <input class="input" type="date" id="efFrom" value="${o(u.from)}">
-            <input class="input" type="date" id="efTo" value="${o(u.to)}">
+            <input class="input" type="date" id="efFrom" value="${o(p.from)}">
+            <input class="input" type="date" id="efTo" value="${o(p.to)}">
           </div>
 
           <div style="font-size:14px;color:#475569;margin-bottom:8px">Amount</div>
           <div class="row-2">
-            <input class="input" type="number" id="efMin" placeholder="Min" value="${o(u.minAmt)}">
-            <input class="input" type="number" id="efMax" placeholder="Max" value="${o(u.maxAmt)}">
+            <input class="input" type="number" id="efMin" placeholder="Min" value="${o(p.minAmt)}">
+            <input class="input" type="number" id="efMax" placeholder="Max" value="${o(p.maxAmt)}">
           </div>
         </div>
         <div class="ref-sticky-footer">
           <button type="button" class="btn btn-primary" id="efApplyBtn" style="width:100%;min-height:48px;font-size:15px;font-weight:600;border-radius:10px">Apply</button>
-        </div>`,d.querySelectorAll(".ef-pill").forEach(m=>{m.onclick=()=>{const b=m.dataset.grp,h=m.dataset.val;b==="sortBy"?u.sortBy=h:u[b]=u[b]===h?"":h,f()}}),d.querySelector("#efCatSel").onchange=m=>{u.category=m.target.value},d.querySelector("#efFrom").onchange=m=>{u.from=m.target.value},d.querySelector("#efTo").onchange=m=>{u.to=m.target.value},d.querySelector("#efMin").oninput=m=>{u.minAmt=m.target.value},d.querySelector("#efMax").oninput=m=>{u.maxAmt=m.target.value},d.querySelector("#efClearBtn").onclick=()=>{i={sortBy:"newest",payStatus:"",expType:"",category:"All",from:"",to:"",minAmt:"",maxAmt:""},d.remove(),s(v)},d.querySelector("#efApplyBtn").onclick=()=>{i=u,d.remove(),s(v)}}document.body.appendChild(d),f()}function c(v){const u=/\[GST\]/i.test(v.notes||"")||Number(v.gst_amount||0)>0;return`
+        </div>`,d.querySelectorAll(".ef-pill").forEach(m=>{m.onclick=()=>{const b=m.dataset.grp,g=m.dataset.val;b==="sortBy"?p.sortBy=g:p[b]=p[b]===g?"":g,y()}}),d.querySelector("#efCatSel").onchange=m=>{p.category=m.target.value},d.querySelector("#efFrom").onchange=m=>{p.from=m.target.value},d.querySelector("#efTo").onchange=m=>{p.to=m.target.value},d.querySelector("#efMin").oninput=m=>{p.minAmt=m.target.value},d.querySelector("#efMax").oninput=m=>{p.maxAmt=m.target.value},d.querySelector("#efClearBtn").onclick=()=>{i={sortBy:"newest",payStatus:"",expType:"",category:"All",from:"",to:"",minAmt:"",maxAmt:""},d.remove(),s(v)},d.querySelector("#efApplyBtn").onclick=()=>{i=p,d.remove(),s(v)}}document.body.appendChild(d),y()}function c(v){const p=/\[GST\]/i.test(v.notes||"")||Number(v.gst_amount||0)>0;return`
       <div class="ref-inv-card exp-row-card" data-id="${v.id}">
         <div class="flex-between" style="align-items:flex-start">
           <div>
             <div class="fw-700" style="font-size:15px;color:#111827">${o(v.name||v.category||"Expense")}</div>
-            <div class="text-xs muted" style="margin-top:3px">${o(v.category||"General")} · ${j(v.expense_date)}${v.vendor?` · ${o(v.vendor)}`:""}</div>
+            <div class="text-xs muted" style="margin-top:3px">${o(v.category||"General")} · ${M(v.expense_date)}${v.vendor?` · ${o(v.vendor)}`:""}</div>
           </div>
           <div style="text-align:right">
             <div class="fw-700" style="font-size:15px;color:#ea580c">${T(v.amount)}</div>
-            <span class="${be(v.status||"Paid")}" style="margin-top:4px;display:inline-block">${o(v.status||"Paid")}</span>
+            <span class="${me(v.status||"Paid")}" style="margin-top:4px;display:inline-block">${o(v.status||"Paid")}</span>
           </div>
         </div>
         <div class="flex-between text-xs muted" style="margin-top:6px">
-          <span>${u?"GST Expense":"Non-GST"} · ${o(v.payment_mode||"Cash")}</span>
+          <span>${p?"GST Expense":"Non-GST"} · ${o(v.payment_mode||"Cash")}</span>
           <button type="button" class="text-xs fw-700 exp-del-btn" style="color:#dc2626" data-id="${v.id}">Delete</button>
         </div>
-      </div>`}function s(v){let u=v.filter(b=>{const h=/\[GST\]/i.test(b.notes||"")||Number(b.gst_amount||0)>0;return!(i.category!=="All"&&b.category!==i.category||i.payStatus&&String(b.status||"Paid")!==i.payStatus||i.expType==="gst"&&!h||i.expType==="non_gst"&&h||i.from&&String(b.expense_date||"").slice(0,10)<i.from||i.to&&String(b.expense_date||"").slice(0,10)>i.to||i.minAmt!==""&&Number(b.amount||0)<Number(i.minAmt)||i.maxAmt!==""&&Number(b.amount||0)>Number(i.maxAmt)||n&&!((b.name||"")+" "+(b.category||"")+" "+(b.vendor||"")).toLowerCase().includes(n.toLowerCase()))});u=[...u].sort((b,h)=>i.sortBy==="oldest"?Number(b.id)-Number(h.id):i.sortBy==="high"?Number(h.amount||0)-Number(b.amount||0):i.sortBy==="low"?Number(b.amount||0)-Number(h.amount||0):Number(h.id)-Number(b.id));const d=!v.length&&!n&&i.category==="All"&&!i.payStatus&&!i.expType;let g="";if(d)g=`
+      </div>`}function s(v){let p=v.filter(b=>{const g=/\[GST\]/i.test(b.notes||"")||Number(b.gst_amount||0)>0;return!(i.category!=="All"&&b.category!==i.category||i.payStatus&&String(b.status||"Paid")!==i.payStatus||i.expType==="gst"&&!g||i.expType==="non_gst"&&g||i.from&&String(b.expense_date||"").slice(0,10)<i.from||i.to&&String(b.expense_date||"").slice(0,10)>i.to||i.minAmt!==""&&Number(b.amount||0)<Number(i.minAmt)||i.maxAmt!==""&&Number(b.amount||0)>Number(i.maxAmt)||n&&!((b.name||"")+" "+(b.category||"")+" "+(b.vendor||"")).toLowerCase().includes(n.toLowerCase()))});p=[...p].sort((b,g)=>i.sortBy==="oldest"?Number(b.id)-Number(g.id):i.sortBy==="high"?Number(g.amount||0)-Number(b.amount||0):i.sortBy==="low"?Number(b.amount||0)-Number(g.amount||0):Number(g.id)-Number(b.id));const d=!v.length&&!n&&i.category==="All"&&!i.payStatus&&!i.expType;let f="";if(d)f=`
         <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:86px 20px 24px;text-align:center">
           <div style="width:112px;height:112px;border-radius:50%;background:#1e6fb8;display:flex;align-items:center;justify-content:center;font-size:48px;color:#fff;box-shadow:0 8px 20px rgba(30,111,184,0.22)">👛</div>
           <div style="font-size:21px;font-weight:500;color:#475569;margin-top:18px">No expenses yet</div>
@@ -3434,13 +3518,13 @@ Amount: ${T(s.amount)}
           <button type="button" class="btn btn-primary" id="expEmptyCreateBtn" style="margin-top:22px;padding:12px 24px;border-radius:10px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(245,197,24,0.35)">
             <span>📝</span><span>Create Expense</span>
           </button>
-        </div>`;else if(!u.length)g='<div class="section-card muted" style="text-align:center">No expenses match filter.</div>';else if(a==="category"||a==="vendor"){const b={};u.forEach(h=>{const I=a==="category"?h.category||"General":h.vendor||"Direct / No Seller";b[I]||(b[I]=[]),b[I].push(h)}),g=Object.entries(b).map(([h,I])=>`
+        </div>`;else if(!p.length)f='<div class="section-card muted" style="text-align:center">No expenses match filter.</div>';else if(a==="category"||a==="vendor"){const b={};p.forEach(g=>{const P=a==="category"?g.category||"General":g.vendor||"Direct / No Seller";b[P]||(b[P]=[]),b[P].push(g)}),f=Object.entries(b).map(([g,P])=>`
         <div style="margin-top:10px">
           <div style="background:#eef2ff;padding:8px 12px;border-radius:8px;font-size:13px;font-weight:700;color:#31398c;display:flex;justify-content:space-between;margin-bottom:6px">
-            <span>${o(h)}</span><span>${T(I.reduce((A,S)=>A+Number(S.amount||0),0))}</span>
+            <span>${o(g)}</span><span>${T(P.reduce((A,I)=>A+Number(I.amount||0),0))}</span>
           </div>
-          ${I.map(c).join("")}
-        </div>`).join("")}else g=u.map(c).join("");t.innerHTML=`
+          ${P.map(c).join("")}
+        </div>`).join("")}else f=p.map(c).join("");t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="expBackBtn">←</button><h1>Expenses</h1></div>
         <button type="button" id="expAddBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
@@ -3457,13 +3541,13 @@ Amount: ${T(s.amount)}
         </div>
 
         <div class="ref-chip-row">
-          ${[["all","All Expenses"],["category","Category Wise"],["vendor","Vendor Wise"]].map(([b,h])=>`
-            <button type="button" class="ref-chip ${a===b?"active":""}" data-etab="${b}">${h}</button>
+          ${[["all","All Expenses"],["category","Category Wise"],["vendor","Vendor Wise"]].map(([b,g])=>`
+            <button type="button" class="ref-chip ${a===b?"active":""}" data-etab="${b}">${g}</button>
           `).join("")}
         </div>
 
-        ${g}
-      </div>`,document.getElementById("expBackBtn").onclick=()=>e.back();const f=()=>Rt(null,l,v.length+1,r,e);document.getElementById("expAddBtn").onclick=f;const m=document.getElementById("expEmptyCreateBtn");m&&(m.onclick=f),document.getElementById("expSearchInp").oninput=b=>{n=b.target.value,s(v)},document.getElementById("expFilterBtn").onclick=()=>p(v),t.querySelectorAll("[data-etab]").forEach(b=>{b.onclick=()=>{a=b.dataset.etab,s(v)}}),t.querySelectorAll(".exp-row-card").forEach(b=>{b.onclick=h=>{if(h.target.closest(".exp-del-btn"))return;const I=u.find(A=>String(A.id)===b.dataset.id);I&&Rt(I,l,v.length+1,r,e)}}),t.querySelectorAll(".exp-del-btn").forEach(b=>{b.onclick=async()=>{await P(`/api/expenses/${b.dataset.id}`,{method:"DELETE"}),C("Moved to Restore Deleted Docs"),r()}})}r()}function Rt(t,e,n,a,i){var d;let l=t&&/\[GST\]/i.test(t.notes||"")?"gst":"non_gst",r=!0;const p=(()=>{try{return JSON.parse(localStorage.getItem("nb_ledger_accounts")||"[]")}catch{return[]}})(),c={voucher_no:t?`EXP${t.id}`:`EXP${n||1}`,expense_date:(t==null?void 0:t.expense_date)||W(),invoice_date:(t==null?void 0:t.expense_date)||W(),invoice_no:"",category:(t==null?void 0:t.category)||"",vendor:(t==null?void 0:t.vendor)||"",amount:t?String(t.amount||""):"",mark_paid:((t==null?void 0:t.status)||"Paid")==="Paid",payment_mode:(t==null?void 0:t.payment_mode)||"Cash",account:((d=p[0])==null?void 0:d.name)||"",payment_date:W(),items:[],add_charges:0,tds_tcs:0,discount:0,notes:((t==null?void 0:t.notes)||"").replace(/^\[GST\]\s*/i,""),attachment_url:""},s=document.createElement("div");s.className="ref-overlay-page";function v(){const g=c.items.reduce((f,m)=>f+Number(m.quantity||1)*Number(m.rate||0)*(1-Number(m.discount_rate||0)/100)*(1+Number(m.gst_rate||0)/100),0);return Math.max(0,g+Number(c.add_charges||0)-Number(c.tds_tcs||0)-Number(c.discount||0))}function u(){const g=[...new Set([...e||[],c.category].filter(Boolean))],f=[["Cash","💵"],["Cheque","🏛"],["Net Banking","🏛"],["UPI","📱"],["Card","💳"]],m=l==="gst"&&c.items.length?v():Number(c.amount||0);s.innerHTML=`
+        ${f}
+      </div>`,document.getElementById("expBackBtn").onclick=()=>e.back();const y=()=>Ot(null,l,v.length+1,r,e);document.getElementById("expAddBtn").onclick=y;const m=document.getElementById("expEmptyCreateBtn");m&&(m.onclick=y),document.getElementById("expSearchInp").oninput=b=>{n=b.target.value,s(v)},document.getElementById("expFilterBtn").onclick=()=>u(v),t.querySelectorAll("[data-etab]").forEach(b=>{b.onclick=()=>{a=b.dataset.etab,s(v)}}),t.querySelectorAll(".exp-row-card").forEach(b=>{b.onclick=g=>{if(g.target.closest(".exp-del-btn"))return;const P=p.find(A=>String(A.id)===b.dataset.id);P&&Ot(P,l,v.length+1,r,e)}}),t.querySelectorAll(".exp-del-btn").forEach(b=>{b.onclick=async()=>{await N(`/api/expenses/${b.dataset.id}`,{method:"DELETE"}),C("Moved to Restore Deleted Docs"),r()}})}r()}function Ot(t,e,n,a,i){var d;let l=t&&/\[GST\]/i.test(t.notes||"")?"gst":"non_gst",r=!0;const u=(()=>{try{return JSON.parse(localStorage.getItem("nb_ledger_accounts")||"[]")}catch{return[]}})(),c={voucher_no:t?`EXP${t.id}`:`EXP${n||1}`,expense_date:(t==null?void 0:t.expense_date)||G(),invoice_date:(t==null?void 0:t.expense_date)||G(),invoice_no:"",category:(t==null?void 0:t.category)||"",vendor:(t==null?void 0:t.vendor)||"",amount:t?String(t.amount||""):"",mark_paid:((t==null?void 0:t.status)||"Paid")==="Paid",payment_mode:(t==null?void 0:t.payment_mode)||"Cash",account:((d=u[0])==null?void 0:d.name)||"",payment_date:G(),items:[],add_charges:0,tds_tcs:0,discount:0,notes:((t==null?void 0:t.notes)||"").replace(/^\[GST\]\s*/i,""),attachment_url:""},s=document.createElement("div");s.className="ref-overlay-page";function v(){const f=c.items.reduce((y,m)=>y+Number(m.quantity||1)*Number(m.rate||0)*(1-Number(m.discount_rate||0)/100)*(1+Number(m.gst_rate||0)/100),0);return Math.max(0,f+Number(c.add_charges||0)-Number(c.tds_tcs||0)-Number(c.discount||0))}function p(){const f=[...new Set([...e||[],c.category].filter(Boolean))],y=[["Cash","💵"],["Cheque","🏛"],["Net Banking","🏛"],["UPI","📱"],["Card","💳"]],m=l==="gst"&&c.items.length?v():Number(c.amount||0);s.innerHTML=`
       <div class="ref-overlay-header" style="background:#f5c518;border-bottom:1px solid #e5b714">
         <div style="display:flex;align-items:center;gap:12px">
           <button type="button" id="ceBackBtn" style="font-size:22px;color:#111827">←</button>
@@ -3473,10 +3557,10 @@ Amount: ${T(s.amount)}
 
       <div style="flex:1;overflow:auto;padding-top:56px;padding-bottom:84px;background:#f1f3f6">
         <div style="background:#f5c518;padding:6px 16px 12px;display:flex;align-items:center;gap:24px">
-          ${[["non_gst","Non GST Expense"],["gst","GST Expense"]].map(([E,z])=>`
+          ${[["non_gst","Non GST Expense"],["gst","GST Expense"]].map(([S,q])=>`
             <label style="display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:500;color:#111827;cursor:pointer">
-              <input type="radio" name="ceType" value="${E}" ${l===E?"checked":""} style="width:18px;height:18px;accent-color:#111827">
-              <span>${z}</span>
+              <input type="radio" name="ceType" value="${S}" ${l===S?"checked":""} style="width:18px;height:18px;accent-color:#111827">
+              <span>${q}</span>
             </label>`).join("")}
         </div>
 
@@ -3484,7 +3568,7 @@ Amount: ${T(s.amount)}
           <button type="button" class="flex-between" id="ceMetaBtn" style="width:100%;text-align:left">
             <div>
               <div style="font-size:15px;font-weight:700;color:#31398c">${o(c.voucher_no)}</div>
-              <div class="text-xs muted" style="margin-top:4px">📅 ${j(c.expense_date)}</div>
+              <div class="text-xs muted" style="margin-top:4px">📅 ${M(c.expense_date)}</div>
             </div>
             <span style="font-size:20px;color:#475569">›</span>
           </button>
@@ -3492,7 +3576,7 @@ Amount: ${T(s.amount)}
           <div style="font-size:14px;font-weight:500;color:#475569;margin-top:6px">Category</div>
           <select class="select" id="ceCatSel" style="height:46px;border-radius:8px">
             <option value="">Select Category</option>
-            ${g.map(E=>`<option value="${o(E)}" ${c.category===E?"selected":""}>${o(E)}</option>`).join("")}
+            ${f.map(S=>`<option value="${o(S)}" ${c.category===S?"selected":""}>${o(S)}</option>`).join("")}
           </select>
 
           ${l==="gst"?`
@@ -3518,10 +3602,10 @@ Amount: ${T(s.amount)}
         ${l==="gst"?`
           <div class="ref-block">
             <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#111827"><span>📦</span><span>Items / Services ${c.items.length?`(${c.items.length})`:""}</span></div>
-            ${c.items.map(E=>`
+            ${c.items.map(S=>`
               <div class="flex-between" style="padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;font-size:13px">
-                <span><strong>${o(E.name)}</strong> (${E.quantity} ${o(E.unit)})</span>
-                <strong>${T(Number(E.quantity||1)*Number(E.rate||0)*(1+Number(E.gst_rate||0)/100))}</strong>
+                <span><strong>${o(S.name)}</strong> (${S.quantity} ${o(S.unit)})</span>
+                <strong>${T(Number(S.quantity||1)*Number(S.rate||0)*(1+Number(S.gst_rate||0)/100))}</strong>
               </div>`).join("")}
             <button type="button" class="btn-soft-yellow" id="ceAddItemBtn" style="width:100%">+ Add Item</button>
           </div>
@@ -3542,11 +3626,11 @@ Amount: ${T(s.amount)}
 
           ${c.mark_paid?`
             <div style="display:flex;gap:10px;overflow-x:auto;padding:4px 0">
-              ${f.map(([E,z])=>{const w=c.payment_mode===E;return`<button type="button" class="ce-mode-pill" data-mode="${E}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1.5px solid ${w?"#31398c":"#cbd5e1"};background:${w?"#eef2ff":"#fff"};font-weight:${w?"700":"500"};font-size:13px;white-space:nowrap;flex-shrink:0"><span>${z}</span><span>${E}</span></button>`}).join("")}
+              ${y.map(([S,q])=>{const $=c.payment_mode===S;return`<button type="button" class="ce-mode-pill" data-mode="${S}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1.5px solid ${$?"#31398c":"#cbd5e1"};background:${$?"#eef2ff":"#fff"};font-weight:${$?"700":"500"};font-size:13px;white-space:nowrap;flex-shrink:0"><span>${q}</span><span>${S}</span></button>`}).join("")}
             </div>
             <select class="select" id="ceAccSel" style="height:48px;border-radius:8px">
               <option value="">Account</option>
-              ${p.map(E=>`<option value="${o(E.name)}" ${c.account===E.name?"selected":""}>${o(E.name)}</option>`).join("")}
+              ${u.map(S=>`<option value="${o(S.name)}" ${c.account===S.name?"selected":""}>${o(S.name)}</option>`).join("")}
             </select>
             ${l==="gst"?`<div class="field" style="margin:0"><label>Payment Date</label><input class="input" type="date" id="cePayDate" value="${o(c.payment_date)}"></div>`:""}
           `:""}
@@ -3572,7 +3656,7 @@ Amount: ${T(s.amount)}
             <div style="padding:8px 0">
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span>📎</span><span style="font-size:15px">Attach Expense Document</span></div>
               <button type="button" id="ceAttachBtn" style="width:92px;height:112px;border:1.5px dashed #94a3b8;border-radius:12px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;overflow:hidden">
-                ${c.attachment_url?`<img src="${o(ze(c.attachment_url))}" alt="Expense doc" style="width:100%;height:100%;object-fit:cover">`:'<span style="font-size:24px;color:#334155">+</span>'}
+                ${c.attachment_url?`<img src="${o(qe(c.attachment_url))}" alt="Expense doc" style="width:100%;height:100%;object-fit:cover">`:'<span style="font-size:24px;color:#334155">+</span>'}
               </button>
             </div>
           `:""}
@@ -3583,17 +3667,17 @@ Amount: ${T(s.amount)}
         <button type="button" class="btn btn-primary" id="ceSaveBtn" style="width:100%;min-height:48px;font-size:15.5px;font-weight:600;border-radius:10px">
           ${t?"Update Expense":`Save Expense${m>0?` (${T(m)})`:""}`}
         </button>
-      </div>`,s.querySelector("#ceBackBtn").onclick=()=>s.remove(),s.querySelectorAll('input[name="ceType"]').forEach(E=>{E.onchange=()=>{E.checked&&(l=E.value,u())}}),s.querySelector("#ceCatSel").onchange=E=>{c.category=E.target.value},s.querySelector("#ceMetaBtn").onclick=()=>q({title:"Expense Voucher & Date",html:`<form id="ceMForm"><div class="row-2"><div class="field"><label>Voucher No</label><input class="input" name="v" value="${o(c.voucher_no)}"></div><div class="field"><label>Date</label><input class="input" type="date" name="d" value="${o(c.expense_date)}"></div></div><button type="submit" class="btn btn-primary" style="width:100%">Save</button></form>`,onOpen:()=>{document.getElementById("ceMForm").onsubmit=E=>{E.preventDefault(),c.voucher_no=E.target.v.value.trim()||c.voucher_no,c.expense_date=E.target.d.value||c.expense_date,D(),u()}}}),s.querySelector("#ceSellerBtn").onclick=()=>qe(i,E=>{c.vendor=E.name,u()},{mode:"seller"});const b=s.querySelector("#ceAddItemBtn");b&&(b.onclick=()=>Me(i,c.items,E=>{c.items=E,u()}));const h=s.querySelector("#ceAmtInp");h&&(h.oninput=E=>{c.amount=E.target.value}),s.querySelector("#cePaidChk").onchange=E=>{c.mark_paid=E.target.checked,u()},s.querySelectorAll(".ce-mode-pill").forEach(E=>{E.onclick=()=>{c.payment_mode=E.dataset.mode,u()}});const I=s.querySelector("#ceAccSel");I&&(I.onchange=E=>{c.account=E.target.value});const A=s.querySelector("#ceInvDate");A&&(A.onchange=E=>{c.invoice_date=E.target.value});const S=s.querySelector("#ceInvNo");S&&(S.oninput=E=>{c.invoice_no=E.target.value});const _=s.querySelector("#cePayDate");_&&(_.onchange=E=>{c.payment_date=E.target.value});const B=(E,z)=>{const w=window.prompt(E,String(c[z]||0));w!==null&&(c[z]=Number(w||0),u())},k=s.querySelector("#ceAddChgBtn");k&&(k.onclick=()=>B("Additional Charges (₹)","add_charges"));const $=s.querySelector("#ceTdsBtn");$&&($.onclick=()=>B("TDS / TCS Amount (₹)","tds_tcs"));const x=s.querySelector("#ceDiscBtn");x&&(x.onclick=()=>B("Expense Level Discount (₹)","discount")),s.querySelector("#ceOptToggle").onclick=()=>{r=!r,u()};const y=s.querySelector("#ceNotesBtn");y&&(y.onclick=()=>{const E=window.prompt("Notes / Remarks",c.notes);E!==null&&(c.notes=E,u())});const N=s.querySelector("#ceAttachBtn");N&&(N.onclick=async()=>{const E=await Se();if(!E)return;const z=await P("/api/uploads",{method:"POST",body:JSON.stringify({dataBase64:E.dataBase64,folder:"expenses",filename:E.filename})});c.attachment_url=z.url,C("Expense document attached"),u()}),s.querySelector("#ceSaveBtn").onclick=async()=>{var L;const E=l==="gst"&&c.items.length?v():Number(((L=s.querySelector("#ceAmtInp"))==null?void 0:L.value)||c.amount||0);if(!(E>0))return C("Enter Expense Amount");const z=c.category||"General",w={name:(t==null?void 0:t.name)||`${z}${c.vendor?` - ${c.vendor}`:""}`,category:z,amount:Number(E.toFixed(2)),expense_date:c.expense_date,payment_mode:c.payment_mode,vendor:c.vendor,status:c.mark_paid?"Paid":"Unpaid",notes:`${l==="gst"?"[GST] ":""}${c.notes||""}`.trim()};t?await P(`/api/expenses/${t.id}`,{method:"PUT",body:JSON.stringify(w)}):await P("/api/expenses",{method:"POST",body:JSON.stringify(w)}),s.remove(),C(t?"Expense updated":"Expense saved"),a()}}document.body.appendChild(s),u()}const Ot={stock_tax:"exclusive",stock_calc:"purchase",price_mode:"last",track_from:"invoice",wholesale_price:!0,scan_barcode:!1,secondary_units:!1,item_description:!0,mrp:!0,cess:!0,show_category:!0,module_type:"latest"};function rn(){try{return{...Ot,...JSON.parse(localStorage.getItem("nb_inventory_settings")||"{}")}}catch{return{...Ot}}}function Xa(t){let e=rn();const n=document.createElement("div");n.className="ref-overlay-page";function a(r,p,c,s=""){const v=e[r]===p;return`
+      </div>`,s.querySelector("#ceBackBtn").onclick=()=>s.remove(),s.querySelectorAll('input[name="ceType"]').forEach(S=>{S.onchange=()=>{S.checked&&(l=S.value,p())}}),s.querySelector("#ceCatSel").onchange=S=>{c.category=S.target.value},s.querySelector("#ceMetaBtn").onclick=()=>F({title:"Expense Voucher & Date",html:`<form id="ceMForm"><div class="row-2"><div class="field"><label>Voucher No</label><input class="input" name="v" value="${o(c.voucher_no)}"></div><div class="field"><label>Date</label><input class="input" type="date" name="d" value="${o(c.expense_date)}"></div></div><button type="submit" class="btn btn-primary" style="width:100%">Save</button></form>`,onOpen:()=>{document.getElementById("ceMForm").onsubmit=S=>{S.preventDefault(),c.voucher_no=S.target.v.value.trim()||c.voucher_no,c.expense_date=S.target.d.value||c.expense_date,D(),p()}}}),s.querySelector("#ceSellerBtn").onclick=()=>Fe(i,S=>{c.vendor=S.name,p()},{mode:"seller"});const b=s.querySelector("#ceAddItemBtn");b&&(b.onclick=()=>je(i,c.items,S=>{c.items=S,p()}));const g=s.querySelector("#ceAmtInp");g&&(g.oninput=S=>{c.amount=S.target.value}),s.querySelector("#cePaidChk").onchange=S=>{c.mark_paid=S.target.checked,p()},s.querySelectorAll(".ce-mode-pill").forEach(S=>{S.onclick=()=>{c.payment_mode=S.dataset.mode,p()}});const P=s.querySelector("#ceAccSel");P&&(P.onchange=S=>{c.account=S.target.value});const A=s.querySelector("#ceInvDate");A&&(A.onchange=S=>{c.invoice_date=S.target.value});const I=s.querySelector("#ceInvNo");I&&(I.oninput=S=>{c.invoice_no=S.target.value});const w=s.querySelector("#cePayDate");w&&(w.onchange=S=>{c.payment_date=S.target.value});const B=(S,q)=>{const $=window.prompt(S,String(c[q]||0));$!==null&&(c[q]=Number($||0),p())},k=s.querySelector("#ceAddChgBtn");k&&(k.onclick=()=>B("Additional Charges (₹)","add_charges"));const _=s.querySelector("#ceTdsBtn");_&&(_.onclick=()=>B("TDS / TCS Amount (₹)","tds_tcs"));const h=s.querySelector("#ceDiscBtn");h&&(h.onclick=()=>B("Expense Level Discount (₹)","discount")),s.querySelector("#ceOptToggle").onclick=()=>{r=!r,p()};const E=s.querySelector("#ceNotesBtn");E&&(E.onclick=()=>{const S=window.prompt("Notes / Remarks",c.notes);S!==null&&(c.notes=S,p())});const x=s.querySelector("#ceAttachBtn");x&&(x.onclick=async()=>{const S=await Ee();if(!S)return;const q=await N("/api/uploads",{method:"POST",body:JSON.stringify({dataBase64:S.dataBase64,folder:"expenses",filename:S.filename})});c.attachment_url=q.url,C("Expense document attached"),p()}),s.querySelector("#ceSaveBtn").onclick=async()=>{var z;const S=l==="gst"&&c.items.length?v():Number(((z=s.querySelector("#ceAmtInp"))==null?void 0:z.value)||c.amount||0);if(!(S>0))return C("Enter Expense Amount");const q=c.category||"General",$={name:(t==null?void 0:t.name)||`${q}${c.vendor?` - ${c.vendor}`:""}`,category:q,amount:Number(S.toFixed(2)),expense_date:c.expense_date,payment_mode:c.payment_mode,vendor:c.vendor,status:c.mark_paid?"Paid":"Unpaid",notes:`${l==="gst"?"[GST] ":""}${c.notes||""}`.trim()};t?await N(`/api/expenses/${t.id}`,{method:"PUT",body:JSON.stringify($)}):await N("/api/expenses",{method:"POST",body:JSON.stringify($)}),s.remove(),C(t?"Expense updated":"Expense saved"),a()}}document.body.appendChild(s),p()}const jt={stock_tax:"exclusive",stock_calc:"purchase",price_mode:"last",track_from:"invoice",wholesale_price:!0,scan_barcode:!1,secondary_units:!1,item_description:!0,mrp:!0,cess:!0,show_category:!0,module_type:"latest"};function rn(){try{return{...jt,...JSON.parse(localStorage.getItem("nb_inventory_settings")||"{}")}}catch{return{...jt}}}function ti(t){let e=rn();const n=document.createElement("div");n.className="ref-overlay-page";function a(r,u,c,s=""){const v=e[r]===u;return`
       <label style="display:flex;align-items:flex-start;gap:12px;padding:8px 0;cursor:pointer">
-        <input type="radio" name="is_${r}" value="${p}" ${v?"checked":""} style="width:18px;height:18px;margin-top:2px;accent-color:#111827;flex-shrink:0">
+        <input type="radio" name="is_${r}" value="${u}" ${v?"checked":""} style="width:18px;height:18px;margin-top:2px;accent-color:#111827;flex-shrink:0">
         <div>
           <div style="font-size:14.5px;color:#334155;font-weight:500">${c}</div>
           ${s?`<div style="font-size:12.5px;color:#64748b;margin-top:4px;line-height:1.4">${s}</div>`:""}
         </div>
-      </label>`}function i(r,p,c){return`
+      </label>`}function i(r,u,c){return`
       <div style="padding:12px 0;border-bottom:1px solid #f1f5f9">
         <div class="flex-between" style="gap:12px">
-          <div style="font-size:15px;font-weight:500;color:#1e293b">${p}</div>
+          <div style="font-size:15px;font-weight:500;color:#1e293b">${u}</div>
           <label class="switch"><input type="checkbox" class="inv-set-chk" data-key="${r}" ${e[r]?"checked":""}><span class="slider"></span></label>
         </div>
         <div style="font-size:12.5px;color:#64748b;margin-top:6px;line-height:1.4">${c}</div>
@@ -3655,7 +3739,7 @@ Amount: ${T(s.amount)}
     </div>
     <div class="ref-sticky-footer">
       <button type="button" class="btn btn-primary" id="invSetFootSaveBtn" style="width:100%;min-height:46px;font-size:15px;font-weight:600;border-radius:10px">Save</button>
-    </div>`,document.body.appendChild(n),n.querySelector("#invSetBackBtn").onclick=()=>n.remove();const l=()=>{["stock_tax","stock_calc","price_mode","track_from","module_type"].forEach(r=>{const p=n.querySelector(`input[name="is_${r}"]:checked`);p&&(e[r]=p.value)}),n.querySelectorAll(".inv-set-chk").forEach(r=>{e[r.dataset.key]=r.checked}),localStorage.setItem("nb_inventory_settings",JSON.stringify(e)),C("Inventory Settings saved"),n.remove(),t&&t()};n.querySelector("#invSetTopSaveBtn").onclick=l,n.querySelector("#invSetFootSaveBtn").onclick=l}function Mt(t,e,n){let a="basic",i=e!=null&&e.hsn_sac&&String(e.hsn_sac).startsWith("99")?"Service":"Product";const l={name:(e==null?void 0:e.name)||"",description:(e==null?void 0:e.description)||"",hsn_sac:(e==null?void 0:e.hsn_sac)||"",sale_price:(e==null?void 0:e.sale_price)??"",primary_unit:(e==null?void 0:e.primary_unit)||"PCS",discount_rate:(e==null?void 0:e.discount_rate)??0,discount_type:"Percent",tax_inclusive:!1,gst_rate:(e==null?void 0:e.gst_rate)??18,cess_rate:(e==null?void 0:e.cess_rate)??0,purchase_price:(e==null?void 0:e.purchase_price)??0,purchase_tax_mode:"Exclusive GST",wholesale_price:(e==null?void 0:e.wholesale_price)??0,min_wholesale_qty:(e==null?void 0:e.min_wholesale_qty)??0,maintain_stock:Number((e==null?void 0:e.current_stock)||0)>0,opening_stock:(e==null?void 0:e.current_stock)??0,category:(e==null?void 0:e.category)||"",secondary_unit:!1,image_url:(e==null?void 0:e.image_url)||""},r=document.createElement("div");r.className="ref-overlay-page";function p(){const s=Number(l.sale_price||0),v=Number(l.discount_rate||0),u=l.discount_type==="Percent"?s*v/100:v,d=Math.max(0,s-u),g=Number(l.gst_rate||0),f=Number(l.cess_rate||0),m=l.tax_inclusive&&g>0?d/(1+g/100):d,b=m*(1+(g+f)/100);return{sp:s,taxable:m,total:b}}function c(){const s=p();if(r.innerHTML=`
+    </div>`,document.body.appendChild(n),n.querySelector("#invSetBackBtn").onclick=()=>n.remove();const l=()=>{["stock_tax","stock_calc","price_mode","track_from","module_type"].forEach(r=>{const u=n.querySelector(`input[name="is_${r}"]:checked`);u&&(e[r]=u.value)}),n.querySelectorAll(".inv-set-chk").forEach(r=>{e[r.dataset.key]=r.checked}),localStorage.setItem("nb_inventory_settings",JSON.stringify(e)),C("Inventory Settings saved"),n.remove(),t&&t()};n.querySelector("#invSetTopSaveBtn").onclick=l,n.querySelector("#invSetFootSaveBtn").onclick=l}function Mt(t,e,n){let a="basic",i=e!=null&&e.hsn_sac&&String(e.hsn_sac).startsWith("99")?"Service":"Product";const l={name:(e==null?void 0:e.name)||"",description:(e==null?void 0:e.description)||"",hsn_sac:(e==null?void 0:e.hsn_sac)||"",sale_price:(e==null?void 0:e.sale_price)??"",primary_unit:(e==null?void 0:e.primary_unit)||"PCS",discount_rate:(e==null?void 0:e.discount_rate)??0,discount_type:"Percent",tax_inclusive:!1,gst_rate:(e==null?void 0:e.gst_rate)??18,cess_rate:(e==null?void 0:e.cess_rate)??0,purchase_price:(e==null?void 0:e.purchase_price)??0,purchase_tax_mode:"Exclusive GST",wholesale_price:(e==null?void 0:e.wholesale_price)??0,min_wholesale_qty:(e==null?void 0:e.min_wholesale_qty)??0,maintain_stock:Number((e==null?void 0:e.current_stock)||0)>0,opening_stock:(e==null?void 0:e.current_stock)??0,category:(e==null?void 0:e.category)||"",secondary_unit:!1,image_url:(e==null?void 0:e.image_url)||""},r=document.createElement("div");r.className="ref-overlay-page";function u(){const s=Number(l.sale_price||0),v=Number(l.discount_rate||0),p=l.discount_type==="Percent"?s*v/100:v,d=Math.max(0,s-p),f=Number(l.gst_rate||0),y=Number(l.cess_rate||0),m=l.tax_inclusive&&f>0?d/(1+f/100):d,b=m*(1+(f+y)/100);return{sp:s,taxable:m,total:b}}function c(){const s=u();if(r.innerHTML=`
       <div class="ref-overlay-header" style="background:#f5c518;border-bottom:1px solid #e5b714">
         <div style="display:flex;align-items:center;gap:12px">
           <button type="button" id="ipBackBtn" style="font-size:22px;color:#111827">←</button>
@@ -3666,10 +3750,10 @@ Amount: ${T(s.amount)}
 
       <div style="padding-top:56px;padding-bottom:76px;flex:1;overflow:auto;background:#fff">
         <div style="display:flex;align-items:center;justify-content:center;gap:32px;padding:14px 16px;border-bottom:1px solid #e2e8f0">
-          ${["Product","Service"].map(u=>`
+          ${["Product","Service"].map(p=>`
             <label style="display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:500;cursor:pointer">
-              <input type="radio" name="ipKind" value="${u}" ${i===u?"checked":""} style="width:18px;height:18px;accent-color:#31398c">
-              <span>${u}</span>
+              <input type="radio" name="ipKind" value="${p}" ${i===p?"checked":""} style="width:18px;height:18px;accent-color:#31398c">
+              <span>${p}</span>
             </label>`).join("")}
         </div>
 
@@ -3702,7 +3786,7 @@ Amount: ${T(s.amount)}
             <div style="padding:10px 16px">
               <div style="font-size:13px;color:#475569;margin-bottom:4px">Unit</div>
               <select id="ipUnit" style="width:100%;border:0;outline:none;font-size:15px;padding:4px 0;background:transparent">
-                ${at.map(u=>`<option ${u===l.primary_unit?"selected":""}>${u}</option>`).join("")}
+                ${at.map(p=>`<option ${p===l.primary_unit?"selected":""}>${p}</option>`).join("")}
               </select>
             </div>
           </div>
@@ -3737,7 +3821,7 @@ Amount: ${T(s.amount)}
           <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e2e8f0;padding:12px 16px;align-items:center">
             <div style="font-size:14.5px;font-weight:600;color:#111827">GST (%)</div>
             <select id="ipGst" style="width:100%;border:0;outline:none;font-size:14.5px;background:transparent">
-              ${je.map(u=>`<option value="${u}" ${Number(l.gst_rate)===u?"selected":""}>${u===0?"Not Applicable / 0%":`${u}%`}</option>`).join("")}
+              ${Me.map(p=>`<option value="${p}" ${Number(l.gst_rate)===p?"selected":""}>${p===0?"Not Applicable / 0%":`${p}%`}</option>`).join("")}
             </select>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e2e8f0">
@@ -3802,63 +3886,63 @@ Amount: ${T(s.amount)}
 
       <div class="ref-sticky-footer">
         <button type="button" class="btn btn-primary" id="ipFootSaveBtn" style="width:100%;min-height:46px;font-size:15px;font-weight:600;border-radius:10px">Save</button>
-      </div>`,r.querySelector("#ipBackBtn").onclick=()=>r.remove(),r.querySelectorAll('input[name="ipKind"]').forEach(u=>{u.onchange=()=>{u.checked&&(i=u.value,c())}}),r.querySelectorAll(".ip-tab-btn").forEach(u=>{u.onclick=()=>{a=u.dataset.tab,c()}}),a==="basic")r.querySelector("#ipName").oninput=u=>{l.name=u.target.value},r.querySelector("#ipDesc").oninput=u=>{l.description=u.target.value},r.querySelector("#ipHsn").oninput=u=>{l.hsn_sac=u.target.value},r.querySelector("#ipSale").oninput=u=>{l.sale_price=u.target.value},r.querySelector("#ipSale").onblur=()=>c(),r.querySelector("#ipUnit").onchange=u=>{l.primary_unit=u.target.value},r.querySelector("#ipDisc").oninput=u=>{l.discount_rate=u.target.value},r.querySelector("#ipDisc").onblur=()=>c(),r.querySelector("#ipDiscType").onchange=u=>{l.discount_type=u.target.value,c()},r.querySelector("#ipTaxInc").onchange=u=>{l.tax_inclusive=!u.target.checked,c()},r.querySelector("#ipGst").onchange=u=>{l.gst_rate=u.target.value,c()},r.querySelector("#ipCess").oninput=u=>{l.cess_rate=u.target.value},r.querySelector("#ipCess").onblur=()=>c();else{r.querySelector("#ipPurch").oninput=d=>{l.purchase_price=d.target.value},r.querySelector("#ipPurchMode").onchange=d=>{l.purchase_tax_mode=d.target.value},r.querySelector("#ipWhole").oninput=d=>{l.wholesale_price=d.target.value},r.querySelector("#ipMinWhole").oninput=d=>{l.min_wholesale_qty=d.target.value},r.querySelector("#ipMaintStk").onchange=d=>{l.maintain_stock=d.target.checked,c()};const u=r.querySelector("#ipOpenStk");u&&(u.oninput=d=>{l.opening_stock=d.target.value}),r.querySelector("#ipCat").oninput=d=>{l.category=d.target.value},r.querySelector("#ipSecUnit").onchange=d=>{l.secondary_unit=d.target.checked},r.querySelector("#ipPhotoBtn").onclick=async()=>{const d=await Se();if(!d)return;const g=await P("/api/uploads",{method:"POST",body:JSON.stringify({dataBase64:d.dataBase64,folder:"products",filename:d.filename})});l.image_url=g.url,C("Product photo uploaded"),c()}}const v=async()=>{if(!String(l.name||"").trim())return C("Enter Item Name");const u={name:l.name.trim(),description:l.description,hsn_sac:l.hsn_sac,sale_price:Number(l.sale_price||0),purchase_price:Number(l.purchase_price||0),primary_unit:l.primary_unit||"PCS",gst_rate:Number(l.gst_rate||0),opening_stock:l.maintain_stock?Number(l.opening_stock||0):0,category:l.category||""};e?(await P(`/api/products/${e.id}`,{method:"PUT",body:JSON.stringify(u)}),C("Product updated")):(await P("/api/products",{method:"POST",body:JSON.stringify(u)}),C("Product added")),await t.reloadBoot(),r.remove(),n&&n()};r.querySelector("#ipTopSaveBtn").onclick=v,r.querySelector("#ipFootSaveBtn").onclick=v}document.body.appendChild(r),c()}async function ei(t,e){let n="",a="all",i="az",l="all";async function r(){t.innerHTML=`
+      </div>`,r.querySelector("#ipBackBtn").onclick=()=>r.remove(),r.querySelectorAll('input[name="ipKind"]').forEach(p=>{p.onchange=()=>{p.checked&&(i=p.value,c())}}),r.querySelectorAll(".ip-tab-btn").forEach(p=>{p.onclick=()=>{a=p.dataset.tab,c()}}),a==="basic")r.querySelector("#ipName").oninput=p=>{l.name=p.target.value},r.querySelector("#ipDesc").oninput=p=>{l.description=p.target.value},r.querySelector("#ipHsn").oninput=p=>{l.hsn_sac=p.target.value},r.querySelector("#ipSale").oninput=p=>{l.sale_price=p.target.value},r.querySelector("#ipSale").onblur=()=>c(),r.querySelector("#ipUnit").onchange=p=>{l.primary_unit=p.target.value},r.querySelector("#ipDisc").oninput=p=>{l.discount_rate=p.target.value},r.querySelector("#ipDisc").onblur=()=>c(),r.querySelector("#ipDiscType").onchange=p=>{l.discount_type=p.target.value,c()},r.querySelector("#ipTaxInc").onchange=p=>{l.tax_inclusive=!p.target.checked,c()},r.querySelector("#ipGst").onchange=p=>{l.gst_rate=p.target.value,c()},r.querySelector("#ipCess").oninput=p=>{l.cess_rate=p.target.value},r.querySelector("#ipCess").onblur=()=>c();else{r.querySelector("#ipPurch").oninput=d=>{l.purchase_price=d.target.value},r.querySelector("#ipPurchMode").onchange=d=>{l.purchase_tax_mode=d.target.value},r.querySelector("#ipWhole").oninput=d=>{l.wholesale_price=d.target.value},r.querySelector("#ipMinWhole").oninput=d=>{l.min_wholesale_qty=d.target.value},r.querySelector("#ipMaintStk").onchange=d=>{l.maintain_stock=d.target.checked,c()};const p=r.querySelector("#ipOpenStk");p&&(p.oninput=d=>{l.opening_stock=d.target.value}),r.querySelector("#ipCat").oninput=d=>{l.category=d.target.value},r.querySelector("#ipSecUnit").onchange=d=>{l.secondary_unit=d.target.checked},r.querySelector("#ipPhotoBtn").onclick=async()=>{const d=await Ee();if(!d)return;const f=await N("/api/uploads",{method:"POST",body:JSON.stringify({dataBase64:d.dataBase64,folder:"products",filename:d.filename})});l.image_url=f.url,C("Product photo uploaded"),c()}}const v=async()=>{if(!String(l.name||"").trim())return C("Enter Item Name");const p={name:l.name.trim(),description:l.description,hsn_sac:l.hsn_sac,sale_price:Number(l.sale_price||0),purchase_price:Number(l.purchase_price||0),primary_unit:l.primary_unit||"PCS",gst_rate:Number(l.gst_rate||0),opening_stock:l.maintain_stock?Number(l.opening_stock||0):0,category:l.category||""};e?(await N(`/api/products/${e.id}`,{method:"PUT",body:JSON.stringify(p)}),C("Product updated")):(await N("/api/products",{method:"POST",body:JSON.stringify(p)}),C("Product added")),await t.reloadBoot(),r.remove(),n&&n()};r.querySelector("#ipTopSaveBtn").onclick=v,r.querySelector("#ipFootSaveBtn").onclick=v}document.body.appendChild(r),c()}async function ni(t,e){let n="",a="all",i="az",l="all";async function r(){t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="invtBackBtn">←</button><h1>Inventory</h1></div>
         <button type="button" id="invtGearBtn" style="font-size:20px;color:#111827;padding:4px 6px" aria-label="Inventory Settings">⚙</button>
       </div>
-      <div class="page-body">${ee(3)}</div>`,document.getElementById("invtBackBtn").onclick=()=>e.back();const u=await P("/api/products").catch(()=>{var d;return((d=e.boot)==null?void 0:d.products)||[]});v(Array.isArray(u)?u:[])}function p(u){let d=i,g=l;q({title:"",html:`
+      <div class="page-body">${X(3)}</div>`,document.getElementById("invtBackBtn").onclick=()=>e.back();const p=await N("/api/products").catch(()=>{var d;return((d=e.boot)==null?void 0:d.products)||[]});v(Array.isArray(p)?p:[])}function u(p){let d=i,f=l;F({title:"",html:`
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
           <strong style="font-size:18px;color:#1e293b">Sort &amp; Filters</strong>
           <button type="button" id="isfClearBtn" style="font-size:14px;color:#dc2626;font-weight:500">Clear all</button>
         </div>
         <div style="font-size:14px;font-weight:600;color:#475569;margin-bottom:8px">Sort Items by</div>
         <div style="display:flex;flex-direction:column;gap:8px;padding-bottom:14px;border-bottom:1px solid #e2e8f0;margin-bottom:14px">
-          ${[["az","Item name - A to Z"],["za","Item name - Z to A"],["qty_asc","Quantity - Low to High"],["qty_desc","Quantity - High to Low"]].map(([f,m])=>`
+          ${[["az","Item name - A to Z"],["za","Item name - Z to A"],["qty_asc","Quantity - Low to High"],["qty_desc","Quantity - High to Low"]].map(([y,m])=>`
             <label style="display:flex;align-items:center;gap:12px;font-size:15px;color:#1e293b;cursor:pointer">
-              <input type="radio" name="isfSort" value="${f}" ${d===f?"checked":""} style="width:18px;height:18px;accent-color:#111827">
+              <input type="radio" name="isfSort" value="${y}" ${d===y?"checked":""} style="width:18px;height:18px;accent-color:#111827">
               <span>${m}</span>
             </label>`).join("")}
         </div>
         <div style="font-size:14px;font-weight:600;color:#475569;margin-bottom:10px">Filter Items by</div>
         <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
-          ${[["all","All"],["in","In Stock"],["out","Out of Stock"]].map(([f,m])=>`
+          ${[["all","All"],["in","In Stock"],["out","Out of Stock"]].map(([y,m])=>`
             <label style="display:inline-flex;align-items:center;gap:8px;font-size:14.5px;color:#1e293b;cursor:pointer">
-              <input type="radio" name="isfStock" value="${f}" ${g===f?"checked":""} style="width:18px;height:18px;accent-color:#111827">
+              <input type="radio" name="isfStock" value="${y}" ${f===y?"checked":""} style="width:18px;height:18px;accent-color:#111827">
               <span>${m}</span>
             </label>`).join("")}
         </div>
-        <button type="button" class="btn btn-primary" id="isfApplyBtn" style="width:100%;min-height:46px;font-size:15px;font-weight:600;border-radius:10px">Apply</button>`,onOpen:()=>{document.querySelectorAll('input[name="isfSort"]').forEach(f=>{f.onchange=()=>{f.checked&&(d=f.value)}}),document.querySelectorAll('input[name="isfStock"]').forEach(f=>{f.onchange=()=>{f.checked&&(g=f.value)}}),document.getElementById("isfClearBtn").onclick=()=>{i="az",l="all",D(),v(u)},document.getElementById("isfApplyBtn").onclick=()=>{i=d,l=g,D(),v(u)}}})}function c(u,d){const g=Math.max(0,Number(u.current_stock||0)),f=d.stock_calc==="sale"?Number(u.sale_price||0):Number(u.purchase_price||0),m=d.stock_tax==="inclusive"?1+Number(u.gst_rate||0)/100:1;return g*f*m}function s(u,d){const g=Number(u.current_stock||0),f=c(u,d);return`
+        <button type="button" class="btn btn-primary" id="isfApplyBtn" style="width:100%;min-height:46px;font-size:15px;font-weight:600;border-radius:10px">Apply</button>`,onOpen:()=>{document.querySelectorAll('input[name="isfSort"]').forEach(y=>{y.onchange=()=>{y.checked&&(d=y.value)}}),document.querySelectorAll('input[name="isfStock"]').forEach(y=>{y.onchange=()=>{y.checked&&(f=y.value)}}),document.getElementById("isfClearBtn").onclick=()=>{i="az",l="all",D(),v(p)},document.getElementById("isfApplyBtn").onclick=()=>{i=d,l=f,D(),v(p)}}})}function c(p,d){const f=Math.max(0,Number(p.current_stock||0)),y=d.stock_calc==="sale"?Number(p.sale_price||0):Number(p.purchase_price||0),m=d.stock_tax==="inclusive"?1+Number(p.gst_rate||0)/100:1;return f*y*m}function s(p,d){const f=Number(p.current_stock||0),y=c(p,d);return`
       <div style="padding:14px 4px;border-bottom:1px solid #e2e8f0">
         <div class="flex-between" style="margin-bottom:10px">
-          <div style="font-size:16px;font-weight:500;color:#1e293b">${o(u.name)}</div>
-          <button type="button" class="invt-more-btn" data-id="${u.id}" style="background:#f1f5f9;border-radius:8px;padding:4px 10px;font-size:16px;color:#334155">•••</button>
+          <div style="font-size:16px;font-weight:500;color:#1e293b">${o(p.name)}</div>
+          <button type="button" class="invt-more-btn" data-id="${p.id}" style="background:#f1f5f9;border-radius:8px;padding:4px 10px;font-size:16px;color:#334155">•••</button>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 16px">
           <div>
             <div style="font-size:12.5px;color:#64748b">Stock Qty</div>
-            <div style="font-size:15px;color:#111827;margin-top:2px">${g.toFixed(1)}</div>
+            <div style="font-size:15px;color:#111827;margin-top:2px">${f.toFixed(1)}</div>
           </div>
           <div>
             <div style="font-size:12.5px;color:#64748b">Stock Value</div>
-            <div style="font-size:15px;color:#111827;margin-top:2px">${f===0?"0":f.toFixed(1)}</div>
+            <div style="font-size:15px;color:#111827;margin-top:2px">${y===0?"0":y.toFixed(1)}</div>
           </div>
           <div>
             <div style="font-size:12.5px;color:#64748b">Purchase Price</div>
-            <div style="font-size:15px;color:#111827;margin-top:2px">${Number(u.purchase_price||0).toFixed(1)}</div>
+            <div style="font-size:15px;color:#111827;margin-top:2px">${Number(p.purchase_price||0).toFixed(1)}</div>
           </div>
           <div>
             <div style="font-size:12.5px;color:#64748b">Sales Price</div>
-            <div style="font-size:15px;color:#111827;margin-top:2px">${Number(u.sale_price||0).toFixed(1)}</div>
+            <div style="font-size:15px;color:#111827;margin-top:2px">${Number(p.sale_price||0).toFixed(1)}</div>
           </div>
         </div>
-      </div>`}function v(u){const d=rn();let g=u.filter(m=>{const b=Number(m.current_stock||0);return!(l==="in"&&b<=0||l==="out"&&b>0||n&&!String((m.name||"")+(m.sku||"")+(m.hsn_sac||"")+(m.category||"")).toLowerCase().includes(n.toLowerCase()))});g=[...g].sort((m,b)=>i==="za"?String(b.name||"").localeCompare(String(m.name||"")):i==="qty_asc"?Number(m.current_stock||0)-Number(b.current_stock||0):i==="qty_desc"?Number(b.current_stock||0)-Number(m.current_stock||0):String(m.name||"").localeCompare(String(b.name||"")));let f="";if(!g.length)f='<div class="section-card muted" style="text-align:center;margin-top:16px">No products found. Tap <strong>+</strong> to add an item.</div>';else if(a==="category"){const m={};g.forEach(b=>{const h=(b.category||"").trim()||"Uncategorized";m[h]||(m[h]=[]),m[h].push(b)}),f=Object.entries(m).map(([b,h])=>`
+      </div>`}function v(p){const d=rn();let f=p.filter(m=>{const b=Number(m.current_stock||0);return!(l==="in"&&b<=0||l==="out"&&b>0||n&&!String((m.name||"")+(m.sku||"")+(m.hsn_sac||"")+(m.category||"")).toLowerCase().includes(n.toLowerCase()))});f=[...f].sort((m,b)=>i==="za"?String(b.name||"").localeCompare(String(m.name||"")):i==="qty_asc"?Number(m.current_stock||0)-Number(b.current_stock||0):i==="qty_desc"?Number(b.current_stock||0)-Number(m.current_stock||0):String(m.name||"").localeCompare(String(b.name||"")));let y="";if(!f.length)y='<div class="section-card muted" style="text-align:center;margin-top:16px">No products found. Tap <strong>+</strong> to add an item.</div>';else if(a==="category"){const m={};f.forEach(b=>{const g=(b.category||"").trim()||"Uncategorized";m[g]||(m[g]=[]),m[g].push(b)}),y=Object.entries(m).map(([b,g])=>`
         <div style="margin-top:12px">
           <div style="background:#f1f5f9;padding:8px 12px;border-radius:8px;font-size:13px;font-weight:700;color:#334155;display:flex;justify-content:space-between">
-            <span>${o(b)}</span><span>${h.length}</span>
+            <span>${o(b)}</span><span>${g.length}</span>
           </div>
-          ${h.map(I=>s(I,d)).join("")}
-        </div>`).join("")}else f=g.map(m=>s(m,d)).join("");t.innerHTML=`
+          ${g.map(P=>s(P,d)).join("")}
+        </div>`).join("")}else y=f.map(m=>s(m,d)).join("");t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="invtBackBtn">←</button><h1>Inventory</h1></div>
         <button type="button" id="invtGearBtn" style="font-size:20px;color:#111827;padding:4px 6px" aria-label="Inventory Settings">⚙</button>
@@ -3879,46 +3963,46 @@ Amount: ${T(s.amount)}
           </div>
         </div>
 
-        ${f}
+        ${y}
       </div>
-      <button type="button" id="invtFabBtn" style="position:fixed;right:20px;bottom:76px;width:54px;height:54px;border-radius:50%;background:#f5d04c;color:#111827;font-size:28px;font-weight:500;box-shadow:0 6px 18px rgba(0,0,0,0.2);display:flex;align-items:center;justify-content:center;z-index:20" aria-label="Add Product">+</button>`,document.getElementById("invtBackBtn").onclick=()=>e.back(),document.getElementById("invtGearBtn").onclick=()=>Xa(()=>v(u)),document.getElementById("invtFilterBtn").onclick=()=>p(u),document.getElementById("invtSearch").oninput=m=>{n=m.target.value,v(u)},t.querySelectorAll(".invt-seg-btn").forEach(m=>{m.onclick=()=>{a=m.dataset.vtab,v(u)}}),document.getElementById("invtFabBtn").onclick=()=>Mt(e,null,r),t.querySelectorAll(".invt-more-btn").forEach(m=>{m.onclick=()=>{const b=u.find(h=>String(h.id)===m.dataset.id);b&&q({title:b.name,html:`
+      <button type="button" id="invtFabBtn" style="position:fixed;right:20px;bottom:76px;width:54px;height:54px;border-radius:50%;background:#f5d04c;color:#111827;font-size:28px;font-weight:500;box-shadow:0 6px 18px rgba(0,0,0,0.2);display:flex;align-items:center;justify-content:center;z-index:20" aria-label="Add Product">+</button>`,document.getElementById("invtBackBtn").onclick=()=>e.back(),document.getElementById("invtGearBtn").onclick=()=>ti(()=>v(p)),document.getElementById("invtFilterBtn").onclick=()=>u(p),document.getElementById("invtSearch").oninput=m=>{n=m.target.value,v(p)},t.querySelectorAll(".invt-seg-btn").forEach(m=>{m.onclick=()=>{a=m.dataset.vtab,v(p)}}),document.getElementById("invtFabBtn").onclick=()=>Mt(e,null,r),t.querySelectorAll(".invt-more-btn").forEach(m=>{m.onclick=()=>{const b=p.find(g=>String(g.id)===m.dataset.id);b&&F({title:b.name,html:`
             <div style="display:flex;flex-direction:column;gap:8px">
               <button type="button" class="btn btn-outline" id="pmEditBtn">Edit Product</button>
               <button type="button" class="btn btn-outline" id="pmAdjBtn">Adjust Stock</button>
               <button type="button" class="btn btn-danger" id="pmDelBtn">Delete Product</button>
-            </div>`,onOpen:()=>{document.getElementById("pmEditBtn").onclick=()=>{D(),Mt(e,b,r)},document.getElementById("pmAdjBtn").onclick=()=>{D(),q({title:`Adjust Stock — ${b.name}`,html:`<form id="adjForm">
+            </div>`,onOpen:()=>{document.getElementById("pmEditBtn").onclick=()=>{D(),Mt(e,b,r)},document.getElementById("pmAdjBtn").onclick=()=>{D(),F({title:`Adjust Stock — ${b.name}`,html:`<form id="adjForm">
                   <div class="field"><label>Quantity (+ Add / - Reduce)</label><input class="input" type="number" step="0.01" name="qty" required placeholder="e.g. 10 or -2"></div>
                   <div class="field"><label>Reason</label><input class="input" name="reason" value="Manual Stock Adjustment"></div>
                   <button type="submit" class="btn btn-primary" style="width:100%">Apply Adjustment</button>
-                </form>`,onOpen:()=>{document.getElementById("adjForm").onsubmit=async h=>{h.preventDefault();const I=Object.fromEntries(new FormData(h.target).entries());await P("/api/inventory/adjust",{method:"POST",body:JSON.stringify({product_id:Number(b.id),quantity_change:Number(I.qty),notes:I.reason})}),D(),C("Stock updated"),await e.reloadBoot(),r()}}})},document.getElementById("pmDelBtn").onclick=async()=>{await ke({title:"Delete Product",message:`Delete ${b.name}?`,confirmLabel:"Delete",danger:!0})&&(await P(`/api/products/${b.id}`,{method:"DELETE"}),D(),C("Product deleted"),await e.reloadBoot(),r())}}})}})}r()}function We(t){let e=[];try{e=JSON.parse(localStorage.getItem("nb_ledger_accounts")||"[]")}catch{e=[]}if(!Array.isArray(e)||!e.length){e=[{id:"cash_default",name:"Cash",type:"CASH",group:"cash_bank",balance:0}];try{JSON.parse(localStorage.getItem("nb_bank_accounts")||"[]").forEach((a,i)=>{e.push({id:`bank_${i}_${a.account_no||i}`,name:a.bank_name||"Bank Account",type:a.account_no?`A/C ••••${String(a.account_no).slice(-4)}`:"BANK",group:"cash_bank",balance:0})})}catch{}t!=null&&t.bank_details&&e.length===1&&e.push({id:"bank_biz",name:String(t.bank_details).split(`
-`)[0].slice(0,28)||"Bank Account",type:"BANK",group:"cash_bank",balance:0}),localStorage.setItem("nb_ledger_accounts",JSON.stringify(e))}return e}function jt(t){localStorage.setItem("nb_ledger_accounts",JSON.stringify(t))}async function ti(t,e){let n="parties",a="debtors",i="cash_bank",l="",r=[],p=[],c=Number(localStorage.getItem("nb_ledger_vseq")||"1");async function s(){const[h,I]=await Promise.all([P("/api/invoices").catch(()=>[]),P("/api/purchases").catch(()=>[])]);r=Array.isArray(h)?h:[],p=Array.isArray(I)?I:[]}function v(){var S,_;const h=(((S=e.boot)==null?void 0:S.customers)||[]).map(B=>{const k=r.filter($=>String($.customer_id)===String(B.id)&&$.status!=="Cancelled").reduce(($,x)=>$+Math.max(0,Number(x.grand_total||0)-Number(x.paid_amount||0)),0);return{id:B.id,partyType:"customer",name:B.name,roleLabel:"Receivable",balance:k}}),I=(((_=e.boot)==null?void 0:_.suppliers)||[]).map(B=>{const k=p.filter($=>String($.supplier_id)===String(B.id)&&$.status!=="Cancelled").reduce(($,x)=>$+Math.max(0,Number(x.grand_total||0)-Number(x.paid_amount||0)),0);return{id:B.id,partyType:"supplier",name:B.name,roleLabel:"Payable",balance:k}});return(a==="debtors"?h:a==="creditors"?I:[...h,...I]).filter(B=>!l||String(B.name||"").toLowerCase().includes(l.toLowerCase()))}function u(h){const I=document.createElement("div");I.className="ref-overlay-page",I.innerHTML=`
+                </form>`,onOpen:()=>{document.getElementById("adjForm").onsubmit=async g=>{g.preventDefault();const P=Object.fromEntries(new FormData(g.target).entries());await N("/api/inventory/adjust",{method:"POST",body:JSON.stringify({product_id:Number(b.id),quantity_change:Number(P.qty),notes:P.reason})}),D(),C("Stock updated"),await e.reloadBoot(),r()}}})},document.getElementById("pmDelBtn").onclick=async()=>{await Be({title:"Delete Product",message:`Delete ${b.name}?`,confirmLabel:"Delete",danger:!0})&&(await N(`/api/products/${b.id}`,{method:"DELETE"}),D(),C("Product deleted"),await e.reloadBoot(),r())}}})}})}r()}function We(t){let e=[];try{e=JSON.parse(localStorage.getItem("nb_ledger_accounts")||"[]")}catch{e=[]}if(!Array.isArray(e)||!e.length){e=[{id:"cash_default",name:"Cash",type:"CASH",group:"cash_bank",balance:0}];try{JSON.parse(localStorage.getItem("nb_bank_accounts")||"[]").forEach((a,i)=>{e.push({id:`bank_${i}_${a.account_no||i}`,name:a.bank_name||"Bank Account",type:a.account_no?`A/C ••••${String(a.account_no).slice(-4)}`:"BANK",group:"cash_bank",balance:0})})}catch{}t!=null&&t.bank_details&&e.length===1&&e.push({id:"bank_biz",name:String(t.bank_details).split(`
+`)[0].slice(0,28)||"Bank Account",type:"BANK",group:"cash_bank",balance:0}),localStorage.setItem("nb_ledger_accounts",JSON.stringify(e))}return e}function Ut(t){localStorage.setItem("nb_ledger_accounts",JSON.stringify(t))}async function ai(t,e){let n="parties",a="debtors",i="cash_bank",l="",r=[],u=[],c=Number(localStorage.getItem("nb_ledger_vseq")||"1");async function s(){const[g,P]=await Promise.all([N("/api/invoices").catch(()=>[]),N("/api/purchases").catch(()=>[])]);r=Array.isArray(g)?g:[],u=Array.isArray(P)?P:[]}function v(){var I,w;const g=(((I=e.boot)==null?void 0:I.customers)||[]).map(B=>{const k=r.filter(_=>String(_.customer_id)===String(B.id)&&_.status!=="Cancelled").reduce((_,h)=>_+Math.max(0,Number(h.grand_total||0)-Number(h.paid_amount||0)),0);return{id:B.id,partyType:"customer",name:B.name,roleLabel:"Receivable",balance:k}}),P=(((w=e.boot)==null?void 0:w.suppliers)||[]).map(B=>{const k=u.filter(_=>String(_.supplier_id)===String(B.id)&&_.status!=="Cancelled").reduce((_,h)=>_+Math.max(0,Number(h.grand_total||0)-Number(h.paid_amount||0)),0);return{id:B.id,partyType:"supplier",name:B.name,roleLabel:"Payable",balance:k}});return(a==="debtors"?g:a==="creditors"?P:[...g,...P]).filter(B=>!l||String(B.name||"").toLowerCase().includes(l.toLowerCase()))}function p(g){const P=document.createElement("div");P.className="ref-overlay-page",P.innerHTML=`
       <div class="ref-overlay-header" style="background:#f5c518;border-bottom:1px solid #e5b714">
         <div style="display:flex;align-items:center;gap:12px">
           <button type="button" id="pldBackBtn" style="font-size:22px;color:#111827">←</button>
-          <h2 style="margin:0;font-size:18px;font-weight:600">${o(h.name)}</h2>
+          <h2 style="margin:0;font-size:18px;font-weight:600">${o(g.name)}</h2>
         </div>
         <button type="button" id="pldPrintBtn" class="btn btn-sm btn-dark">Print</button>
       </div>
-      <div id="pldBody" class="ref-overlay-body" style="padding:68px 14px 24px">${ee(2)}</div>`,document.body.appendChild(I),I.querySelector("#pldBackBtn").onclick=()=>I.remove(),P(`/api/ledger?party_type=${h.partyType}&party_id=${h.id}`).catch(()=>({entries:[]})).then(A=>{const S=A.entries||A.rows||(Array.isArray(A)?A:[]),_=S.reduce((x,y)=>x+Number(y.debit_amount??y.debit??0),0),B=S.reduce((x,y)=>x+Number(y.credit_amount??y.credit??0),0),k=A.closing_balance??h.balance??0,$=I.querySelector("#pldBody");$.innerHTML=`
+      <div id="pldBody" class="ref-overlay-body" style="padding:68px 14px 24px">${X(2)}</div>`,document.body.appendChild(P),P.querySelector("#pldBackBtn").onclick=()=>P.remove(),N(`/api/ledger?party_type=${g.partyType}&party_id=${g.id}`).catch(()=>({entries:[]})).then(A=>{const I=A.entries||A.rows||(Array.isArray(A)?A:[]),w=I.reduce((h,E)=>h+Number(E.debit_amount??E.debit??0),0),B=I.reduce((h,E)=>h+Number(E.credit_amount??E.credit??0),0),k=A.closing_balance??g.balance??0,_=P.querySelector("#pldBody");_.innerHTML=`
         <section class="section-card" style="background:#171022;color:#fff;padding:12px 14px;margin-bottom:12px">
-          <div class="flex-between text-xs" style="color:#cbd5e1"><span>Total Debit</span><span>Total Credit</span><span>${h.roleLabel}</span></div>
+          <div class="flex-between text-xs" style="color:#cbd5e1"><span>Total Debit</span><span>Total Credit</span><span>${g.roleLabel}</span></div>
           <div class="flex-between" style="margin-top:4px">
-            <strong>${T(_)}</strong>
+            <strong>${T(w)}</strong>
             <strong>${T(B)}</strong>
             <strong style="color:#f5c518">${T(k)}</strong>
           </div>
         </section>
-        ${S.length?S.map(x=>{const y=Number(x.debit_amount??x.debit??0),N=Number(x.credit_amount??x.credit??0);return`
+        ${I.length?I.map(h=>{const E=Number(h.debit_amount??h.debit??0),x=Number(h.credit_amount??h.credit??0);return`
             <div class="doc-card" style="margin-bottom:8px">
               <div class="doc-card-top">
-                <div><div class="fw-700">${o(x.transaction_type||x.particulars||"Entry")}</div><div class="text-xs muted">${j(x.entry_date||x.date)} ${x.voucher_no?`· ${o(x.voucher_no)}`:""}</div></div>
+                <div><div class="fw-700">${o(h.transaction_type||h.particulars||"Entry")}</div><div class="text-xs muted">${M(h.entry_date||h.date)} ${h.voucher_no?`· ${o(h.voucher_no)}`:""}</div></div>
                 <div style="text-align:right">
-                  ${y?`<div class="text-xs" style="color:#16a34a">Dr ${T(y)}</div>`:""}
-                  ${N?`<div class="text-xs" style="color:#dc2626">Cr ${T(N)}</div>`:""}
-                  ${x.balance!==void 0?`<div class="fw-700 text-xs">Bal ${T(x.balance)}</div>`:""}
+                  ${E?`<div class="text-xs" style="color:#16a34a">Dr ${T(E)}</div>`:""}
+                  ${x?`<div class="text-xs" style="color:#dc2626">Cr ${T(x)}</div>`:""}
+                  ${h.balance!==void 0?`<div class="fw-700 text-xs">Bal ${T(h.balance)}</div>`:""}
                 </div>
               </div>
-            </div>`}).join(""):`<div class="section-card muted" style="text-align:center">No ledger entries yet for ${o(h.name)}.</div>`}`,I.querySelector("#pldPrintBtn").onclick=()=>{var y;const x={number:`LEDGER-${h.id}`,invoice_date:W(),customer_name:h.name,taxable_total:k,grand_total:k,items:S.length?S.map(N=>({product_name:`${j(N.entry_date||N.date)} · ${N.transaction_type||N.particulars||"Entry"}`,quantity:1,unit:"-",rate:Number(N.debit_amount??N.debit??0)||Number(N.credit_amount??N.credit??0),total:Number(N.balance??0)})):[{product_name:`${h.roleLabel} Balance`,quantity:1,unit:"-",rate:k,total:k}]};re(ie(x,(y=e.boot)==null?void 0:y.business,"Party Ledger Statement"),`Ledger-${h.name}`)}})}function d(h){var $;const I=We(($=e.boot)==null?void 0:$.business),A=h==="add"?"Add Money":h==="withdraw"?"Withdraw Money":"Contra Entry (Bank/Cash Transfer)",S=h==="add"?"Add Money":h==="withdraw"?"Withdraw Money":"Transfer",_=h==="add"?"₹↙":h==="withdraw"?"₹↗":"⇄",B=String(c),k=document.createElement("div");k.className="ref-overlay-page",k.innerHTML=`
+            </div>`}).join(""):`<div class="section-card muted" style="text-align:center">No ledger entries yet for ${o(g.name)}.</div>`}`,P.querySelector("#pldPrintBtn").onclick=()=>{var E;const h={number:`LEDGER-${g.id}`,invoice_date:G(),customer_name:g.name,taxable_total:k,grand_total:k,items:I.length?I.map(x=>({product_name:`${M(x.entry_date||x.date)} · ${x.transaction_type||x.particulars||"Entry"}`,quantity:1,unit:"-",rate:Number(x.debit_amount??x.debit??0)||Number(x.credit_amount??x.credit??0),total:Number(x.balance??0)})):[{product_name:`${g.roleLabel} Balance`,quantity:1,unit:"-",rate:k,total:k}]};re(ie(h,(E=e.boot)==null?void 0:E.business,"Party Ledger Statement"),`Ledger-${g.name}`)}})}function d(g){var _;const P=We((_=e.boot)==null?void 0:_.business),A=g==="add"?"Add Money":g==="withdraw"?"Withdraw Money":"Contra Entry (Bank/Cash Transfer)",I=g==="add"?"Add Money":g==="withdraw"?"Withdraw Money":"Transfer",w=g==="add"?"₹↙":g==="withdraw"?"₹↗":"⇄",B=String(c),k=document.createElement("div");k.className="ref-overlay-page",k.innerHTML=`
       <div class="ref-overlay-header" style="background:#fff;border-bottom:1px solid #e2e8f0">
         <div style="display:flex;align-items:center;gap:14px">
           <button type="button" id="atCloseBtn" style="font-size:22px;color:#111827">✕</button>
@@ -3928,20 +4012,20 @@ Amount: ${T(s.amount)}
       <div class="ref-overlay-body" style="padding:68px 16px 86px;background:#f1f3f6">
         <div style="background:#fff;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;margin-bottom:12px">
           <div><div style="font-size:12px;color:#64748b">Voucher Number</div><div style="font-size:15px;font-weight:600;margin-top:4px">${B}</div></div>
-          <div style="text-align:right"><div style="font-size:12px;color:#64748b">Date</div><div style="font-size:15px;font-weight:600;margin-top:4px">📅 ${j(W())}</div></div>
+          <div style="text-align:right"><div style="font-size:12px;color:#64748b">Date</div><div style="font-size:15px;font-weight:600;margin-top:4px">📅 ${M(G())}</div></div>
         </div>
         <div style="background:#fff;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:14px;margin-bottom:12px">
           <div class="ref-outline-field">
-            <label>${h==="add"?"Add Money In":h==="withdraw"?"Withdraw Money From":"Transfer Money from"}</label>
-            <select id="atAccFrom"><option value="">Select Account</option>${I.map(x=>`<option value="${x.id}">${o(x.name)} (${T(x.balance)})</option>`).join("")}</select>
+            <label>${g==="add"?"Add Money In":g==="withdraw"?"Withdraw Money From":"Transfer Money from"}</label>
+            <select id="atAccFrom"><option value="">Select Account</option>${P.map(h=>`<option value="${h.id}">${o(h.name)} (${T(h.balance)})</option>`).join("")}</select>
           </div>
-          ${h==="contra"?`
+          ${g==="contra"?`
             <div class="ref-outline-field">
               <label>Transfer Money to</label>
-              <select id="atAccTo"><option value="">Select Account</option>${I.map(x=>`<option value="${x.id}">${o(x.name)} (${T(x.balance)})</option>`).join("")}</select>
+              <select id="atAccTo"><option value="">Select Account</option>${P.map(h=>`<option value="${h.id}">${o(h.name)} (${T(h.balance)})</option>`).join("")}</select>
             </div>`:""}
           <div class="ref-outline-field">
-            <label>${h==="add"?"Add Amount":h==="withdraw"?"Withdrawal Amount":"Transfer Amount"}</label>
+            <label>${g==="add"?"Add Amount":g==="withdraw"?"Withdrawal Amount":"Transfer Amount"}</label>
             <input id="atAmt" type="number" step="0.01" min="0" placeholder="Enter Amount">
           </div>
         </div>
@@ -3954,27 +4038,27 @@ Amount: ${T(s.amount)}
       </div>
       <div class="ref-sticky-footer">
         <button type="button" class="btn btn-primary" id="atSaveBtn" style="width:100%;min-height:48px;font-size:15px;font-weight:600;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px">
-          <span>${_}</span><span>${S}</span>
+          <span>${w}</span><span>${I}</span>
         </button>
-      </div>`,document.body.appendChild(k),k.querySelector("#atCloseBtn").onclick=()=>k.remove(),k.querySelector("#atSaveBtn").onclick=()=>{var w;const x=k.querySelector("#atAccFrom").value,y=h==="contra"?k.querySelector("#atAccTo").value:"",N=Number(k.querySelector("#atAmt").value||0);if(!x)return C("Select an account");if(h==="contra"&&(!y||y===x))return C("Select a different destination account");if(!(N>0))return C("Enter valid amount");const E=We((w=e.boot)==null?void 0:w.business),z=E.find(L=>L.id===x);if(z){if(h==="add")z.balance=Number(z.balance||0)+N;else if(h==="withdraw")z.balance=Number(z.balance||0)-N;else{const L=E.find(O=>O.id===y);if(!L)return;z.balance=Number(z.balance||0)-N,L.balance=Number(L.balance||0)+N}jt(E),c+=1,localStorage.setItem("nb_ledger_vseq",String(c)),k.remove(),C(`${S} recorded`),b()}}}function g(){q({title:"",html:`
+      </div>`,document.body.appendChild(k),k.querySelector("#atCloseBtn").onclick=()=>k.remove(),k.querySelector("#atSaveBtn").onclick=()=>{var $;const h=k.querySelector("#atAccFrom").value,E=g==="contra"?k.querySelector("#atAccTo").value:"",x=Number(k.querySelector("#atAmt").value||0);if(!h)return C("Select an account");if(g==="contra"&&(!E||E===h))return C("Select a different destination account");if(!(x>0))return C("Enter valid amount");const S=We(($=e.boot)==null?void 0:$.business),q=S.find(z=>z.id===h);if(q){if(g==="add")q.balance=Number(q.balance||0)+x;else if(g==="withdraw")q.balance=Number(q.balance||0)-x;else{const z=S.find(O=>O.id===E);if(!z)return;q.balance=Number(q.balance||0)-x,z.balance=Number(z.balance||0)+x}Ut(S),c+=1,localStorage.setItem("nb_ledger_vseq",String(c)),k.remove(),C(`${I} recorded`),b()}}}function f(){F({title:"",html:`
         <div style="text-align:center;font-size:15px;color:#475569;margin-bottom:14px">Select the Account Type you want to add</div>
         <button type="button" id="addBankAccOptBtn" style="width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:14px;background:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:500;margin-bottom:10px">
           <span>🏛</span><span>Add Bank Account</span>
         </button>
         <button type="button" id="addCashAccOptBtn" style="width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:14px;background:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:500">
           <span>💵</span><span>Add Cash Account</span>
-        </button>`,onOpen:()=>{const h=I=>{q({title:I==="bank"?"Add Bank Account":"Add Cash Account",html:`<form id="newAccForm">
-              <div class="field"><label>${I==="bank"?"Bank Name":"Cash Account Name"}</label><input class="input" name="name" required placeholder="${I==="bank"?"e.g. HDFC Bank":"e.g. Petty Cash"}"></div>
-              ${I==="bank"?'<div class="field"><label>Account Number</label><input class="input" name="acc_no" placeholder="Optional"></div>':""}
+        </button>`,onOpen:()=>{const g=P=>{F({title:P==="bank"?"Add Bank Account":"Add Cash Account",html:`<form id="newAccForm">
+              <div class="field"><label>${P==="bank"?"Bank Name":"Cash Account Name"}</label><input class="input" name="name" required placeholder="${P==="bank"?"e.g. HDFC Bank":"e.g. Petty Cash"}"></div>
+              ${P==="bank"?'<div class="field"><label>Account Number</label><input class="input" name="acc_no" placeholder="Optional"></div>':""}
               <div class="field"><label>Opening Balance (₹)</label><input class="input" name="balance" type="number" step="0.01" value="0"></div>
               <button type="submit" class="btn btn-primary" style="width:100%">Save Account</button>
-            </form>`,onOpen:()=>{document.getElementById("newAccForm").onsubmit=A=>{var B;A.preventDefault();const S=Object.fromEntries(new FormData(A.target).entries()),_=We((B=e.boot)==null?void 0:B.business);_.push({id:`${I}_${Date.now()}`,name:S.name.trim(),type:I==="bank"?S.acc_no?`A/C ••••${S.acc_no.slice(-4)}`:"BANK":"CASH",group:i,balance:Number(S.balance||0)}),jt(_),D(),C("Account added"),b()}}})};document.getElementById("addBankAccOptBtn").onclick=()=>{D(),h("bank")},document.getElementById("addCashAccOptBtn").onclick=()=>{D(),h("cash")}}})}function f(h,I,A=""){var B;const S=v().filter(k=>I||k.balance!==0);if(h==="csv"){const k=["Party Name,Type,Balance",...S.map(y=>`"${String(y.name).replace(/"/g,'""')}",${y.roleLabel},${y.balance.toFixed(2)}`)].join(`
-`),$=new Blob([k],{type:"text/csv;charset=utf-8;"}),x=document.createElement("a");x.href=URL.createObjectURL($),x.download=`nestbooks_ledger_${W()}.csv`,x.click(),C(A?`CSV ready for ${A}`:"Ledger CSV downloaded");return}const _={number:`LEDGER-${W()}`,invoice_date:W(),customer_name:A?`Ledger Report (${A})`:"Party Ledger Summary",taxable_total:S.reduce((k,$)=>k+$.balance,0),grand_total:S.reduce((k,$)=>k+$.balance,0),items:S.length?S.map(k=>({product_name:`${k.name} (${k.roleLabel})`,quantity:1,unit:"-",rate:k.balance,total:k.balance})):[{product_name:"No parties",quantity:1,unit:"-",rate:0,total:0}]};re(ie(_,(B=e.boot)==null?void 0:B.business,"Ledger Summary"),`Ledger_${W()}`)}function m(h){let I="pdf";q({title:"",html:`
+            </form>`,onOpen:()=>{document.getElementById("newAccForm").onsubmit=A=>{var B;A.preventDefault();const I=Object.fromEntries(new FormData(A.target).entries()),w=We((B=e.boot)==null?void 0:B.business);w.push({id:`${P}_${Date.now()}`,name:I.name.trim(),type:P==="bank"?I.acc_no?`A/C ••••${I.acc_no.slice(-4)}`:"BANK":"CASH",group:i,balance:Number(I.balance||0)}),Ut(w),D(),C("Account added"),b()}}})};document.getElementById("addBankAccOptBtn").onclick=()=>{D(),g("bank")},document.getElementById("addCashAccOptBtn").onclick=()=>{D(),g("cash")}}})}function y(g,P,A=""){var B;const I=v().filter(k=>P||k.balance!==0);if(g==="csv"){const k=["Party Name,Type,Balance",...I.map(E=>`"${String(E.name).replace(/"/g,'""')}",${E.roleLabel},${E.balance.toFixed(2)}`)].join(`
+`),_=new Blob([k],{type:"text/csv;charset=utf-8;"}),h=document.createElement("a");h.href=URL.createObjectURL(_),h.download=`nestbooks_ledger_${G()}.csv`,h.click(),C(A?`CSV ready for ${A}`:"Ledger CSV downloaded");return}const w={number:`LEDGER-${G()}`,invoice_date:G(),customer_name:A?`Ledger Report (${A})`:"Party Ledger Summary",taxable_total:I.reduce((k,_)=>k+_.balance,0),grand_total:I.reduce((k,_)=>k+_.balance,0),items:I.length?I.map(k=>({product_name:`${k.name} (${k.roleLabel})`,quantity:1,unit:"-",rate:k.balance,total:k.balance})):[{product_name:"No parties",quantity:1,unit:"-",rate:0,total:0}]};re(ie(w,(B=e.boot)==null?void 0:B.business,"Ledger Summary"),`Ledger_${G()}`)}function m(g){let P="pdf";F({title:"",html:`
         <div class="flex-between" style="margin-bottom:14px">
-          <strong style="font-size:19px;color:#111827">${h==="send"?"Send Ledger":"Download Ledger"}</strong>
+          <strong style="font-size:19px;color:#111827">${g==="send"?"Send Ledger":"Download Ledger"}</strong>
           <button type="button" id="ldShCloseBtn" style="background:#f1f5f9;width:30px;height:30px;border-radius:50%;font-size:16px">✕</button>
         </div>
-        ${h==="send"?`
+        ${g==="send"?`
           <div style="margin-bottom:14px">
             <div style="font-size:14px;font-weight:600;color:#1e293b;margin-bottom:6px">Recipient email</div>
             <input class="input" id="ldRecEmail" type="email" placeholder="Enter email address">
@@ -3996,7 +4080,7 @@ Amount: ${T(s.amount)}
             <span class="ld-fmt-dot" style="width:18px;height:18px;border-radius:50%;border:2px solid #94a3b8;display:inline-flex;align-items:center;justify-content:center"></span>
           </button>
         </div>
-        ${h==="download"?`
+        ${g==="download"?`
           <div class="flex-between" style="margin-bottom:16px;gap:12px">
             <div>
               <div style="font-size:14.5px;font-weight:600;color:#111827">Include zero balance parties</div>
@@ -4004,7 +4088,7 @@ Amount: ${T(s.amount)}
             </div>
             <label class="switch"><input type="checkbox" id="ldZeroChk" checked><span class="slider"></span></label>
           </div>`:""}
-        <button type="button" class="btn btn-primary" id="ldGoBtn" style="width:100%;min-height:46px;font-size:15px;font-weight:600;border-radius:10px">${h==="send"?"Send":"Download"}</button>`,onOpen:()=>{document.getElementById("ldShCloseBtn").onclick=()=>D(),document.querySelectorAll(".ld-fmt-card").forEach(A=>{A.onclick=()=>{I=A.dataset.fmt,document.querySelectorAll(".ld-fmt-card").forEach(S=>{const _=S.dataset.fmt===I;S.style.border=_?"1.5px solid #31398c":"1px solid #e2e8f0";const B=S.querySelector(".ld-fmt-dot");B.style.borderColor=_?"#31398c":"#94a3b8",B.innerHTML=_?'<span style="width:10px;height:10px;border-radius:50%;background:#31398c"></span>':""})}}),document.getElementById("ldGoBtn").onclick=()=>{var _,B;const A=((B=(_=document.getElementById("ldRecEmail"))==null?void 0:_.value)==null?void 0:B.trim())||"",S=document.getElementById("ldZeroChk")?document.getElementById("ldZeroChk").checked:!0;D(),f(I,S,A)}}})}function b(){var $;const h=v(),I=We(($=e.boot)==null?void 0:$.business).filter(x=>x.group===i&&(!l||String(x.name).toLowerCase().includes(l.toLowerCase())));t.innerHTML=`
+        <button type="button" class="btn btn-primary" id="ldGoBtn" style="width:100%;min-height:46px;font-size:15px;font-weight:600;border-radius:10px">${g==="send"?"Send":"Download"}</button>`,onOpen:()=>{document.getElementById("ldShCloseBtn").onclick=()=>D(),document.querySelectorAll(".ld-fmt-card").forEach(A=>{A.onclick=()=>{P=A.dataset.fmt,document.querySelectorAll(".ld-fmt-card").forEach(I=>{const w=I.dataset.fmt===P;I.style.border=w?"1.5px solid #31398c":"1px solid #e2e8f0";const B=I.querySelector(".ld-fmt-dot");B.style.borderColor=w?"#31398c":"#94a3b8",B.innerHTML=w?'<span style="width:10px;height:10px;border-radius:50%;background:#31398c"></span>':""})}}),document.getElementById("ldGoBtn").onclick=()=>{var w,B;const A=((B=(w=document.getElementById("ldRecEmail"))==null?void 0:w.value)==null?void 0:B.trim())||"",I=document.getElementById("ldZeroChk")?document.getElementById("ldZeroChk").checked:!0;D(),y(P,I,A)}}})}function b(){var _;const g=v(),P=We((_=e.boot)==null?void 0:_.business).filter(h=>h.group===i&&(!l||String(h.name).toLowerCase().includes(l.toLowerCase())));t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="ledBackBtn">←</button><h1>Ledger</h1></div>
         <button type="button" id="ledMenuBtn" style="font-size:22px;color:#111827;padding:4px 8px" aria-label="Ledger options">⋮</button>
@@ -4024,16 +4108,16 @@ Amount: ${T(s.amount)}
 
         ${n==="parties"?`
           <div style="display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #e2e8f0;background:#f8fafc">
-            ${[["debtors","Debtors"],["creditors","Creditors"],["both","Both"]].map(([x,y])=>`
-              <button type="button" class="led-psub-btn" data-psub="${x}" style="padding:12px 6px;font-size:14.5px;font-weight:${a===x?"700":"500"};color:${a===x?"#111827":"#64748b"};border-bottom:${a===x?"3px solid #eab308":"3px solid transparent"}">${y}</button>
+            ${[["debtors","Debtors"],["creditors","Creditors"],["both","Both"]].map(([h,E])=>`
+              <button type="button" class="led-psub-btn" data-psub="${h}" style="padding:12px 6px;font-size:14.5px;font-weight:${a===h?"700":"500"};color:${a===h?"#111827":"#64748b"};border-bottom:${a===h?"3px solid #eab308":"3px solid transparent"}">${E}</button>
             `).join("")}
           </div>
-          ${h.length?h.map(x=>`
-            <button type="button" class="led-party-row" data-id="${x.id}" data-ptype="${x.partyType}" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #e2e8f0;background:#fff;text-align:left">
-              <div style="font-size:15px;font-weight:500;color:#111827">${o(x.name)}</div>
+          ${g.length?g.map(h=>`
+            <button type="button" class="led-party-row" data-id="${h.id}" data-ptype="${h.partyType}" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #e2e8f0;background:#fff;text-align:left">
+              <div style="font-size:15px;font-weight:500;color:#111827">${o(h.name)}</div>
               <div style="text-align:right">
-                <div style="font-size:12px;color:#64748b">${x.roleLabel}</div>
-                <div style="font-size:14.5px;font-weight:600;color:${x.roleLabel==="Receivable"?"#22c55e":"#dc2626"};margin-top:2px">${T(x.balance)}</div>
+                <div style="font-size:12px;color:#64748b">${h.roleLabel}</div>
+                <div style="font-size:14.5px;font-weight:600;color:${h.roleLabel==="Receivable"?"#22c55e":"#dc2626"};margin-top:2px">${T(h.balance)}</div>
               </div>
             </button>
           `).join(""):`
@@ -4043,19 +4127,19 @@ Amount: ${T(s.amount)}
           `}
         `:`
           <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e2e8f0;background:#f8fafc">
-            ${[["cash_bank","Cash And Bank"],["other","Other Accounts"]].map(([x,y])=>`
-              <button type="button" class="led-asub-btn" data-asub="${x}" style="padding:12px 6px;font-size:14.5px;font-weight:${i===x?"700":"500"};color:${i===x?"#111827":"#64748b"};border-bottom:${i===x?"3px solid #eab308":"3px solid transparent"}">${y}</button>
+            ${[["cash_bank","Cash And Bank"],["other","Other Accounts"]].map(([h,E])=>`
+              <button type="button" class="led-asub-btn" data-asub="${h}" style="padding:12px 6px;font-size:14.5px;font-weight:${i===h?"700":"500"};color:${i===h?"#111827":"#64748b"};border-bottom:${i===h?"3px solid #eab308":"3px solid transparent"}">${E}</button>
             `).join("")}
           </div>
-          ${I.length?I.map(x=>`
+          ${P.length?P.map(h=>`
             <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #e2e8f0;background:#fff">
               <div>
-                <div style="font-size:15.5px;font-weight:500;color:#111827">${o(x.name)}</div>
-                <div style="font-size:12px;color:#22c55e;font-weight:600;margin-top:3px">${o(x.type)}</div>
+                <div style="font-size:15.5px;font-weight:500;color:#111827">${o(h.name)}</div>
+                <div style="font-size:12px;color:#22c55e;font-weight:600;margin-top:3px">${o(h.type)}</div>
               </div>
               <div style="text-align:right">
                 <div style="font-size:12px;color:#64748b">Balance</div>
-                <div style="font-size:15px;font-weight:600;color:#111827;margin-top:2px">${T(x.balance)}</div>
+                <div style="font-size:15px;font-weight:600;color:#111827;margin-top:2px">${T(h.balance)}</div>
               </div>
             </div>
           `).join(""):'<div style="padding:90px 16px;text-align:center;color:#475569;font-size:15px">No accounts in this tab yet.</div>'}
@@ -4085,11 +4169,11 @@ Amount: ${T(s.amount)}
             <span>Add Account</span>
           </button>
         </div>
-      `}`,document.getElementById("ledBackBtn").onclick=()=>e.back(),document.getElementById("ledMenuBtn").onclick=()=>{q({title:"Ledger Options",html:`
+      `}`,document.getElementById("ledBackBtn").onclick=()=>e.back(),document.getElementById("ledMenuBtn").onclick=()=>{F({title:"Ledger Options",html:`
           <div style="display:flex;flex-direction:column;gap:8px">
             <button type="button" class="btn btn-outline" id="ledOptSendBtn">Send Ledger</button>
             <button type="button" class="btn btn-outline" id="ledOptDownBtn">Download Ledger</button>
-          </div>`,onOpen:()=>{document.getElementById("ledOptSendBtn").onclick=()=>{D(),m("send")},document.getElementById("ledOptDownBtn").onclick=()=>{D(),m("download")}}})},document.getElementById("ledSearchInp").oninput=x=>{l=x.target.value,b()},t.querySelectorAll(".led-main-tab").forEach(x=>{x.onclick=()=>{n=x.dataset.mtab,b()}}),t.querySelectorAll(".led-psub-btn").forEach(x=>{x.onclick=()=>{a=x.dataset.psub,b()}}),t.querySelectorAll(".led-asub-btn").forEach(x=>{x.onclick=()=>{i=x.dataset.asub,b()}}),t.querySelectorAll(".led-party-row").forEach(x=>{x.onclick=()=>{const y=h.find(N=>String(N.id)===x.dataset.id&&N.partyType===x.dataset.ptype);y&&u(y)}});const A=document.getElementById("ledAddPartyFab");A&&(A.onclick=()=>nt(e,()=>b(),{mode:a==="creditors"?"seller":"buyer"}));const S=document.getElementById("ledAddMoneyBtn");S&&(S.onclick=()=>d("add"));const _=document.getElementById("ledWithMoneyBtn");_&&(_.onclick=()=>d("withdraw"));const B=document.getElementById("ledContraBtn");B&&(B.onclick=()=>d("contra"));const k=document.getElementById("ledAddAccBtn");k&&(k.onclick=g)}t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="ledBackBtn">←</button><h1>Ledger</h1></div></div><div class="page-body">${ee(3)}</div>`,document.getElementById("ledBackBtn").onclick=()=>e.back(),await s(),b()}async function ni(t,e){let n="customers",a="";async function i(){var p,c,s,v,u,d;const l=n==="customers"?((p=e.boot)==null?void 0:p.customers)||[]:n==="suppliers"?((c=e.boot)==null?void 0:c.suppliers)||[]:((s=e.boot)==null?void 0:s.products)||[],r=l.filter(g=>!a||String((g.name||"")+(g.phone||"")+(g.gstin||"")+(g.hsn_sac||"")).toLowerCase().includes(a.toLowerCase()));t.innerHTML=`
+          </div>`,onOpen:()=>{document.getElementById("ledOptSendBtn").onclick=()=>{D(),m("send")},document.getElementById("ledOptDownBtn").onclick=()=>{D(),m("download")}}})},document.getElementById("ledSearchInp").oninput=h=>{l=h.target.value,b()},t.querySelectorAll(".led-main-tab").forEach(h=>{h.onclick=()=>{n=h.dataset.mtab,b()}}),t.querySelectorAll(".led-psub-btn").forEach(h=>{h.onclick=()=>{a=h.dataset.psub,b()}}),t.querySelectorAll(".led-asub-btn").forEach(h=>{h.onclick=()=>{i=h.dataset.asub,b()}}),t.querySelectorAll(".led-party-row").forEach(h=>{h.onclick=()=>{const E=g.find(x=>String(x.id)===h.dataset.id&&x.partyType===h.dataset.ptype);E&&p(E)}});const A=document.getElementById("ledAddPartyFab");A&&(A.onclick=()=>nt(e,()=>b(),{mode:a==="creditors"?"seller":"buyer"}));const I=document.getElementById("ledAddMoneyBtn");I&&(I.onclick=()=>d("add"));const w=document.getElementById("ledWithMoneyBtn");w&&(w.onclick=()=>d("withdraw"));const B=document.getElementById("ledContraBtn");B&&(B.onclick=()=>d("contra"));const k=document.getElementById("ledAddAccBtn");k&&(k.onclick=f)}t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="ledBackBtn">←</button><h1>Ledger</h1></div></div><div class="page-body">${X(3)}</div>`,document.getElementById("ledBackBtn").onclick=()=>e.back(),await s(),b()}async function ii(t,e){let n="customers",a="";async function i(){var u,c,s,v,p,d;const l=n==="customers"?((u=e.boot)==null?void 0:u.customers)||[]:n==="suppliers"?((c=e.boot)==null?void 0:c.suppliers)||[]:((s=e.boot)==null?void 0:s.products)||[],r=l.filter(f=>!a||String((f.name||"")+(f.phone||"")+(f.gstin||"")+(f.hsn_sac||"")).toLowerCase().includes(a.toLowerCase()));t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="masBackBtn">←</button><h1>Masters</h1></div>
         <button type="button" class="btn btn-sm btn-dark" id="masAddBtn">+ Add</button>
@@ -4097,49 +4181,49 @@ Amount: ${T(s.amount)}
       <div class="page-body">
         <div class="filter-chips">
           <button type="button" class="filter-chip ${n==="customers"?"active":""}" data-mtab="customers">Customers (${(((v=e.boot)==null?void 0:v.customers)||[]).length})</button>
-          <button type="button" class="filter-chip ${n==="suppliers"?"active":""}" data-mtab="suppliers">Vendors (${(((u=e.boot)==null?void 0:u.suppliers)||[]).length})</button>
+          <button type="button" class="filter-chip ${n==="suppliers"?"active":""}" data-mtab="suppliers">Vendors (${(((p=e.boot)==null?void 0:p.suppliers)||[]).length})</button>
           <button type="button" class="filter-chip ${n==="products"?"active":""}" data-mtab="products">Products (${(((d=e.boot)==null?void 0:d.products)||[]).length})</button>
         </div>
         <input class="input" id="masSearchInp" value="${o(a)}" placeholder="Search ${n}...">
-        ${r.length?r.map(g=>`
-          <div class="doc-card mas-row-card" data-id="${g.id}">
+        ${r.length?r.map(f=>`
+          <div class="doc-card mas-row-card" data-id="${f.id}">
             <div class="doc-card-top">
-              <div><div class="fw-700">${o(g.name)}</div><div class="text-xs muted">${o(g.gstin||g.hsn_sac||g.state||"-")}</div></div>
-              ${n==="products"?`<div style="text-align:right"><strong>${T(g.sale_price)}</strong><div class="text-xs muted">Stock ${Number(g.current_stock??0)}</div></div>`:`<span class="text-xs muted">${o(g.phone||"")}</span>`}
+              <div><div class="fw-700">${o(f.name)}</div><div class="text-xs muted">${o(f.gstin||f.hsn_sac||f.state||"-")}</div></div>
+              ${n==="products"?`<div style="text-align:right"><strong>${T(f.sale_price)}</strong><div class="text-xs muted">Stock ${Number(f.current_stock??0)}</div></div>`:`<span class="text-xs muted">${o(f.phone||"")}</span>`}
             </div>
           </div>
         `).join(""):`<div class="section-card muted" style="text-align:center">No ${n} match search.</div>`}
-      </div>`,document.getElementById("masBackBtn").onclick=()=>e.back(),document.getElementById("masSearchInp").oninput=g=>{a=g.target.value,i()},t.querySelectorAll("[data-mtab]").forEach(g=>{g.onclick=()=>{n=g.dataset.mtab,a="",i()}}),t.querySelectorAll(".mas-row-card").forEach(g=>{g.onclick=()=>{const f=l.find(m=>String(m.id)===g.dataset.id);f&&Ut(n,f,e,i)}}),document.getElementById("masAddBtn").onclick=()=>{if(n==="customers")return nt(e,i);if(n==="products")return vt(e,i);Ut("suppliers",null,e,i)}}i()}function Ut(t,e,n,a){if(t==="products"){q({title:e?`Edit ${e.name}`:"Add Product",html:`<form id="masProdForm">
+      </div>`,document.getElementById("masBackBtn").onclick=()=>e.back(),document.getElementById("masSearchInp").oninput=f=>{a=f.target.value,i()},t.querySelectorAll("[data-mtab]").forEach(f=>{f.onclick=()=>{n=f.dataset.mtab,a="",i()}}),t.querySelectorAll(".mas-row-card").forEach(f=>{f.onclick=()=>{const y=l.find(m=>String(m.id)===f.dataset.id);y&&Ht(n,y,e,i)}}),document.getElementById("masAddBtn").onclick=()=>{if(n==="customers")return nt(e,i);if(n==="products")return vt(e,i);Ht("suppliers",null,e,i)}}i()}function Ht(t,e,n,a){if(t==="products"){F({title:e?`Edit ${e.name}`:"Add Product",html:`<form id="masProdForm">
         <div class="field"><label>Name</label><input class="input" name="name" value="${o((e==null?void 0:e.name)||"")}" required></div>
         <div class="row-2"><div class="field"><label>Sale Price</label><input class="input" type="number" step="0.01" name="sale_price" value="${Number((e==null?void 0:e.sale_price)||0)}" required></div><div class="field"><label>Purchase Price</label><input class="input" type="number" step="0.01" name="purchase_price" value="${Number((e==null?void 0:e.purchase_price)||0)}"></div></div>
-        <div class="row-2"><div class="field"><label>GST %</label><select class="select" name="gst_rate">${je.map(r=>`<option value="${r}" ${Number((e==null?void 0:e.gst_rate)??18)===r?"selected":""}>${r}%</option>`).join("")}</select></div><div class="field"><label>Unit</label><select class="select" name="primary_unit">${at.map(r=>`<option ${(e==null?void 0:e.primary_unit)===r?"selected":""}>${r}</option>`).join("")}</select></div></div>
+        <div class="row-2"><div class="field"><label>GST %</label><select class="select" name="gst_rate">${Me.map(r=>`<option value="${r}" ${Number((e==null?void 0:e.gst_rate)??18)===r?"selected":""}>${r}%</option>`).join("")}</select></div><div class="field"><label>Unit</label><select class="select" name="primary_unit">${at.map(r=>`<option ${(e==null?void 0:e.primary_unit)===r?"selected":""}>${r}</option>`).join("")}</select></div></div>
         <div class="field"><label>HSN / SAC</label><input class="input" name="hsn_sac" value="${o((e==null?void 0:e.hsn_sac)||"")}"></div>
         <div class="row-2">
           ${e?'<button type="button" class="btn btn-danger" id="masDelBtn">Delete</button>':'<button type="button" class="btn btn-outline" id="masCanBtn">Cancel</button>'}
           <button type="submit" class="btn btn-primary">Save</button>
         </div>
-      </form>`,onOpen:()=>{const r=document.getElementById("masCanBtn");r&&(r.onclick=D);const p=document.getElementById("masDelBtn");p&&(p.onclick=async()=>{await P(`/api/products/${e.id}`,{method:"DELETE"}),await n.reloadBoot(),D(),C("Product deleted"),a()}),document.getElementById("masProdForm").onsubmit=async c=>{c.preventDefault();const s=JSON.stringify(Object.fromEntries(new FormData(c.target).entries()));e?await P(`/api/products/${e.id}`,{method:"PUT",body:s}):await P("/api/products",{method:"POST",body:s}),await n.reloadBoot(),D(),C("Product saved"),a()}}});return}const i=t==="customers"?"/api/customers":"/api/suppliers",l=t==="customers"?"Customer":"Vendor";q({title:e?`Edit ${l}`:`Add New ${l}`,html:`<form id="masPartyForm">
+      </form>`,onOpen:()=>{const r=document.getElementById("masCanBtn");r&&(r.onclick=D);const u=document.getElementById("masDelBtn");u&&(u.onclick=async()=>{await N(`/api/products/${e.id}`,{method:"DELETE"}),await n.reloadBoot(),D(),C("Product deleted"),a()}),document.getElementById("masProdForm").onsubmit=async c=>{c.preventDefault();const s=JSON.stringify(Object.fromEntries(new FormData(c.target).entries()));e?await N(`/api/products/${e.id}`,{method:"PUT",body:s}):await N("/api/products",{method:"POST",body:s}),await n.reloadBoot(),D(),C("Product saved"),a()}}});return}const i=t==="customers"?"/api/customers":"/api/suppliers",l=t==="customers"?"Customer":"Vendor";F({title:e?`Edit ${l}`:`Add New ${l}`,html:`<form id="masPartyForm">
       <div class="field"><label>Name</label><input class="input" name="name" value="${o((e==null?void 0:e.name)||"")}" required></div>
       <div class="row-2"><div class="field"><label>Phone</label><input class="input" name="phone" value="${o((e==null?void 0:e.phone)||"")}"></div><div class="field"><label>GSTIN</label><input class="input" name="gstin" value="${o((e==null?void 0:e.gstin)||"")}"></div></div>
       <div class="field"><label>Email</label><input class="input" type="email" name="email" value="${o((e==null?void 0:e.email)||"")}"></div>
-      <div class="field"><label>State</label><select class="select" name="state">${Fe.map(r=>{var p,c;return`<option ${r===((e==null?void 0:e.state)||((c=(p=n.boot)==null?void 0:p.business)==null?void 0:c.state)||"Maharashtra")?"selected":""}>${o(r)}</option>`}).join("")}</select></div>
+      <div class="field"><label>State</label><select class="select" name="state">${Le.map(r=>{var u,c;return`<option ${r===((e==null?void 0:e.state)||((c=(u=n.boot)==null?void 0:u.business)==null?void 0:c.state)||"Maharashtra")?"selected":""}>${o(r)}</option>`}).join("")}</select></div>
       <div class="field"><label>Billing Address</label><input class="input" name="billing_address" value="${o((e==null?void 0:e.billing_address)||"")}"></div>
       <div class="row-2">
         ${e?'<button type="button" class="btn btn-danger" id="masDelBtn">Delete</button>':'<button type="button" class="btn btn-outline" id="masCanBtn">Cancel</button>'}
         <button type="submit" class="btn btn-primary">Save</button>
       </div>
-    </form>`,onOpen:()=>{const r=document.getElementById("masCanBtn");r&&(r.onclick=D);const p=document.getElementById("masDelBtn");p&&(p.onclick=async()=>{await P(`${i}/${e.id}`,{method:"DELETE"}),await n.reloadBoot(),D(),C(`${l} deleted`),a()}),document.getElementById("masPartyForm").onsubmit=async c=>{c.preventDefault();const s=JSON.stringify(Object.fromEntries(new FormData(c.target).entries()));e?await P(`${i}/${e.id}`,{method:"PUT",body:s}):await P(i,{method:"POST",body:s}),await n.reloadBoot(),D(),C(`${l} saved`),a()}}})}const Ht=[{id:"party_sales",title:"Party Wise",sub:"(Sales)",header:"Party Report",colLabel:"Party Name",icon:"🧑‍💼",bg:"#645f59"},{id:"prod_sales",title:"Product Wise",sub:"(Sales)",header:"Product Sales Report",colLabel:"Product Name",icon:"📋",bg:"#78716c"},{id:"party_purch",title:"Party Wise",sub:"(Purchase)",header:"Party Purchase Report",colLabel:"Party Name",icon:"🏪",bg:"#64748b"},{id:"prod_purch",title:"Product Wise",sub:"(Purchase)",header:"Product Purchase Report",colLabel:"Product Name",icon:"📦",bg:"#a16207"},{id:"gst_sales",title:"GST Sales Report",sub:"",header:"GST Sales Report",colLabel:"Invoice / Party",icon:"📈",bg:"#78716c"},{id:"gst_purch",title:"Gst Purchase Report",sub:"",header:"GST Purchase Report",colLabel:"Purchase / Party",icon:"📊",bg:"#64748b"},{id:"gstr1",title:"GSTR-1",sub:"",header:"GSTR-1 Report",colLabel:"Section",icon:"🟢",bg:"#15803d"},{id:"gstr2",title:"GSTR-2",sub:"",header:"GSTR-2 Report",colLabel:"Section",icon:"🔵",bg:"#1e3a8a"},{id:"gstr3b",title:"GSTR-3B",sub:"(Coming Soon)",header:"GSTR-3B Summary",colLabel:"Particulars",icon:"📋",bg:"#a16207",soon:!0},{id:"gstr_filing",title:"GSTR Filing Report",sub:"",header:"GSTR Filing Report",colLabel:"Particulars",icon:"📑",bg:"#a16207",badge:"BETA"},{id:"dc_report",title:"Delivery Challan Report",sub:"",header:"Delivery Challan Report",colLabel:"Party / Challan",icon:"🚚",bg:"#475569"},{id:"hsn_sales",title:"HSN Wise Sales Report",sub:"",header:"HSN Wise Sales Report",colLabel:"HSN / SAC",icon:"🏷",bg:"#1d4ed8"},{id:"bulk_export",title:"Bulk Export",sub:"",header:"Bulk Export",colLabel:"Document",icon:"📤",bg:"#5b21b6"},{id:"inv_details",title:"Invoice Details Report",sub:"",header:"Invoice Details Report",colLabel:"Invoice",icon:"🧾",bg:"#0d9488"},{id:"party_inv_det",title:"Partywise Invoice Details",sub:"",header:"Partywise Invoice Details",colLabel:"Party / Invoice",icon:"👤",bg:"#78716c"},{id:"purch_details",title:"Purchase Details Report",sub:"",header:"Purchase Details Report",colLabel:"Purchase",icon:"📥",bg:"#fef2f2"},{id:"dc_details",title:"Delivery Challan Details Report",sub:"",header:"Delivery Challan Details",colLabel:"Challan",icon:"📦",bg:"#f3f4f6"},{id:"cur_stock",title:"Current Stock Report",sub:"",header:"Current Stock Report",colLabel:"Item Name",icon:"📋",bg:"#fef9c3"},{id:"tds_pay",title:"TDS Summary Payable",sub:"",header:"TDS Summary Payable",colLabel:"Party / Bill",icon:"💹",bg:"#e0f2fe"},{id:"tds_rec",title:"TDS Summary Receivable",sub:"",header:"TDS Summary Receivable",colLabel:"Party / Invoice",icon:"💹",bg:"#e0f2fe"},{id:"gst_tds",title:"GST TDS Report",sub:"",header:"GST TDS Report",colLabel:"Party / Doc",icon:"🧾",bg:"#e0f2fe",full:!0}];async function ai(t,e){let n=null,a="grid",i="";const l=new Date;let p=new Date(l.getFullYear(),l.getMonth()-1,l.getDate()).toISOString().slice(0,10),c=W(),s=[],v=[],u=[],d=[],g=null;async function f(){const[_,B,k,$,x]=await Promise.all([P("/api/invoices").catch(()=>[]),P("/api/purchases").catch(()=>[]),P("/api/module-records?module=delivery-challans").catch(()=>[]),P("/api/products").catch(()=>{var y;return((y=e.boot)==null?void 0:y.products)||[]}),P("/api/reports/gst").catch(()=>null)]);s=Array.isArray(_)?_:[],v=Array.isArray(B)?B:[],u=Array.isArray(k)?k:[],d=Array.isArray($)?$:[],g=x}function m(_){if(!_)return!0;const B=String(_).slice(0,10);return!(p&&B<p||c&&B>c)}function b(_){const B=s.filter(y=>y.status!=="Cancelled"&&m(y.invoice_date)),k=v.filter(y=>y.status!=="Cancelled"&&m(y.purchase_date)),$=u.filter(y=>m(y.record_date));let x=[];if(_.id==="party_sales"||_.id==="party_inv_det"){const y={};B.forEach(N=>{const E=N.customer_name||"Cash Sale";y[E]=(y[E]||0)+Number(N.grand_total||0)}),x=Object.entries(y).map(([N,E])=>({label:N,amount:E}))}else if(_.id==="party_purch"){const y={};k.forEach(N=>{const E=N.supplier_name||"Supplier";y[E]=(y[E]||0)+Number(N.grand_total||0)}),x=Object.entries(y).map(([N,E])=>({label:N,amount:E}))}else if(_.id==="prod_sales"||_.id==="hsn_sales"){const y={};B.forEach(N=>{const E=N.number||N.customer_name||"Sale";y[E]=(y[E]||0)+Number(N.grand_total||0)}),x=Object.entries(y).map(([N,E])=>({label:N,amount:E}))}else if(_.id==="prod_purch"||_.id==="purch_details"||_.id==="gst_purch")x=k.map(y=>({label:`${y.supplier_name||"Supplier"} (${y.number||""})`,amount:Number(y.grand_total||0)}));else if(_.id==="dc_report"||_.id==="dc_details")x=$.map(y=>({label:`${y.party_name||"Party"} (#${y.doc_number||y.id})`,amount:Number(y.amount||0)}));else if(_.id==="cur_stock")x=d.map(y=>({label:`${y.name} (${Number(y.current_stock||0)} ${y.primary_unit||"PCS"})`,amount:Math.max(0,Number(y.current_stock||0))*Number(y.purchase_price||y.sale_price||0)}));else if(_.id==="gstr1"||_.id==="gstr2"||_.id==="gstr3b"||_.id==="gstr_filing"){const y=(g==null?void 0:g.outward)||{},N=(g==null?void 0:g.inward)||{},E=Number(y.cgst||0)+Number(y.sgst||0)+Number(y.igst||0),z=Number(N.cgst||0)+Number(N.sgst||0)+Number(N.igst||0);x=[{label:"Outward CGST (Sales)",amount:Number(y.cgst||0)},{label:"Outward SGST (Sales)",amount:Number(y.sgst||0)},{label:"Outward IGST (Sales)",amount:Number(y.igst||0)},{label:"Inward CGST (Purchases)",amount:Number(N.cgst||0)},{label:"Inward SGST (Purchases)",amount:Number(N.sgst||0)},{label:"Inward IGST (Purchases)",amount:Number(N.igst||0)},{label:"Net GST Payable",amount:Number((E-z).toFixed(2))}]}else _.id==="tds_pay"||_.id==="tds_rec"||_.id==="gst_tds"?x=(_.id==="tds_pay"?k:B).map(N=>({label:N.customer_name||N.supplier_name||N.number||"Doc",amount:Number((Number(N.taxable_total||N.grand_total||0)*.02).toFixed(2))})):x=B.map(y=>({label:`${y.customer_name||"Party"} (${y.number||""})`,amount:Number(y.grand_total||0)}));return x.filter(y=>!i||String(y.label).toLowerCase().includes(i.toLowerCase()))}function h(){try{return JSON.parse(localStorage.getItem("nb_prev_reports")||"[]")}catch{return[]}}function I(_){const B=h();B.unshift(_),localStorage.setItem("nb_prev_reports",JSON.stringify(B.slice(0,30)))}function A(_,B,k,$){var z,w,L,O,U;const x=b(_),y=x.reduce((Q,K)=>Q+Number(K.amount||0),0);if(I({id:Date.now(),title:_.header,datePreset:B,fmt:k,count:x.length,total:y,createdAt:W()}),k==="excel"){const Q=[`"${_.colLabel}","Amount"`,...x.map(G=>`"${String(G.label).replace(/"/g,'""')}",${Number(G.amount||0).toFixed(1)}`)].join(`
-`),K=new Blob([Q],{type:"text/csv;charset=utf-8;"}),M=document.createElement("a");M.href=URL.createObjectURL(K),M.download=`${_.id}_${W()}.csv`,M.click(),C("Excel / CSV Report downloaded");return}const N={number:`${_.id.toUpperCase()}-${W()}`,invoice_date:W(),customer_name:`${_.header} (${B})`,taxable_total:y,grand_total:y,items:x.length?x.map(Q=>({product_name:Q.label,quantity:1,unit:"-",rate:Q.amount,total:Q.amount})):[{product_name:"No entries",quantity:1,unit:"-",rate:0,total:0}]},E=ie(N,(z=e.boot)==null?void 0:z.business,_.header);$?oe({html:E,filename:fe("report",_.id,((L=(w=e.boot)==null?void 0:w.business)==null?void 0:L.name)||"NestBooks"),title:_.header,text:ge(_.header,((U=(O=e.boot)==null?void 0:O.business)==null?void 0:U.name)||"Nest Books"),preferWhatsApp:!0}):re(E,_.header)}function S(){const _=h();if(a==="previous"){t.innerHTML=`
+    </form>`,onOpen:()=>{const r=document.getElementById("masCanBtn");r&&(r.onclick=D);const u=document.getElementById("masDelBtn");u&&(u.onclick=async()=>{await N(`${i}/${e.id}`,{method:"DELETE"}),await n.reloadBoot(),D(),C(`${l} deleted`),a()}),document.getElementById("masPartyForm").onsubmit=async c=>{c.preventDefault();const s=JSON.stringify(Object.fromEntries(new FormData(c.target).entries()));e?await N(`${i}/${e.id}`,{method:"PUT",body:s}):await N(i,{method:"POST",body:s}),await n.reloadBoot(),D(),C(`${l} saved`),a()}}})}const Gt=[{id:"party_sales",title:"Party Wise",sub:"(Sales)",header:"Party Report",colLabel:"Party Name",icon:"🧑‍💼",bg:"#645f59"},{id:"prod_sales",title:"Product Wise",sub:"(Sales)",header:"Product Sales Report",colLabel:"Product Name",icon:"📋",bg:"#78716c"},{id:"party_purch",title:"Party Wise",sub:"(Purchase)",header:"Party Purchase Report",colLabel:"Party Name",icon:"🏪",bg:"#64748b"},{id:"prod_purch",title:"Product Wise",sub:"(Purchase)",header:"Product Purchase Report",colLabel:"Product Name",icon:"📦",bg:"#a16207"},{id:"gst_sales",title:"GST Sales Report",sub:"",header:"GST Sales Report",colLabel:"Invoice / Party",icon:"📈",bg:"#78716c"},{id:"gst_purch",title:"Gst Purchase Report",sub:"",header:"GST Purchase Report",colLabel:"Purchase / Party",icon:"📊",bg:"#64748b"},{id:"gstr1",title:"GSTR-1",sub:"",header:"GSTR-1 Report",colLabel:"Section",icon:"🟢",bg:"#15803d"},{id:"gstr2",title:"GSTR-2",sub:"",header:"GSTR-2 Report",colLabel:"Section",icon:"🔵",bg:"#1e3a8a"},{id:"gstr3b",title:"GSTR-3B",sub:"(Coming Soon)",header:"GSTR-3B Summary",colLabel:"Particulars",icon:"📋",bg:"#a16207",soon:!0},{id:"gstr_filing",title:"GSTR Filing Report",sub:"",header:"GSTR Filing Report",colLabel:"Particulars",icon:"📑",bg:"#a16207",badge:"BETA"},{id:"dc_report",title:"Delivery Challan Report",sub:"",header:"Delivery Challan Report",colLabel:"Party / Challan",icon:"🚚",bg:"#475569"},{id:"hsn_sales",title:"HSN Wise Sales Report",sub:"",header:"HSN Wise Sales Report",colLabel:"HSN / SAC",icon:"🏷",bg:"#1d4ed8"},{id:"bulk_export",title:"Bulk Export",sub:"",header:"Bulk Export",colLabel:"Document",icon:"📤",bg:"#5b21b6"},{id:"inv_details",title:"Invoice Details Report",sub:"",header:"Invoice Details Report",colLabel:"Invoice",icon:"🧾",bg:"#0d9488"},{id:"party_inv_det",title:"Partywise Invoice Details",sub:"",header:"Partywise Invoice Details",colLabel:"Party / Invoice",icon:"👤",bg:"#78716c"},{id:"purch_details",title:"Purchase Details Report",sub:"",header:"Purchase Details Report",colLabel:"Purchase",icon:"📥",bg:"#fef2f2"},{id:"dc_details",title:"Delivery Challan Details Report",sub:"",header:"Delivery Challan Details",colLabel:"Challan",icon:"📦",bg:"#f3f4f6"},{id:"cur_stock",title:"Current Stock Report",sub:"",header:"Current Stock Report",colLabel:"Item Name",icon:"📋",bg:"#fef9c3"},{id:"tds_pay",title:"TDS Summary Payable",sub:"",header:"TDS Summary Payable",colLabel:"Party / Bill",icon:"💹",bg:"#e0f2fe"},{id:"tds_rec",title:"TDS Summary Receivable",sub:"",header:"TDS Summary Receivable",colLabel:"Party / Invoice",icon:"💹",bg:"#e0f2fe"},{id:"gst_tds",title:"GST TDS Report",sub:"",header:"GST TDS Report",colLabel:"Party / Doc",icon:"🧾",bg:"#e0f2fe",full:!0}];async function oi(t,e){let n=null,a="grid",i="";const l=new Date;let u=new Date(l.getFullYear(),l.getMonth()-1,l.getDate()).toISOString().slice(0,10),c=G(),s=[],v=[],p=[],d=[],f=null;async function y(){const[w,B,k,_,h]=await Promise.all([N("/api/invoices").catch(()=>[]),N("/api/purchases").catch(()=>[]),N("/api/module-records?module=delivery-challans").catch(()=>[]),N("/api/products").catch(()=>{var E;return((E=e.boot)==null?void 0:E.products)||[]}),N("/api/reports/gst").catch(()=>null)]);s=Array.isArray(w)?w:[],v=Array.isArray(B)?B:[],p=Array.isArray(k)?k:[],d=Array.isArray(_)?_:[],f=h}function m(w){if(!w)return!0;const B=String(w).slice(0,10);return!(u&&B<u||c&&B>c)}function b(w){const B=s.filter(E=>E.status!=="Cancelled"&&m(E.invoice_date)),k=v.filter(E=>E.status!=="Cancelled"&&m(E.purchase_date)),_=p.filter(E=>m(E.record_date));let h=[];if(w.id==="party_sales"||w.id==="party_inv_det"){const E={};B.forEach(x=>{const S=x.customer_name||"Cash Sale";E[S]=(E[S]||0)+Number(x.grand_total||0)}),h=Object.entries(E).map(([x,S])=>({label:x,amount:S}))}else if(w.id==="party_purch"){const E={};k.forEach(x=>{const S=x.supplier_name||"Supplier";E[S]=(E[S]||0)+Number(x.grand_total||0)}),h=Object.entries(E).map(([x,S])=>({label:x,amount:S}))}else if(w.id==="prod_sales"||w.id==="hsn_sales"){const E={};B.forEach(x=>{const S=x.number||x.customer_name||"Sale";E[S]=(E[S]||0)+Number(x.grand_total||0)}),h=Object.entries(E).map(([x,S])=>({label:x,amount:S}))}else if(w.id==="prod_purch"||w.id==="purch_details"||w.id==="gst_purch")h=k.map(E=>({label:`${E.supplier_name||"Supplier"} (${E.number||""})`,amount:Number(E.grand_total||0)}));else if(w.id==="dc_report"||w.id==="dc_details")h=_.map(E=>({label:`${E.party_name||"Party"} (#${E.doc_number||E.id})`,amount:Number(E.amount||0)}));else if(w.id==="cur_stock")h=d.map(E=>({label:`${E.name} (${Number(E.current_stock||0)} ${E.primary_unit||"PCS"})`,amount:Math.max(0,Number(E.current_stock||0))*Number(E.purchase_price||E.sale_price||0)}));else if(w.id==="gstr1"||w.id==="gstr2"||w.id==="gstr3b"||w.id==="gstr_filing"){const E=(f==null?void 0:f.outward)||{},x=(f==null?void 0:f.inward)||{},S=Number(E.cgst||0)+Number(E.sgst||0)+Number(E.igst||0),q=Number(x.cgst||0)+Number(x.sgst||0)+Number(x.igst||0);h=[{label:"Outward CGST (Sales)",amount:Number(E.cgst||0)},{label:"Outward SGST (Sales)",amount:Number(E.sgst||0)},{label:"Outward IGST (Sales)",amount:Number(E.igst||0)},{label:"Inward CGST (Purchases)",amount:Number(x.cgst||0)},{label:"Inward SGST (Purchases)",amount:Number(x.sgst||0)},{label:"Inward IGST (Purchases)",amount:Number(x.igst||0)},{label:"Net GST Payable",amount:Number((S-q).toFixed(2))}]}else w.id==="tds_pay"||w.id==="tds_rec"||w.id==="gst_tds"?h=(w.id==="tds_pay"?k:B).map(x=>({label:x.customer_name||x.supplier_name||x.number||"Doc",amount:Number((Number(x.taxable_total||x.grand_total||0)*.02).toFixed(2))})):h=B.map(E=>({label:`${E.customer_name||"Party"} (${E.number||""})`,amount:Number(E.grand_total||0)}));return h.filter(E=>!i||String(E.label).toLowerCase().includes(i.toLowerCase()))}function g(){try{return JSON.parse(localStorage.getItem("nb_prev_reports")||"[]")}catch{return[]}}function P(w){const B=g();B.unshift(w),localStorage.setItem("nb_prev_reports",JSON.stringify(B.slice(0,30)))}function A(w,B,k,_){var q,$,z,O,U;const h=b(w),E=h.reduce((Q,ee)=>Q+Number(ee.amount||0),0);if(P({id:Date.now(),title:w.header,datePreset:B,fmt:k,count:h.length,total:E,createdAt:G()}),k==="excel"){const Q=[`"${w.colLabel}","Amount"`,...h.map(j=>`"${String(j.label).replace(/"/g,'""')}",${Number(j.amount||0).toFixed(1)}`)].join(`
+`),ee=new Blob([Q],{type:"text/csv;charset=utf-8;"}),V=document.createElement("a");V.href=URL.createObjectURL(ee),V.download=`${w.id}_${G()}.csv`,V.click(),C("Excel / CSV Report downloaded");return}const x={number:`${w.id.toUpperCase()}-${G()}`,invoice_date:G(),customer_name:`${w.header} (${B})`,taxable_total:E,grand_total:E,items:h.length?h.map(Q=>({product_name:Q.label,quantity:1,unit:"-",rate:Q.amount,total:Q.amount})):[{product_name:"No entries",quantity:1,unit:"-",rate:0,total:0}]},S=ie(x,(q=e.boot)==null?void 0:q.business,w.header);_?oe({html:S,filename:fe("report",w.id,((z=($=e.boot)==null?void 0:$.business)==null?void 0:z.name)||"NestBooks"),title:w.header,text:ge(w.header,((U=(O=e.boot)==null?void 0:O.business)==null?void 0:U.name)||"Nest Books"),preferWhatsApp:!0}):re(S,w.header)}function I(){const w=g();if(a==="previous"){t.innerHTML=`
         <div class="sub-header yellow-top">
           <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="repBackBtn">←</button><h1>Previous Reports</h1></div>
         </div>
         <div class="page-body" style="background:#fff;min-height:calc(100vh - 56px)">
-          ${_.length?_.map(B=>`
+          ${w.length?w.map(B=>`
             <div class="ref-inv-card" style="margin-bottom:10px">
               <div class="flex-between">
                 <div>
                   <div class="fw-700" style="font-size:15px">${o(B.title)}</div>
-                  <div class="text-xs muted" style="margin-top:3px">${o(B.datePreset)} · ${o(String(B.fmt).toUpperCase())} · ${j(B.createdAt)}</div>
+                  <div class="text-xs muted" style="margin-top:3px">${o(B.datePreset)} · ${o(String(B.fmt).toUpperCase())} · ${M(B.createdAt)}</div>
                 </div>
                 <div style="text-align:right">
                   <div class="fw-700">${T(B.total)}</div>
@@ -4147,7 +4231,7 @@ Amount: ${T(s.amount)}
                 </div>
               </div>
             </div>`).join(""):'<div style="padding:120px 16px;text-align:center;color:#64748b;font-size:16px">No reports</div>'}
-        </div>`,document.getElementById("repBackBtn").onclick=()=>{a="grid",S()};return}if(a==="generate"&&n){let B="pdf",k="Previous Financial Year",$=!1;t.innerHTML=`
+        </div>`,document.getElementById("repBackBtn").onclick=()=>{a="grid",I()};return}if(a==="generate"&&n){let B="pdf",k="Previous Financial Year",_=!1;t.innerHTML=`
         <div class="sub-header yellow-top">
           <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="repBackBtn">←</button><h1>${o(n.header)}</h1></div>
         </div>
@@ -4156,7 +4240,7 @@ Amount: ${T(s.amount)}
           <div class="ref-outline-field" style="background:#fff;margin-bottom:16px">
             <label>Date Range</label>
             <select id="repDatePreset">
-              ${["This Month","Last 30 Days","Current Financial Year","Previous Financial Year","All Time"].map(x=>`<option ${x===k?"selected":""}>${x}</option>`).join("")}
+              ${["This Month","Last 30 Days","Current Financial Year","Previous Financial Year","All Time"].map(h=>`<option ${h===k?"selected":""}>${h}</option>`).join("")}
             </select>
           </div>
 
@@ -4183,20 +4267,20 @@ Amount: ${T(s.amount)}
 
           <div style="margin-top:24px;border-top:1px solid #e2e8f0;padding-top:16px">
             <div style="font-size:15px;font-weight:600;color:#64748b;margin-bottom:12px">Previous Reports</div>
-            ${_.length?_.slice(0,5).map(x=>`
+            ${w.length?w.slice(0,5).map(h=>`
               <div style="background:#fff;border-radius:10px;padding:12px;margin-bottom:8px;border:1px solid #e2e8f0;display:flex;justify-content:space-between">
-                <div><div class="fw-700 text-sm">${o(x.title)}</div><div class="text-xs muted">${o(x.datePreset)} · ${o(String(x.fmt).toUpperCase())}</div></div>
-                <div class="fw-700 text-sm">${T(x.total)}</div>
+                <div><div class="fw-700 text-sm">${o(h.title)}</div><div class="text-xs muted">${o(h.datePreset)} · ${o(String(h.fmt).toUpperCase())}</div></div>
+                <div class="fw-700 text-sm">${T(h.total)}</div>
               </div>`).join(""):'<div style="padding:70px 16px;text-align:center;color:#64748b;font-size:15px">No reports</div>'}
           </div>
-        </div>`,document.getElementById("repBackBtn").onclick=()=>{a="detail",S()},document.getElementById("repDatePreset").onchange=x=>{k=x.target.value},document.getElementById("repWaChk").onchange=x=>{$=x.target.checked},t.querySelectorAll(".rep-fmt-btn").forEach(x=>{x.onclick=()=>{B=x.dataset.fmt,t.querySelectorAll(".rep-fmt-btn").forEach(y=>{const N=y.dataset.fmt===B;y.style.background=N?"#fde68a":"#fff",y.style.border=N?"1.5px solid #eab308":"1px solid #e2e8f0";const E=y.querySelector(".rep-fmt-dot");E.style.borderColor=N?"#111827":"#64748b",E.innerHTML=N?'<span style="width:8px;height:8px;border-radius:50%;background:#111827"></span>':""})}}),document.getElementById("repGetReportBtn").onclick=()=>{A(n,k,B,$),S()};return}if(a==="detail"&&n){const B=b(n);t.innerHTML=`
+        </div>`,document.getElementById("repBackBtn").onclick=()=>{a="detail",I()},document.getElementById("repDatePreset").onchange=h=>{k=h.target.value},document.getElementById("repWaChk").onchange=h=>{_=h.target.checked},t.querySelectorAll(".rep-fmt-btn").forEach(h=>{h.onclick=()=>{B=h.dataset.fmt,t.querySelectorAll(".rep-fmt-btn").forEach(E=>{const x=E.dataset.fmt===B;E.style.background=x?"#fde68a":"#fff",E.style.border=x?"1.5px solid #eab308":"1px solid #e2e8f0";const S=E.querySelector(".rep-fmt-dot");S.style.borderColor=x?"#111827":"#64748b",S.innerHTML=x?'<span style="width:8px;height:8px;border-radius:50%;background:#111827"></span>':""})}}),document.getElementById("repGetReportBtn").onclick=()=>{A(n,k,B,_),I()};return}if(a==="detail"&&n){const B=b(n);t.innerHTML=`
         <div class="sub-header yellow-top">
           <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="repBackBtn">←</button><h1>${o(n.header)}</h1></div>
         </div>
         <div class="page-body" style="background:#f8fafc;min-height:calc(100vh - 56px);padding:12px 14px 88px">
           <div style="background:#8c8c8c;border-radius:10px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;margin-bottom:14px">
             <span style="font-size:13px;font-weight:700;white-space:nowrap">FROM :</span>
-            <input type="date" id="repFromInp" value="${o(p)}" style="border:1.5px solid #fff;border-radius:6px;background:transparent;color:#eab308;font-weight:700;font-size:12px;padding:5px 6px;width:126px">
+            <input type="date" id="repFromInp" value="${o(u)}" style="border:1.5px solid #fff;border-radius:6px;background:transparent;color:#eab308;font-weight:700;font-size:12px;padding:5px 6px;width:126px">
             <span style="font-size:13px;font-weight:700">TO:</span>
             <input type="date" id="repToInp" value="${o(c)}" style="border:1.5px solid #fff;border-radius:6px;background:transparent;color:#eab308;font-weight:700;font-size:12px;padding:5px 6px;width:126px">
           </div>
@@ -4222,7 +4306,7 @@ Amount: ${T(s.amount)}
         </div>
         <div class="ref-sticky-footer">
           <button type="button" class="btn btn-primary" id="repGenBtn" style="width:100%;min-height:46px;font-size:15px;font-weight:600;border-radius:8px">Generate Report</button>
-        </div>`,document.getElementById("repBackBtn").onclick=()=>{a="grid",n=null,i="",S()},document.getElementById("repFromInp").onchange=k=>{p=k.target.value,S()},document.getElementById("repToInp").onchange=k=>{c=k.target.value,S()},document.getElementById("repDetSearch").oninput=k=>{i=k.target.value,S()},document.getElementById("repGenBtn").onclick=()=>{a="generate",S()};return}t.innerHTML=`
+        </div>`,document.getElementById("repBackBtn").onclick=()=>{a="grid",n=null,i="",I()},document.getElementById("repFromInp").onchange=k=>{u=k.target.value,I()},document.getElementById("repToInp").onchange=k=>{c=k.target.value,I()},document.getElementById("repDetSearch").oninput=k=>{i=k.target.value,I()},document.getElementById("repGenBtn").onclick=()=>{a="generate",I()};return}t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="repBackBtn">←</button><h1>Reports</h1></div>
         <button type="button" id="repPrevTopBtn" style="font-size:13.5px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>🕒</span><span>Previous Reports</span></button>
@@ -4230,7 +4314,7 @@ Amount: ${T(s.amount)}
       <div class="page-body" style="background:#f8fafc;min-height:calc(100vh - 56px);padding:14px 12px 28px">
         <div style="text-align:center;color:#31398c;font-size:15px;font-weight:500;margin-bottom:14px">Please select the report type</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-          ${Ht.map(B=>`
+          ${Gt.map(B=>`
             <button type="button" class="rep-grid-card" data-rid="${B.id}" style="position:relative;${B.full?"grid-column:1 / -1;max-width:52%;margin:0 auto;width:100%;":""}background:#fff;border-radius:10px;padding:16px 10px;box-shadow:0 2px 8px rgba(15,23,42,0.08);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
               ${B.badge?`<span style="position:absolute;top:8px;right:8px;background:#ef4444;color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:4px">${B.badge}</span>`:""}
               <div style="width:52px;height:52px;border-radius:50%;background:${B.bg};display:flex;align-items:center;justify-content:center;font-size:24px">${B.icon}</div>
@@ -4239,7 +4323,7 @@ Amount: ${T(s.amount)}
             </button>
           `).join("")}
         </div>
-      </div>`,document.getElementById("repBackBtn").onclick=()=>e.back(),document.getElementById("repPrevTopBtn").onclick=()=>{a="previous",S()},t.querySelectorAll(".rep-grid-card").forEach(B=>{B.onclick=()=>{const k=Ht.find($=>$.id===B.dataset.rid);if(k){if(k.soon)return C("GSTR-3B report coming soon");n=k,i="",a="detail",S()}}})}t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="repBackBtn">←</button><h1>Reports</h1></div></div><div class="page-body">${ee(3)}</div>`,document.getElementById("repBackBtn").onclick=()=>e.back(),await f(),S()}async function ii(t,e){async function n(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="bnkBackBtn">←</button><h1>Banking &amp; Cash</h1></div><button type="button" class="btn btn-sm btn-dark" id="bnkAddBtn">+ Account</button></div><div class="page-body">${ee(3)}</div>`,document.getElementById("bnkBackBtn").onclick=()=>e.back();const a=await P("/api/banking"),i=a.accounts||[],l=a.transactions||[];t.innerHTML=`
+      </div>`,document.getElementById("repBackBtn").onclick=()=>e.back(),document.getElementById("repPrevTopBtn").onclick=()=>{a="previous",I()},t.querySelectorAll(".rep-grid-card").forEach(B=>{B.onclick=()=>{const k=Gt.find(_=>_.id===B.dataset.rid);if(k){if(k.soon)return C("GSTR-3B report coming soon");n=k,i="",a="detail",I()}}})}t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="repBackBtn">←</button><h1>Reports</h1></div></div><div class="page-body">${X(3)}</div>`,document.getElementById("repBackBtn").onclick=()=>e.back(),await y(),I()}async function si(t,e){async function n(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="bnkBackBtn">←</button><h1>Banking &amp; Cash</h1></div><button type="button" class="btn btn-sm btn-dark" id="bnkAddBtn">+ Account</button></div><div class="page-body">${X(3)}</div>`,document.getElementById("bnkBackBtn").onclick=()=>e.back();const a=await N("/api/banking"),i=a.accounts||[],l=a.transactions||[];t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="bnkBackBtn">←</button><h1>Banking &amp; Cash</h1></div>
         <button type="button" class="btn btn-sm btn-dark" id="bnkAddBtn">+ Account</button>
@@ -4258,22 +4342,22 @@ Amount: ${T(s.amount)}
           <div class="flex-between" style="margin-bottom:8px"><h2 class="section-title">Recent Transactions (${l.length})</h2><button type="button" class="section-link" id="bnkTxnBtn">+ Add Entry</button></div>
           ${l.slice(0,20).map(r=>`
             <div class="list-row">
-              <div><div class="fw-700">${o(r.party_name||r.description||r.txn_type)}</div><div class="text-xs muted">${j(r.txn_date)} · ${o(r.txn_type)}</div></div>
+              <div><div class="fw-700">${o(r.party_name||r.description||r.txn_type)}</div><div class="text-xs muted">${M(r.txn_date)} · ${o(r.txn_type)}</div></div>
               <strong style="color:${r.txn_type==="Deposit"?"#16a34a":"#dc2626"}">${T(r.amount)}</strong>
             </div>
           `).join("")}
         </section>
-      </div>`,document.getElementById("bnkBackBtn").onclick=()=>e.back(),document.getElementById("bnkAddBtn").onclick=()=>{q({title:"Add Bank / Cash Account",html:`<form id="bnkAccForm">
+      </div>`,document.getElementById("bnkBackBtn").onclick=()=>e.back(),document.getElementById("bnkAddBtn").onclick=()=>{F({title:"Add Bank / Cash Account",html:`<form id="bnkAccForm">
           <div class="field"><label>Account Name</label><input class="input" name="account_name" required></div>
           <div class="row-2"><div class="field"><label>Bank Name</label><input class="input" name="bank_name"></div><div class="field"><label>Opening Balance</label><input class="input" type="number" step="0.01" name="opening_balance" value="0"></div></div>
           <div class="row-2"><div class="field"><label>Account Number</label><input class="input" name="account_number"></div><div class="field"><label>IFSC</label><input class="input" name="ifsc"></div></div>
           <button type="submit" class="btn btn-primary" style="width:100%">Save Account</button>
-        </form>`,onOpen:()=>{document.getElementById("bnkAccForm").onsubmit=async r=>{r.preventDefault(),await P("/api/banking/accounts",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(r.target).entries()))}),D(),C("Account saved"),n()}}})},document.getElementById("bnkTxnBtn").onclick=()=>{if(!i.length)return C("Add an account first");q({title:"Record Bank Transaction",html:`<form id="bnkTxnForm">
+        </form>`,onOpen:()=>{document.getElementById("bnkAccForm").onsubmit=async r=>{r.preventDefault(),await N("/api/banking/accounts",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(r.target).entries()))}),D(),C("Account saved"),n()}}})},document.getElementById("bnkTxnBtn").onclick=()=>{if(!i.length)return C("Add an account first");F({title:"Record Bank Transaction",html:`<form id="bnkTxnForm">
           <div class="field"><label>Account</label><select class="select" name="account_id">${i.map(r=>`<option value="${r.id}">${o(r.account_name||r.bank_name)}</option>`).join("")}</select></div>
           <div class="row-2"><div class="field"><label>Type</label><select class="select" name="txn_type"><option>Deposit</option><option>Withdrawal</option></select></div><div class="field"><label>Amount</label><input class="input" type="number" step="0.01" name="amount" required></div></div>
-          <div class="row-2"><div class="field"><label>Date</label><input class="input" type="date" name="txn_date" value="${W()}"></div><div class="field"><label>Description</label><input class="input" name="description"></div></div>
+          <div class="row-2"><div class="field"><label>Date</label><input class="input" type="date" name="txn_date" value="${G()}"></div><div class="field"><label>Description</label><input class="input" name="description"></div></div>
           <button type="submit" class="btn btn-primary" style="width:100%">Save Transaction</button>
-        </form>`,onOpen:()=>{document.getElementById("bnkTxnForm").onsubmit=async r=>{r.preventDefault(),await P("/api/banking/transactions",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(r.target).entries()))}),D(),C("Transaction saved"),n()}}})}}n()}async function oi(t,e){let n="coa";async function a(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="accBackBtn">←</button><h1>Accounting</h1></div></div><div class="page-body">${ee(3)}</div>`,document.getElementById("accBackBtn").onclick=()=>e.back();const[l,r,p,c]=await Promise.all([P("/api/chart-of-accounts").catch(()=>[]),P("/api/journal-entries").catch(()=>[]),P("/api/accounting-reports").catch(()=>[]),P("/api/reports/profit").catch(()=>[])]);i(Array.isArray(l)?l:l.rows||[],Array.isArray(r)?r:r.rows||[],Array.isArray(p)?p:[],Array.isArray(c)?c:[])}function i(l,r,p,c){const s=m=>l.filter(b=>String(b.account_type||b.type||"").toLowerCase()===m).reduce((b,h)=>b+Number(h.closing_balance??h.balance??0),0),v=s("asset"),u=s("liability")+s("equity"),d=s("income"),g=s("expense"),f=c.reduce((m,b)=>m+Number(b.profit||0),0)||d-g;t.innerHTML=`
+        </form>`,onOpen:()=>{document.getElementById("bnkTxnForm").onsubmit=async r=>{r.preventDefault(),await N("/api/banking/transactions",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(r.target).entries()))}),D(),C("Transaction saved"),n()}}})}}n()}async function li(t,e){let n="coa";async function a(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="accBackBtn">←</button><h1>Accounting</h1></div></div><div class="page-body">${X(3)}</div>`,document.getElementById("accBackBtn").onclick=()=>e.back();const[l,r,u,c]=await Promise.all([N("/api/chart-of-accounts").catch(()=>[]),N("/api/journal-entries").catch(()=>[]),N("/api/accounting-reports").catch(()=>[]),N("/api/reports/profit").catch(()=>[])]);i(Array.isArray(l)?l:l.rows||[],Array.isArray(r)?r:r.rows||[],Array.isArray(u)?u:[],Array.isArray(c)?c:[])}function i(l,r,u,c){const s=m=>l.filter(b=>String(b.account_type||b.type||"").toLowerCase()===m).reduce((b,g)=>b+Number(g.closing_balance??g.balance??0),0),v=s("asset"),p=s("liability")+s("equity"),d=s("income"),f=s("expense"),y=c.reduce((m,b)=>m+Number(b.profit||0),0)||d-f;t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="accBackBtn">←</button><h1>Accounting</h1></div>
         <button type="button" class="btn btn-sm btn-dark" id="accTopAddBtn">${n==="journal"?"+ Journal":n==="coa"?"+ Account":"+ Snapshot"}</button>
@@ -4288,20 +4372,20 @@ Amount: ${T(s.amount)}
           <div class="doc-card"><div class="flex-between"><div><div class="fw-700">${o(m.account_name||m.name)}</div><div class="text-xs muted">${o(m.account_group||m.type||"")} · ${o(m.account_type||"")}</div></div><strong>${T(m.closing_balance??m.balance??0)}</strong></div></div>
         `).join(""):'<div class="section-card muted" style="text-align:center">No ledger accounts yet. Tap + Account to create one.</div>':""}
         ${n==="journal"?r.length?r.slice(0,50).map(m=>`
-          <div class="doc-card"><div class="flex-between"><div><div class="fw-700">${o(m.entry_name||m.journal_no||m.narration||"Journal")}</div><div class="text-xs muted">${o(m.journal_no||"")} · ${j(m.entry_date)}${m.debit_account_name?` · ${o(m.debit_account_name)} → ${o(m.credit_account_name||"")}`:""}</div></div><strong>${T(m.amount||m.total_debit||0)}</strong></div></div>
+          <div class="doc-card"><div class="flex-between"><div><div class="fw-700">${o(m.entry_name||m.journal_no||m.narration||"Journal")}</div><div class="text-xs muted">${o(m.journal_no||"")} · ${M(m.entry_date)}${m.debit_account_name?` · ${o(m.debit_account_name)} → ${o(m.credit_account_name||"")}`:""}</div></div><strong>${T(m.amount||m.total_debit||0)}</strong></div></div>
         `).join(""):'<div class="section-card muted" style="text-align:center">No journal entries yet. Tap + Journal to post one.</div>':""}
         ${n==="summary"?`
           <section class="section-card">
             <h2 class="section-title" style="margin-bottom:8px">Balance Sheet &amp; P&amp;L Overview</h2>
             <div class="list-row"><span>Total Assets</span><strong>${T(v)}</strong></div>
-            <div class="list-row"><span>Liabilities &amp; Capital</span><strong>${T(u)}</strong></div>
+            <div class="list-row"><span>Liabilities &amp; Capital</span><strong>${T(p)}</strong></div>
             <div class="list-row"><span>Total Income</span><strong style="color:#16a34a">${T(d)}</strong></div>
-            <div class="list-row"><span>Total Expenses</span><strong style="color:#dc2626">${T(g)}</strong></div>
-            <div class="list-row"><span>Net Profit (Invoices - Expenses)</span><strong style="color:${f>=0?"#16a34a":"#dc2626"}">${T(f)}</strong></div>
+            <div class="list-row"><span>Total Expenses</span><strong style="color:#dc2626">${T(f)}</strong></div>
+            <div class="list-row"><span>Net Profit (Invoices - Expenses)</span><strong style="color:${y>=0?"#16a34a":"#dc2626"}">${T(y)}</strong></div>
           </section>
           <section class="section-card">
-            <h2 class="section-title" style="margin-bottom:8px">Saved Report Snapshots (${p.length})</h2>
-            ${p.length?p.map(m=>`
+            <h2 class="section-title" style="margin-bottom:8px">Saved Report Snapshots (${u.length})</h2>
+            ${u.length?u.map(m=>`
               <div class="list-row">
                 <div><div class="fw-700">${o(m.report_name)}</div><div class="text-xs muted">${o(m.reference_no)} · ${o(m.date_range)}</div></div>
                 <span class="chip chip-paid">${o(m.status||"Generated")}</span>
@@ -4309,7 +4393,7 @@ Amount: ${T(s.amount)}
             `).join(""):'<div class="muted text-sm">No snapshots generated yet. Tap + Snapshot above.</div>'}
           </section>
         `:""}
-      </div>`,document.getElementById("accBackBtn").onclick=()=>e.back(),t.querySelectorAll("[data-at]").forEach(m=>{m.onclick=()=>{n=m.dataset.at,i(l,r,p,c)}}),document.getElementById("accTopAddBtn").onclick=async()=>{n==="coa"?q({title:"New Ledger Account",html:`<form id="coaAddForm">
+      </div>`,document.getElementById("accBackBtn").onclick=()=>e.back(),t.querySelectorAll("[data-at]").forEach(m=>{m.onclick=()=>{n=m.dataset.at,i(l,r,u,c)}}),document.getElementById("accTopAddBtn").onclick=async()=>{n==="coa"?F({title:"New Ledger Account",html:`<form id="coaAddForm">
             <div class="field"><label>Account Name</label><input class="input" name="account_name" required></div>
             <div class="row-2">
               <div class="field"><label>Type</label><select class="select" name="account_type"><option>Asset</option><option>Liability</option><option>Equity</option><option>Income</option><option>Expense</option></select></div>
@@ -4317,7 +4401,7 @@ Amount: ${T(s.amount)}
             </div>
             <div class="field"><label>Opening Balance (₹)</label><input class="input" type="number" step="0.01" name="opening_balance" value="0"></div>
             <button type="submit" class="btn btn-primary" style="width:100%">Create Account</button>
-          </form>`,onOpen:()=>{document.getElementById("coaAddForm").onsubmit=async m=>{m.preventDefault(),await P("/api/chart-of-accounts",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(m.target).entries()))}),D(),C("Account added"),a()}}}):n==="journal"?q({title:"Post Journal Entry",html:`<form id="jvAddForm">
+          </form>`,onOpen:()=>{document.getElementById("coaAddForm").onsubmit=async m=>{m.preventDefault(),await N("/api/chart-of-accounts",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(m.target).entries()))}),D(),C("Account added"),a()}}}):n==="journal"?F({title:"Post Journal Entry",html:`<form id="jvAddForm">
             <div class="field"><label>Entry Title</label><input class="input" name="entry_name" value="Adjustment Entry" required></div>
             <div class="row-2">
               <div class="field"><label>Debit Account</label><select class="select" name="debit_account_id">${l.map(m=>`<option value="${m.id}">${o(m.account_name||m.name)}</option>`).join("")}</select></div>
@@ -4325,11 +4409,11 @@ Amount: ${T(s.amount)}
             </div>
             <div class="row-2">
               <div class="field"><label>Amount (₹)</label><input class="input" type="number" step="0.01" min="0.01" name="amount" required></div>
-              <div class="field"><label>Date</label><input class="input" type="date" name="entry_date" value="${W()}"></div>
+              <div class="field"><label>Date</label><input class="input" type="date" name="entry_date" value="${G()}"></div>
             </div>
             <div class="field"><label>Narration</label><input class="input" name="narration"></div>
             <button type="submit" class="btn btn-primary" style="width:100%">Post Journal Entry</button>
-          </form>`,onOpen:()=>{document.getElementById("jvAddForm").onsubmit=async m=>{m.preventDefault(),await P("/api/journal-entries",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(m.target).entries()))}),D(),C("Journal posted"),a()}}}):(await P("/api/accounting-reports",{method:"POST",body:JSON.stringify({report_name:`Financial Statement (${W()})`,date_range:`${W()} to ${W()}`,data:{assets:v,liabilities:u,income:d,expense:g,profitNet:f}})}),C("Accounting snapshot saved"),a())}}a()}async function si(t,e){var p;const n=((p=e.boot)==null?void 0:p.business)||{};let a=await P("/api/digital-signature/profile").catch(()=>({})),i="intro";function l(){q({title:"Perform Digital Signature",html:`
+          </form>`,onOpen:()=>{document.getElementById("jvAddForm").onsubmit=async m=>{m.preventDefault(),await N("/api/journal-entries",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(m.target).entries()))}),D(),C("Journal posted"),a()}}}):(await N("/api/accounting-reports",{method:"POST",body:JSON.stringify({report_name:`Financial Statement (${G()})`,date_range:`${G()} to ${G()}`,data:{assets:v,liabilities:p,income:d,expense:f,profitNet:y}})}),C("Accounting snapshot saved"),a())}}a()}async function ri(t,e){var u;const n=((u=e.boot)==null?void 0:u.business)||{};let a=await N("/api/digital-signature/profile").catch(()=>({})),i="intro";function l(){F({title:"Perform Digital Signature",html:`
         <form id="dsVerifyForm">
           <div class="field"><label>Authorised Signatory Name (as per Aadhaar)</label><input class="input" name="signer_name" value="${o(a.signer_name||n.name||"")}" required></div>
           <div class="row-2">
@@ -4338,7 +4422,7 @@ Amount: ${T(s.amount)}
           </div>
           <div class="field"><label>Aadhaar Last 4 Digits / Masked ID</label><input class="input" name="masked_id" value="${o(a.masked_id||"************ 1234")}" placeholder="************ 1234" required></div>
           <button type="submit" class="btn btn-primary" style="width:100%;min-height:46px;font-size:15px;font-weight:600;border-radius:10px">Verify &amp; Sign Demo Invoice</button>
-        </form>`,onOpen:()=>{document.getElementById("dsVerifyForm").onsubmit=async c=>{c.preventDefault();const s=Object.fromEntries(new FormData(c.target).entries());await P("/api/digital-signature/profile",{method:"POST",body:JSON.stringify(s)}),a={...a,...s},D(),C("Digital Signature verified & saved"),i="intro",r()}}})}function r(){const c=a.signer_name||n.name||"Nest Books User",s=a.masked_id||"************ 1234",v=new Date().toString().replace(/\s*\(.*\)$/,"");if(i==="verify"){t.innerHTML=`
+        </form>`,onOpen:()=>{document.getElementById("dsVerifyForm").onsubmit=async c=>{c.preventDefault();const s=Object.fromEntries(new FormData(c.target).entries());await N("/api/digital-signature/profile",{method:"POST",body:JSON.stringify(s)}),a={...a,...s},D(),C("Digital Signature verified & saved"),i="intro",r()}}})}function r(){const c=a.signer_name||n.name||"Nest Books User",s=a.masked_id||"************ 1234",v=new Date().toString().replace(/\s*\(.*\)$/,"");if(i==="verify"){t.innerHTML=`
         <div style="min-height:100vh;background:#fff;display:flex;flex-direction:column">
           <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff">
             <button type="button" id="dsVerBackBtn" style="font-size:22px;color:#111827;padding:4px 6px">←</button>
@@ -4392,7 +4476,7 @@ Amount: ${T(s.amount)}
           <div class="ref-sticky-footer">
             <button type="button" class="btn btn-primary" id="dsPerformBtn" style="width:100%;min-height:48px;font-size:15px;font-weight:600;border-radius:10px">Perform Digital Signature</button>
           </div>
-        </div>`,document.getElementById("dsVerBackBtn").onclick=()=>{i="intro",r()},document.getElementById("dsVerHelpBtn").onclick=()=>{q({title:"Digital Signature Help",html:'<p class="text-sm" style="line-height:1.6;color:#334155">Use your own Aadhaar / Authorised Signatory details to verify your name on a demo document. Once verified, your digital signature details automatically appear on invoice PDFs when Signature is enabled.</p>'})},document.getElementById("dsPerformBtn").onclick=l;return}t.innerHTML=`
+        </div>`,document.getElementById("dsVerBackBtn").onclick=()=>{i="intro",r()},document.getElementById("dsVerHelpBtn").onclick=()=>{F({title:"Digital Signature Help",html:'<p class="text-sm" style="line-height:1.6;color:#334155">Use your own Aadhaar / Authorised Signatory details to verify your name on a demo document. Once verified, your digital signature details automatically appear on invoice PDFs when Signature is enabled.</p>'})},document.getElementById("dsPerformBtn").onclick=l;return}t.innerHTML=`
       <div style="min-height:100vh;background:#f8f7f2;display:flex;flex-direction:column">
         <div style="background:linear-gradient(180deg,#d4bc70 0%,#e9dcb3 65%,#f8f7f2 100%);padding:14px 16px 18px;position:relative">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
@@ -4429,11 +4513,11 @@ Amount: ${T(s.amount)}
             </div>
 
             <div style="display:flex;flex-direction:column;gap:14px">
-              ${[["Enhanced Security","They protect documents from unauthorized alterations."],["Fraud Prevention","Digital signatures are backed by unique digital identities, making them highly secure and reducing the risk of forgery."],["Legal Validity","Digital signatures hold legal validity and are widely accepted."]].map(([u,d])=>`
+              ${[["Enhanced Security","They protect documents from unauthorized alterations."],["Fraud Prevention","Digital signatures are backed by unique digital identities, making them highly secure and reducing the risk of forgery."],["Legal Validity","Digital signatures hold legal validity and are widely accepted."]].map(([p,d])=>`
                 <div style="display:flex;align-items:flex-start;gap:10px">
                   <span style="color:#64748b;font-weight:700;font-size:14px;margin-top:1px">✓</span>
                   <div>
-                    <div style="font-size:15px;font-weight:700;color:#1e293b">${u}</div>
+                    <div style="font-size:15px;font-weight:700;color:#1e293b">${p}</div>
                     <div style="font-size:13.5px;color:#64748b;margin-top:3px;line-height:1.45">${d}</div>
                   </div>
                 </div>
@@ -4451,7 +4535,7 @@ Amount: ${T(s.amount)}
             <span>Always use your own Aadhaar details when performing a digital signature.</span>
           </div>
         </div>
-      </div>`,document.getElementById("dsBackBtn").onclick=()=>e.back(),document.getElementById("dsSetupStartBtn").onclick=()=>{i="verify",r()}}r()}async function li(t,e){async function n(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="stfBackBtn">←</button><h1>Manage Staff</h1></div><button type="button" class="btn btn-sm btn-dark" id="stfAddBtn">+ Add</button></div><div class="page-body">${ee(3)}</div>`,document.getElementById("stfBackBtn").onclick=()=>e.back();const i=(await P("/api/staff")).rows||[];t.innerHTML=`
+      </div>`,document.getElementById("dsBackBtn").onclick=()=>e.back(),document.getElementById("dsSetupStartBtn").onclick=()=>{i="verify",r()}}r()}async function di(t,e){async function n(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="stfBackBtn">←</button><h1>Manage Staff</h1></div><button type="button" class="btn btn-sm btn-dark" id="stfAddBtn">+ Add</button></div><div class="page-body">${X(3)}</div>`,document.getElementById("stfBackBtn").onclick=()=>e.back();const i=(await N("/api/staff")).rows||[];t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="stfBackBtn">←</button><h1>Manage Staff (${i.length})</h1></div>
         <button type="button" class="btn btn-sm btn-dark" id="stfAddBtn">+ Add</button>
@@ -4469,13 +4553,13 @@ Amount: ${T(s.amount)}
             </div>
           </div>
         `).join(""):'<div class="section-card muted" style="text-align:center">No staff members added yet.</div>'}
-      </div>`,document.getElementById("stfBackBtn").onclick=()=>e.back();const l=(r=null)=>{q({title:r?`Edit ${r.name}`:"Add Staff & Login Access",html:`<form id="stfForm">
+      </div>`,document.getElementById("stfBackBtn").onclick=()=>e.back();const l=(r=null)=>{F({title:r?`Edit ${r.name}`:"Add Staff & Login Access",html:`<form id="stfForm">
           <div class="field"><label>Name</label><input class="input" name="name" value="${o((r==null?void 0:r.name)||"")}" required></div>
           <div class="row-2"><div class="field"><label>Mobile</label><input class="input" name="mobile" value="${o((r==null?void 0:r.mobile)||"")}" required></div><div class="field"><label>Email</label><input class="input" name="email" type="email" value="${o((r==null?void 0:r.email)||"")}"></div></div>
-          <div class="field"><label>Role</label><select class="select" name="role">${["Staff","Accountant","Manager","Viewer","Owner"].map(p=>`<option ${((r==null?void 0:r.role)||"Staff")===p?"selected":""}>${p}</option>`).join("")}</select></div>
+          <div class="field"><label>Role</label><select class="select" name="role">${["Staff","Accountant","Manager","Viewer","Owner"].map(u=>`<option ${((r==null?void 0:r.role)||"Staff")===u?"selected":""}>${u}</option>`).join("")}</select></div>
           <div class="field"><label>${r?"New Password (Optional)":"App Login Password (Optional, min 6 chars)"}</label><input class="input" name="password" type="password" minlength="6" placeholder="Leave blank to keep unchanged"></div>
           <button type="submit" class="btn btn-primary" style="width:100%">Save Staff Member</button>
-        </form>`,onOpen:()=>{document.getElementById("stfForm").onsubmit=async p=>{p.preventDefault();const c=Object.fromEntries(new FormData(p.target).entries());c.password||delete c.password,r?await P(`/api/staff/${r.id}`,{method:"PUT",body:JSON.stringify(c)}):await P("/api/staff",{method:"POST",body:JSON.stringify(c)}),D(),C("Staff saved"),n()}}})};document.getElementById("stfAddBtn").onclick=()=>l(null),t.querySelectorAll(".stf-edit-btn").forEach(r=>{r.onclick=()=>{const p=i.find(c=>String(c.id)===r.dataset.id);p&&l(p)}}),t.querySelectorAll(".stf-del-btn").forEach(r=>{r.onclick=async()=>{await P(`/api/staff/${r.dataset.id}`,{method:"DELETE"}),C("Staff removed"),n()}})}n()}async function ri(t,e){let n="records";async function a(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="gstBackBtn">←</button><h1>GST Filing</h1></div></div><div class="page-body">${ee(3)}</div>`,document.getElementById("gstBackBtn").onclick=()=>e.back();const[l,r,p]=await Promise.all([P("/api/gst-filing/session").catch(()=>null),P("/api/gst-filing/records").catch(()=>[]),P("/api/gst-filing/reconcile").catch(()=>({summary:{},rows:[]}))]);i(l,Array.isArray(r)?r:[],p)}function i(l,r,p){var s,v,u,d,g,f;const c=p.rows||[];t.innerHTML=`
+        </form>`,onOpen:()=>{document.getElementById("stfForm").onsubmit=async u=>{u.preventDefault();const c=Object.fromEntries(new FormData(u.target).entries());c.password||delete c.password,r?await N(`/api/staff/${r.id}`,{method:"PUT",body:JSON.stringify(c)}):await N("/api/staff",{method:"POST",body:JSON.stringify(c)}),D(),C("Staff saved"),n()}}})};document.getElementById("stfAddBtn").onclick=()=>l(null),t.querySelectorAll(".stf-edit-btn").forEach(r=>{r.onclick=()=>{const u=i.find(c=>String(c.id)===r.dataset.id);u&&l(u)}}),t.querySelectorAll(".stf-del-btn").forEach(r=>{r.onclick=async()=>{await N(`/api/staff/${r.dataset.id}`,{method:"DELETE"}),C("Staff removed"),n()}})}n()}async function ci(t,e){let n="records";async function a(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="gstBackBtn">←</button><h1>GST Filing</h1></div></div><div class="page-body">${X(3)}</div>`,document.getElementById("gstBackBtn").onclick=()=>e.back();const[l,r,u]=await Promise.all([N("/api/gst-filing/session").catch(()=>null),N("/api/gst-filing/records").catch(()=>[]),N("/api/gst-filing/reconcile").catch(()=>({summary:{},rows:[]}))]);i(l,Array.isArray(r)?r:[],u)}function i(l,r,u){var s,v,p,d,f,y;const c=u.rows||[];t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="gstBackBtn">←</button><h1>GST Filing &amp; Reconciliation</h1></div>
         <button type="button" class="btn btn-sm btn-dark" id="gstAddRecBtn">+ GSTR Row</button>
@@ -4495,7 +4579,7 @@ Amount: ${T(s.amount)}
         ${n==="records"?r.length?r.map(m=>`
           <div class="doc-card">
             <div class="doc-card-top">
-              <div><div class="fw-700">${o(m.supplier_name||m.supplier_gstin)}</div><div class="text-xs muted">${o(m.return_type)} · ${o(m.invoice_number)} · ${j(m.invoice_date)}</div></div>
+              <div><div class="fw-700">${o(m.supplier_name||m.supplier_gstin)}</div><div class="text-xs muted">${o(m.return_type)} · ${o(m.invoice_number)} · ${M(m.invoice_date)}</div></div>
               <div style="text-align:right"><strong>${T(m.taxable_amount??m.taxable_value??0)}</strong><div class="text-xs muted">Tax ${T(m.total_tax??0)}</div></div>
             </div>
             <div style="text-align:right"><button type="button" class="text-xs fw-700 gst-del-rec" data-id="${m.id}" style="color:#dc2626">Remove</button></div>
@@ -4503,29 +4587,29 @@ Amount: ${T(s.amount)}
         `).join(""):'<div class="section-card muted" style="text-align:center">No GSTR-2A/2B portal rows saved yet. Tap + GSTR Row to add.</div>':`
           <section class="section-card">
             <h2 class="section-title" style="margin-bottom:8px">ITC Match Summary</h2>
-            <div class="list-row"><span>Matched Bills</span><strong style="color:#16a34a">${((s=p.summary)==null?void 0:s.matched)??0}</strong></div>
-            <div class="list-row"><span>Mismatch / Review</span><strong style="color:#d97706">${((v=p.summary)==null?void 0:v.mismatch)??((u=p.summary)==null?void 0:u.mismatched)??0}</strong></div>
-            <div class="list-row"><span>Missing in Books / Portal</span><strong style="color:#dc2626">${((d=p.summary)==null?void 0:d.missing)??(((g=p.summary)==null?void 0:g.missing_in_books)??0)+(((f=p.summary)==null?void 0:f.missing_in_portal)??0)}</strong></div>
+            <div class="list-row"><span>Matched Bills</span><strong style="color:#16a34a">${((s=u.summary)==null?void 0:s.matched)??0}</strong></div>
+            <div class="list-row"><span>Mismatch / Review</span><strong style="color:#d97706">${((v=u.summary)==null?void 0:v.mismatch)??((p=u.summary)==null?void 0:p.mismatched)??0}</strong></div>
+            <div class="list-row"><span>Missing in Books / Portal</span><strong style="color:#dc2626">${((d=u.summary)==null?void 0:d.missing)??(((f=u.summary)==null?void 0:f.missing_in_books)??0)+(((y=u.summary)==null?void 0:y.missing_in_portal)??0)}</strong></div>
           </section>
           ${c.slice(0,40).map(m=>`
             <div class="doc-card">
               <div class="doc-card-top">
                 <div><div class="fw-700">${o(m.supplier_name||m.supplier_gstin||"-")}</div><div class="text-xs muted">${o(m.invoice_number)} · Portal ${T(m.portal_tax||0)} vs Books ${T(m.books_tax||0)}</div></div>
-                <span class="${be(m.status==="Matched"?"Paid":"Cancelled")}">${o(m.status)}</span>
+                <span class="${me(m.status==="Matched"?"Paid":"Cancelled")}">${o(m.status)}</span>
               </div>
             </div>`).join("")}
         `}
-      </div>`,document.getElementById("gstBackBtn").onclick=()=>e.back(),t.querySelectorAll("[data-gt]").forEach(m=>{m.onclick=()=>{n=m.dataset.gt,i(l,r,p)}}),document.getElementById("gstConnBtn").onclick=()=>{var m,b;q({title:"GST Portal Session Details",html:`<form id="gstSessForm">
+      </div>`,document.getElementById("gstBackBtn").onclick=()=>e.back(),t.querySelectorAll("[data-gt]").forEach(m=>{m.onclick=()=>{n=m.dataset.gt,i(l,r,u)}}),document.getElementById("gstConnBtn").onclick=()=>{var m,b;F({title:"GST Portal Session Details",html:`<form id="gstSessForm">
           <div class="field"><label>GSTIN</label><input class="input" name="gstin" value="${o((l==null?void 0:l.gstin)||((b=(m=e.boot)==null?void 0:m.business)==null?void 0:b.gstin)||"")}" required></div>
           <div class="field"><label>GST Portal Username</label><input class="input" name="username" value="${o((l==null?void 0:l.username)||"")}" required></div>
           <button type="submit" class="btn btn-primary" style="width:100%">Save Portal Session</button>
-        </form>`,onOpen:()=>{document.getElementById("gstSessForm").onsubmit=async h=>{h.preventDefault(),await P("/api/gst-filing/session",{method:"POST",body:JSON.stringify({...Object.fromEntries(new FormData(h.target).entries()),connected:!0})}),D(),C("GST session saved"),a()}}})},document.getElementById("gstAddRecBtn").onclick=()=>{q({title:"Add GSTR-2A / 2B Record",html:`<form id="gstRecForm">
-          <div class="row-2"><div class="field"><label>Return Type</label><select class="select" name="return_type"><option>GSTR2B</option><option>GSTR2A</option></select></div><div class="field"><label>Period (YYYY-MM)</label><input class="input" name="period" value="${W().slice(0,7)}"></div></div>
+        </form>`,onOpen:()=>{document.getElementById("gstSessForm").onsubmit=async g=>{g.preventDefault(),await N("/api/gst-filing/session",{method:"POST",body:JSON.stringify({...Object.fromEntries(new FormData(g.target).entries()),connected:!0})}),D(),C("GST session saved"),a()}}})},document.getElementById("gstAddRecBtn").onclick=()=>{F({title:"Add GSTR-2A / 2B Record",html:`<form id="gstRecForm">
+          <div class="row-2"><div class="field"><label>Return Type</label><select class="select" name="return_type"><option>GSTR2B</option><option>GSTR2A</option></select></div><div class="field"><label>Period (YYYY-MM)</label><input class="input" name="period" value="${G().slice(0,7)}"></div></div>
           <div class="row-2"><div class="field"><label>Supplier Name</label><input class="input" name="supplier_name" required></div><div class="field"><label>Supplier GSTIN</label><input class="input" name="supplier_gstin"></div></div>
-          <div class="row-2"><div class="field"><label>Invoice Number</label><input class="input" name="invoice_number" required></div><div class="field"><label>Invoice Date</label><input class="input" type="date" name="invoice_date" value="${W()}"></div></div>
+          <div class="row-2"><div class="field"><label>Invoice Number</label><input class="input" name="invoice_number" required></div><div class="field"><label>Invoice Date</label><input class="input" type="date" name="invoice_date" value="${G()}"></div></div>
           <div class="row-2"><div class="field"><label>Taxable Amount</label><input class="input" type="number" step="0.01" name="taxable_amount" required></div><div class="field"><label>Total Tax (ITC)</label><input class="input" type="number" step="0.01" name="total_tax" required></div></div>
           <button type="submit" class="btn btn-primary" style="width:100%">Save Record &amp; Reconcile</button>
-        </form>`,onOpen:()=>{document.getElementById("gstRecForm").onsubmit=async m=>{m.preventDefault(),await P("/api/gst-filing/records",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(m.target).entries()))}),D(),C("Record added"),a()}}})},t.querySelectorAll(".gst-del-rec").forEach(m=>{m.onclick=async()=>{await P(`/api/gst-filing/records/${m.dataset.id}`,{method:"DELETE"}),C("Removed"),a()}})}a()}async function di(t,e){const n=await P("/api/tax-settings");t.innerHTML=`
+        </form>`,onOpen:()=>{document.getElementById("gstRecForm").onsubmit=async m=>{m.preventDefault(),await N("/api/gst-filing/records",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(m.target).entries()))}),D(),C("Record added"),a()}}})},t.querySelectorAll(".gst-del-rec").forEach(m=>{m.onclick=async()=>{await N(`/api/gst-filing/records/${m.dataset.id}`,{method:"DELETE"}),C("Removed"),a()}})}a()}async function pi(t,e){const n=await N("/api/tax-settings");t.innerHTML=`
     <div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="taxBackBtn">←</button><h1>Tax &amp; Auto-Sync Settings</h1></div></div>
     <div class="page-body">
       <section class="section-card">
@@ -4538,7 +4622,7 @@ Amount: ${T(s.amount)}
           <button type="submit" class="btn btn-primary" style="width:100%">Save Tax Settings</button>
         </form>
       </section>
-    </div>`,document.getElementById("taxBackBtn").onclick=()=>e.back(),document.getElementById("mobTaxForm").onsubmit=async a=>{a.preventDefault();const i=a.target;await P("/api/tax-settings",{method:"PUT",body:JSON.stringify({gstin:i.gstin.value.trim(),pan:i.pan.value.trim(),tax_inclusive_default:i.tax_inclusive_default.checked?1:0,invoice_autosync:i.invoice_autosync.checked?1:0,terms_conditions:i.terms_conditions.value})}),C("Tax settings synced"),await e.reloadBoot()}}async function ci(t,e){async function n(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="resBackBtn">←</button><h1>Restore Deleted Docs</h1></div></div><div class="page-body">${ee(3)}</div>`,document.getElementById("resBackBtn").onclick=()=>e.back();const a=await P("/api/deleted-documents");t.innerHTML=`
+    </div>`,document.getElementById("taxBackBtn").onclick=()=>e.back(),document.getElementById("mobTaxForm").onsubmit=async a=>{a.preventDefault();const i=a.target;await N("/api/tax-settings",{method:"PUT",body:JSON.stringify({gstin:i.gstin.value.trim(),pan:i.pan.value.trim(),tax_inclusive_default:i.tax_inclusive_default.checked?1:0,invoice_autosync:i.invoice_autosync.checked?1:0,terms_conditions:i.terms_conditions.value})}),C("Tax settings synced"),await e.reloadBoot()}}async function ui(t,e){async function n(){t.innerHTML=`<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="resBackBtn">←</button><h1>Restore Deleted Docs</h1></div></div><div class="page-body">${X(3)}</div>`,document.getElementById("resBackBtn").onclick=()=>e.back();const a=await N("/api/deleted-documents");t.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="resBackBtn">←</button><h1>Restore Deleted Docs (${a.length})</h1></div>
         ${a.length?'<button type="button" class="btn btn-sm btn-dark" id="resAllBtn">Restore All</button>':""}
@@ -4547,7 +4631,7 @@ Amount: ${T(s.amount)}
         ${a.length?a.map(l=>`
           <div class="doc-card">
             <div class="doc-card-top">
-              <div><div class="fw-700">${o(l.doc_type)} · ${o(l.doc_number)}</div><div class="text-xs muted">${o(l.party_name||"-")} · Deleted ${j(l.deleted_date)}</div></div>
+              <div><div class="fw-700">${o(l.doc_type)} · ${o(l.doc_number)}</div><div class="text-xs muted">${o(l.party_name||"-")} · Deleted ${M(l.deleted_date)}</div></div>
               <strong>${T(l.amount||0)}</strong>
             </div>
             <div class="doc-actions-row">
@@ -4556,7 +4640,7 @@ Amount: ${T(s.amount)}
             </div>
           </div>
         `).join(""):'<div class="section-card muted" style="text-align:center">Trash is empty. Deleted invoices, purchases and quotations appear here.</div>'}
-      </div>`,document.getElementById("resBackBtn").onclick=()=>e.back();const i=document.getElementById("resAllBtn");i&&(i.onclick=async()=>{await P("/api/deleted-documents/restore-bulk",{method:"POST",body:JSON.stringify({ids:a.map(l=>l.id)})}),C("All documents restored"),await e.reloadBoot(),n()}),t.querySelectorAll(".res-ok-btn").forEach(l=>{l.onclick=async()=>{await P(`/api/deleted-documents/${l.dataset.id}/restore`,{method:"POST",body:"{}"}),C("Document restored & synced"),await e.reloadBoot(),n()}}),t.querySelectorAll(".res-perm-btn").forEach(l=>{l.onclick=async()=>{await P(`/api/deleted-documents/${l.dataset.id}`,{method:"DELETE"}),C("Removed permanently"),n()}})}n()}const dn=document.getElementById("app"),lt={home:{screen:"home",params:{}},pay:{screen:"pay",params:{}},settings:{screen:"settings",params:{}}},Ce=new Map;let Ae=null,Gt=0;function pi(){const t=document.querySelectorAll(".ref-overlay-page");if(!t.length)return!1;const e=t[t.length-1],n=e.querySelector("#bizOvCloseBtn, #plBackBtn, #prlBackBtn, #qsBackBtn, #isBackBtn, #abBackBtn, #draftCloseBtn, #qDraftCloseBtn, #dnDraftCloseBtn, #rbCloseBtn, [data-ov-close]");return n?n.click():e.remove(),!0}const R={boot:null,activeTab:"home",screen:"home",params:{},history:[]},H={get boot(){return R.boot},getScreenState(t,e={}){return Ce.has(t)||Ce.set(t,{...e}),Ce.get(t)},setScreenState(t,e={}){const n=Ce.get(t)||{};Ce.set(t,{...n,...e})},navigate(t,e={}){if(!(R.screen===t&&JSON.stringify(R.params||{})===JSON.stringify(e||{}))){const a=window.scrollY||document.documentElement.scrollTop||0;R.history.push({tab:R.activeTab,screen:R.screen,params:R.params,scrollY:a}),R.history.length>50&&R.history.shift()}["home","pay","settings"].includes(t)&&(R.activeTab=t),R.screen=t,R.params=e,lt[R.activeTab]={screen:t,params:e},Ae=0,me()},switchTab(t){if(t==="contact"){ht(H);return}const e=lt[t]||{screen:t,params:{}};if(t!==R.activeTab||e.screen!==R.screen){const n=window.scrollY||document.documentElement.scrollTop||0;R.history.push({tab:R.activeTab,screen:R.screen,params:R.params,scrollY:n}),R.history.length>50&&R.history.shift()}R.activeTab=t,R.screen=e.screen,R.params=e.params,Ae=0,me()},back(t={}){if(se){he();return}if(document.getElementById("nbSheetBackdrop")){D();return}if(pi())return;const e=R.history.pop();if(e){R.activeTab=e.tab,R.screen=e.screen,R.params=e.params||{},lt[e.tab]={screen:e.screen,params:e.params||{}},Ae=Number(e.scrollY||0),me();return}if(R.screen!=="home"){R.activeTab="home",R.screen="home",R.params={},Ae=0,me();return}if(t.fromHardwareBack){const n=Date.now();n-Gt<2e3?rt.exitApp():(Gt=n,C("Press back again to exit"))}},rerender(){me()},async reloadBoot(){R.boot=await P("/api/bootstrap")},openDrawer(){ui()},async logout(){await P("/api/auth/logout",{method:"POST",body:"{}"}).catch(()=>{}),V.token="",await ae.clearToken(),R.boot=null,R.history=[],Ce.clear(),Qe()}};function Qe(){he(),D(),ta(dn,{onLoginSuccess:async()=>{await H.reloadBoot(),R.activeTab="home",R.screen="home",R.history=[],me()}})}let se=null;function he(){se&&(se.remove(),se=null)}function ui(){var n,a;he();const t=((n=R.boot)==null?void 0:n.business)||{},e=((a=R.boot)==null?void 0:a.current_user)||{};se=document.createElement("div"),se.className="drawer-backdrop",se.innerHTML=`
+      </div>`,document.getElementById("resBackBtn").onclick=()=>e.back();const i=document.getElementById("resAllBtn");i&&(i.onclick=async()=>{await N("/api/deleted-documents/restore-bulk",{method:"POST",body:JSON.stringify({ids:a.map(l=>l.id)})}),C("All documents restored"),await e.reloadBoot(),n()}),t.querySelectorAll(".res-ok-btn").forEach(l=>{l.onclick=async()=>{await N(`/api/deleted-documents/${l.dataset.id}/restore`,{method:"POST",body:"{}"}),C("Document restored & synced"),await e.reloadBoot(),n()}}),t.querySelectorAll(".res-perm-btn").forEach(l=>{l.onclick=async()=>{await N(`/api/deleted-documents/${l.dataset.id}`,{method:"DELETE"}),C("Removed permanently"),n()}})}n()}const dn=document.getElementById("app"),lt={home:{screen:"home",params:{}},pay:{screen:"pay",params:{}},settings:{screen:"settings",params:{}}},Ae=new Map;let Te=null,Wt=0;function mi(){const t=document.querySelectorAll(".ref-overlay-page");if(!t.length)return!1;const e=t[t.length-1],n=e.querySelector("#bizOvCloseBtn, #plBackBtn, #prlBackBtn, #qsBackBtn, #isBackBtn, #abBackBtn, #draftCloseBtn, #qDraftCloseBtn, #dnDraftCloseBtn, #rbCloseBtn, [data-ov-close]");return n?n.click():e.remove(),!0}const R={boot:null,activeTab:"home",screen:"home",params:{},history:[]},H={get boot(){return R.boot},getScreenState(t,e={}){return Ae.has(t)||Ae.set(t,{...e}),Ae.get(t)},setScreenState(t,e={}){const n=Ae.get(t)||{};Ae.set(t,{...n,...e})},navigate(t,e={}){if(!(R.screen===t&&JSON.stringify(R.params||{})===JSON.stringify(e||{}))){const a=window.scrollY||document.documentElement.scrollTop||0;R.history.push({tab:R.activeTab,screen:R.screen,params:R.params,scrollY:a}),R.history.length>50&&R.history.shift()}["home","pay","settings"].includes(t)&&(R.activeTab=t),R.screen=t,R.params=e,lt[R.activeTab]={screen:t,params:e},Te=0,be()},switchTab(t){if(t==="contact"){ht(H);return}const e=lt[t]||{screen:t,params:{}};if(t!==R.activeTab||e.screen!==R.screen){const n=window.scrollY||document.documentElement.scrollTop||0;R.history.push({tab:R.activeTab,screen:R.screen,params:R.params,scrollY:n}),R.history.length>50&&R.history.shift()}R.activeTab=t,R.screen=e.screen,R.params=e.params,Te=0,be()},back(t={}){if(se){he();return}if(document.getElementById("nbSheetBackdrop")){D();return}if(mi())return;const e=R.history.pop();if(e){R.activeTab=e.tab,R.screen=e.screen,R.params=e.params||{},lt[e.tab]={screen:e.screen,params:e.params||{}},Te=Number(e.scrollY||0),be();return}if(R.screen!=="home"){R.activeTab="home",R.screen="home",R.params={},Te=0,be();return}if(t.fromHardwareBack){const n=Date.now();n-Wt<2e3?rt.exitApp():(Wt=n,C("Press back again to exit"))}},rerender(){be()},async reloadBoot(){R.boot=await N("/api/bootstrap")},openDrawer(){bi()},async logout(){await N("/api/auth/logout",{method:"POST",body:"{}"}).catch(()=>{}),J.token="",await ae.clearToken(),R.boot=null,R.history=[],Ae.clear(),Ve()}};function Ve(){he(),D(),ta(dn,{onLoginSuccess:async()=>{await H.reloadBoot(),R.activeTab="home",R.screen="home",R.history=[],be()}})}let se=null;function he(){se&&(se.remove(),se=null)}function bi(){var n,a;he();const t=((n=R.boot)==null?void 0:n.business)||{},e=((a=R.boot)==null?void 0:a.current_user)||{};se=document.createElement("div"),se.className="drawer-backdrop",se.innerHTML=`
     <aside class="drawer-panel">
       <div style="padding:18px 16px;border-bottom:1px solid rgba(255,255,255,0.12)">
         <div style="display:flex;align-items:center;gap:10px">
@@ -4581,19 +4665,19 @@ Amount: ${T(s.amount)}
       <button class="drawer-item" id="drawerSwitchBiz"><span>Switch Company</span><span>▾</span></button>
       <button class="drawer-item" id="drawerSupport"><span>Talk To Our Expert</span><span>›</span></button>
       <button class="drawer-item" style="color:#fca5a5" id="drawerLogout"><span>Logout</span><span>⇥</span></button>
-    </aside>`,se.onclick=i=>{i.target===se&&he()},document.body.appendChild(se),se.querySelectorAll("[data-dn]").forEach(i=>{i.onclick=()=>{he(),H.navigate(i.dataset.dn)}}),se.querySelector("#drawerSwitchBiz").onclick=()=>{he(),Xe(H)},se.querySelector("#drawerSupport").onclick=()=>{he(),ht(H)},se.querySelector("#drawerLogout").onclick=()=>{he(),H.logout()}}function Ve(t){return`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t}</svg>`}const Wt={"module-einvoice":{moduleKey:"einvoice",title:"e-Invoices"},"module-eway-bill":{moduleKey:"eway-bill",title:"e-Way Bills"},"module-proforma":{moduleKey:"proforma",title:"Proforma Invoices"},"module-debit-notes":{moduleKey:"debit-notes",title:"Debit Notes"},"module-credit-notes":{moduleKey:"credit-notes",title:"Credit Notes"},"module-delivery-challans":{moduleKey:"delivery-challans",title:"Delivery Challans"},"module-job-work":{moduleKey:"job-work",title:"Job Work"},"module-sales-debit-note":{moduleKey:"sales-debit-note",title:"Sales Debit Notes"},"module-export-invoice":{moduleKey:"export-invoice",title:"Export Invoices"},"module-recurring-invoices":{moduleKey:"recurring-invoices",title:"Recurring Invoices"},"module-refund-vouchers":{moduleKey:"refund-vouchers",title:"Refund Vouchers"}};function me(){const t=R.screen==="invoice-create"||R.screen==="quotation-create"||R.screen==="receipt-create"||R.screen==="payment-made-create"||R.screen==="digital-signature"||R.screen==="ledgers"||R.screen==="reports"||R.screen==="einvoice-setup"||R.screen==="eway-setup"||R.screen==="autosync-sync"||R.screen==="autosync-integration";dn.innerHTML=`
+    </aside>`,se.onclick=i=>{i.target===se&&he()},document.body.appendChild(se),se.querySelectorAll("[data-dn]").forEach(i=>{i.onclick=()=>{he(),H.navigate(i.dataset.dn)}}),se.querySelector("#drawerSwitchBiz").onclick=()=>{he(),Xe(H)},se.querySelector("#drawerSupport").onclick=()=>{he(),ht(H)},se.querySelector("#drawerLogout").onclick=()=>{he(),H.logout()}}function Je(t){return`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t}</svg>`}const Jt={"module-einvoice":{moduleKey:"einvoice",title:"e-Invoices"},"module-eway-bill":{moduleKey:"eway-bill",title:"e-Way Bills"},"module-proforma":{moduleKey:"proforma",title:"Proforma Invoices"},"module-debit-notes":{moduleKey:"debit-notes",title:"Debit Notes"},"module-credit-notes":{moduleKey:"credit-notes",title:"Credit Notes"},"module-delivery-challans":{moduleKey:"delivery-challans",title:"Delivery Challans"},"module-job-work":{moduleKey:"job-work",title:"Job Work"},"module-sales-debit-note":{moduleKey:"sales-debit-note",title:"Sales Debit Notes"},"module-export-invoice":{moduleKey:"export-invoice",title:"Export Invoices"},"module-recurring-invoices":{moduleKey:"recurring-invoices",title:"Recurring Invoices"},"module-refund-vouchers":{moduleKey:"refund-vouchers",title:"Refund Vouchers"}};function be(){const t=R.screen==="invoice-create"||R.screen==="quotation-create"||R.screen==="receipt-create"||R.screen==="payment-made-create"||R.screen==="digital-signature"||R.screen==="ledgers"||R.screen==="reports"||R.screen==="module-job-work"||R.screen==="einvoice-setup"||R.screen==="eway-setup"||R.screen==="autosync-sync"||R.screen==="autosync-integration";dn.innerHTML=`
     <div class="app-shell ${t?"no-nav":""}">
-      ${V.online?"":'<div class="offline-banner"><span>Offline — Cannot reach Nest Books server</span><button type="button" id="retryNetBtn" style="text-decoration:underline;font-weight:800">Retry</button></div>'}
+      ${J.online?"":'<div class="offline-banner"><span>Offline — Cannot reach Nest Books server</span><button type="button" id="retryNetBtn" style="text-decoration:underline;font-weight:800">Retry</button></div>'}
       <main id="screenContent"></main>
       ${t?"":`
         <nav class="bottom-nav" aria-label="Primary navigation">
-          <button type="button" class="nav-item ${R.activeTab==="home"?"active":""}" data-tab="home">${Ve(Z.home)}<span>Home</span></button>
-          <button type="button" class="nav-item ${R.activeTab==="pay"?"active":""}" data-tab="pay">${Ve(Z.wallet)}<span>Nest Books Pay</span></button>
-          <button type="button" class="nav-item ${R.activeTab==="settings"?"active":""}" data-tab="settings">${Ve(Z.settings)}<span>Settings</span></button>
-          <button type="button" class="nav-item" data-tab="contact">${Ve(Z.headset)}<span>Contact Us</span></button>
+          <button type="button" class="nav-item ${R.activeTab==="home"?"active":""}" data-tab="home">${Je(K.home)}<span>Home</span></button>
+          <button type="button" class="nav-item ${R.activeTab==="pay"?"active":""}" data-tab="pay">${Je(K.wallet)}<span>Nest Books Pay</span></button>
+          <button type="button" class="nav-item ${R.activeTab==="settings"?"active":""}" data-tab="settings">${Je(K.settings)}<span>Settings</span></button>
+          <button type="button" class="nav-item" data-tab="contact">${Je(K.headset)}<span>Contact Us</span></button>
         </nav>
       `}
-    </div>`;const e=document.getElementById("retryNetBtn");e&&(e.onclick=()=>H.rerender()),document.querySelectorAll(".bottom-nav [data-tab]").forEach(r=>{r.onclick=()=>H.switchTab(r.dataset.tab)});const n=document.getElementById("screenContent"),a=R.screen,i=()=>a==="home"?Tt(n,H):a==="all-modules"?sa(n,H):a==="dashboard"?la(n,H):a==="pay"?ra(n,H):a==="settings"?ca(n,H):a==="help-center"?_a(n,H):a==="invoice-create"?za(n,H,R.params):a==="invoices"?qt(n,H,"all"):a==="retail"?qt(n,H,"retail"):a==="quotations"?Sa(n,H):a==="quotation-create"?Oa(n,H,R.params):a==="einvoice-setup"?na(n,H):a==="eway-setup"?aa(n,H):a==="autosync-sync"?ia(n,H):a==="autosync-integration"?oa(n,H):a==="payment-receipts"?Ft(n,H,"customer","Payment Receipts"):a==="receipt-create"?Lt(n,H):a==="payment-made-create"?Lt(n,H,{partyType:"supplier"}):a==="payments-made"?Ft(n,H,"supplier","Payment Made"):a==="sales-orders"?Aa(n,H):a==="purchases"?Va(n,H):a==="purchase-orders"?Ja(n,H):a==="vendor-refund-vouchers"?Za(n,H):a==="expenses"?Ka(n,H):a==="inventory"?ei(n,H):a==="ledgers"?ti(n,H):a==="masters"?ni(n,H):a==="reports"?ai(n,H):a==="banking"?ii(n,H):a==="accounting"?oi(n,H):a==="digital-signature"?si(n,H):a==="staff"?li(n,H):a==="gst-filing"?ri(n,H):a==="tax-settings"?di(n,H):a==="restore-deleted"?ci(n,H):Wt[a]?Ca(n,H,Wt[a]):Tt(n,H),l=Ae;Ae=null,Promise.resolve(i()).then(()=>{l!==null&&(window.scrollTo(0,l),setTimeout(()=>window.scrollTo(0,l),120))}).catch(r=>{if(C((r==null?void 0:r.message)||"Failed to load screen"),!n)return;n.innerHTML=`
+    </div>`;const e=document.getElementById("retryNetBtn");e&&(e.onclick=()=>H.rerender()),document.querySelectorAll(".bottom-nav [data-tab]").forEach(r=>{r.onclick=()=>H.switchTab(r.dataset.tab)});const n=document.getElementById("screenContent"),a=R.screen,i=()=>a==="home"?Dt(n,H):a==="all-modules"?sa(n,H):a==="dashboard"?la(n,H):a==="pay"?ra(n,H):a==="settings"?ca(n,H):a==="help-center"?_a(n,H):a==="invoice-create"?Fa(n,H,R.params):a==="invoices"?Ft(n,H,"all"):a==="retail"?Ft(n,H,"retail"):a==="quotations"?Sa(n,H):a==="quotation-create"?Ma(n,H,R.params):a==="einvoice-setup"?na(n,H):a==="eway-setup"?aa(n,H):a==="autosync-sync"?ia(n,H):a==="autosync-integration"?oa(n,H):a==="payment-receipts"?Lt(n,H,"customer","Payment Receipts"):a==="receipt-create"?Rt(n,H):a==="payment-made-create"?Rt(n,H,{partyType:"supplier"}):a==="payments-made"?Lt(n,H,"supplier","Payment Made"):a==="sales-orders"?Da(n,H):a==="purchases"?Qa(n,H):a==="purchase-orders"?Za(n,H):a==="vendor-refund-vouchers"?Xa(n,H):a==="expenses"?ei(n,H):a==="inventory"?ni(n,H):a==="ledgers"?ai(n,H):a==="masters"?ii(n,H):a==="reports"?oi(n,H):a==="banking"?si(n,H):a==="accounting"?li(n,H):a==="digital-signature"?ri(n,H):a==="staff"?di(n,H):a==="gst-filing"?ci(n,H):a==="tax-settings"?pi(n,H):a==="restore-deleted"?ui(n,H):Jt[a]?Ta(n,H,Jt[a]):Dt(n,H),l=Te;Te=null,Promise.resolve(i()).then(()=>{l!==null&&(window.scrollTo(0,l),setTimeout(()=>window.scrollTo(0,l),120))}).catch(r=>{if(C((r==null?void 0:r.message)||"Failed to load screen"),!n)return;n.innerHTML=`
       <div class="sub-header yellow-top">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="errBackBtn">←</button>
@@ -4603,10 +4687,10 @@ Amount: ${T(s.amount)}
       <div class="page-body">
         <section class="section-card" style="text-align:center;padding:22px">
           <div class="fw-700" style="color:#dc2626;margin-bottom:6px">${o((r==null?void 0:r.message)||"Connection error")}</div>
-          <p class="text-xs muted" style="margin:0 0 14px">Server: ${o(V.serverUrl)}</p>
+          <p class="text-xs muted" style="margin:0 0 14px">Server: ${o(J.serverUrl)}</p>
           <div class="row-2">
             <button type="button" class="btn btn-outline btn-sm" id="errBack2Btn">Go Back</button>
             <button type="button" class="btn btn-primary btn-sm" id="errRetryBtn">Retry</button>
           </div>
         </section>
-      </div>`;const p=document.getElementById("errBackBtn"),c=document.getElementById("errBack2Btn"),s=document.getElementById("errRetryBtn");p&&(p.onclick=()=>H.back()),c&&(c.onclick=()=>H.back()),s&&(s.onclick=()=>me())})}async function mi(){if(!document.getElementById("nbToast")){const t=document.createElement("div");t.id="nbToast",t.className="toast",document.body.appendChild(t)}}async function bi(){await mi(),await Sn(),/^http:\/\/192\.168\.1\.16:4173$/i.test(V.serverUrl||"")&&(V.serverUrl="https://nstbooks.flybirdmedia.online",await ae.setServerUrl(V.serverUrl)),V.onUnauthorized=()=>{C("Session expired — sign in again"),Qe()},V.onNetworkChange=()=>{R.boot&&me()};try{await Pt.setStyle({style:dt.Light}),await Pt.setBackgroundColor({color:"#F5C518"})}catch{}try{rt.addListener("appStateChange",async({isActive:t})=>{if(t&&V.token&&R.boot)try{R.boot=await P("/api/bootstrap",{timeoutMs:8e3}),me()}catch{}}),rt.addListener("backButton",()=>{H.back({fromHardwareBack:!0})})}catch{}if(setTimeout(()=>{It.hide().catch(()=>{})},350),V.token)try{R.boot=await P("/api/bootstrap",{timeoutMs:8e3}),me()}catch(t){C((t==null?void 0:t.message)||"Please sign in"),Qe()}else Qe();try{await It.hide()}catch{}}bi();export{Ct as E,yt as W,ye as _,$n as b};
+      </div>`;const u=document.getElementById("errBackBtn"),c=document.getElementById("errBack2Btn"),s=document.getElementById("errRetryBtn");u&&(u.onclick=()=>H.back()),c&&(c.onclick=()=>H.back()),s&&(s.onclick=()=>be())})}async function vi(){if(!document.getElementById("nbToast")){const t=document.createElement("div");t.id="nbToast",t.className="toast",document.body.appendChild(t)}}async function yi(){await vi(),await Sn(),/^http:\/\/192\.168\.1\.16:4173$/i.test(J.serverUrl||"")&&(J.serverUrl="https://nstbooks.flybirdmedia.online",await ae.setServerUrl(J.serverUrl)),J.onUnauthorized=()=>{C("Session expired — sign in again"),Ve()},J.onNetworkChange=()=>{R.boot&&be()};try{await Nt.setStyle({style:dt.Light}),await Nt.setBackgroundColor({color:"#F5C518"})}catch{}try{rt.addListener("appStateChange",async({isActive:t})=>{if(t&&J.token&&R.boot)try{R.boot=await N("/api/bootstrap",{timeoutMs:8e3}),be()}catch{}}),rt.addListener("backButton",()=>{H.back({fromHardwareBack:!0})})}catch{}if(setTimeout(()=>{It.hide().catch(()=>{})},350),J.token)try{R.boot=await N("/api/bootstrap",{timeoutMs:8e3}),be()}catch(t){C((t==null?void 0:t.message)||"Please sign in"),Ve()}else Ve();try{await It.hide()}catch{}}yi();export{At as E,yt as W,ye as _,$n as b};

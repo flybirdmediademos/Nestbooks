@@ -44,7 +44,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
 
   let formState = {
     invoice_type: initialType,
-    sub_type: initialType === "PurchaseInvoice" ? "Purchase Invoice" : initialType === "DeliveryChallan" ? "Delivery Challan" : initialType === "CreditNote" ? "Credit Note" : (initialType === "DebitNote" ? "Debit Note" : ""),
+    sub_type: params.subType || (initialType === "JobWork" ? "Job Work" : initialType === "PurchaseInvoice" ? "Purchase Invoice" : initialType === "DeliveryChallan" ? "Delivery Challan" : initialType === "CreditNote" ? "Credit Note" : (initialType === "DebitNote" ? "Debit Note" : "")),
     retail_prefix: "",
     customer_id: "",
     number: "",
@@ -119,7 +119,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
     }
   } else if (editModuleId) {
     try {
-      const modKey = initialType === "DeliveryChallan" ? "delivery-challans" : initialType === "CreditNote" ? "credit-notes" : "debit-notes";
+      const modKey = initialType === "JobWork" ? "job-work" : initialType === "DeliveryChallan" ? "delivery-challans" : initialType === "CreditNote" ? "credit-notes" : "debit-notes";
       const rows = await api(`/api/module-records?module=${encodeURIComponent(modKey)}`);
       const rec = rows.find(r => String(r.id) === String(editModuleId));
       if (rec) {
@@ -261,11 +261,12 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
     const isDebitNote = formState.invoice_type === "DebitNote";
     const isCreditNote = formState.invoice_type === "CreditNote";
     const isChallan = formState.invoice_type === "DeliveryChallan";
+    const isJobWork = formState.invoice_type === "JobWork";
     const isPurchase = formState.invoice_type === "PurchaseInvoice";
-    const isNote = isDebitNote || isCreditNote || isChallan;
+    const isNote = isDebitNote || isCreditNote || isChallan || isJobWork;
     const headerTitle = (editId || editModuleId)
-      ? (isPurchase ? "Edit Purchase Invoice" : isChallan ? `Edit ${formState.sub_type || "Delivery Challan"}` : isCreditNote ? "Edit Credit Note" : isDebitNote ? "Edit Debit Note" : isProforma ? "Edit Proforma Invoice" : "Edit Invoice")
-      : (isPurchase ? "Create Purchase Invoice" : isChallan ? `Create ${formState.sub_type || "Delivery Challan"}` : isCreditNote ? "Create Credit Note" : isDebitNote ? "Create Debit Note" : isProforma ? "Create Proforma Invoice" : "Create Invoice");
+      ? (isJobWork ? `Edit ${formState.sub_type || "Job Work"}` : isPurchase ? "Edit Purchase Invoice" : isChallan ? `Edit ${formState.sub_type || "Delivery Challan"}` : isCreditNote ? "Edit Credit Note" : isDebitNote ? "Edit Debit Note" : isProforma ? "Edit Proforma Invoice" : "Edit Invoice")
+      : (isJobWork ? `Create ${formState.sub_type || "Job Work"}` : isPurchase ? "Create Purchase Invoice" : isChallan ? `Create ${formState.sub_type || "Delivery Challan"}` : isCreditNote ? "Create Credit Note" : isDebitNote ? "Create Debit Note" : isProforma ? "Create Proforma Invoice" : "Create Invoice");
 
     container.innerHTML = `
       <div class="sub-header yellow-top" style="padding-bottom:8px">
@@ -273,7 +274,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
           <button type="button" class="icon-btn-circle" id="invFormBackBtn">←</button>
           <h1>${esc(headerTitle)}</h1>
         </div>
-        <button type="button" id="invGearBtn" style="font-size:22px;padding:4px 8px;color:#111827" aria-label="Invoice Settings">⚙</button>
+        ${isJobWork ? "" : `<button type="button" id="invGearBtn" style="font-size:22px;padding:4px 8px;color:#111827" aria-label="Invoice Settings">⚙</button>`}
       </div>
 
       ${isCreditNote ? `
@@ -303,7 +304,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
             </label>
           `).join("")}
         </div>
-      ` : `
+      ` : isJobWork ? `` : `
         <div class="ref-type-bar">
           <button type="button" class="ref-type-select-btn" id="invTypePickBtn">
             <span>${esc(typeLabel)}</span>
@@ -412,7 +413,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
               <button type="button" class="btn-pill-indigo" id="optTransportBtn">${formState.extra.vehicle_no || formState.extra.challan_no ? "Edit" : "+ Add"}</button>
             </div>
 
-            ${(isChallan || isPurchase) ? `
+            ${(isChallan || isPurchase || isJobWork) ? `
               <div class="ref-opt-row">
                 <div style="display:flex;align-items:center;gap:10px"><span>📋</span><span style="font-size:15px">Notes</span></div>
                 <button type="button" class="btn-pill-indigo" id="optNotesBtn">${formState.notes ? "Edit" : "+ Add"}</button>
@@ -487,7 +488,8 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
   function bindEvents() {
     document.getElementById("invFormBackBtn").onclick = () => ctx.back();
 
-    document.getElementById("invGearBtn").onclick = () => {
+    const gearBtn = document.getElementById("invGearBtn");
+    if (gearBtn) gearBtn.onclick = () => {
       const t = calcTotals();
       const selCust = (ctx.boot?.customers || []).find(c => String(c.id) === String(formState.customer_id));
       const sampleDoc = {
@@ -1116,12 +1118,13 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         return;
       }
 
-      if (formState.invoice_type === "DebitNote" || formState.invoice_type === "CreditNote" || formState.invoice_type === "DeliveryChallan") {
+      if (formState.invoice_type === "DebitNote" || formState.invoice_type === "CreditNote" || formState.invoice_type === "DeliveryChallan" || formState.invoice_type === "JobWork") {
         const isCN = formState.invoice_type === "CreditNote";
         const isDC = formState.invoice_type === "DeliveryChallan";
-        const moduleKey = isDC ? "delivery-challans" : isCN ? "credit-notes" : "debit-notes";
-        const subTypeLabel = isDC ? (formState.sub_type || "Delivery Challan") : isCN ? (formState.sub_type || "Credit Note") : (formState.sub_type || "Debit Note");
-        const docPrefix = isDC ? "DC" : isCN ? "CN" : "DN";
+        const isJW = formState.invoice_type === "JobWork";
+        const moduleKey = isJW ? "job-work" : isDC ? "delivery-challans" : isCN ? "credit-notes" : "debit-notes";
+        const subTypeLabel = isJW ? (formState.sub_type || "Job Work") : isDC ? (formState.sub_type || "Delivery Challan") : isCN ? (formState.sub_type || "Credit Note") : (formState.sub_type || "Debit Note");
+        const docPrefix = isJW ? "JW" : isDC ? "DC" : isCN ? "CN" : "DN";
         const selCust = (ctx.boot?.customers || []).find(c => String(c.id) === String(formState.customer_id));
         const modPayload = {
           module_key: moduleKey,
