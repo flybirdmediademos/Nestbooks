@@ -44,7 +44,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
 
   let formState = {
     invoice_type: initialType,
-    sub_type: initialType === "DeliveryChallan" ? "Delivery Challan" : initialType === "CreditNote" ? "Credit Note" : (initialType === "DebitNote" ? "Debit Note" : ""),
+    sub_type: initialType === "PurchaseInvoice" ? "Purchase Invoice" : initialType === "DeliveryChallan" ? "Delivery Challan" : initialType === "CreditNote" ? "Credit Note" : (initialType === "DebitNote" ? "Debit Note" : ""),
     retail_prefix: "",
     customer_id: "",
     number: "",
@@ -63,7 +63,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
       : (biz.terms_conditions || "1. This is an electronically generated document.\n2. All disputes are subject to seller city jurisdiction."),
     notes: "",
     include_signature: true,
-    attachment_url: "",
+    attachment_url: params.attachmentUrl || "",
     payment_status: initialType === "Retail" ? "Paid" : "Unpaid",
     record_payment_amount: "",
     record_payment_mode: initialType === "Retail" ? "Cash" : "UPI",
@@ -72,11 +72,12 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
   };
 
   function syncCustomerFields(cid) {
-    const c = (ctx.boot?.customers || []).find(x => String(x.id) === String(cid));
+    const list = formState.invoice_type === "PurchaseInvoice" ? (ctx.boot?.suppliers || []) : (ctx.boot?.customers || []);
+    const c = list.find(x => String(x.id) === String(cid));
     if (!c) return;
     formState.customer_gstin = c.gstin || "";
-    formState.billing_address = c.billing_address || "";
-    formState.shipping_address = c.shipping_address || c.billing_address || "";
+    formState.billing_address = c.billing_address || c.address || "";
+    formState.shipping_address = c.shipping_address || c.billing_address || c.address || "";
     formState.place_of_supply = c.state || ctx.boot?.business?.state || "Andhra Pradesh";
   }
 
@@ -238,7 +239,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
       return;
     }
     const curBiz = ctx.boot?.business || {};
-    const customers = ctx.boot?.customers || [];
+    const customers = formState.invoice_type === "PurchaseInvoice" ? (ctx.boot?.suppliers || []) : (ctx.boot?.customers || []);
     const t = calcTotals();
     const selBuyer = customers.find(c => String(c.id) === String(formState.customer_id));
     const typeLabel = formState.invoice_type === "Retail"
@@ -251,17 +252,20 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
             ? (formState.sub_type || "Credit Note")
             : formState.invoice_type === "DeliveryChallan"
               ? (formState.sub_type || "Delivery Challan")
-              : formState.invoice_type === "Export"
-                ? "Export Invoice"
-                : "Tax Invoice/E-Invoice";
+              : formState.invoice_type === "PurchaseInvoice"
+                ? (formState.sub_type || "Purchase Invoice")
+                : formState.invoice_type === "Export"
+                  ? "Export Invoice"
+                  : "Tax Invoice/E-Invoice";
     const isProforma = formState.invoice_type === "Proforma";
     const isDebitNote = formState.invoice_type === "DebitNote";
     const isCreditNote = formState.invoice_type === "CreditNote";
     const isChallan = formState.invoice_type === "DeliveryChallan";
+    const isPurchase = formState.invoice_type === "PurchaseInvoice";
     const isNote = isDebitNote || isCreditNote || isChallan;
     const headerTitle = (editId || editModuleId)
-      ? (isChallan ? `Edit ${formState.sub_type || "Delivery Challan"}` : isCreditNote ? "Edit Credit Note" : isDebitNote ? "Edit Debit Note" : isProforma ? "Edit Proforma Invoice" : "Edit Invoice")
-      : (isChallan ? `Create ${formState.sub_type || "Delivery Challan"}` : isCreditNote ? "Create Credit Note" : isDebitNote ? "Create Debit Note" : isProforma ? "Create Proforma Invoice" : "Create Invoice");
+      ? (isPurchase ? "Edit Purchase Invoice" : isChallan ? `Edit ${formState.sub_type || "Delivery Challan"}` : isCreditNote ? "Edit Credit Note" : isDebitNote ? "Edit Debit Note" : isProforma ? "Edit Proforma Invoice" : "Edit Invoice")
+      : (isPurchase ? "Create Purchase Invoice" : isChallan ? `Create ${formState.sub_type || "Delivery Challan"}` : isCreditNote ? "Create Credit Note" : isDebitNote ? "Create Debit Note" : isProforma ? "Create Proforma Invoice" : "Create Invoice");
 
     container.innerHTML = `
       <div class="sub-header yellow-top" style="padding-bottom:8px">
@@ -290,6 +294,15 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
             </label>
           `).join("")}
         </div>
+      ` : isPurchase ? `
+        <div class="ref-type-bar" style="background:#fff;border-bottom:1px solid #e2e8f0;padding:10px 16px;display:flex;align-items:center;gap:24px;overflow-x:auto">
+          ${["Purchase Invoice", "Bill Of Supply"].map(st => `
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#111827;white-space:nowrap;cursor:pointer">
+              <input type="radio" name="purSubType" value="${st}" ${(formState.sub_type || "Purchase Invoice") === st ? "checked" : ""} style="width:18px;height:18px;accent-color:#31398c">
+              <span>${st}</span>
+            </label>
+          `).join("")}
+        </div>
       ` : `
         <div class="ref-type-bar">
           <button type="button" class="ref-type-select-btn" id="invTypePickBtn">
@@ -304,7 +317,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         <button type="button" class="ref-block" id="invMetaBlockBtn" style="text-align:left;cursor:pointer">
           <div class="flex-between" style="width:100%">
             <div>
-              <div style="font-size:15px;color:#111827">${isNote ? `<strong style="color:#31398c">${esc(formState.number || "1")}</strong>` : `Invoice No: <strong style="color:#31398c">${esc(formState.number || "Auto")}</strong>`}</div>
+              <div style="font-size:15px;color:#111827">${(isNote || isPurchase) ? `<strong style="color:#31398c">${esc(formState.number || "1")}</strong>` : `Invoice No: <strong style="color:#31398c">${esc(formState.number || "Auto")}</strong>`}</div>
               <div class="text-sm muted" style="margin-top:4px;display:flex;align-items:center;gap:6px">
                 <span>📅</span><span>${formatDate(formState.invoice_date)}</span>
               </div>
@@ -324,15 +337,15 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
           </button>
           <div style="display:flex;justify-content:flex-end">
             <button type="button" class="btn-pill-indigo" id="invDispatchBtn">
-              ${formState.shipping_address ? (isCreditNote ? "✓ Shipping Address" : "✓ Dispatch Address") : (isCreditNote ? "+ Shipping Address" : "+ Dispatch Address")}
+              ${formState.shipping_address ? ((isCreditNote || isPurchase) ? "✓ Shipping Address" : "✓ Dispatch Address") : ((isCreditNote || isPurchase) ? "+ Shipping Address" : "+ Dispatch Address")}
             </button>
           </div>
         </div>
 
-        <!-- Block 3: Buyer Details -->
+        <!-- Block 3: Buyer / Seller Details -->
         <div class="ref-block">
           <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#111827">
-            <span>👤</span><span>Buyer Details</span>
+            <span>👤</span><span>${isPurchase ? "Seller Details" : "Buyer Details"}</span>
           </div>
           ${selBuyer ? `
             <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#fffbeb">
@@ -345,7 +358,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
               <div class="text-xs muted" style="margin-top:2px">Place of Supply: ${esc(formState.place_of_supply)}</div>
             </div>
           ` : `
-            <button type="button" class="btn-soft-yellow" id="selectBuyerBtn" style="width:100%">+ Select Buyer</button>
+            <button type="button" class="btn-soft-yellow" id="selectBuyerBtn" style="width:100%">${isPurchase ? "+ Add Seller" : "+ Select Buyer"}</button>
           `}
         </div>
 
@@ -378,7 +391,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         </div>
 
         <!-- Receive Payment Pill Row -->
-        ${!editId && !isNote ? `
+        ${!editId && !isNote && !isPurchase ? `
           <div style="padding:4px 16px;display:flex;justify-content:flex-end">
             <button type="button" class="btn-soft-yellow" id="recPaySheetBtn" style="min-height:38px;padding:6px 14px;font-size:13px">
               ${Number(formState.record_payment_amount || 0) > 0 ? `✓ Received ${rupee(formState.record_payment_amount)} (${esc(formState.record_payment_mode)})` : "+ Receive Payment"}
@@ -399,10 +412,19 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
               <button type="button" class="btn-pill-indigo" id="optTransportBtn">${formState.extra.vehicle_no || formState.extra.challan_no ? "Edit" : "+ Add"}</button>
             </div>
 
-            ${isChallan ? `
+            ${(isChallan || isPurchase) ? `
               <div class="ref-opt-row">
                 <div style="display:flex;align-items:center;gap:10px"><span>📋</span><span style="font-size:15px">Notes</span></div>
                 <button type="button" class="btn-pill-indigo" id="optNotesBtn">${formState.notes ? "Edit" : "+ Add"}</button>
+              </div>
+            ` : ""}
+
+            ${isPurchase ? `
+              <div style="padding:10px 0;border-bottom:1px solid #f1f5f9">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span>📎</span><span style="font-size:15px">Attach Purchase Document</span></div>
+                <button type="button" id="optAttachDocBtn" style="width:104px;height:124px;border:1.5px dashed #94a3b8;border-radius:12px;background:#f3f4f6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden">
+                  ${formState.attachment_url ? `<img src="${esc(resolveServerAsset(formState.attachment_url))}" alt="Attached bill" style="width:100%;height:100%;object-fit:cover">` : `<span style="font-size:24px;color:#334155">+</span>`}
+                </button>
               </div>
             ` : ""}
 
@@ -454,7 +476,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
           <strong style="font-size:16px">₹ ${new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(t.grand)}</strong>
         </button>
         <button type="button" class="btn btn-primary" id="saveInvoiceBtn" style="width:100%;font-size:16px;min-height:48px;border-radius:10px">
-          ${(editId || editModuleId) ? (isNote ? "Update" : isProforma ? "Update Proforma Invoice" : "Update Invoice") : (isNote ? "Save" : isProforma ? "Save Proforma Invoice" : "Save Invoice")}
+          ${(editId || editModuleId) ? (isPurchase ? "Update Purchase Invoice" : isNote ? "Update" : isProforma ? "Update Proforma Invoice" : "Update Invoice") : (isPurchase ? "Save Purchase Invoice" : isNote ? "Save" : isProforma ? "Save Proforma Invoice" : "Save Invoice")}
         </button>
       </div>
     `;
@@ -510,6 +532,24 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         if (r.checked) { formState.sub_type = r.value; render(); }
       };
     });
+
+    document.querySelectorAll('input[name="purSubType"]').forEach(r => {
+      r.onchange = () => {
+        if (r.checked) { formState.sub_type = r.value; }
+      };
+    });
+
+    const optAttachDocBtn = document.getElementById("optAttachDocBtn");
+    if (optAttachDocBtn) {
+      optAttachDocBtn.onclick = async () => {
+        const pic = await pickImageAsDataUrl();
+        if (!pic) return;
+        const up = await api("/api/uploads", { method: "POST", body: JSON.stringify({ dataBase64: pic.dataBase64, folder: "purchases", filename: pic.filename }) });
+        formState.attachment_url = up.url;
+        toast("Purchase document attached");
+        render();
+      };
+    }
 
     const optNotesBtn = document.getElementById("optNotesBtn");
     if (optNotesBtn) {
@@ -611,12 +651,12 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
       });
     };
 
-    // Image 6: Party Lists Buyer Picker
+    // Image 6: Party Lists Buyer / Seller Picker
     document.getElementById("selectBuyerBtn").onclick = () => openPartyListsOverlay(ctx, (customer) => {
       formState.customer_id = customer.id;
       syncCustomerFields(customer.id);
       render();
-    });
+    }, { mode: formState.invoice_type === "PurchaseInvoice" ? "seller" : "buyer" });
 
     // Image 7: Product List Picker
     document.getElementById("addItemOverlayBtn").onclick = () => openProductListOverlay(ctx, formState.items, (pickedItems) => {
@@ -1052,6 +1092,30 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         }))
       };
 
+      if (formState.invoice_type === "PurchaseInvoice") {
+        await api("/api/purchases", {
+          method: "POST",
+          body: JSON.stringify({
+            supplier_id: Number(formState.customer_id),
+            supplier_invoice_number: payload.number || undefined,
+            purchase_date: formState.invoice_date,
+            notes: notesWithExtra,
+            attachment_url: formState.attachment_url || null,
+            items: t.computedItems.map(i => ({
+              product_id: Number(i.product_id),
+              quantity: Number(i.quantity || 1),
+              unit: i.unit,
+              rate: Number(i.effective_rate || 0),
+              gst_rate: Number(i.gst_rate || 0)
+            }))
+          })
+        });
+        await ctx.reloadBoot();
+        toast("Purchase Invoice saved & stock increased");
+        ctx.navigate("purchases");
+        return;
+      }
+
       if (formState.invoice_type === "DebitNote" || formState.invoice_type === "CreditNote" || formState.invoice_type === "DeliveryChallan") {
         const isCN = formState.invoice_type === "CreditNote";
         const isDC = formState.invoice_type === "DeliveryChallan";
@@ -1151,8 +1215,9 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
   const isDebitNote = sampleDoc.invoice_type === "DebitNote";
   const isCreditNote = sampleDoc.invoice_type === "CreditNote";
   const isChallan = sampleDoc.invoice_type === "DeliveryChallan";
-  const tplStorageKey = isChallan ? "nb_dc_template" : isCreditNote ? "nb_cn_template" : isDebitNote ? "nb_dn_template" : "nb_invoice_template";
-  let activeTpl = isCreditNote
+  const isPurchase = sampleDoc.invoice_type === "PurchaseInvoice";
+  const tplStorageKey = isPurchase ? "nb_pur_template" : isChallan ? "nb_dc_template" : isCreditNote ? "nb_cn_template" : isDebitNote ? "nb_dn_template" : "nb_invoice_template";
+  let activeTpl = (isCreditNote || isPurchase)
     ? "Classic"
     : (localStorage.getItem(tplStorageKey) || localStorage.getItem("nb_invoice_template") || "Classic");
   const openSec = { optional: true, primary: true, doc: true, pdf: true };
@@ -1165,17 +1230,19 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
 
   function draw() {
     const cfg = getInvoicePdfSettings();
-    const kind = isChallan
-      ? (formState?.sub_type || "Delivery Challan")
-      : isCreditNote
-        ? (formState?.sub_type || "Credit Note")
-        : isDebitNote
-          ? "Debit Note"
-          : sampleDoc.invoice_type === "Proforma"
-            ? "Proforma Invoice"
-            : sampleDoc.invoice_type === "Retail"
-              ? "Retail Invoice"
-              : "Tax Invoice";
+    const kind = isPurchase
+      ? (formState?.sub_type || "Purchase Invoice")
+      : isChallan
+        ? (formState?.sub_type || "Delivery Challan")
+        : isCreditNote
+          ? (formState?.sub_type || "Credit Note")
+          : isDebitNote
+            ? "Debit Note"
+            : sampleDoc.invoice_type === "Proforma"
+              ? "Proforma Invoice"
+              : sampleDoc.invoice_type === "Retail"
+                ? "Retail Invoice"
+                : "Tax Invoice";
     const hasItems = (sampleDoc.items || []).length > 0;
     const previewDoc = {
       ...sampleDoc,
@@ -1199,7 +1266,7 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
       <div class="ref-overlay-header">
         <div style="display:flex;align-items:center;gap:12px">
           <button type="button" id="isBackBtn" style="font-size:22px;color:#111827">←</button>
-          <h2 style="margin:0;font-size:19px;font-weight:500">${isChallan ? "Delivery Challan Settings" : isCreditNote ? "Credit Note Settings" : isDebitNote ? "Debit Note Settings" : "Invoice Settings"}</h2>
+          <h2 style="margin:0;font-size:19px;font-weight:500">${isPurchase ? "Purchase Settings" : isChallan ? "Delivery Challan Settings" : isCreditNote ? "Credit Note Settings" : isDebitNote ? "Debit Note Settings" : "Invoice Settings"}</h2>
         </div>
         <button type="button" id="isHelpBtn" style="font-size:20px;color:#111827">📞</button>
       </div>
@@ -1223,12 +1290,12 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
         <div style="background:#fff;border-radius:12px;padding:14px 12px;margin-bottom:12px">
           <div class="flex-between" style="margin-bottom:12px">
             <span style="display:inline-flex;align-items:center;gap:6px;color:#31398c;font-weight:700;font-size:15px"><span>🎨</span><span>Customise</span></span>
-            <strong style="font-size:16px;color:#1e293b">${isChallan ? "Delivery Challan PDF" : isCreditNote ? "Credit Note PDF" : isDebitNote ? "Debit Note PDF" : "Invoice PDF"}</strong>
+            <strong style="font-size:16px;color:#1e293b">${isPurchase ? "Purchase PDF" : isChallan ? "Delivery Challan PDF" : isCreditNote ? "Credit Note PDF" : isDebitNote ? "Debit Note PDF" : "Invoice PDF"}</strong>
           </div>
 
           <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:6px">
-            ${(isCreditNote ? [
-              ["Classic", "#dbeafe", "1px solid #1e293b", "CREDIT NOTE"]
+            ${((isCreditNote || isPurchase) ? [
+              ["Classic", "#dbeafe", "1px solid #1e293b", isPurchase ? "PURCHASE INVOICE" : "CREDIT NOTE"]
             ] : [
               ["Classic", "#dbeafe", "1px solid #1e293b", "TAX INVOICE"],
               ["Tally", "#fff", "1px solid #111827", "TALLY GRID"],
@@ -1289,7 +1356,7 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
                 </div>
               `).join("")}
               <button type="button" id="isAddFieldsBtn" style="margin-top:8px;display:inline-flex;align-items:center;gap:8px;color:#31398c;font-weight:600;font-size:14px">
-                <span style="font-size:18px">+</span><span>Add Fields to Invoice</span>
+                <span style="font-size:18px">+</span><span>${isPurchase ? "Add Fields to Purchase" : "Add Fields to Invoice"}</span>
               </button>
             </div>
           ` : ""}
@@ -1563,7 +1630,8 @@ export function openEditBusinessOverlay(ctx, onSaved) {
 }
 
 // Image 6: Party Lists Overlay
-export function openPartyListsOverlay(ctx, onSelect) {
+export function openPartyListsOverlay(ctx, onSelect, opts = {}) {
+  const isSeller = opts.mode === "seller";
   let query = "";
   let favOnly = false;
   let viewMode = "all";
@@ -1574,7 +1642,7 @@ export function openPartyListsOverlay(ctx, onSelect) {
   ov.className = "ref-overlay-page";
 
   function draw() {
-    const customers = ctx.boot?.customers || [];
+    const customers = isSeller ? (ctx.boot?.suppliers || []) : (ctx.boot?.customers || []);
     const list = customers.filter(c => {
       if (favOnly && !favIds.includes(c.id)) return false;
       if (viewMode === "gst" && !c.gstin) return false;
@@ -1630,16 +1698,17 @@ export function openPartyListsOverlay(ctx, onSelect) {
       viewMode = viewMode === "all" ? "gst" : viewMode === "gst" ? "unreg" : "all";
       draw();
     };
-    document.getElementById("plImportBtn").onclick = () => openQuickCustomerSheet(ctx, () => draw());
+    document.getElementById("plImportBtn").onclick = () => openQuickCustomerSheet(ctx, () => draw(), { mode: opts.mode });
     document.getElementById("plNewBtn").onclick = () => openQuickCustomerSheet(ctx, (newId) => {
-      const created = (ctx.boot?.customers || []).find(x => String(x.id) === String(newId));
+      const pool = isSeller ? (ctx.boot?.suppliers || []) : (ctx.boot?.customers || []);
+      const created = pool.find(x => String(x.id) === String(newId));
       if (created) {
         ov.remove();
         onSelect(created);
       } else {
         draw();
       }
-    });
+    }, { mode: opts.mode });
     ov.querySelectorAll(".pl-star-btn").forEach(btn => {
       btn.onclick = (e) => {
         e.stopPropagation();
@@ -1866,28 +1935,30 @@ export function openProductListOverlay(ctx, currentItems, onDone, opts = {}) {
   draw();
 }
 
-export function openQuickCustomerSheet(ctx, onCreated) {
+export function openQuickCustomerSheet(ctx, onCreated, opts = {}) {
+  const isSeller = opts.mode === "seller";
   openSheet({
-    title: "Add New Customer",
+    title: isSeller ? "Add New Seller" : "Add New Customer",
     html: `
       <form id="qcForm">
-        <div class="field"><label>Customer / Business Name</label><input class="input" name="name" required></div>
+        <div class="field"><label>${isSeller ? "Seller / Business Name" : "Customer / Business Name"}</label><input class="input" name="name" required></div>
         <div class="row-2">
           <div class="field"><label>Phone</label><input class="input" name="phone" type="tel"></div>
           <div class="field"><label>GSTIN</label><input class="input" name="gstin" placeholder="Optional"></div>
         </div>
         <div class="field"><label>State</label><select class="select" name="state">${INDIAN_STATES.map(s => `<option ${s === (ctx.boot?.business?.state || "Andhra Pradesh") ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></div>
-        <div class="field"><label>Billing Address</label><input class="input" name="billing_address" placeholder="Street, City"></div>
-        <button type="submit" class="btn btn-primary" style="width:100%">Save Customer</button>
+        <div class="field"><label>Billing Address</label><input class="input" name="${isSeller ? "address" : "billing_address"}" placeholder="Street, City"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">${isSeller ? "Save Seller" : "Save Customer"}</button>
       </form>`,
     onOpen: () => {
       const form = document.getElementById("qcForm");
       form.onsubmit = async (e) => {
         e.preventDefault();
-        const res = await api("/api/customers", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(form).entries())) });
+        const endpoint = isSeller ? "/api/suppliers" : "/api/customers";
+        const res = await api(endpoint, { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(form).entries())) });
         await ctx.reloadBoot();
         closeSheet();
-        toast("Customer added");
+        toast(isSeller ? "Seller added" : "Customer added");
         if (onCreated) onCreated(res.id);
       };
     }

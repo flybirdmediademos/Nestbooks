@@ -127,6 +127,8 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
     try {
       if (kind === "Credit Note" || kind === "Sales Return") {
         tpl = localStorage.getItem("nb_cn_template") || "Classic";
+      } else if (kind === "Purchase Invoice" || kind === "Bill Of Supply") {
+        tpl = localStorage.getItem("nb_pur_template") || "Classic";
       } else {
         const tplStorageKey = kind === "Quotation"
           ? "nb_quotation_template"

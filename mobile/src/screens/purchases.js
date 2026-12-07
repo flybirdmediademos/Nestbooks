@@ -1,9 +1,9 @@
-import { api } from "../core/api.js";
+import { api, resolveServerAsset } from "../core/api.js";
 import { UNITS, GST_RATES } from "../core/config.js";
 import {
   esc, rupee, formatDate, today, matchesDateFilter, statusChipClass,
   skeletonCards, openSheet, closeSheet, openSearchPicker, confirmDialog,
-  printHtmlDocument, toast
+  printHtmlDocument, pickImageAsDataUrl, toast
 } from "../core/utils.js";
 import { buildDocumentHtml } from "./invoicePrint.js";
 import { openRecordPaymentSheet } from "./pay.js";
@@ -15,55 +15,223 @@ const DATE_RANGES = [
   { id: "30d", label: "30 Days" }
 ];
 
+function openPurchaseCreatePickerModal(ctx) {
+  const scansLeft = Math.max(0, Number(localStorage.getItem("nb_ai_scans_left") ?? 10));
+  const bd = document.createElement("div");
+  bd.className = "modal-backdrop";
+  bd.innerHTML = `
+    <div style="background:#fff;border-radius:16px;width:90%;max-width:340px;padding:24px 18px;box-shadow:0 20px 44px rgba(15,23,42,0.28);display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:center">
+      <button type="button" id="purPickNewBtn" style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 6px;border-radius:12px">
+        <div style="width:74px;height:74px;border-radius:50%;background:#fde68a;display:flex;align-items:center;justify-content:center;font-size:28px;color:#854d0e">📄</div>
+        <span style="font-size:15px;font-weight:500;color:#111827">Create New</span>
+      </button>
+      <button type="button" id="purPickScanBtn" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px;border-radius:12px">
+        <div style="width:74px;height:74px;border-radius:16px;background:#fef9e7;border:1.5px solid #f5d061;display:flex;align-items:center;justify-content:center;font-size:28px;color:#31398c">✦</div>
+        <span style="font-size:15px;font-weight:500;color:#111827">Scan with Nest AI</span>
+        <span style="font-size:11px;color:#b45309">${scansLeft} free scans left</span>
+      </button>
+    </div>`;
+  document.body.appendChild(bd);
+  bd.onclick = (e) => { if (e.target === bd) bd.remove(); };
+  bd.querySelector("#purPickNewBtn").onclick = () => {
+    bd.remove();
+    ctx.navigate("invoice-create", { invoiceType: "PurchaseInvoice" });
+  };
+  bd.querySelector("#purPickScanBtn").onclick = async () => {
+    const pic = await pickImageAsDataUrl();
+    if (!pic) return;
+    try {
+      const up = await api("/api/uploads", {
+        method: "POST",
+        body: JSON.stringify({ dataBase64: pic.dataBase64, folder: "purchases", filename: pic.filename })
+      });
+      localStorage.setItem("nb_ai_scans_left", String(Math.max(0, scansLeft - 1)));
+      bd.remove();
+      toast("Purchase bill attached — review & save");
+      ctx.navigate("invoice-create", { invoiceType: "PurchaseInvoice", attachmentUrl: up.url });
+    } catch (err) {
+      toast(err.message);
+    }
+  };
+}
+
+function openPurchaseSortFiltersModal(state, onApply) {
+  let activeCat = "sort";
+  let draft = { ...state };
+  const ov = document.createElement("div");
+  ov.className = "ref-overlay-page";
+
+  function draw() {
+    const cats = [
+      ["sort", "Sort by"],
+      ["date", "Date"],
+      ["pay", "Payment Status"],
+      ["doc", "Document Status"]
+    ];
+    let rightHtml = "";
+    if (activeCat === "sort") {
+      rightHtml = [
+        ["latest", "Latest First"],
+        ["oldest", "Oldest First"],
+        ["high", "Amount (High to Low)"],
+        ["low", "Amount (Low to High)"]
+      ].map(([id, lbl]) => `
+        <button type="button" class="sf-opt-btn ${draft.sortBy === id ? "active" : ""}" data-sfval="${id}" style="width:100%;text-align:left;padding:12px 14px;border-radius:10px;border:1.5px solid ${draft.sortBy === id ? "#f5c518" : "transparent"};background:${draft.sortBy === id ? "#fefce8" : "transparent"};display:flex;align-items:center;gap:12px;margin-bottom:6px;font-size:15px;font-weight:${draft.sortBy === id ? "600" : "400"};color:#111827">
+          <span style="width:18px;height:18px;border-radius:50%;border:2px solid ${draft.sortBy === id ? "#eab308" : "#9ca3af"};display:inline-flex;align-items:center;justify-content:center">${draft.sortBy === id ? `<span style="width:9px;height:9px;border-radius:50%;background:#eab308"></span>` : ""}</span>
+          <span>${lbl}</span>
+        </button>`).join("");
+    } else if (activeCat === "date") {
+      rightHtml = DATE_RANGES.map(d => `
+        <button type="button" class="sf-opt-btn ${draft.dateRange === d.id ? "active" : ""}" data-sfval="${d.id}" style="width:100%;text-align:left;padding:12px 14px;border-radius:10px;border:1.5px solid ${draft.dateRange === d.id ? "#f5c518" : "transparent"};background:${draft.dateRange === d.id ? "#fefce8" : "transparent"};display:flex;align-items:center;gap:12px;margin-bottom:6px;font-size:15px;color:#111827">
+          <span style="width:18px;height:18px;border-radius:50%;border:2px solid ${draft.dateRange === d.id ? "#eab308" : "#9ca3af"};display:inline-flex;align-items:center;justify-content:center">${draft.dateRange === d.id ? `<span style="width:9px;height:9px;border-radius:50%;background:#eab308"></span>` : ""}</span>
+          <span>${d.label}</span>
+        </button>`).join("");
+    } else if (activeCat === "pay") {
+      rightHtml = ["All", "Unpaid", "Partial", "Paid"].map(s => `
+        <button type="button" class="sf-opt-btn ${draft.st === s ? "active" : ""}" data-sfval="${s}" style="width:100%;text-align:left;padding:12px 14px;border-radius:10px;border:1.5px solid ${draft.st === s ? "#f5c518" : "transparent"};background:${draft.st === s ? "#fefce8" : "transparent"};display:flex;align-items:center;gap:12px;margin-bottom:6px;font-size:15px;color:#111827">
+          <span style="width:18px;height:18px;border-radius:50%;border:2px solid ${draft.st === s ? "#eab308" : "#9ca3af"};display:inline-flex;align-items:center;justify-content:center">${draft.st === s ? `<span style="width:9px;height:9px;border-radius:50%;background:#eab308"></span>` : ""}</span>
+          <span>${s}</span>
+        </button>`).join("");
+    } else {
+      rightHtml = ["Created", "All"].map(s => `
+        <button type="button" class="sf-opt-btn ${draft.docTab === s ? "active" : ""}" data-sfval="${s}" style="width:100%;text-align:left;padding:12px 14px;border-radius:10px;border:1.5px solid ${draft.docTab === s ? "#f5c518" : "transparent"};background:${draft.docTab === s ? "#fefce8" : "transparent"};display:flex;align-items:center;gap:12px;margin-bottom:6px;font-size:15px;color:#111827">
+          <span style="width:18px;height:18px;border-radius:50%;border:2px solid ${draft.docTab === s ? "#eab308" : "#9ca3af"};display:inline-flex;align-items:center;justify-content:center">${draft.docTab === s ? `<span style="width:9px;height:9px;border-radius:50%;background:#eab308"></span>` : ""}</span>
+          <span>${s}</span>
+        </button>`).join("");
+    }
+
+    ov.innerHTML = `
+      <div class="ref-overlay-header" style="background:#fff;border-bottom:1px solid #e5e7eb">
+        <h2 style="margin:0;font-size:19px;font-weight:500">Sort and Filters</h2>
+        <button type="button" id="sfCloseBtn" style="font-size:22px;color:#374151">✕</button>
+      </div>
+      <div style="flex:1;display:flex;padding-top:56px;padding-bottom:76px;background:#fff;overflow:hidden">
+        <div style="width:128px;border-right:1px solid #e5e7eb;background:#fff">
+          ${cats.map(([id, lbl]) => `
+            <button type="button" class="sf-cat-btn" data-cat="${id}" style="width:100%;text-align:left;padding:14px 12px;font-size:14px;font-weight:${activeCat === id ? "700" : "400"};background:${activeCat === id ? "#fefce8" : "#fff"};color:${activeCat === id ? "#111827" : "#4b5563"}">${lbl}</button>
+          `).join("")}
+        </div>
+        <div style="flex:1;padding:12px 14px;overflow:auto">${rightHtml}</div>
+      </div>
+      <div class="ref-sticky-footer" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <button type="button" class="btn btn-outline" id="sfClearBtn" style="border-radius:10px">Clear filter</button>
+        <button type="button" class="btn btn-primary" id="sfApplyBtn" style="border-radius:10px">Apply</button>
+      </div>`;
+
+    ov.querySelector("#sfCloseBtn").onclick = () => ov.remove();
+    ov.querySelectorAll(".sf-cat-btn").forEach(b => { b.onclick = () => { activeCat = b.dataset.cat; draw(); }; });
+    ov.querySelectorAll(".sf-opt-btn").forEach(b => {
+      b.onclick = () => {
+        const v = b.dataset.sfval;
+        if (activeCat === "sort") draft.sortBy = v;
+        else if (activeCat === "date") draft.dateRange = v;
+        else if (activeCat === "pay") draft.st = v;
+        else draft.docTab = v;
+        draw();
+      };
+    });
+    ov.querySelector("#sfClearBtn").onclick = () => {
+      draft = { sortBy: "latest", dateRange: "all", st: "All", docTab: "Created" };
+      ov.remove();
+      onApply(draft);
+    };
+    ov.querySelector("#sfApplyBtn").onclick = () => { ov.remove(); onApply(draft); };
+  }
+  document.body.appendChild(ov);
+  draw();
+}
+
 export async function renderPurchasesScreen(container, ctx) {
   let q = "";
   let st = "All";
   let dateRange = "all";
+  let sortBy = "latest";
+  let docTab = "Created";
 
   async function load() {
-    container.innerHTML = `<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="purBackBtn">←</button><h1>Purchases</h1></div><button type="button" class="btn btn-sm btn-dark" id="purAddBtn">+ New</button></div><div class="page-body">${skeletonCards(3)}</div>`;
+    container.innerHTML = `
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="purBackBtn">←</button><h1>Purchases</h1></div>
+        <button type="button" id="purAddBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
+      </div>
+      <div class="page-body">${skeletonCards(3)}</div>`;
     document.getElementById("purBackBtn").onclick = () => ctx.back();
     const rows = await api("/api/purchases");
     draw(rows);
   }
 
   function draw(rows) {
-    const filtered = rows.filter(r => {
+    let filtered = rows.filter(r => {
       if (st !== "All" && String(r.status) !== st) return false;
       if (!matchesDateFilter(r.purchase_date, dateRange)) return false;
       if (q && !String((r.number || "") + (r.supplier_name || "") + (r.supplier_invoice_number || "")).toLowerCase().includes(q.toLowerCase())) return false;
       return true;
     });
-    const totalPur = filtered.reduce((s, r) => s + Number(r.grand_total || 0), 0);
-    const totalPaid = filtered.reduce((s, r) => s + Number(r.paid_amount || 0), 0);
+    filtered = [...filtered].sort((a, b) => {
+      if (sortBy === "oldest") return Number(a.id) - Number(b.id);
+      if (sortBy === "high") return Number(b.grand_total || 0) - Number(a.grand_total || 0);
+      if (sortBy === "low") return Number(a.grand_total || 0) - Number(b.grand_total || 0);
+      return Number(b.id) - Number(a.id);
+    });
+    const isEmptyAll = !rows.length && !q && st === "All" && dateRange === "all";
 
     container.innerHTML = `
       <div class="sub-header yellow-top">
-        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="purBackBtn">←</button><h1>Purchases (${filtered.length})</h1></div>
-        <button type="button" class="btn btn-sm btn-dark" id="purAddBtn">+ New</button>
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="purBackBtn">←</button><h1>Purchases</h1></div>
+        <button type="button" id="purAddBtn" style="font-size:14px;font-weight:600;color:#111827;display:inline-flex;align-items:center;gap:6px"><span>📝</span><span>Create New</span></button>
       </div>
       <div class="page-body">
-        <section class="section-card" style="background:#171022;color:#fff;padding:12px 14px">
-          <div class="flex-between text-xs" style="color:#cbd5e1"><span>Total Purchases</span><span>Balance Payable</span></div>
-          <div class="flex-between" style="margin-top:4px">
-            <strong style="font-size:17px;color:#f5c518">${rupee(totalPur)}</strong>
-            <strong style="font-size:15px;color:#f87171">${rupee(Math.max(0, totalPur - totalPaid))}</strong>
+        <div class="ref-search-row">
+          <div class="ref-search-box">
+            <span>🔍</span>
+            <input id="purSearchInp" value="${esc(q)}" placeholder="Search">
           </div>
-        </section>
-        <input class="input" id="purSearchInp" value="${esc(q)}" placeholder="Search bill no. or supplier...">
-        <div class="filter-chips">
-          ${DATE_RANGES.map(d => `<button type="button" class="filter-chip ${dateRange === d.id ? "active" : ""}" data-pudr="${d.id}">${d.label}</button>`).join("")}
+          <button type="button" class="ref-filter-icon-btn" id="purFilterBtn" title="Sort and Filters">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="10" cy="18" r="2" fill="#fff"/></svg>
+          </button>
         </div>
-        <div class="filter-chips">
-          ${["All", "Unpaid", "Partial", "Paid"].map(s => `<button type="button" class="filter-chip ${st === s ? "active" : ""}" data-pust="${s}">${s}</button>`).join("")}
+
+        <div class="ref-chip-row">
+          <button type="button" class="ref-chip ${docTab === "Created" ? "active" : ""}" data-putab="Created">Created</button>
         </div>
-        ${filtered.length ? filtered.map(r => `
-          <div class="doc-card pur-row-card" data-id="${r.id}">
-            <div class="doc-card-top">
-              <div><div class="fw-700">${esc(r.supplier_name)}</div><div class="text-xs muted">${esc(r.number)}${r.supplier_invoice_number ? ` · Ref ${esc(r.supplier_invoice_number)}` : ""} · ${formatDate(r.purchase_date)}</div></div>
-              <div style="text-align:right"><div class="fw-700">${rupee(r.grand_total)}</div><span class="${statusChipClass(r.status)}">${esc(r.status)}</span></div>
+
+        ${isEmptyAll ? `
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 16px 24px;text-align:center">
+            <svg width="132" height="120" viewBox="0 0 140 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="70" cy="60" r="46" fill="#EFE4D2"/>
+              <rect x="28" y="88" width="76" height="14" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+              <path d="M52 72H59V88H52V72Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+              <path d="M59 75C62 75 62 82 59 82" stroke="#94A3B8" stroke-width="1.2"/>
+              <path d="M55 68C54 62 58 60 56 54" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M78 30L94 30L91 52H81L78 30Z" fill="#FFFFFF"/>
+              <path d="M80 52L76 72L84 72L87 52Z" fill="#1E40AF"/>
+              <path d="M87 52L90 72L96 72L92 52Z" fill="#1D4ED8"/>
+              <circle cx="86" cy="23" r="6" fill="#FDBA74"/>
+              <path d="M62 86L95 26L101 29L68 89L60 92L62 86Z" fill="#F5B82E" stroke="#B45309" stroke-width="1.2"/>
+            </svg>
+            <div style="font-size:21px;font-weight:500;color:#475569;margin-top:8px">Nothing To Show Yet</div>
+            <div style="font-size:13px;color:#64748b;margin-top:6px">Create Your first Purchase</div>
+            <svg width="70" height="106" viewBox="0 0 70 110" fill="none" style="margin:6px 0">
+              <path d="M18 6 C 48 26, 48 68, 22 66 C 12 65, 16 48, 30 56 C 42 63, 44 82, 42 100" stroke="#F5C518" stroke-width="3.5" stroke-dasharray="5 5" stroke-linecap="round" fill="none"/>
+              <path d="M35 92 L42 103 L49 92" stroke="#F5C518" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            <button type="button" class="btn btn-primary" id="purEmptyCreateBtn" style="padding:12px 24px;border-radius:10px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(245,197,24,0.35)">
+              <span>📝</span><span>Create Purchase Invoice</span>
+            </button>
+          </div>
+        ` : filtered.length ? filtered.map(r => `
+          <div class="ref-inv-card pur-row-card" data-id="${r.id}">
+            <div class="flex-between" style="align-items:flex-start">
+              <div>
+                <div class="fw-700" style="font-size:15px;color:#111827">${esc(r.supplier_name || "Seller")}</div>
+                <div class="text-xs muted" style="margin-top:3px">${esc(r.number)}${r.supplier_invoice_number ? ` · Ref ${esc(r.supplier_invoice_number)}` : ""} · ${formatDate(r.purchase_date)}</div>
+              </div>
+              <div style="text-align:right">
+                <div class="fw-700" style="font-size:15px;color:#111827">${rupee(r.grand_total)}</div>
+                <span class="${statusChipClass(r.status)}" style="margin-top:4px;display:inline-block">${esc(r.status)}</span>
+              </div>
             </div>
-            <div class="flex-between text-xs muted">
+            <div class="flex-between text-xs muted" style="margin-top:6px">
               <span>Paid: ${rupee(r.paid_amount || 0)}</span>
               <span>Due: ${rupee(Math.max(0, Number(r.grand_total) - Number(r.paid_amount || 0)))}</span>
             </div>
@@ -73,9 +241,19 @@ export async function renderPurchasesScreen(container, ctx) {
 
     document.getElementById("purBackBtn").onclick = () => ctx.back();
     document.getElementById("purSearchInp").oninput = (e) => { q = e.target.value; draw(rows); };
-    document.querySelectorAll("[data-pudr]").forEach(b => { b.onclick = () => { dateRange = b.dataset.pudr; draw(rows); }; });
-    document.querySelectorAll("[data-pust]").forEach(b => { b.onclick = () => { st = b.dataset.pust; draw(rows); }; });
-    document.getElementById("purAddBtn").onclick = () => openCreatePurchaseSheet(load, ctx);
+    document.getElementById("purFilterBtn").onclick = () => {
+      openPurchaseSortFiltersModal({ sortBy, dateRange, st, docTab }, (next) => {
+        sortBy = next.sortBy;
+        dateRange = next.dateRange;
+        st = next.st;
+        docTab = next.docTab;
+        draw(rows);
+      });
+    };
+    const openPicker = () => openPurchaseCreatePickerModal(ctx);
+    document.getElementById("purAddBtn").onclick = openPicker;
+    const emptyBtn = document.getElementById("purEmptyCreateBtn");
+    if (emptyBtn) emptyBtn.onclick = openPicker;
     document.querySelectorAll(".pur-row-card").forEach(card => {
       card.onclick = () => {
         const rec = filtered.find(x => String(x.id) === card.dataset.id);
