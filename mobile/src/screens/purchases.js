@@ -16,9 +16,12 @@ const DATE_RANGES = [
 ];
 
 function openPurchaseCreatePickerModal(ctx) {
+  document.getElementById("purCreatePickerBd")?.remove();
   const scansLeft = Math.max(0, Number(localStorage.getItem("nb_ai_scans_left") ?? 10));
   const bd = document.createElement("div");
-  bd.className = "modal-backdrop";
+  bd.id = "purCreatePickerBd";
+  bd.className = "sheet-backdrop center";
+  bd.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.52);display:flex;align-items:center;justify-content:center;padding:18px";
   bd.innerHTML = `
     <div style="background:#fff;border-radius:16px;width:90%;max-width:340px;padding:24px 18px;box-shadow:0 20px 44px rgba(15,23,42,0.28);display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:center">
       <button type="button" id="purPickNewBtn" style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 6px;border-radius:12px">
