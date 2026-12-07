@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/includes/config.php';
+
 $pageTitle = 'Privacy Policy | Free Invoice by Nest Books (Fly Bird Media)';
 $pageDescription = 'Privacy Policy for Free Invoice by Nest Books Android App and Web Dashboard by Fly Bird Media. Learn how business, invoice, and user account data is handled.';
 $pageCanonical = LIVE_DOMAIN . '/privacy-policy.php';
