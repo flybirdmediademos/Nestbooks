@@ -133,7 +133,6 @@ export async function renderHomeScreen(container, ctx) {
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${SVG.editBox}</svg>
       <span>Create Invoice</span>
     </button>
-    <button type="button" id="homeAiFabBtn" aria-label="Nest AI Assistant" style="position:fixed;right:16px;bottom:76px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#a855f7,#312e81);color:#fff;font-size:20px;box-shadow:0 8px 20px rgba(49,46,129,0.4);display:flex;align-items:center;justify-content:center;z-index:25">✦</button>
   `;
 
   const bindClick = (id, fn) => {
@@ -159,22 +158,6 @@ export async function renderHomeScreen(container, ctx) {
         closeSheet();
         toast("Loan callback request submitted");
       };
-    }
-  }));
-  bindClick("homeAiFabBtn", () => openSheet({
-    title: "Nest AI Assistant",
-    html: `<div style="display:flex;flex-direction:column;gap:8px">
-      <button type="button" class="btn btn-outline" id="aiInvBtn">Create Tax / Retail Invoice</button>
-      <button type="button" class="btn btn-outline" id="aiPurBtn">Scan Purchase Bill with Nest AI</button>
-      <button type="button" class="btn btn-outline" id="aiRepBtn">Open GST &amp; Business Reports</button>
-    </div>`,
-    onOpen: () => {
-      const iBtn = document.getElementById("aiInvBtn");
-      const pBtn = document.getElementById("aiPurBtn");
-      const rBtn = document.getElementById("aiRepBtn");
-      if (iBtn) iBtn.onclick = () => { closeSheet(); ctx.navigate("invoice-create"); };
-      if (pBtn) pBtn.onclick = () => { closeSheet(); ctx.navigate("purchases"); };
-      if (rBtn) rBtn.onclick = () => { closeSheet(); ctx.navigate("reports"); };
     }
   }));
 
