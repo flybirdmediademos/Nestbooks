@@ -629,88 +629,476 @@ export async function renderInventoryScreen(container, ctx) {
   load();
 }
 
+function loadLedgerAccounts(biz) {
+  let accs = [];
+  try { accs = JSON.parse(localStorage.getItem("nb_ledger_accounts") || "[]"); } catch { accs = []; }
+  if (!Array.isArray(accs) || !accs.length) {
+    accs = [{ id: "cash_default", name: "Cash", type: "CASH", group: "cash_bank", balance: 0 }];
+    try {
+      const banks = JSON.parse(localStorage.getItem("nb_bank_accounts") || "[]");
+      banks.forEach((b, i) => {
+        accs.push({
+          id: `bank_${i}_${b.account_no || i}`,
+          name: b.bank_name || "Bank Account",
+          type: b.account_no ? `A/C ••••${String(b.account_no).slice(-4)}` : "BANK",
+          group: "cash_bank",
+          balance: 0
+        });
+      });
+    } catch {}
+    if (biz?.bank_details && accs.length === 1) {
+      accs.push({ id: "bank_biz", name: String(biz.bank_details).split("\n")[0].slice(0, 28) || "Bank Account", type: "BANK", group: "cash_bank", balance: 0 });
+    }
+    localStorage.setItem("nb_ledger_accounts", JSON.stringify(accs));
+  }
+  return accs;
+}
+
+function saveLedgerAccounts(accs) {
+  localStorage.setItem("nb_ledger_accounts", JSON.stringify(accs));
+}
+
 export async function renderLedgersScreen(container, ctx) {
-  let partyType = "customer";
-  const listFor = () => partyType === "customer" ? (ctx.boot?.customers || []) : (ctx.boot?.suppliers || []);
-  let selectedId = listFor()[0]?.id || "";
+  let mainTab = "parties"; // "parties" | "account"
+  let partySub = "debtors"; // "debtors" | "creditors" | "both"
+  let accSub = "cash_bank"; // "cash_bank" | "other"
+  let q = "";
+  let invoices = [];
+  let purchases = [];
+  let voucherSeq = Number(localStorage.getItem("nb_ledger_vseq") || "1");
 
-  async function load() {
-    container.innerHTML = `<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="ledBackBtn">←</button><h1>Party Ledgers</h1></div></div><div class="page-body">${skeletonCards(3)}</div>`;
-    document.getElementById("ledBackBtn").onclick = () => ctx.back();
-    const res = selectedId ? await api(`/api/ledger?party_type=${partyType}&party_id=${selectedId}`).catch(() => ({ entries: [] })) : { entries: [] };
-    const entries = res.entries || res.rows || (Array.isArray(res) ? res : []);
-    const parties = listFor();
-    const partyObj = parties.find(p => String(p.id) === String(selectedId));
-    const totalDr = entries.reduce((s, e) => s + Number(e.debit_amount ?? e.debit ?? 0), 0);
-    const totalCr = entries.reduce((s, e) => s + Number(e.credit_amount ?? e.credit ?? 0), 0);
-    const closingBal = res.closing_balance ?? (entries.length ? entries[entries.length - 1].balance : 0);
+  async function fetchData() {
+    const [invs, purs] = await Promise.all([
+      api("/api/invoices").catch(() => []),
+      api("/api/purchases").catch(() => [])
+    ]);
+    invoices = Array.isArray(invs) ? invs : [];
+    purchases = Array.isArray(purs) ? purs : [];
+  }
 
-    container.innerHTML = `
-      <div class="sub-header yellow-top">
-        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="ledBackBtn">←</button><h1>Party Ledgers</h1></div>
-        ${entries.length ? `<button type="button" class="btn btn-sm btn-dark" id="ledPrintBtn">Print</button>` : ""}
-      </div>
-      <div class="page-body">
-        <div class="filter-chips">
-          <button type="button" class="filter-chip ${partyType === "customer" ? "active" : ""}" data-pt="customer">Customers</button>
-          <button type="button" class="filter-chip ${partyType === "supplier" ? "active" : ""}" data-pt="supplier">Suppliers</button>
+  function getPartyRows() {
+    const custs = (ctx.boot?.customers || []).map(c => {
+      const bal = invoices
+        .filter(i => String(i.customer_id) === String(c.id) && i.status !== "Cancelled")
+        .reduce((s, i) => s + Math.max(0, Number(i.grand_total || 0) - Number(i.paid_amount || 0)), 0);
+      return { id: c.id, partyType: "customer", name: c.name, roleLabel: "Receivable", balance: bal };
+    });
+    const sups = (ctx.boot?.suppliers || []).map(s => {
+      const bal = purchases
+        .filter(p => String(p.supplier_id) === String(s.id) && p.status !== "Cancelled")
+        .reduce((sum, p) => sum + Math.max(0, Number(p.grand_total || 0) - Number(p.paid_amount || 0)), 0);
+      return { id: s.id, partyType: "supplier", name: s.name, roleLabel: "Payable", balance: bal };
+    });
+    const pool = partySub === "debtors" ? custs : partySub === "creditors" ? sups : [...custs, ...sups];
+    return pool.filter(r => !q || String(r.name || "").toLowerCase().includes(q.toLowerCase()));
+  }
+
+  function openPartyDetailOverlay(row) {
+    const ov = document.createElement("div");
+    ov.className = "ref-overlay-page";
+    ov.innerHTML = `
+      <div class="ref-overlay-header" style="background:#f5c518;border-bottom:1px solid #e5b714">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button type="button" id="pldBackBtn" style="font-size:22px;color:#111827">←</button>
+          <h2 style="margin:0;font-size:18px;font-weight:600">${esc(row.name)}</h2>
         </div>
-        <select class="select" id="ledPartySel">
-          ${parties.length ? parties.map(p => `<option value="${p.id}" ${String(p.id) === String(selectedId) ? "selected" : ""}>${esc(p.name)}</option>`).join("") : `<option value="">No ${partyType}s found</option>`}
-        </select>
+        <button type="button" id="pldPrintBtn" class="btn btn-sm btn-dark">Print</button>
+      </div>
+      <div id="pldBody" class="ref-overlay-body" style="padding:68px 14px 24px">${skeletonCards(2)}</div>`;
+    document.body.appendChild(ov);
+    ov.querySelector("#pldBackBtn").onclick = () => ov.remove();
 
-        ${entries.length ? `
-          <section class="section-card" style="background:#171022;color:#fff;padding:12px 14px">
-            <div class="flex-between text-xs" style="color:#cbd5e1"><span>Total Debit</span><span>Total Credit</span><span>Closing Bal</span></div>
-            <div class="flex-between" style="margin-top:4px">
-              <strong>${rupee(totalDr)}</strong>
-              <strong>${rupee(totalCr)}</strong>
-              <strong style="color:#f5c518">${rupee(closingBal || 0)}</strong>
-            </div>
-          </section>` : ""}
-
+    api(`/api/ledger?party_type=${row.partyType}&party_id=${row.id}`).catch(() => ({ entries: [] })).then(res => {
+      const entries = res.entries || res.rows || (Array.isArray(res) ? res : []);
+      const totalDr = entries.reduce((s, e) => s + Number(e.debit_amount ?? e.debit ?? 0), 0);
+      const totalCr = entries.reduce((s, e) => s + Number(e.credit_amount ?? e.credit ?? 0), 0);
+      const closing = res.closing_balance ?? row.balance ?? 0;
+      const bodyEl = ov.querySelector("#pldBody");
+      bodyEl.innerHTML = `
+        <section class="section-card" style="background:#171022;color:#fff;padding:12px 14px;margin-bottom:12px">
+          <div class="flex-between text-xs" style="color:#cbd5e1"><span>Total Debit</span><span>Total Credit</span><span>${row.roleLabel}</span></div>
+          <div class="flex-between" style="margin-top:4px">
+            <strong>${rupee(totalDr)}</strong>
+            <strong>${rupee(totalCr)}</strong>
+            <strong style="color:#f5c518">${rupee(closing)}</strong>
+          </div>
+        </section>
         ${entries.length ? entries.map(e => {
           const dr = Number(e.debit_amount ?? e.debit ?? 0);
           const cr = Number(e.credit_amount ?? e.credit ?? 0);
-          const lbl = e.transaction_type || e.particulars || e.description || e.type || "Entry";
-          const dt = e.entry_date || e.date;
-          const ref = e.voucher_no || e.ref || "";
           return `
-          <div class="doc-card">
-            <div class="doc-card-top">
-              <div><div class="fw-700">${esc(lbl)}</div><div class="text-xs muted">${formatDate(dt)} ${ref ? `· ${esc(ref)}` : ""}</div></div>
-              <div style="text-align:right">
-                ${dr ? `<div class="text-xs" style="color:#16a34a">Dr ${rupee(dr)}</div>` : ""}
-                ${cr ? `<div class="text-xs" style="color:#dc2626">Cr ${rupee(cr)}</div>` : ""}
-                ${e.balance !== undefined ? `<div class="fw-700 text-xs">Bal ${rupee(e.balance)}</div>` : ""}
+            <div class="doc-card" style="margin-bottom:8px">
+              <div class="doc-card-top">
+                <div><div class="fw-700">${esc(e.transaction_type || e.particulars || "Entry")}</div><div class="text-xs muted">${formatDate(e.entry_date || e.date)} ${e.voucher_no ? `· ${esc(e.voucher_no)}` : ""}</div></div>
+                <div style="text-align:right">
+                  ${dr ? `<div class="text-xs" style="color:#16a34a">Dr ${rupee(dr)}</div>` : ""}
+                  ${cr ? `<div class="text-xs" style="color:#dc2626">Cr ${rupee(cr)}</div>` : ""}
+                  ${e.balance !== undefined ? `<div class="fw-700 text-xs">Bal ${rupee(e.balance)}</div>` : ""}
+                </div>
               </div>
-            </div>
-          </div>`;
-        }).join("") : `<div class="section-card muted" style="text-align:center">No ledger entries for selected party.</div>`}
-      </div>`;
-    document.getElementById("ledBackBtn").onclick = () => ctx.back();
-    container.querySelectorAll("[data-pt]").forEach(b => {
-      b.onclick = () => { partyType = b.dataset.pt; selectedId = listFor()[0]?.id || ""; load(); };
-    });
-    document.getElementById("ledPartySel").onchange = (e) => { selectedId = e.target.value; load(); };
-    const pBtn = document.getElementById("ledPrintBtn");
-    if (pBtn) {
-      pBtn.onclick = () => {
+            </div>`;
+        }).join("") : `<div class="section-card muted" style="text-align:center">No ledger entries yet for ${esc(row.name)}.</div>`}`;
+
+      ov.querySelector("#pldPrintBtn").onclick = () => {
         const doc = {
-          number: `LEDGER-${selectedId}`, invoice_date: today(), customer_name: partyObj?.name || "Party Ledger",
-          taxable_total: closingBal || 0, grand_total: closingBal || 0,
-          items: entries.map(e => ({
-            product_name: `${formatDate(e.entry_date || e.date)} · ${e.transaction_type || e.particulars || "Entry"} (${e.voucher_no || e.ref || ""})`,
+          number: `LEDGER-${row.id}`, invoice_date: today(), customer_name: row.name,
+          taxable_total: closing, grand_total: closing,
+          items: entries.length ? entries.map(e => ({
+            product_name: `${formatDate(e.entry_date || e.date)} · ${e.transaction_type || e.particulars || "Entry"}`,
             quantity: 1, unit: "-",
             rate: Number(e.debit_amount ?? e.debit ?? 0) || Number(e.credit_amount ?? e.credit ?? 0),
             total: Number(e.balance ?? 0)
-          }))
+          })) : [{ product_name: `${row.roleLabel} Balance`, quantity: 1, unit: "-", rate: closing, total: closing }]
         };
-        printHtmlDocument(buildDocumentHtml(doc, ctx.boot?.business, "Party Ledger Statement"), `Ledger-${partyObj?.name || ""}`);
+        printHtmlDocument(buildDocumentHtml(doc, ctx.boot?.business, "Party Ledger Statement"), `Ledger-${row.name}`);
       };
-    }
+    });
   }
-  load();
+
+  function openAccountTxnOverlay(kind) {
+    const accounts = loadLedgerAccounts(ctx.boot?.business);
+    const title = kind === "add" ? "Add Money" : kind === "withdraw" ? "Withdraw Money" : "Contra Entry (Bank/Cash Transfer)";
+    const btnLabel = kind === "add" ? "Add Money" : kind === "withdraw" ? "Withdraw Money" : "Transfer";
+    const btnIcon = kind === "add" ? "₹↙" : kind === "withdraw" ? "₹↗" : "⇄";
+    const vNo = String(voucherSeq);
+    const ov = document.createElement("div");
+    ov.className = "ref-overlay-page";
+    ov.innerHTML = `
+      <div class="ref-overlay-header" style="background:#fff;border-bottom:1px solid #e2e8f0">
+        <div style="display:flex;align-items:center;gap:14px">
+          <button type="button" id="atCloseBtn" style="font-size:22px;color:#111827">✕</button>
+          <h2 style="margin:0;font-size:18px;font-weight:500">${title}</h2>
+        </div>
+      </div>
+      <div class="ref-overlay-body" style="padding:68px 16px 86px;background:#f1f3f6">
+        <div style="background:#fff;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;margin-bottom:12px">
+          <div><div style="font-size:12px;color:#64748b">Voucher Number</div><div style="font-size:15px;font-weight:600;margin-top:4px">${vNo}</div></div>
+          <div style="text-align:right"><div style="font-size:12px;color:#64748b">Date</div><div style="font-size:15px;font-weight:600;margin-top:4px">📅 ${formatDate(today())}</div></div>
+        </div>
+        <div style="background:#fff;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:14px;margin-bottom:12px">
+          <div class="ref-outline-field">
+            <label>${kind === "add" ? "Add Money In" : kind === "withdraw" ? "Withdraw Money From" : "Transfer Money from"}</label>
+            <select id="atAccFrom"><option value="">Select Account</option>${accounts.map(a => `<option value="${a.id}">${esc(a.name)} (${rupee(a.balance)})</option>`).join("")}</select>
+          </div>
+          ${kind === "contra" ? `
+            <div class="ref-outline-field">
+              <label>Transfer Money to</label>
+              <select id="atAccTo"><option value="">Select Account</option>${accounts.map(a => `<option value="${a.id}">${esc(a.name)} (${rupee(a.balance)})</option>`).join("")}</select>
+            </div>` : ""}
+          <div class="ref-outline-field">
+            <label>${kind === "add" ? "Add Amount" : kind === "withdraw" ? "Withdrawal Amount" : "Transfer Amount"}</label>
+            <input id="atAmt" type="number" step="0.01" min="0" placeholder="Enter Amount">
+          </div>
+        </div>
+        <div style="background:#fff;border-radius:10px;padding:14px">
+          <div class="ref-outline-field">
+            <label>Remark</label>
+            <input id="atRemark" placeholder="Add Remarks">
+          </div>
+        </div>
+      </div>
+      <div class="ref-sticky-footer">
+        <button type="button" class="btn btn-primary" id="atSaveBtn" style="width:100%;min-height:48px;font-size:15px;font-weight:600;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px">
+          <span>${btnIcon}</span><span>${btnLabel}</span>
+        </button>
+      </div>`;
+    document.body.appendChild(ov);
+    ov.querySelector("#atCloseBtn").onclick = () => ov.remove();
+    ov.querySelector("#atSaveBtn").onclick = () => {
+      const fromId = ov.querySelector("#atAccFrom").value;
+      const toId = kind === "contra" ? ov.querySelector("#atAccTo").value : "";
+      const amt = Number(ov.querySelector("#atAmt").value || 0);
+      if (!fromId) return toast("Select an account");
+      if (kind === "contra" && (!toId || toId === fromId)) return toast("Select a different destination account");
+      if (!(amt > 0)) return toast("Enter valid amount");
+      const list = loadLedgerAccounts(ctx.boot?.business);
+      const fromAcc = list.find(a => a.id === fromId);
+      if (!fromAcc) return;
+      if (kind === "add") {
+        fromAcc.balance = Number(fromAcc.balance || 0) + amt;
+      } else if (kind === "withdraw") {
+        fromAcc.balance = Number(fromAcc.balance || 0) - amt;
+      } else {
+        const toAcc = list.find(a => a.id === toId);
+        if (!toAcc) return;
+        fromAcc.balance = Number(fromAcc.balance || 0) - amt;
+        toAcc.balance = Number(toAcc.balance || 0) + amt;
+      }
+      saveLedgerAccounts(list);
+      voucherSeq += 1;
+      localStorage.setItem("nb_ledger_vseq", String(voucherSeq));
+      ov.remove();
+      toast(`${btnLabel} recorded`);
+      render();
+    };
+  }
+
+  function openAddAccountTypeSheet() {
+    openSheet({
+      title: "",
+      html: `
+        <div style="text-align:center;font-size:15px;color:#475569;margin-bottom:14px">Select the Account Type you want to add</div>
+        <button type="button" id="addBankAccOptBtn" style="width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:14px;background:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:500;margin-bottom:10px">
+          <span>🏛</span><span>Add Bank Account</span>
+        </button>
+        <button type="button" id="addCashAccOptBtn" style="width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:14px;background:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:500">
+          <span>💵</span><span>Add Cash Account</span>
+        </button>`,
+      onOpen: () => {
+        const addAccountForm = (accKind) => {
+          openSheet({
+            title: accKind === "bank" ? "Add Bank Account" : "Add Cash Account",
+            html: `<form id="newAccForm">
+              <div class="field"><label>${accKind === "bank" ? "Bank Name" : "Cash Account Name"}</label><input class="input" name="name" required placeholder="${accKind === "bank" ? "e.g. HDFC Bank" : "e.g. Petty Cash"}"></div>
+              ${accKind === "bank" ? `<div class="field"><label>Account Number</label><input class="input" name="acc_no" placeholder="Optional"></div>` : ""}
+              <div class="field"><label>Opening Balance (₹)</label><input class="input" name="balance" type="number" step="0.01" value="0"></div>
+              <button type="submit" class="btn btn-primary" style="width:100%">Save Account</button>
+            </form>`,
+            onOpen: () => {
+              document.getElementById("newAccForm").onsubmit = (e) => {
+                e.preventDefault();
+                const d = Object.fromEntries(new FormData(e.target).entries());
+                const list = loadLedgerAccounts(ctx.boot?.business);
+                list.push({
+                  id: `${accKind}_${Date.now()}`,
+                  name: d.name.trim(),
+                  type: accKind === "bank" ? (d.acc_no ? `A/C ••••${d.acc_no.slice(-4)}` : "BANK") : "CASH",
+                  group: accSub,
+                  balance: Number(d.balance || 0)
+                });
+                saveLedgerAccounts(list);
+                closeSheet();
+                toast("Account added");
+                render();
+              };
+            }
+          });
+        };
+        document.getElementById("addBankAccOptBtn").onclick = () => { closeSheet(); addAccountForm("bank"); };
+        document.getElementById("addCashAccOptBtn").onclick = () => { closeSheet(); addAccountForm("cash"); };
+      }
+    });
+  }
+
+  function exportLedger(format, includeZero, recipientEmail = "") {
+    const rows = getPartyRows().filter(r => includeZero || r.balance !== 0);
+    if (format === "csv") {
+      const csv = ["Party Name,Type,Balance", ...rows.map(r => `"${String(r.name).replace(/"/g, '""')}",${r.roleLabel},${r.balance.toFixed(2)}`)].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `nestbooks_ledger_${today()}.csv`;
+      a.click();
+      toast(recipientEmail ? `CSV ready for ${recipientEmail}` : "Ledger CSV downloaded");
+      return;
+    }
+    const doc = {
+      number: `LEDGER-${today()}`,
+      invoice_date: today(),
+      customer_name: recipientEmail ? `Ledger Report (${recipientEmail})` : "Party Ledger Summary",
+      taxable_total: rows.reduce((s, r) => s + r.balance, 0),
+      grand_total: rows.reduce((s, r) => s + r.balance, 0),
+      items: rows.length ? rows.map(r => ({ product_name: `${r.name} (${r.roleLabel})`, quantity: 1, unit: "-", rate: r.balance, total: r.balance })) : [{ product_name: "No parties", quantity: 1, unit: "-", rate: 0, total: 0 }]
+    };
+    printHtmlDocument(buildDocumentHtml(doc, ctx.boot?.business, "Ledger Summary"), `Ledger_${today()}`);
+  }
+
+  function openSendOrDownloadSheet(mode) {
+    let fmt = "pdf";
+    let includeZero = true;
+    openSheet({
+      title: "",
+      html: `
+        <div class="flex-between" style="margin-bottom:14px">
+          <strong style="font-size:19px;color:#111827">${mode === "send" ? "Send Ledger" : "Download Ledger"}</strong>
+          <button type="button" id="ldShCloseBtn" style="background:#f1f5f9;width:30px;height:30px;border-radius:50%;font-size:16px">✕</button>
+        </div>
+        ${mode === "send" ? `
+          <div style="margin-bottom:14px">
+            <div style="font-size:14px;font-weight:600;color:#1e293b;margin-bottom:6px">Recipient email</div>
+            <input class="input" id="ldRecEmail" type="email" placeholder="Enter email address">
+          </div>` : ""}
+        <div style="font-size:11.5px;font-weight:700;letter-spacing:0.5px;color:#64748b;margin-bottom:8px">FILE FORMAT</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
+          <button type="button" class="ld-fmt-card" data-fmt="pdf" style="border:1.5px solid #31398c;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;text-align:left">
+            <div style="display:flex;align-items:center;gap:12px">
+              <span style="background:#ef4444;color:#fff;font-size:11px;font-weight:800;width:40px;height:40px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center">PDF</span>
+              <div><div style="font-weight:700;font-size:15px">PDF</div><div class="text-xs muted">Best for printing and sharing</div></div>
+            </div>
+            <span class="ld-fmt-dot" style="width:18px;height:18px;border-radius:50%;border:2px solid #31398c;display:inline-flex;align-items:center;justify-content:center"><span style="width:10px;height:10px;border-radius:50%;background:#31398c"></span></span>
+          </button>
+          <button type="button" class="ld-fmt-card" data-fmt="csv" style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;text-align:left">
+            <div style="display:flex;align-items:center;gap:12px">
+              <span style="background:#16a34a;color:#fff;font-size:11px;font-weight:800;width:40px;height:40px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center">CSV</span>
+              <div><div style="font-weight:700;font-size:15px">CSV</div><div class="text-xs muted">Best for spreadsheets and imports</div></div>
+            </div>
+            <span class="ld-fmt-dot" style="width:18px;height:18px;border-radius:50%;border:2px solid #94a3b8;display:inline-flex;align-items:center;justify-content:center"></span>
+          </button>
+        </div>
+        ${mode === "download" ? `
+          <div class="flex-between" style="margin-bottom:16px;gap:12px">
+            <div>
+              <div style="font-size:14.5px;font-weight:600;color:#111827">Include zero balance parties</div>
+              <div class="text-xs muted">Parties with no outstanding amount will be added</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="ldZeroChk" checked><span class="slider"></span></label>
+          </div>` : ""}
+        <button type="button" class="btn btn-primary" id="ldGoBtn" style="width:100%;min-height:46px;font-size:15px;font-weight:600;border-radius:10px">${mode === "send" ? "Send" : "Download"}</button>`,
+      onOpen: () => {
+        document.getElementById("ldShCloseBtn").onclick = () => closeSheet();
+        document.querySelectorAll(".ld-fmt-card").forEach(c => {
+          c.onclick = () => {
+            fmt = c.dataset.fmt;
+            document.querySelectorAll(".ld-fmt-card").forEach(x => {
+              const active = x.dataset.fmt === fmt;
+              x.style.border = active ? "1.5px solid #31398c" : "1px solid #e2e8f0";
+              const dot = x.querySelector(".ld-fmt-dot");
+              dot.style.borderColor = active ? "#31398c" : "#94a3b8";
+              dot.innerHTML = active ? `<span style="width:10px;height:10px;border-radius:50%;background:#31398c"></span>` : "";
+            });
+          };
+        });
+        document.getElementById("ldGoBtn").onclick = () => {
+          const email = document.getElementById("ldRecEmail")?.value?.trim() || "";
+          const z = document.getElementById("ldZeroChk") ? document.getElementById("ldZeroChk").checked : true;
+          closeSheet();
+          exportLedger(fmt, z, email);
+        };
+      }
+    });
+  }
+
+  function render() {
+    const partyRows = getPartyRows();
+    const accounts = loadLedgerAccounts(ctx.boot?.business).filter(a => a.group === accSub && (!q || String(a.name).toLowerCase().includes(q.toLowerCase())));
+
+    container.innerHTML = `
+      <div class="sub-header yellow-top">
+        <div class="sub-header-left"><button type="button" class="icon-btn-circle" id="ledBackBtn">←</button><h1>Ledger</h1></div>
+        <button type="button" id="ledMenuBtn" style="font-size:22px;color:#111827;padding:4px 8px" aria-label="Ledger options">⋮</button>
+      </div>
+      <div class="page-body" style="background:#fff;min-height:calc(100vh - 56px);padding:12px 0 96px">
+        <div style="padding:0 16px 12px">
+          <div class="ref-search-box" style="width:100%">
+            <span>🔍</span>
+            <input id="ledSearchInp" value="${esc(q)}" placeholder="Search">
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px 12px">
+          <button type="button" class="led-main-tab" data-mtab="parties" style="padding:10px;border-radius:999px;font-size:15px;font-weight:600;background:${mainTab === "parties" ? "#31398c" : "#e2e8f0"};color:${mainTab === "parties" ? "#fff" : "#111827"}">Parties</button>
+          <button type="button" class="led-main-tab" data-mtab="account" style="padding:10px;border-radius:999px;font-size:15px;font-weight:600;background:${mainTab === "account" ? "#31398c" : "#e2e8f0"};color:${mainTab === "account" ? "#fff" : "#111827"}">Account</button>
+        </div>
+
+        ${mainTab === "parties" ? `
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #e2e8f0;background:#f8fafc">
+            ${[["debtors", "Debtors"], ["creditors", "Creditors"], ["both", "Both"]].map(([id, lbl]) => `
+              <button type="button" class="led-psub-btn" data-psub="${id}" style="padding:12px 6px;font-size:14.5px;font-weight:${partySub === id ? "700" : "500"};color:${partySub === id ? "#111827" : "#64748b"};border-bottom:${partySub === id ? "3px solid #eab308" : "3px solid transparent"}">${lbl}</button>
+            `).join("")}
+          </div>
+          ${partyRows.length ? partyRows.map(r => `
+            <button type="button" class="led-party-row" data-id="${r.id}" data-ptype="${r.partyType}" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #e2e8f0;background:#fff;text-align:left">
+              <div style="font-size:15px;font-weight:500;color:#111827">${esc(r.name)}</div>
+              <div style="text-align:right">
+                <div style="font-size:12px;color:#64748b">${r.roleLabel}</div>
+                <div style="font-size:14.5px;font-weight:600;color:${r.roleLabel === "Receivable" ? "#22c55e" : "#dc2626"};margin-top:2px">${rupee(r.balance)}</div>
+              </div>
+            </button>
+          `).join("") : `
+            <div style="padding:120px 16px;text-align:center;color:#475569;font-size:15px">
+              ${partySub === "creditors" ? "No Creditors created" : partySub === "debtors" ? "No Debtors created" : "No Parties created"}
+            </div>
+          `}
+        ` : `
+          <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e2e8f0;background:#f8fafc">
+            ${[["cash_bank", "Cash And Bank"], ["other", "Other Accounts"]].map(([id, lbl]) => `
+              <button type="button" class="led-asub-btn" data-asub="${id}" style="padding:12px 6px;font-size:14.5px;font-weight:${accSub === id ? "700" : "500"};color:${accSub === id ? "#111827" : "#64748b"};border-bottom:${accSub === id ? "3px solid #eab308" : "3px solid transparent"}">${lbl}</button>
+            `).join("")}
+          </div>
+          ${accounts.length ? accounts.map(a => `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #e2e8f0;background:#fff">
+              <div>
+                <div style="font-size:15.5px;font-weight:500;color:#111827">${esc(a.name)}</div>
+                <div style="font-size:12px;color:#22c55e;font-weight:600;margin-top:3px">${esc(a.type)}</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-size:12px;color:#64748b">Balance</div>
+                <div style="font-size:15px;font-weight:600;color:#111827;margin-top:2px">${rupee(a.balance)}</div>
+              </div>
+            </div>
+          `).join("") : `<div style="padding:90px 16px;text-align:center;color:#475569;font-size:15px">No accounts in this tab yet.</div>`}
+        `}
+      </div>
+
+      ${mainTab === "parties" ? `
+        <button type="button" id="ledAddPartyFab" style="position:fixed;right:18px;bottom:20px;background:#f5d04c;color:#111827;padding:12px 20px;border-radius:999px;font-size:14.5px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,0.2);display:inline-flex;align-items:center;gap:8px;z-index:20">
+          <span style="font-size:18px">+</span><span>Add New Party</span>
+        </button>
+      ` : `
+        <div class="ref-sticky-footer" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 8px;text-align:center">
+          <button type="button" id="ledAddMoneyBtn" style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:#111827">
+            <span style="width:42px;height:42px;border-radius:50%;border:1px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:15px;color:#16a34a">₹↙</span>
+            <span>Add Money</span>
+          </button>
+          <button type="button" id="ledWithMoneyBtn" style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:#111827">
+            <span style="width:42px;height:42px;border-radius:50%;border:1px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:15px;color:#dc2626">₹↗</span>
+            <span>Withdraw Money</span>
+          </button>
+          <button type="button" id="ledContraBtn" style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:#111827">
+            <span style="width:42px;height:42px;border-radius:50%;border:1px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:16px">↗</span>
+            <span>Contra Entry<br><span style="font-size:10px;color:#64748b">(Bank/Cash Transfer)</span></span>
+          </button>
+          <button type="button" id="ledAddAccBtn" style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:#111827">
+            <span style="width:42px;height:42px;border-radius:50%;background:#f5d04c;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:500">+</span>
+            <span>Add Account</span>
+          </button>
+        </div>
+      `}`;
+
+    document.getElementById("ledBackBtn").onclick = () => ctx.back();
+    document.getElementById("ledMenuBtn").onclick = () => {
+      openSheet({
+        title: "Ledger Options",
+        html: `
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <button type="button" class="btn btn-outline" id="ledOptSendBtn">Send Ledger</button>
+            <button type="button" class="btn btn-outline" id="ledOptDownBtn">Download Ledger</button>
+          </div>`,
+        onOpen: () => {
+          document.getElementById("ledOptSendBtn").onclick = () => { closeSheet(); openSendOrDownloadSheet("send"); };
+          document.getElementById("ledOptDownBtn").onclick = () => { closeSheet(); openSendOrDownloadSheet("download"); };
+        }
+      });
+    };
+    document.getElementById("ledSearchInp").oninput = (e) => { q = e.target.value; render(); };
+    container.querySelectorAll(".led-main-tab").forEach(b => { b.onclick = () => { mainTab = b.dataset.mtab; render(); }; });
+    container.querySelectorAll(".led-psub-btn").forEach(b => { b.onclick = () => { partySub = b.dataset.psub; render(); }; });
+    container.querySelectorAll(".led-asub-btn").forEach(b => { b.onclick = () => { accSub = b.dataset.asub; render(); }; });
+    container.querySelectorAll(".led-party-row").forEach(b => {
+      b.onclick = () => {
+        const row = partyRows.find(x => String(x.id) === b.dataset.id && x.partyType === b.dataset.ptype);
+        if (row) openPartyDetailOverlay(row);
+      };
+    });
+
+    const addPartyFab = document.getElementById("ledAddPartyFab");
+    if (addPartyFab) {
+      addPartyFab.onclick = () => openQuickCustomerSheet(ctx, () => render(), { mode: partySub === "creditors" ? "seller" : "buyer" });
+    }
+    const amBtn = document.getElementById("ledAddMoneyBtn");
+    if (amBtn) amBtn.onclick = () => openAccountTxnOverlay("add");
+    const wmBtn = document.getElementById("ledWithMoneyBtn");
+    if (wmBtn) wmBtn.onclick = () => openAccountTxnOverlay("withdraw");
+    const ctBtn = document.getElementById("ledContraBtn");
+    if (ctBtn) ctBtn.onclick = () => openAccountTxnOverlay("contra");
+    const aaBtn = document.getElementById("ledAddAccBtn");
+    if (aaBtn) aaBtn.onclick = openAddAccountTypeSheet;
+  }
+
+  container.innerHTML = `<div class="sub-header yellow-top"><div class="sub-header-left"><button type="button" class="icon-btn-circle" id="ledBackBtn">←</button><h1>Ledger</h1></div></div><div class="page-body">${skeletonCards(3)}</div>`;
+  document.getElementById("ledBackBtn").onclick = () => ctx.back();
+  await fetchData();
+  render();
 }
 
 export async function renderMastersScreen(container, ctx) {
