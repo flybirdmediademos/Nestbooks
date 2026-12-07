@@ -1,6 +1,6 @@
 {
   "appId": "com.nestbooks.app",
-  "appName": "Nest Books",
+  "appName": "Free Invoice",
   "webDir": "dist",
   "server": {
     "androidScheme": "http",

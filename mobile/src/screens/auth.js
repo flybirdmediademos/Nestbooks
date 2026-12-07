@@ -12,7 +12,7 @@ export function renderAuthScreen(root, { onLoginSuccess }) {
       <div class="app-shell no-nav" style="background:linear-gradient(180deg,#171022 0%,#241938 42%,#f3f4f6 42%)">
         <div style="padding:calc(32px + var(--safe-top)) 18px 24px;color:#fff;text-align:center">
           <div style="width:64px;height:64px;margin:0 auto 12px;border-radius:18px;background:#f5c518;color:#171022;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;box-shadow:0 8px 20px rgba(0,0,0,0.28)">NB</div>
-          <h1 style="margin:0;font-size:22px;font-weight:800">Nest Books</h1>
+          <h1 style="margin:0;font-size:21px;font-weight:800">Free Invoice by Nest Books</h1>
           <p style="margin:4px 0 0;font-size:13px;color:#f5c518;font-weight:600">GST Invoice Manager</p>
         </div>
 
@@ -57,7 +57,7 @@ export function renderAuthScreen(root, { onLoginSuccess }) {
           </div>
 
           <div style="text-align:center;margin-top:16px" class="text-xs muted">
-            Nest Books Android App v${APP_VERSION} • Real-time sync with Web Dashboard
+            Free Invoice by Nest Books v${APP_VERSION} • Real-time sync with Web Dashboard
           </div>
         </div>
       </div>`;

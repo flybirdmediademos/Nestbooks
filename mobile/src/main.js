@@ -4,6 +4,7 @@ import { SplashScreen } from "@capacitor/splash-screen";
 import { StatusBar, Style } from "@capacitor/status-bar";
 import { api, apiState, initApiClient } from "./core/api.js";
 import { store } from "./core/storage.js";
+import { APP_VERSION } from "./core/config.js";
 import { esc, closeSheet, toast } from "./core/utils.js";
 import { SVG } from "./core/svgIcons.js";
 import { renderAuthScreen } from "./screens/auth.js";
@@ -186,7 +187,7 @@ function openDrawerMenu() {
           <div style="width:54px;height:54px;border-radius:50%;background:#e6c23a;border:1.5px solid #475569;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">🧾</div>
           <div>
             ${phoneDisplay ? `<div style="font-size:15px;font-weight:500;color:#1e293b">${esc(phoneDisplay)}</div>` : ""}
-            <div style="font-size:15px;font-weight:500;color:#475569;margin-top:2px">${esc(biz.name || "Nest Books")}</div>
+            <div style="font-size:15px;font-weight:500;color:#475569;margin-top:2px">${esc((!biz.name || biz.name === "Nest Books") ? "Free Invoice by Nest Books" : biz.name)}</div>
           </div>
         </div>
         <span style="font-size:16px;color:#334155">⌄</span>
@@ -255,8 +256,8 @@ function openDrawerMenu() {
     });
   };
   drawerEl.querySelector("#drWebBtn").onclick = () => { closeDrawerMenu(); window.open("https://nestbooks.in", "_blank"); };
-  drawerEl.querySelector("#drRateBtn").onclick = () => { closeDrawerMenu(); toast("Thank you for rating Nest Books!"); };
-  drawerEl.querySelector("#drUpdateBtn").onclick = () => { closeDrawerMenu(); toast("Nest Books is up to date (v1.0.9)"); };
+  drawerEl.querySelector("#drRateBtn").onclick = () => { closeDrawerMenu(); toast("Thank you for rating Free Invoice by Nest Books!"); };
+  drawerEl.querySelector("#drUpdateBtn").onclick = () => { closeDrawerMenu(); toast(`Free Invoice by Nest Books is up to date (v${APP_VERSION})`); };
   drawerEl.querySelector("#drawerLogout").onclick = () => { closeDrawerMenu(); ctx.logout(); };
   drawerEl.querySelector("#drawerLogoutAll").onclick = () => { closeDrawerMenu(); ctx.logout(); };
 }
@@ -391,6 +392,9 @@ async function ensureToastHost() {
 }
 
 async function bootstrapMobileApp() {
+  if (root && !root.innerHTML.trim()) {
+    root.innerHTML = `<div style="min-height:100vh;background:#171022;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center"><div style="width:68px;height:68px;border-radius:18px;background:#f5c518;color:#171022;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:26px;margin-bottom:14px">NB</div><div style="font-size:20px;font-weight:800">Free Invoice by Nest Books</div><div style="font-size:12.5px;color:#f5c518;margin-top:4px;font-weight:600">GST Invoice Manager</div></div>`;
+  }
   await ensureToastHost();
   await initApiClient();
   // Auto-fix old unreachable LAN preset if stored unintentionally

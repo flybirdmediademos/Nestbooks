@@ -40,7 +40,7 @@ export async function renderHomeScreen(container, ctx) {
 
         <button type="button" class="company-trigger" id="openCompanySwitchBtn">
           <div class="company-title-line">
-            <span class="company-title-text">${esc(biz.name || "Nest Books")}</span>
+            <span class="company-title-text">${esc((!biz.name || biz.name === "Nest Books") ? "Free Invoice by Nest Books" : biz.name)}</span>
           </div>
           <div class="gst-status-pill ${isGstReg ? "reg" : "unreg"}">
             ${isGstReg ? `GST · ${esc(biz.gstin)}` : "Unregistered"}
