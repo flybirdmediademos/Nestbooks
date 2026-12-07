@@ -196,6 +196,171 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
   const isClean = tplKey === "clean";
   const isDetailed = tplKey === "detailed" || tplKey === "modern";
   const isMinimal = tplKey === "minimal";
+  const isChallanKind = kind === "Delivery Challan" || kind === "Inward Delivery Challan";
+
+  if (isChallanKind && !isTally && !isClean && !isDetailed && !isMinimal) {
+    const fmtAmt = (v) => new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(v || 0));
+    const dcRows = items.map((it, idx) => {
+      const qty = Number(it.quantity || 0);
+      const rate = Number(it.rate || 0);
+      const taxable = Number(it.taxable_amount ?? (qty * rate));
+      const lineTotal = Number(it.total ?? taxable);
+      return `
+        <tr>
+          <td class="c">${idx + 1}</td>
+          <td><strong>${esc(it.product_name || it.description || "Item")}</strong>${it.description && it.product_name ? `<br><span class="muted">${esc(it.description)}</span>` : ""}</td>
+          <td class="c">${fmtNum(qty)}</td>
+          <td class="c">${esc(it.unit || "")}</td>
+          <td class="r">${fmtAmt(rate)}</td>
+          <td class="r">${fmtAmt(taxable)}</td>
+          <td class="r"><strong>${fmtAmt(lineTotal)}</strong></td>
+        </tr>`;
+    }).join("");
+    const dcBlankCount = Math.max(0, 14 - items.length);
+    const dcBlanks = Array.from({ length: dcBlankCount }).map(() => `
+      <tr class="blank-row"><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join("");
+    const topSlogan = pdfCfg.show_business_slogan ? (pdfCfg.business_slogan || "Thank you for doing business with us") : "";
+    const bottomSlogan = pdfCfg.show_bottom_slogan ? (pdfCfg.bottom_slogan || "Thank you for your business") : "";
+    const dcTitle = kind.toUpperCase();
+    const numLabel = kind === "Inward Delivery Challan" ? "Inward Delivery Challan Number" : "Delivery Challan Number";
+    const dateLabel = kind === "Inward Delivery Challan" ? "Inward Delivery Challan Date" : "Delivery Challan Date";
+    const dcTerms = doc.terms_conditions || business.terms_conditions || "1. This is an electronically generated document. 2. All disputes are subject to buyer city jurisdiction.";
+    const dcTermsLines = String(dcTerms).split(/\r?\n/).filter(Boolean).map(t => `<div>${esc(t)}</div>`).join("");
+    const dcTaxable = Number(doc.taxable_total ?? doc.grand_total ?? 0);
+    const dcGrand = Number(doc.grand_total ?? dcTaxable);
+    return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>${esc(kind)} - ${esc(doc.number || "")}</title>
+      <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial, Helvetica, sans-serif; color: #111827; margin: 0; padding: 16px 20px; font-size: 11.5px; line-height: 1.38; background: #fff; }
+        .slogan-top { text-align: center; font-size: 10px; font-style: italic; color: #374151; margin-bottom: 6px; }
+        .sheet { border: 1.5px solid #111827; width: 100%; min-height: 980px; display: flex; flex-direction: column; background: #fff; }
+        .hdr { text-align: center; padding: 14px 16px 12px; border-bottom: 1px solid #111827; }
+        .hdr-name { font-size: 16px; font-weight: 800; color: #111827; margin-bottom: 4px; }
+        .hdr-sub { font-size: 11px; color: #1f2937; margin-bottom: 4px; }
+        .hdr-contact { font-size: 11px; color: #1f2937; }
+        .title-band { position: relative; background: #fdf7e7; border-bottom: 1px solid #111827; padding: 8px 12px; text-align: center; }
+        .title-text { font-size: 16px; font-weight: 800; letter-spacing: 0.4px; color: #111827; }
+        .orig-lbl { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 10px; font-style: italic; color: #1f2937; }
+        .meta-box { padding: 8px 12px; border-bottom: 1px solid #111827; }
+        .meta-row { display: flex; justify-content: space-between; margin-bottom: 3px; font-size: 11px; }
+        .meta-row:last-child { margin-bottom: 0; }
+        .challan-for-band { background: #fdf7e7; border-bottom: 1px solid #111827; padding: 4px 12px; font-size: 11px; font-weight: 600; color: #111827; }
+        .party-box { padding: 8px 12px 10px; border-bottom: 1.5px solid #111827; }
+        .party-name { font-size: 13px; font-weight: 800; color: #111827; margin-bottom: 4px; }
+        .state-pill { display: inline-block; border: 1px solid #6b7280; border-radius: 4px; padding: 1px 6px; font-size: 10.5px; color: #1f2937; }
+        .items-wrap { position: relative; flex: 1; display: flex; flex-direction: column; }
+        .wm-layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; overflow: hidden; }
+        .wm-text { transform: rotate(-38deg); font-size: 30px; font-weight: 700; color: rgba(107, 114, 128, 0.25); letter-spacing: 1px; user-select: none; }
+        table.dc-items { width: 100%; border-collapse: collapse; position: relative; z-index: 1; flex: 1; }
+        table.dc-items th { border-bottom: 1px solid #111827; border-right: 1px solid #d1d5db; padding: 6px 6px; font-size: 11px; font-weight: 700; text-align: center; background: #fff; }
+        table.dc-items th:last-child { border-right: none; }
+        table.dc-items td { border-right: 1px solid #d1d5db; padding: 5px 6px; vertical-align: top; font-size: 11px; }
+        table.dc-items td:last-child { border-right: none; }
+        table.dc-items tr.blank-row td { height: 24px; }
+        table.dc-items tfoot td { border-top: 1px solid #111827; border-bottom: 1px solid #111827; background: #fdf7e7; font-weight: 700; padding: 6px; font-size: 11px; }
+        .c { text-align: center; }
+        .r { text-align: right; }
+        .muted { color: #4b5563; font-size: 10px; }
+        .bottom-split { display: table; width: 100%; border-collapse: collapse; }
+        .b-left { display: table-cell; width: 60%; vertical-align: top; border-right: 1px solid #111827; }
+        .b-right { display: table-cell; width: 40%; vertical-align: top; }
+        .words-box { padding: 8px 12px; border-bottom: 1px solid #111827; text-align: center; font-size: 11px; }
+        .terms-box { padding: 8px 12px; font-size: 10.5px; }
+        .tot-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-bottom: 1px solid #111827; font-size: 11px; }
+        .tot-row.grand { font-size: 14px; font-weight: 800; padding: 8px 10px; }
+        .sig-box { padding: 8px 12px; text-align: center; min-height: 116px; display: flex; flex-direction: column; justify-content: space-between; font-size: 10.5px; }
+        .sig-line { border-top: 1px solid #111827; width: 82%; margin: 0 auto 4px; }
+        .footer-note { text-align: center; font-size: 10px; font-style: italic; color: #374151; margin-top: 8px; }
+        .made-pill { margin: 8px auto 0; display: table; background: #f3f4f6; border-radius: 8px; padding: 5px 12px; font-size: 10px; color: #374151; }
+      </style>
+    </head><body>
+      ${topSlogan ? `<div class="slogan-top">${esc(topSlogan)}</div>` : ""}
+      <div class="sheet">
+        <div class="hdr">
+          <div class="hdr-name">${esc(business.name || "Nest Books")}</div>
+          <div class="hdr-sub">${esc(business.address || bizState || "")}</div>
+          <div class="hdr-contact">${business.phone ? `📞 ${esc(business.phone)}` : ""}${business.email ? ` &nbsp; ✉ ${esc(business.email)}` : ""}</div>
+        </div>
+        <div class="title-band">
+          <div class="title-text">${esc(dcTitle)}</div>
+          <div class="orig-lbl">Original For Recipient</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-row"><span>${numLabel}</span><strong>${esc(doc.number || "1")}</strong></div>
+          <div class="meta-row"><span>${dateLabel}</span><strong>${formatDate(doc.invoice_date)}</strong></div>
+          <div class="meta-row"><span>State</span><strong>${esc(bizState || "-")}</strong></div>
+        </div>
+        <div class="challan-for-band">Challan For</div>
+        <div class="party-box">
+          <div class="party-name">${esc(doc.customer_name || "Cash Sale")}</div>
+          ${doc.billing_address ? `<div style="font-size:10.5px;color:#374151;margin-bottom:4px">${esc(doc.billing_address)}</div>` : ""}
+          <span class="state-pill">State Code : ${esc(custCode || "None")}</span>
+        </div>
+        <div class="items-wrap">
+          <div class="wm-layer"><div class="wm-text">${esc(business.name || "Nest Books")}</div></div>
+          <table class="dc-items">
+            <thead>
+              <tr>
+                <th style="width:42px">Sr.<br>No.</th>
+                <th>Name of Product</th>
+                <th style="width:52px">QTY</th>
+                <th style="width:58px">Unit</th>
+                <th style="width:74px">Rate</th>
+                <th style="width:92px">Taxable Value</th>
+                <th style="width:86px">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${dcRows}
+              ${dcBlanks}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2" class="r">Total Quantity</td>
+                <td class="c">${fmtNum(totalQty)}</td>
+                <td></td>
+                <td></td>
+                <td class="r">${dcTaxable.toFixed(2)}</td>
+                <td class="r">${fmtAmt(dcGrand)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div class="bottom-split">
+          <div class="b-left">
+            <div class="words-box">
+              <div style="font-weight:700;margin-bottom:4px">TOTAL AMOUNT IN WORDS :-</div>
+              <div style="font-weight:700">${esc(numberToWords(dcGrand))} /-</div>
+            </div>
+            ${pdfCfg.show_terms ? `
+              <div class="terms-box">
+                <div style="font-weight:700;margin-bottom:4px">Terms And Conditions</div>
+                ${dcTermsLines}
+              </div>
+            ` : ""}
+          </div>
+          <div class="b-right">
+            <div class="tot-row"><span>Total Amount Before Tax</span><strong>${fmtAmt(dcTaxable)}</strong></div>
+            <div class="tot-row grand"><span>Total Amount</span><strong>${fmtAmt(dcGrand)}</strong></div>
+            <div class="sig-box">
+              <div>
+                <div>Certified that the particular given above are true and correct</div>
+                <div style="font-weight:700;font-size:12px;margin-top:4px">For, ${esc(business.name || "Nest Books")}</div>
+              </div>
+              ${pdfCfg.show_signature && doc.include_signature !== 0 ? (sigImg ? `<img src="${esc(sigImg)}" alt="Signature" style="max-height:42px;margin:4px auto">` : `<div style="height:36px"></div>`) : `<div style="height:36px"></div>`}
+              <div>
+                <div class="sig-line"></div>
+                <div>Authorised Signatory</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      ${bottomSlogan ? `<div class="footer-note">${esc(bottomSlogan)}</div>` : ""}
+      <div class="made-pill">Document Made From &nbsp;<strong>Nest Books</strong></div>
+    </body></html>`;
+  }
   const accentBg = isTally ? "#f8fafc" : "#dbeafe";
   const borderCol = isClean || isMinimal ? "#cbd5e1" : "#1e293b";
 
