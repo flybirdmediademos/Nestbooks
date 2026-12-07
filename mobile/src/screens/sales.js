@@ -912,6 +912,20 @@ const NOTE_CONFIGS = {
     defaultSubType: "Credit Note",
     pdfPrefix: "credit_note",
     defaultDocPrefix: "CN"
+  },
+  "delivery-challans": {
+    moduleKey: "delivery-challans",
+    title: "Delivery Challan",
+    searchPlaceholder: "Search Challan",
+    subTabs: ["All", "Delivery Challan", "Inward Delivery Challan"],
+    subMatch: { "Delivery Challan": "Delivery Challan", "Inward Delivery Challan": "Inward Delivery Challan" },
+    emptyHeading: "No Delivery challan create yet",
+    emptyStyle: "challan",
+    ctaLabel: "Create Delivery Challan",
+    invoiceType: "DeliveryChallan",
+    defaultSubType: "Delivery Challan",
+    pdfPrefix: "delivery_challan",
+    defaultDocPrefix: "DC"
   }
 };
 
@@ -978,7 +992,30 @@ async function renderNoteModuleScreen(container, ctx, cfg) {
           ${cfg.subTabs.map(s => `<button type="button" class="ref-chip ${subType === s ? "active" : ""}" data-dnst="${s}">${s}</button>`).join("")}
         </div>
 
-        ${isEmptyAll ? `
+        ${isEmptyAll ? (cfg.emptyStyle === "challan" ? `
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 16px 24px;text-align:center">
+            <svg width="160" height="110" viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="20" y="48" width="44" height="10" rx="5" fill="#E5E7EB"/>
+              <rect x="10" y="64" width="54" height="10" rx="5" fill="#E5E7EB"/>
+              <rect x="30" y="80" width="38" height="10" rx="5" fill="#E5E7EB"/>
+              <rect x="122" y="34" width="38" height="10" rx="5" fill="#E5E7EB"/>
+              <rect x="128" y="52" width="42" height="10" rx="5" fill="#E5E7EB"/>
+              <rect x="124" y="70" width="32" height="10" rx="5" fill="#E5E7EB"/>
+              <circle cx="163" cy="75" r="5" fill="#E5E7EB"/>
+              <rect x="64" y="24" width="54" height="72" rx="6" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2" transform="rotate(-4 64 24)"/>
+              <rect x="74" y="18" width="54" height="74" rx="6" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="2"/>
+              <path d="M112 18V32H128" fill="#E5E7EB"/>
+              <rect x="82" y="36" width="34" height="5" rx="2.5" fill="#E5E7EB"/>
+              <rect x="82" y="48" width="36" height="5" rx="2.5" fill="#E5E7EB"/>
+              <rect x="82" y="60" width="36" height="5" rx="2.5" fill="#E5E7EB"/>
+              <rect x="82" y="72" width="26" height="5" rx="2.5" fill="#E5E7EB"/>
+            </svg>
+            <div style="font-size:14px;font-weight:500;color:#64748b;margin:14px 0 18px">${esc(cfg.emptyHeading)}</div>
+            <button type="button" class="btn btn-primary" id="dnEmptyCreateBtn" style="padding:12px 24px;border-radius:10px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(245,197,24,0.35)">
+              <span>📝</span><span>${esc(cfg.ctaLabel)}</span>
+            </button>
+          </div>
+        ` : `
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 16px 24px;text-align:center">
             <svg width="132" height="120" viewBox="0 0 140 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <circle cx="70" cy="60" r="46" fill="#EFE4D2"/>
@@ -1001,7 +1038,7 @@ async function renderNoteModuleScreen(container, ctx, cfg) {
               <span>📝</span><span>${esc(cfg.ctaLabel)}</span>
             </button>
           </div>
-        ` : filtered.length ? filtered.map(r => `
+        `) : filtered.length ? filtered.map(r => `
           <div class="ref-inv-card dn-card" data-id="${r.id}">
             <div class="flex-between" style="align-items:flex-start">
               <div>

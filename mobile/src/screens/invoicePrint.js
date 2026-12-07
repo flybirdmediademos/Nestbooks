@@ -132,7 +132,9 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
           ? "nb_quotation_template"
           : (kind === "Debit Note" || kind === "Purchase Return")
             ? "nb_dn_template"
-            : "nb_invoice_template";
+            : (kind === "Delivery Challan" || kind === "Inward Delivery Challan")
+              ? "nb_dc_template"
+              : "nb_invoice_template";
         tpl = localStorage.getItem(tplStorageKey) || localStorage.getItem("nb_invoice_template") || "Classic";
       }
     } catch { tpl = "Classic"; }

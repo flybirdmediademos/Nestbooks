@@ -44,7 +44,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
 
   let formState = {
     invoice_type: initialType,
-    sub_type: initialType === "CreditNote" ? "Credit Note" : (initialType === "DebitNote" ? "Debit Note" : ""),
+    sub_type: initialType === "DeliveryChallan" ? "Delivery Challan" : initialType === "CreditNote" ? "Credit Note" : (initialType === "DebitNote" ? "Debit Note" : ""),
     retail_prefix: "",
     customer_id: "",
     number: "",
@@ -113,6 +113,38 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
           gst_rate: Number(i.gst_rate || 0)
         }))
       };
+    } catch (err) {
+      toast(err.message);
+    }
+  } else if (editModuleId) {
+    try {
+      const modKey = initialType === "DeliveryChallan" ? "delivery-challans" : initialType === "CreditNote" ? "credit-notes" : "debit-notes";
+      const rows = await api(`/api/module-records?module=${encodeURIComponent(modKey)}`);
+      const rec = rows.find(r => String(r.id) === String(editModuleId));
+      if (rec) {
+        const extraData = typeof rec.data === "string" ? (() => { try { return JSON.parse(rec.data); } catch { return {}; } })() : (rec.data || {});
+        formState = {
+          ...formState,
+          sub_type: extraData.sub_type || formState.sub_type,
+          customer_id: extraData.customer_id || "",
+          number: rec.doc_number || "",
+          invoice_date: rec.record_date || today(),
+          billing_address: extraData.billing_address || "",
+          customer_gstin: extraData.customer_gstin || "",
+          notes: rec.notes || "",
+          terms_conditions: extraData.terms_conditions || formState.terms_conditions,
+          items: Array.isArray(extraData.items) ? extraData.items.map(i => ({
+            product_id: i.product_id,
+            name: i.product_name || i.name || "Item",
+            hsn_sac: i.hsn_sac || "",
+            quantity: Number(i.quantity || 1),
+            unit: i.unit || "PCS",
+            rate: Number(i.rate || 0),
+            discount_rate: Number(i.discount_rate || 0),
+            gst_rate: Number(i.gst_rate || 0)
+          })) : []
+        };
+      }
     } catch (err) {
       toast(err.message);
     }
@@ -217,22 +249,25 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
           ? "Debit Note"
           : formState.invoice_type === "CreditNote"
             ? (formState.sub_type || "Credit Note")
-            : formState.invoice_type === "Export"
-              ? "Export Invoice"
-              : "Tax Invoice/E-Invoice";
+            : formState.invoice_type === "DeliveryChallan"
+              ? (formState.sub_type || "Delivery Challan")
+              : formState.invoice_type === "Export"
+                ? "Export Invoice"
+                : "Tax Invoice/E-Invoice";
     const isProforma = formState.invoice_type === "Proforma";
     const isDebitNote = formState.invoice_type === "DebitNote";
     const isCreditNote = formState.invoice_type === "CreditNote";
-    const isNote = isDebitNote || isCreditNote;
+    const isChallan = formState.invoice_type === "DeliveryChallan";
+    const isNote = isDebitNote || isCreditNote || isChallan;
     const headerTitle = (editId || editModuleId)
-      ? (isCreditNote ? "Edit Credit Note" : isDebitNote ? "Edit Debit Note" : isProforma ? "Edit Proforma Invoice" : "Edit Invoice")
-      : (isCreditNote ? "Create Credit Note" : isDebitNote ? "Create Debit Note" : isProforma ? "Create Proforma Invoice" : "Create Invoice");
+      ? (isChallan ? `Edit ${formState.sub_type || "Delivery Challan"}` : isCreditNote ? "Edit Credit Note" : isDebitNote ? "Edit Debit Note" : isProforma ? "Edit Proforma Invoice" : "Edit Invoice")
+      : (isChallan ? `Create ${formState.sub_type || "Delivery Challan"}` : isCreditNote ? "Create Credit Note" : isDebitNote ? "Create Debit Note" : isProforma ? "Create Proforma Invoice" : "Create Invoice");
 
     container.innerHTML = `
       <div class="sub-header yellow-top" style="padding-bottom:8px">
         <div class="sub-header-left">
           <button type="button" class="icon-btn-circle" id="invFormBackBtn">←</button>
-          <h1>${headerTitle}</h1>
+          <h1>${esc(headerTitle)}</h1>
         </div>
         <button type="button" id="invGearBtn" style="font-size:22px;padding:4px 8px;color:#111827" aria-label="Invoice Settings">⚙</button>
       </div>
@@ -242,6 +277,15 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
           ${["Credit Note", "Sales Return"].map(st => `
             <label style="display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:500;color:#334155;cursor:pointer">
               <input type="radio" name="cnSubType" value="${st}" ${(formState.sub_type || "Credit Note") === st ? "checked" : ""} style="width:18px;height:18px;accent-color:#31398c">
+              <span>${st}</span>
+            </label>
+          `).join("")}
+        </div>
+      ` : isChallan ? `
+        <div class="ref-type-bar" style="background:#fff;border-bottom:1px solid #e2e8f0;padding:10px 16px;display:flex;align-items:center;gap:20px;overflow-x:auto">
+          ${["Delivery Challan", "Inward Delivery Challan"].map(st => `
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#111827;white-space:nowrap;cursor:pointer">
+              <input type="radio" name="dcSubType" value="${st}" ${(formState.sub_type || "Delivery Challan") === st ? "checked" : ""} style="width:18px;height:18px;accent-color:#31398c">
               <span>${st}</span>
             </label>
           `).join("")}
@@ -355,6 +399,13 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
               <button type="button" class="btn-pill-indigo" id="optTransportBtn">${formState.extra.vehicle_no || formState.extra.challan_no ? "Edit" : "+ Add"}</button>
             </div>
 
+            ${isChallan ? `
+              <div class="ref-opt-row">
+                <div style="display:flex;align-items:center;gap:10px"><span>📋</span><span style="font-size:15px">Notes</span></div>
+                <button type="button" class="btn-pill-indigo" id="optNotesBtn">${formState.notes ? "Edit" : "+ Add"}</button>
+              </div>
+            ` : ""}
+
             <div style="padding:8px 0;border-bottom:1px solid #f1f5f9">
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span>📑</span><span style="font-size:15px">Additional Fields</span></div>
               ${formState.extra.additional_fields.map((f, i) => `
@@ -453,6 +504,30 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         if (r.checked) formState.sub_type = r.value;
       };
     });
+
+    document.querySelectorAll('input[name="dcSubType"]').forEach(r => {
+      r.onchange = () => {
+        if (r.checked) { formState.sub_type = r.value; render(); }
+      };
+    });
+
+    const optNotesBtn = document.getElementById("optNotesBtn");
+    if (optNotesBtn) {
+      optNotesBtn.onclick = () => {
+        openSheet({
+          title: "Notes",
+          html: `<form id="dcNotesForm"><div class="field"><label>Notes / Remarks</label><textarea class="textarea" name="notes">${esc(formState.notes)}</textarea></div><button type="submit" class="btn btn-primary" style="width:100%">Save</button></form>`,
+          onOpen: () => {
+            document.getElementById("dcNotesForm").onsubmit = (e) => {
+              e.preventDefault();
+              formState.notes = e.target.notes.value.trim();
+              closeSheet();
+              render();
+            };
+          }
+        });
+      };
+    }
 
     const typePickBtn = document.getElementById("invTypePickBtn");
     if (typePickBtn) typePickBtn.onclick = () => {
@@ -977,11 +1052,12 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         }))
       };
 
-      if (formState.invoice_type === "DebitNote" || formState.invoice_type === "CreditNote") {
+      if (formState.invoice_type === "DebitNote" || formState.invoice_type === "CreditNote" || formState.invoice_type === "DeliveryChallan") {
         const isCN = formState.invoice_type === "CreditNote";
-        const moduleKey = isCN ? "credit-notes" : "debit-notes";
-        const subTypeLabel = isCN ? (formState.sub_type || "Credit Note") : (formState.sub_type || "Debit Note");
-        const docPrefix = isCN ? "CN" : "DN";
+        const isDC = formState.invoice_type === "DeliveryChallan";
+        const moduleKey = isDC ? "delivery-challans" : isCN ? "credit-notes" : "debit-notes";
+        const subTypeLabel = isDC ? (formState.sub_type || "Delivery Challan") : isCN ? (formState.sub_type || "Credit Note") : (formState.sub_type || "Debit Note");
+        const docPrefix = isDC ? "DC" : isCN ? "CN" : "DN";
         const selCust = (ctx.boot?.customers || []).find(c => String(c.id) === String(formState.customer_id));
         const modPayload = {
           module_key: moduleKey,
@@ -1074,7 +1150,8 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
   const biz = ctx.boot?.business || {};
   const isDebitNote = sampleDoc.invoice_type === "DebitNote";
   const isCreditNote = sampleDoc.invoice_type === "CreditNote";
-  const tplStorageKey = isCreditNote ? "nb_cn_template" : isDebitNote ? "nb_dn_template" : "nb_invoice_template";
+  const isChallan = sampleDoc.invoice_type === "DeliveryChallan";
+  const tplStorageKey = isChallan ? "nb_dc_template" : isCreditNote ? "nb_cn_template" : isDebitNote ? "nb_dn_template" : "nb_invoice_template";
   let activeTpl = isCreditNote
     ? "Classic"
     : (localStorage.getItem(tplStorageKey) || localStorage.getItem("nb_invoice_template") || "Classic");
@@ -1088,15 +1165,17 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
 
   function draw() {
     const cfg = getInvoicePdfSettings();
-    const kind = isCreditNote
-      ? (formState?.sub_type || "Credit Note")
-      : isDebitNote
-        ? "Debit Note"
-        : sampleDoc.invoice_type === "Proforma"
-          ? "Proforma Invoice"
-          : sampleDoc.invoice_type === "Retail"
-            ? "Retail Invoice"
-            : "Tax Invoice";
+    const kind = isChallan
+      ? (formState?.sub_type || "Delivery Challan")
+      : isCreditNote
+        ? (formState?.sub_type || "Credit Note")
+        : isDebitNote
+          ? "Debit Note"
+          : sampleDoc.invoice_type === "Proforma"
+            ? "Proforma Invoice"
+            : sampleDoc.invoice_type === "Retail"
+              ? "Retail Invoice"
+              : "Tax Invoice";
     const hasItems = (sampleDoc.items || []).length > 0;
     const previewDoc = {
       ...sampleDoc,
@@ -1120,7 +1199,7 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
       <div class="ref-overlay-header">
         <div style="display:flex;align-items:center;gap:12px">
           <button type="button" id="isBackBtn" style="font-size:22px;color:#111827">←</button>
-          <h2 style="margin:0;font-size:19px;font-weight:500">${isCreditNote ? "Credit Note Settings" : isDebitNote ? "Debit Note Settings" : "Invoice Settings"}</h2>
+          <h2 style="margin:0;font-size:19px;font-weight:500">${isChallan ? "Delivery Challan Settings" : isCreditNote ? "Credit Note Settings" : isDebitNote ? "Debit Note Settings" : "Invoice Settings"}</h2>
         </div>
         <button type="button" id="isHelpBtn" style="font-size:20px;color:#111827">📞</button>
       </div>
@@ -1144,7 +1223,7 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
         <div style="background:#fff;border-radius:12px;padding:14px 12px;margin-bottom:12px">
           <div class="flex-between" style="margin-bottom:12px">
             <span style="display:inline-flex;align-items:center;gap:6px;color:#31398c;font-weight:700;font-size:15px"><span>🎨</span><span>Customise</span></span>
-            <strong style="font-size:16px;color:#1e293b">${isCreditNote ? "Credit Note PDF" : isDebitNote ? "Debit Note PDF" : "Invoice PDF"}</strong>
+            <strong style="font-size:16px;color:#1e293b">${isChallan ? "Delivery Challan PDF" : isCreditNote ? "Credit Note PDF" : isDebitNote ? "Debit Note PDF" : "Invoice PDF"}</strong>
           </div>
 
           <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:6px">

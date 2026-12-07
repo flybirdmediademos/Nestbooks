@@ -1,8 +1,8 @@
 {
   "version": "1.0.9",
   "minNativeVersionCode": 10,
-  "buildHash": "77fe3b4dca56",
-  "updatedAt": "2026-12-06T12:11:42.297Z",
+  "buildHash": "18f36acbf13a",
+  "updatedAt": "2026-12-07T05:56:24.882Z",
   "fileCount": 35,
   "files": [
     {
@@ -66,14 +66,14 @@
       "size": 20910
     },
     {
-      "path": "assets/index-COL-Aocz.js",
-      "hash": "b2e6b1effda81710dfb6d0fba3db233418faf9de2d432d0e203bf77339b46b4a",
+      "path": "assets/index-DZ5Becpq.js",
+      "hash": "14c49c36604efffcb6a614d49de4e816c4f964ec84799e04fe78e6223fef31d9",
       "sha256": "",
-      "size": 427019
+      "size": 432579
     },
     {
-      "path": "assets/index.es-DERE3_Qu.js",
-      "hash": "7224deea2c9f749bfc7016cd2e61009d5570350ccf0ecbe985415950e613d92c",
+      "path": "assets/index.es-RhIyy5ef.js",
+      "hash": "cb9b1dfd95ea511ede453c4df40ba2f8d6f8282fa889970ad54662eb4904d726",
       "sha256": "",
       "size": 151107
     },
@@ -96,8 +96,8 @@
       "size": 7187
     },
     {
-      "path": "assets/jspdf.es.min-BPv2StnO.js",
-      "hash": "27254baf334f4a22b54406d583cff612d9e569b6ef6371ef070abb4b0185db4c",
+      "path": "assets/jspdf.es.min-DJcccg0g.js",
+      "hash": "fe46b04884e13f5a9c8c5662def97f997ca4841c62a78787ffcc7f79d0baa011",
       "sha256": "",
       "size": 390626
     },
@@ -168,50 +168,50 @@
       "size": 9458
     },
     {
-      "path": "assets/web-BbsecarE.js",
-      "hash": "431e8739b04924554b833da0f944c3489c76bec2758d1b690caf8872b189836e",
-      "sha256": "",
-      "size": 1245
-    },
-    {
-      "path": "assets/web-BdDsRNq3.js",
-      "hash": "1817c24997756850c1a0b5da83794cd35791c2c7e23411bf44a105c39b245174",
-      "sha256": "",
-      "size": 1153
-    },
-    {
-      "path": "assets/web-CANN4Pzr.js",
-      "hash": "3252d7054460fde9dc1d2c658b5c393b6c4e94709523157e0a7f4b972cdb4ca8",
-      "sha256": "",
-      "size": 379
-    },
-    {
-      "path": "assets/web-CnK3MLPp.js",
-      "hash": "b1aa232ad5cc7e499a7c3c81bf4016e0c5f137de1cd182bfa9ffd993c21d973b",
-      "sha256": "",
-      "size": 8622
-    },
-    {
-      "path": "assets/web-Db1TlhaU.js",
-      "hash": "11c4944eba8f08852fc32f3dc71af09e99577e70c9cfb2b82f98e3107064d044",
-      "sha256": "",
-      "size": 674
-    },
-    {
-      "path": "assets/web-gsX2QqE3.js",
-      "hash": "e463c7b431d329d7007566ee2dcda160e28d4b9d2cbfbe93b0117980f8d962ed",
+      "path": "assets/web-5EhM-H22.js",
+      "hash": "acf9ee46c5898540cbeb8dbc89906093fa28cf5402517eff5490d925d3f42e45",
       "sha256": "",
       "size": 361
     },
     {
-      "path": "assets/web-SckmeZmu.js",
-      "hash": "ffdb96362aa49870a2dfeeda027251c1ad5b45664220b6aa0547442f5bcd617c",
+      "path": "assets/web-CmX2_2At.js",
+      "hash": "d289073c781ee3489f0016fcbd090e06b38a8f61d7ba426697df44781defb590",
+      "sha256": "",
+      "size": 379
+    },
+    {
+      "path": "assets/web-DWDjzCU8.js",
+      "hash": "e026db1a3eb2cbb0307f8a5012f8c202548fb430045c8d12a952834ca554cc0f",
+      "sha256": "",
+      "size": 8622
+    },
+    {
+      "path": "assets/web-eZ_2j2_v.js",
+      "hash": "e46e5a52f36533d5b121c4fb345abe4e3b1a354422416a00dead249d3a2e9115",
+      "sha256": "",
+      "size": 674
+    },
+    {
+      "path": "assets/web-iSP76dYv.js",
+      "hash": "f95680560b49afa5d482accbdcc55df6c4ca97b82d800018136bd7ac0afcad7f",
+      "sha256": "",
+      "size": 1245
+    },
+    {
+      "path": "assets/web-Kv44uqOi.js",
+      "hash": "1794e16df2cf70695eeeab27925d11fd116398af254077395226335daa6bf844",
+      "sha256": "",
+      "size": 1153
+    },
+    {
+      "path": "assets/web-WtQnxESj.js",
+      "hash": "01c2e9e45d56370a780bfc582b9177cfde5c0799e60d9a74608585b89be9755a",
       "sha256": "",
       "size": 119
     },
     {
       "path": "index.html",
-      "hash": "20297525931fc6b1a52ff79c92a440637d103d46ab8e6c51cbabd6d4bd37145c",
+      "hash": "23974613dd5d89e45da1c3bc8868b80ecb038e3869c43daf3d52184b3b3e3698",
       "sha256": "",
       "size": 499
     }
