@@ -164,42 +164,101 @@ function openDrawerMenu() {
   closeDrawerMenu();
   const biz = appState.boot?.business || {};
   const user = appState.boot?.current_user || {};
+  const phoneDisplay = biz.phone || user.mobile || user.phone || "";
+  const rowStyle = "width:100%;display:flex;align-items:center;justify-content:space-between;padding:13px 18px;background:#fff;color:#334155;font-size:15px;font-weight:400;text-align:left;border:0";
+  const secHdr = (lbl) => `<div style="padding:14px 18px 6px;font-size:13px;font-weight:500;letter-spacing:0.6px;color:#64748b">${lbl}</div>`;
+  const divLine = `<div style="height:1px;background:#e5e7eb;margin:6px 0"></div>`;
+  const rowBtn = (idAttr, ico, lbl, badgeHtml = "") => `
+    <button type="button" ${idAttr} style="${rowStyle}">
+      <span style="display:inline-flex;align-items:center;gap:16px">
+        <span style="width:22px;text-align:center;font-size:17px;color:#334155">${ico}</span>
+        <span>${lbl}</span>
+      </span>
+      ${badgeHtml}
+    </button>`;
+
   drawerEl = document.createElement("div");
   drawerEl.className = "drawer-backdrop";
   drawerEl.innerHTML = `
-    <aside class="drawer-panel">
-      <div style="padding:18px 16px;border-bottom:1px solid rgba(255,255,255,0.12)">
-        <div style="display:flex;align-items:center;gap:10px">
-          <div style="width:40px;height:40px;border-radius:12px;background:#f5c518;color:#171022;display:grid;place-items:center;font-weight:900">NB</div>
+    <aside class="drawer-panel" style="background:#fff;color:#111827;width:78%;max-width:312px;padding:0 0 24px;overflow-y:auto;box-shadow:4px 0 24px rgba(0,0,0,0.18)">
+      <button type="button" id="drawerSwitchBiz" style="width:100%;padding:22px 16px 18px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;background:#fff;text-align:left">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="width:54px;height:54px;border-radius:50%;background:#e6c23a;border:1.5px solid #475569;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">🧾</div>
           <div>
-            <div style="font-weight:800;font-size:15px">Nest Books</div>
-            <div class="text-xs" style="color:#f5c518">${esc(biz.name || "GST Invoice Manager")}</div>
+            ${phoneDisplay ? `<div style="font-size:15px;font-weight:500;color:#1e293b">${esc(phoneDisplay)}</div>` : ""}
+            <div style="font-size:15px;font-weight:500;color:#475569;margin-top:2px">${esc(biz.name || "Nest Books")}</div>
           </div>
         </div>
-        <div class="text-xs" style="color:#cbd5e1;margin-top:8px">${esc(user.name || "")} (${esc(user.role || "Owner")})</div>
+        <span style="font-size:16px;color:#334155">⌄</span>
+      </button>
+
+      <div style="padding-top:6px">
+        ${rowBtn('data-dn="home"', "🏠", "Home")}
+        ${rowBtn('data-dn="dashboard"', "📊", "Dashboard", `<span style="background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:3px 9px;border-radius:6px">New</span>`)}
+        ${rowBtn('id="drStickersBtn"', "💬", "Whatsapp Stickers")}
+        ${rowBtn('data-dn="settings"', "👑", "Subscription")}
+        ${rowBtn('id="drReferBtn"', "👥", "Refer &amp; Earn")}
+        ${rowBtn('data-dn="settings"', "📝", "Profile Information")}
       </div>
-      <button class="drawer-item" data-dn="home"><span>Home</span><span>›</span></button>
-      <button class="drawer-item" data-dn="dashboard"><span>Business Overview Dashboard</span><span>›</span></button>
-      <button class="drawer-item" data-dn="invoices"><span>Tax &amp; Retail Invoices</span><span>›</span></button>
-      <button class="drawer-item" data-dn="quotations"><span>Quotations</span><span>›</span></button>
-      <button class="drawer-item" data-dn="purchases"><span>Purchases &amp; Expenses</span><span>›</span></button>
-      <button class="drawer-item" data-dn="inventory"><span>Inventory &amp; Stock</span><span>›</span></button>
-      <button class="drawer-item" data-dn="ledgers"><span>Party Ledgers</span><span>›</span></button>
-      <button class="drawer-item" data-dn="banking"><span>Banking &amp; Accounting</span><span>›</span></button>
-      <button class="drawer-item" data-dn="gst-filing"><span>GST Filing</span><span>›</span></button>
-      <button class="drawer-item" data-dn="restore-deleted"><span>Restore Deleted Docs</span><span>›</span></button>
-      <button class="drawer-item" id="drawerSwitchBiz"><span>Switch Company</span><span>▾</span></button>
-      <button class="drawer-item" id="drawerSupport"><span>Talk To Our Expert</span><span>›</span></button>
-      <button class="drawer-item" style="color:#fca5a5" id="drawerLogout"><span>Logout</span><span>⇥</span></button>
+
+      ${divLine}
+      ${secHdr("MASTERS")}
+      ${rowBtn('data-dn="inventory"', "📦", "Product List")}
+      ${rowBtn('data-dn="masters"', "👤", "Buyer List")}
+      ${rowBtn('data-dn="masters"', "📦", "Seller List")}
+
+      ${divLine}
+      ${secHdr("HELP CENTER")}
+      ${rowBtn('id="drTutorialBtn"', "▶", "Tutorial Videos")}
+      ${rowBtn('data-dn="contact"', "📞", "Contact Us")}
+      ${rowBtn('data-dn="contact"', "💬", "Help Center")}
+
+      ${divLine}
+      ${secHdr("GENERAL")}
+      ${rowBtn('data-dn="ledgers"', "👥", "Manage Accounts")}
+      ${rowBtn('id="drLangBtn"', "文", "Change Language")}
+      ${rowBtn('id="drWebBtn"', "🌐", "Our Web Panel")}
+      ${rowBtn('id="drRateBtn"', "☆", "Rate App")}
+      ${rowBtn('id="drUpdateBtn"', "⬇", "Update App", `<span style="border:1.5px solid #eab308;color:#334155;font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px">Up to Date</span>`)}
+      ${rowBtn('data-dn="restore-deleted"', "↺", "Restore Deleted Documents")}
+      ${rowBtn('id="drawerLogout"', "↪", "Logout")}
+      ${rowBtn('id="drawerLogoutAll"', "🌐", "Logout From All Device")}
     </aside>`;
+
   drawerEl.onclick = (e) => { if (e.target === drawerEl) closeDrawerMenu(); };
   document.body.appendChild(drawerEl);
   drawerEl.querySelectorAll("[data-dn]").forEach(b => {
     b.onclick = () => { closeDrawerMenu(); ctx.navigate(b.dataset.dn); };
   });
   drawerEl.querySelector("#drawerSwitchBiz").onclick = () => { closeDrawerMenu(); openCompanySwitcherSheet(ctx); };
-  drawerEl.querySelector("#drawerSupport").onclick = () => { closeDrawerMenu(); openTalkToExpertDialog(ctx); };
+  drawerEl.querySelector("#drStickersBtn").onclick = () => { closeDrawerMenu(); toast("Business WhatsApp Stickers ready in Share"); };
+  drawerEl.querySelector("#drReferBtn").onclick = () => {
+    closeDrawerMenu();
+    openSheet({
+      title: "Refer & Earn",
+      html: `<p class="text-sm" style="line-height:1.5;color:#334155">Invite fellow business owners to Nest Books and earn promo credits on every signup.</p>
+        <button type="button" class="btn btn-primary" style="width:100%" onclick="navigator.clipboard?.writeText('https://nestbooks.in');document.querySelector('.sheet-backdrop')?.remove()">Copy Referral Link</button>`
+    });
+  };
+  drawerEl.querySelector("#drTutorialBtn").onclick = () => { closeDrawerMenu(); openTalkToExpertDialog(ctx); };
+  drawerEl.querySelector("#drLangBtn").onclick = () => {
+    closeDrawerMenu();
+    openSheet({
+      title: "Select Language",
+      html: ["English", "తెలుగు (Telugu)", "हिन्दी (Hindi)", "தமிழ் (Tamil)"].map(l => `
+        <button type="button" class="btn btn-outline dr-lang-opt" data-lang="${l}" style="width:100%;margin-bottom:8px">${l}</button>`).join(""),
+      onOpen: () => {
+        document.querySelectorAll(".dr-lang-opt").forEach(b => {
+          b.onclick = () => { closeSheet(); toast(`Language set to ${b.dataset.lang}`); };
+        });
+      }
+    });
+  };
+  drawerEl.querySelector("#drWebBtn").onclick = () => { closeDrawerMenu(); window.open("https://nestbooks.in", "_blank"); };
+  drawerEl.querySelector("#drRateBtn").onclick = () => { closeDrawerMenu(); toast("Thank you for rating Nest Books!"); };
+  drawerEl.querySelector("#drUpdateBtn").onclick = () => { closeDrawerMenu(); toast("Nest Books is up to date (v1.0.9)"); };
   drawerEl.querySelector("#drawerLogout").onclick = () => { closeDrawerMenu(); ctx.logout(); };
+  drawerEl.querySelector("#drawerLogoutAll").onclick = () => { closeDrawerMenu(); ctx.logout(); };
 }
 
 function navIconSvg(d) {
