@@ -27,22 +27,47 @@ function nb_create_invoice(PDO $pdo, int $bid, array $body): array {
     $roundOff = nb_money($body['round_off'] ?? 0);
     $finalGrand = max(0, $totals['grand'] - $cashDisc + $addChg + $roundOff);
 
+    $biz = nb_one($pdo, "SELECT state, state_code, bank_account_holder, bank_account_number, bank_ifsc, bank_name, bank_branch FROM businesses WHERE id=?", [$bid]);
     $number = trim((string) ($body['number'] ?? '')) ?: nb_next_number($pdo, $bid, 'invoice');
     $invDate = (string) ($body['invoice_date'] ?? nb_today());
+    $supplyDate = (string) ($body['supply_date'] ?? $invDate);
+    $reverseCharge = (string) ($body['reverse_charge'] ?? 'No');
+    $sellerState = $body['seller_state'] ?? ($biz['state'] ?? null);
+    $sellerStateCode = $body['seller_state_code'] ?? ($biz['state_code'] ?? null);
+    $pos = $body['place_of_supply'] ?? $customer['state'];
+    $posCode = $body['place_of_supply_code'] ?? null;
+    $challanNo = $body['challan_no'] ?? null;
+    $vehicleNo = $body['vehicle_no'] ?? null;
+    $billAddr = $body['billing_address'] ?? $customer['billing_address'];
+    $billState = $body['billing_state'] ?? $pos ?? $customer['state'];
+    $billStateCode = $body['billing_state_code'] ?? ($customer['billing_state_code'] ?? $posCode);
+    $sameAsBilling = array_key_exists('same_as_billing', $body) ? ($body['same_as_billing'] ? 1 : 0) : 1;
+    $shipAddr = $sameAsBilling ? $billAddr : ($body['shipping_address'] ?? $customer['shipping_address'] ?? $billAddr);
+    $consigneeName = $sameAsBilling ? ($body['customer_name'] ?? $customer['name']) : ($body['consignee_name'] ?? $customer['name']);
+    $consigneeGstin = $sameAsBilling ? ($body['customer_gstin'] ?? $customer['gstin']) : ($body['consignee_gstin'] ?? $body['customer_gstin'] ?? $customer['gstin']);
+    $consigneeState = $sameAsBilling ? $billState : ($body['consignee_state'] ?? $billState);
+    $consigneeCode = $sameAsBilling ? $billStateCode : ($body['consignee_state_code'] ?? $billStateCode);
+    $extraJson = isset($body['extra_details']) ? (is_string($body['extra_details']) ? $body['extra_details'] : json_encode($body['extra_details'])) : null;
     $status = (string) ($body['status'] ?? 'Unpaid');
 
     nb_run(
         $pdo,
-        "INSERT INTO invoices (business_id, customer_id, number, invoice_date, due_date, payment_terms, reference_number, salesperson, place_of_supply, status, subtotal, discount_total, taxable_total, cgst_total, sgst_total, igst_total, cess_total, grand_total, notes, invoice_type, billing_address, shipping_address, customer_gstin, cash_discount, additional_charges, round_off, terms_conditions, attachment_url, include_signature, client_request_id)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO invoices (business_id, customer_id, number, invoice_date, due_date, supply_date, reverse_charge, seller_state, seller_state_code, payment_terms, reference_number, salesperson, place_of_supply, place_of_supply_code, challan_no, vehicle_no, status, subtotal, discount_total, taxable_total, cgst_total, sgst_total, igst_total, cess_total, grand_total, notes, invoice_type, billing_address, billing_state, billing_state_code, shipping_address, consignee_name, consignee_gstin, consignee_state, consignee_state_code, same_as_billing, customer_gstin, cash_discount, additional_charges, round_off, terms_conditions, bank_account_holder, bank_account_number, bank_ifsc, bank_name, bank_branch, extra_details, attachment_url, include_signature, client_request_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         [
-            $bid, $cid, $number, $invDate, $body['due_date'] ?? null, (int) ($body['payment_terms'] ?? 0),
-            $body['reference_number'] ?? null, $body['salesperson'] ?? null, $body['place_of_supply'] ?? $customer['state'],
+            $bid, $cid, $number, $invDate, $body['due_date'] ?? null, $supplyDate, $reverseCharge, $sellerState, $sellerStateCode, (int) ($body['payment_terms'] ?? 0),
+            $body['reference_number'] ?? null, $body['salesperson'] ?? null, $pos, $posCode, $challanNo, $vehicleNo,
             $status, $totals['subtotal'], $totals['discount'], $totals['taxable'], $totals['cgst'], $totals['sgst'],
             $totals['igst'], $totals['cess'], $finalGrand, $body['notes'] ?? '', $body['invoice_type'] ?? 'Tax',
-            $body['billing_address'] ?? $customer['billing_address'], $body['shipping_address'] ?? $customer['shipping_address'],
+            $billAddr, $billState, $billStateCode, $shipAddr, $consigneeName, $consigneeGstin, $consigneeState, $consigneeCode, $sameAsBilling,
             $body['customer_gstin'] ?? $customer['gstin'], $cashDisc, $addChg, $roundOff,
-            $body['terms_conditions'] ?? null, $body['attachment_url'] ?? null,
+            $body['terms_conditions'] ?? null,
+            $body['bank_account_holder'] ?? ($biz['bank_account_holder'] ?? null),
+            $body['bank_account_number'] ?? ($biz['bank_account_number'] ?? null),
+            $body['bank_ifsc'] ?? ($biz['bank_ifsc'] ?? null),
+            $body['bank_name'] ?? ($biz['bank_name'] ?? null),
+            $body['bank_branch'] ?? ($biz['bank_branch'] ?? null),
+            $extraJson, $body['attachment_url'] ?? null,
             array_key_exists('include_signature', $body) ? ($body['include_signature'] ? 1 : 0) : 1,
             $reqId !== '' ? $reqId : null
         ]
@@ -114,6 +139,12 @@ function handle_docs_routes(PDO $pdo, string $method, string $path, array $qs, a
             $items = nb_map_rows(nb_all($pdo, "SELECT ii.*, p.name product_name FROM invoice_items ii JOIN products p ON p.id=ii.product_id WHERE ii.invoice_id=?", [$invId]), ['rate', 'taxable_amount', 'cgst', 'sgst', 'igst', 'cess', 'total']);
             $payments = nb_map_rows(nb_all($pdo, "SELECT p.*, p.payment_mode `mode` FROM payments p WHERE p.business_id=? AND p.party_type='customer' AND p.document_type='invoice' AND p.document_id=? ORDER BY p.id DESC", [$bid, $invId]), ['amount']);
             $inv = nb_map_money($inv, ['subtotal', 'discount_total', 'taxable_total', 'cgst_total', 'sgst_total', 'igst_total', 'cess_total', 'grand_total', 'paid_amount', 'cash_discount', 'additional_charges', 'round_off']);
+            if (is_string($inv['extra_details'] ?? null) && $inv['extra_details'] !== '') {
+                $decodedExtra = json_decode($inv['extra_details'], true);
+                if (is_array($decodedExtra)) {
+                    $inv['extra_details'] = $decodedExtra;
+                }
+            }
             $inv['items'] = $items;
             $inv['payments'] = $payments;
             nb_send(200, $inv);
@@ -144,13 +175,36 @@ function handle_docs_routes(PDO $pdo, string $method, string $path, array $qs, a
                 $finalGrand = max(0, $totals['grand'] - $cashDisc + $addChg + $roundOff);
                 $nextStatus = $b['status'] ?? ($existing['paid_amount'] >= $finalGrand ? 'Paid' : ($existing['paid_amount'] > 0 ? 'Partial' : 'Unpaid'));
                 $invDate = (string) ($b['invoice_date'] ?? $existing['invoice_date']);
+                $sameAsBilling = array_key_exists('same_as_billing', $b) ? ($b['same_as_billing'] ? 1 : 0) : (int) ($existing['same_as_billing'] ?? 1);
+                $billAddr = $b['billing_address'] ?? $existing['billing_address'];
+                $billState = $b['billing_state'] ?? ($b['place_of_supply'] ?? $existing['billing_state'] ?? $existing['place_of_supply'] ?? $customer['state']);
+                $billCode = $b['billing_state_code'] ?? $existing['billing_state_code'];
+                $shipAddr = $sameAsBilling ? $billAddr : ($b['shipping_address'] ?? $existing['shipping_address'] ?? $billAddr);
+                $consName = $sameAsBilling ? $customer['name'] : ($b['consignee_name'] ?? $existing['consignee_name'] ?? $customer['name']);
+                $consGstin = $sameAsBilling ? ($b['customer_gstin'] ?? $existing['customer_gstin']) : ($b['consignee_gstin'] ?? $existing['consignee_gstin'] ?? $b['customer_gstin']);
+                $consState = $sameAsBilling ? $billState : ($b['consignee_state'] ?? $existing['consignee_state'] ?? $billState);
+                $consCode = $sameAsBilling ? $billCode : ($b['consignee_state_code'] ?? $existing['consignee_state_code'] ?? $billCode);
+                $extraJson = array_key_exists('extra_details', $b)
+                    ? (is_string($b['extra_details']) ? $b['extra_details'] : json_encode($b['extra_details']))
+                    : ($existing['extra_details'] ?? null);
 
-                nb_run($pdo, "UPDATE invoices SET customer_id=?, number=?, invoice_date=?, due_date=?, place_of_supply=?, status=?, subtotal=?, discount_total=?, taxable_total=?, cgst_total=?, sgst_total=?, igst_total=?, cess_total=?, grand_total=?, notes=?, invoice_type=?, billing_address=?, shipping_address=?, customer_gstin=?, cash_discount=?, additional_charges=?, round_off=?, terms_conditions=?, attachment_url=?, include_signature=? WHERE id=? AND business_id=?", [
-                    $cid, $b['number'] ?? $existing['number'], $invDate, $b['due_date'] ?? $existing['due_date'], $b['place_of_supply'] ?? $customer['state'],
+                nb_run($pdo, "UPDATE invoices SET customer_id=?, number=?, invoice_date=?, due_date=?, supply_date=?, reverse_charge=?, seller_state=?, seller_state_code=?, place_of_supply=?, place_of_supply_code=?, challan_no=?, vehicle_no=?, status=?, subtotal=?, discount_total=?, taxable_total=?, cgst_total=?, sgst_total=?, igst_total=?, cess_total=?, grand_total=?, notes=?, invoice_type=?, billing_address=?, billing_state=?, billing_state_code=?, shipping_address=?, consignee_name=?, consignee_gstin=?, consignee_state=?, consignee_state_code=?, same_as_billing=?, customer_gstin=?, cash_discount=?, additional_charges=?, round_off=?, terms_conditions=?, bank_account_holder=?, bank_account_number=?, bank_ifsc=?, bank_name=?, bank_branch=?, extra_details=?, attachment_url=?, include_signature=? WHERE id=? AND business_id=?", [
+                    $cid, $b['number'] ?? $existing['number'], $invDate, $b['due_date'] ?? $existing['due_date'],
+                    $b['supply_date'] ?? $existing['supply_date'] ?? $invDate, $b['reverse_charge'] ?? $existing['reverse_charge'] ?? 'No',
+                    $b['seller_state'] ?? $existing['seller_state'], $b['seller_state_code'] ?? $existing['seller_state_code'],
+                    $b['place_of_supply'] ?? $customer['state'], $b['place_of_supply_code'] ?? $existing['place_of_supply_code'],
+                    $b['challan_no'] ?? $existing['challan_no'], $b['vehicle_no'] ?? $existing['vehicle_no'],
                     $nextStatus, $totals['subtotal'], $totals['discount'], $totals['taxable'], $totals['cgst'], $totals['sgst'], $totals['igst'], $totals['cess'], $finalGrand,
                     $b['notes'] ?? $existing['notes'], $b['invoice_type'] ?? $existing['invoice_type'],
-                    $b['billing_address'] ?? $existing['billing_address'], $b['shipping_address'] ?? $existing['shipping_address'], $b['customer_gstin'] ?? $existing['customer_gstin'],
-                    $cashDisc, $addChg, $roundOff, $b['terms_conditions'] ?? $existing['terms_conditions'], $b['attachment_url'] ?? $existing['attachment_url'],
+                    $billAddr, $billState, $billCode, $shipAddr, $consName, $consGstin, $consState, $consCode, $sameAsBilling,
+                    $b['customer_gstin'] ?? $existing['customer_gstin'],
+                    $cashDisc, $addChg, $roundOff, $b['terms_conditions'] ?? $existing['terms_conditions'],
+                    $b['bank_account_holder'] ?? ($existing['bank_account_holder'] ?? null),
+                    $b['bank_account_number'] ?? ($existing['bank_account_number'] ?? null),
+                    $b['bank_ifsc'] ?? ($existing['bank_ifsc'] ?? null),
+                    $b['bank_name'] ?? ($existing['bank_name'] ?? null),
+                    $b['bank_branch'] ?? ($existing['bank_branch'] ?? null),
+                    $extraJson, $b['attachment_url'] ?? $existing['attachment_url'],
                     array_key_exists('include_signature', $b) ? ($b['include_signature'] ? 1 : 0) : $existing['include_signature'], $invId, $bid
                 ]);
                 foreach ($calc['rows'] as $it) {

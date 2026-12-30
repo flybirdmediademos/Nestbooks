@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.0.11";
+export const APP_VERSION = "1.0.12";
 
 export const SUPPORT_CONTACT = {
   phoneDisplay: "+91-9876543210",
@@ -15,12 +15,13 @@ export const SERVER_PRESETS = [
 ];
 
 export const INDIAN_STATES = [
-  "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
+  "Andhra Pradesh", "Andhra Pradesh (New)", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
   "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu and Kashmir",
-  "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur",
+  "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Madhya Pradesh", "Maharashtra", "Manipur",
   "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim",
   "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal",
-  "Chandigarh", "Puducherry"
+  "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu",
+  "Lakshadweep", "Puducherry"
 ];
 
 export const UNITS = ["PCS", "NOS", "KG", "GMS", "LTR", "MTR", "BOX", "SET", "HRS", "DOZ"];

@@ -1,22 +1,6 @@
 import { resolveServerAsset } from "../core/api.js";
 import { esc, rupee, formatDate } from "../core/utils.js";
-
-const STATE_CODES = {
-  "Jammu and Kashmir": "01", "Himachal Pradesh": "02", "Punjab": "03", "Chandigarh": "04",
-  "Uttarakhand": "05", "Haryana": "06", "Delhi": "07", "Rajasthan": "08",
-  "Uttar Pradesh": "09", "Bihar": "10", "Sikkim": "11", "Arunachal Pradesh": "12",
-  "Nagaland": "13", "Manipur": "14", "Mizoram": "15", "Tripura": "16",
-  "Meghalaya": "17", "Assam": "18", "West Bengal": "19", "Jharkhand": "20",
-  "Odisha": "21", "Chhattisgarh": "22", "Madhya Pradesh": "23", "Gujarat": "24",
-  "Maharashtra": "27", "Karnataka": "29", "Goa": "30", "Kerala": "32",
-  "Tamil Nadu": "33", "Puducherry": "34", "Telangana": "36", "Andhra Pradesh": "37"
-};
-
-function getStateCode(stateName = "", gstin = "") {
-  if (gstin && /^\d{2}/.test(gstin)) return gstin.slice(0, 2);
-  const clean = String(stateName || "").replace(/\s*\(New\)$/i, "").trim();
-  return STATE_CODES[clean] || STATE_CODES[Object.keys(STATE_CODES).find(k => k.toLowerCase() === clean.toLowerCase())] || "-";
-}
+import { resolveStateCode, parseStructuredBank } from "../core/validators.js";
 
 function numberToIndianWords(num) {
   const n = Math.round(Math.abs(Number(num || 0)));
@@ -45,9 +29,17 @@ function fmtNum(v) {
   return new Intl.NumberFormat("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(Number(v || 0));
 }
 
-function fmtPct(v) {
+function fmtMoneyPlain(v) {
+  return new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(v || 0));
+}
+
+function fmtRateDisplay(v) {
   const n = Number(v || 0);
-  return Number.isInteger(n) ? `${n}%` : `${Number(n.toFixed(2))}%`;
+  const hasHundredth = Math.round(n * 100) % 10 !== 0;
+  return new Intl.NumberFormat("en-IN", {
+    minimumFractionDigits: hasHundredth ? 2 : 1,
+    maximumFractionDigits: 2
+  }).format(n);
 }
 
 function cleanPartyName(name = "") {
@@ -62,33 +54,31 @@ function cleanAddressText(addr = "") {
     .replace(/,{2,}/g, ", ")
     .replace(/\s*,\s*/g, ", ")
     .replace(/\s+/g, " ")
-    .replace(/^,\s*|,\s*$/g, "")
+    .replace(/^,\s*/g, "")
     .trim();
 }
 
-function parseBankLines(raw = "", businessName = "") {
-  if (!raw) return { holder: businessName || "-", acc: "-", ifsc: "-", bank: "-", branch: "-" };
-  if (typeof raw === "object") {
-    return {
-      holder: raw.holder || businessName || "-",
-      acc: raw.account_no || raw.acc || "-",
-      ifsc: raw.ifsc || "-",
-      bank: raw.bank_name || raw.bank || "-",
-      branch: raw.branch || "-"
-    };
-  }
-  const str = String(raw);
-  const accM = str.match(/(?:A\/C|Account(?:\s*No\.?)?|Acc)[:\s-]*([A-Z0-9]+)/i);
-  const ifscM = str.match(/IFSC[:\s-]*([A-Z0-9]{11})/i);
-  const bankM = str.match(/Bank(?:\s*Name)?[:\s-]*([^\n,|]+)/i);
-  const brM = str.match(/Branch[:\s-]*([^\n,|]+)/i);
-  const holM = str.match(/Holder(?:\s*Name)?[:\s-]*([^\n,|]+)/i);
+function composeAddressLine(addr = "", city = "", state = "", pincode = "") {
+  const base = cleanAddressText(addr);
+  const lower = base.toLowerCase();
+  const extras = [];
+  if (city && !lower.includes(String(city).trim().toLowerCase())) extras.push(String(city).trim());
+  if (state && !lower.includes(String(state).replace(/\s*\(New\)$/i, "").trim().toLowerCase())) extras.push(String(state).trim());
+  if (pincode && !lower.includes(String(pincode).trim())) extras.push(String(pincode).trim());
+  return [base.replace(/,\s*$/, ""), ...extras].filter(Boolean).join(", ");
+}
+
+function resolveBankForDoc(doc = {}, business = {}, extra = {}) {
+  const structuredDoc = (doc.bank_account_holder || doc.bank_account_number || doc.bank_ifsc || doc.bank_name || doc.bank_branch)
+    ? parseStructuredBank({ ...business, ...doc })
+    : null;
+  const structuredBiz = structuredDoc || parseStructuredBank(extra.bank ? { ...business, bank_details: extra.bank } : business);
   return {
-    holder: holM ? holM[1].trim() : (businessName || "-"),
-    acc: accM ? accM[1].trim() : str.trim(),
-    ifsc: ifscM ? ifscM[1].trim() : "-",
-    bank: bankM ? bankM[1].trim() : "-",
-    branch: brM ? brM[1].trim() : "-"
+    holder: structuredBiz.bank_account_holder || business.name || "-",
+    acc: structuredBiz.bank_account_number || "-",
+    ifsc: structuredBiz.bank_ifsc || "-",
+    bank: structuredBiz.bank_name || "-",
+    branch: structuredBiz.bank_branch || "-"
   };
 }
 
@@ -111,9 +101,9 @@ export const DEFAULT_INVOICE_PDF_SETTINGS = {
   doc_tax_inclusive: false,
   doc_notes: false,
   receiver_signature: false,
-  show_business_slogan: true,
+  show_business_slogan: false,
   business_slogan: "Thank you for doing business with us",
-  show_bottom_slogan: true,
+  show_bottom_slogan: false,
   bottom_slogan: "Thank you for your business",
   show_header: true,
   show_copy_box: true,
@@ -169,21 +159,42 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
   const interState = Number(doc.igst_total || 0) > 0;
   const totalQty = items.reduce((s, it) => s + Number(it.quantity || 0), 0);
   const totalTax = Number(doc.cgst_total || 0) + Number(doc.sgst_total || 0) + Number(doc.igst_total || 0);
-  const extra = typeof doc.extra_details === "object" && doc.extra_details ? doc.extra_details : {};
-  const bank = parseBankLines(extra.bank || business.bank_details, business.name);
-  const bizState = business.state || "";
-  const custState = doc.place_of_supply || doc.customer_state || bizState;
-  const bizCode = getStateCode(bizState, business.gstin);
-  const custCode = getStateCode(custState, doc.customer_gstin);
+  const extra = typeof doc.extra_details === "object" && doc.extra_details ? doc.extra_details : (() => {
+    try { return typeof doc.extra_details === "string" && doc.extra_details ? JSON.parse(doc.extra_details) : {}; } catch { return {}; }
+  })();
+
+  const bank = resolveBankForDoc(doc, business, extra);
+
+  const bizState = doc.seller_state || business.state || "";
+  const bizCode = doc.seller_state_code || business.state_code || resolveStateCode(bizState, business.gstin) || "-";
+
+  const billState = doc.billing_state || doc.place_of_supply || doc.customer_state || bizState || "";
+  const billCode = doc.billing_state_code || doc.place_of_supply_code || resolveStateCode(billState, doc.customer_gstin) || "-";
+
+  const sameAsBilling = doc.same_as_billing !== undefined ? Number(doc.same_as_billing) !== 0 : true;
+  const shipName = cleanPartyName((!sameAsBilling && doc.consignee_name) ? doc.consignee_name : (doc.customer_name || "-"));
+  const shipGstin = (!sameAsBilling && doc.consignee_gstin !== undefined) ? (doc.consignee_gstin || "") : (doc.customer_gstin || "");
+  const shipState = (!sameAsBilling && doc.consignee_state) ? doc.consignee_state : billState;
+  const shipCode = (!sameAsBilling && doc.consignee_state_code) ? doc.consignee_state_code : (resolveStateCode(shipState, shipGstin) || billCode);
+
+  const reverseChargeVal = doc.reverse_charge ?? extra.reverse_charge ?? "No";
+  const challanNoVal = doc.challan_no ?? extra.challan_no ?? "";
+  const vehicleNoVal = doc.vehicle_no ?? extra.vehicle_no ?? "";
+  const supplyDateVal = doc.supply_date || extra.supply_date || doc.invoice_date || doc.quotation_date || "";
+  const placeOfSupplyVal = doc.place_of_supply || "";
+
   const bizDisplayName = cleanPartyName(business.name || "Nest Books Business");
-  const bizDisplayAddr = cleanAddressText(business.address || "");
+  const bizDisplayAddr = composeAddressLine(business.address || "", business.city || "", business.state || "", business.pincode || "");
   const custDisplayName = cleanPartyName(doc.customer_name || "-");
   const custBillAddr = cleanAddressText(doc.billing_address || doc.customer_address || "") || "-";
-  const custShipAddr = cleanAddressText(doc.shipping_address || doc.billing_address || doc.customer_address || "") || "-";
+  const custShipAddr = sameAsBilling
+    ? custBillAddr
+    : (cleanAddressText(doc.shipping_address || doc.customer_shipping_address || doc.billing_address || doc.customer_address || "") || "-");
+
   const termsText = doc.terms_conditions || business.terms_conditions || "1. This is an electronically generated document.\n2. All disputes are subject to seller city jurisdiction.";
   const termsLines = String(termsText).split(/\r?\n/).filter(Boolean).map(t => `<div>${esc(t)}</div>`).join("");
-  const minRows = Math.max(0, 7 - items.length);
 
+  const minRows = Math.max(0, 8 - items.length);
   const itemRowsHtml = items.map((it, idx) => {
     const qty = Number(it.quantity || 0);
     const rate = Number(it.rate || 0);
@@ -196,22 +207,22 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
     return `
       <tr>
         <td class="c">${idx + 1}</td>
-        <td class="prod-cell"><strong>${esc(it.product_name || it.description || "Item")}</strong>${it.description && it.product_name ? `<br><span class="muted">${esc(it.description)}</span>` : ""}</td>
+        <td class="prod-cell">${esc(it.product_name || it.description || "Item")}${it.description && it.product_name && it.description !== it.product_name ? `<br><span class="muted">${esc(it.description)}</span>` : ""}</td>
         <td class="c">${esc(it.hsn_sac || "-")}</td>
         <td class="r num">${fmtNum(qty)}</td>
         <td class="c">${esc(it.unit || "PCS")}</td>
-        <td class="r num">${fmtNum(rate)}</td>
-        <td class="r num">${rupee(taxable)}</td>
+        <td class="r num">${fmtRateDisplay(rate)}</td>
+        <td class="r num">${fmtMoneyPlain(taxable)}</td>
         ${interState ? `
-          <td class="c num">${fmtPct(gstPct)}</td>
-          <td class="r num">${rupee(igstAmt)}</td>
+          <td class="c num">${gstPct.toFixed(2)}%</td>
+          <td class="r num">${fmtMoneyPlain(igstAmt)}</td>
         ` : `
-          <td class="c num">${fmtPct(gstPct / 2)}</td>
-          <td class="r num">${rupee(cgstAmt)}</td>
-          <td class="c num">${fmtPct(gstPct / 2)}</td>
-          <td class="r num">${rupee(sgstAmt)}</td>
+          <td class="c num">${(gstPct / 2).toFixed(2)}%</td>
+          <td class="r num">${fmtMoneyPlain(cgstAmt)}</td>
+          <td class="c num">${(gstPct / 2).toFixed(2)}%</td>
+          <td class="r num">${fmtMoneyPlain(sgstAmt)}</td>
         `}
-        <td class="r num"><strong>${rupee(lineTotal)}</strong></td>
+        <td class="r num"><strong>${fmtMoneyPlain(lineTotal)}</strong></td>
       </tr>`;
   }).join("") + Array.from({ length: minRows }).map(() => `
     <tr class="blank-row">
@@ -227,7 +238,6 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
   const isChallanKind = kind === "Delivery Challan" || kind === "Inward Delivery Challan";
 
   if (isChallanKind && !isTally && !isClean && !isDetailed && !isMinimal) {
-    const fmtAmt = (v) => new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(v || 0));
     const dcRows = items.map((it, idx) => {
       const qty = Number(it.quantity || 0);
       const rate = Number(it.rate || 0);
@@ -236,24 +246,20 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
       return `
         <tr>
           <td class="c">${idx + 1}</td>
-          <td><strong>${esc(it.product_name || it.description || "Item")}</strong>${it.description && it.product_name ? `<br><span class="muted">${esc(it.description)}</span>` : ""}</td>
+          <td><strong>${esc(it.product_name || it.description || "Item")}</strong>${it.description && it.product_name && it.description !== it.product_name ? `<br><span class="muted">${esc(it.description)}</span>` : ""}</td>
           <td class="c">${fmtNum(qty)}</td>
           <td class="c">${esc(it.unit || "")}</td>
-          <td class="r">${fmtAmt(rate)}</td>
-          <td class="r">${fmtAmt(taxable)}</td>
-          <td class="r"><strong>${fmtAmt(lineTotal)}</strong></td>
+          <td class="r">${fmtMoneyPlain(rate)}</td>
+          <td class="r">${fmtMoneyPlain(taxable)}</td>
+          <td class="r"><strong>${fmtMoneyPlain(lineTotal)}</strong></td>
         </tr>`;
     }).join("");
-    const dcBlankCount = Math.max(0, 14 - items.length);
+    const dcBlankCount = Math.max(0, 12 - items.length);
     const dcBlanks = Array.from({ length: dcBlankCount }).map(() => `
       <tr class="blank-row"><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join("");
-    const topSlogan = pdfCfg.show_business_slogan ? (pdfCfg.business_slogan || "Thank you for doing business with us") : "";
-    const bottomSlogan = pdfCfg.show_bottom_slogan ? (pdfCfg.bottom_slogan || "Thank you for your business") : "";
     const dcTitle = kind.toUpperCase();
     const numLabel = kind === "Inward Delivery Challan" ? "Inward Delivery Challan Number" : "Delivery Challan Number";
     const dateLabel = kind === "Inward Delivery Challan" ? "Inward Delivery Challan Date" : "Delivery Challan Date";
-    const dcTerms = doc.terms_conditions || business.terms_conditions || "1. This is an electronically generated document. 2. All disputes are subject to buyer city jurisdiction.";
-    const dcTermsLines = String(dcTerms).split(/\r?\n/).filter(Boolean).map(t => `<div>${esc(t)}</div>`).join("");
     const dcTaxable = Number(doc.taxable_total ?? doc.grand_total ?? 0);
     const dcGrand = Number(doc.grand_total ?? dcTaxable);
     return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -263,8 +269,7 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
         * { box-sizing: border-box; }
         html, body { background: #fff; margin: 0; padding: 0; width: 100%; }
         body { font-family: Arial, Helvetica, sans-serif; color: #111827; padding: 14px 16px; font-size: 11px; line-height: 1.38; }
-        .slogan-top { text-align: center; font-size: 10px; font-style: italic; color: #374151; margin-bottom: 6px; }
-        .sheet { border: 1.5px solid #111827; width: 100%; max-width: 762px; min-width: 720px; min-height: 980px; margin: 0 auto; display: flex; flex-direction: column; background: #fff; }
+        .sheet { border: 1.3px solid #111827; width: 100%; max-width: 762px; min-width: 720px; min-height: 980px; margin: 0 auto; display: flex; flex-direction: column; background: #fff; }
         @media print {
           body { padding: 0; }
           .sheet { min-width: 0; max-width: none; min-height: auto; }
@@ -284,14 +289,12 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
         .party-name { font-size: 13px; font-weight: 800; color: #111827; margin-bottom: 4px; }
         .state-pill { display: inline-block; border: 1px solid #6b7280; border-radius: 4px; padding: 1px 6px; font-size: 10.5px; color: #1f2937; }
         .items-wrap { position: relative; flex: 1; display: flex; flex-direction: column; }
-        .wm-layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; overflow: hidden; }
-        .wm-text { transform: rotate(-38deg); font-size: 30px; font-weight: 700; color: rgba(107, 114, 128, 0.25); letter-spacing: 1px; user-select: none; }
-        table.dc-items { width: 100%; border-collapse: collapse; table-layout: fixed; position: relative; z-index: 1; flex: 1; }
-        table.dc-items th { border-bottom: 1px solid #111827; border-right: 1px solid #d1d5db; padding: 6px 6px; font-size: 11px; font-weight: 700; text-align: center; background: #fff; }
+        table.dc-items { width: 100%; border-collapse: collapse; table-layout: fixed; flex: 1; }
+        table.dc-items th { border-bottom: 1px solid #111827; border-right: 1px solid #d1d5db; padding: 6px; font-size: 11px; font-weight: 700; text-align: center; background: #fff; }
         table.dc-items th:last-child { border-right: none; }
         table.dc-items td { border-right: 1px solid #d1d5db; padding: 5px 6px; vertical-align: top; font-size: 11px; font-variant-numeric: tabular-nums; word-break: break-word; }
         table.dc-items td:last-child { border-right: none; }
-        table.dc-items tr.blank-row td { height: 22px; }
+        table.dc-items tr.blank-row td { height: 24px; }
         table.dc-items tfoot td { border-top: 1px solid #111827; border-bottom: 1px solid #111827; background: #fdf7e7; font-weight: 700; padding: 6px; font-size: 11px; font-variant-numeric: tabular-nums; }
         .c { text-align: center; }
         .r { text-align: right; }
@@ -306,11 +309,8 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
         .tot-row.grand { font-size: 14px; font-weight: 800; padding: 8px 10px; }
         .sig-box { padding: 8px 12px; text-align: center; min-height: 110px; display: flex; flex-direction: column; justify-content: space-between; font-size: 10.5px; }
         .sig-line { border-top: 1px solid #111827; width: 82%; margin: 0 auto 4px; }
-        .footer-note { text-align: center; font-size: 10px; font-style: italic; color: #374151; margin-top: 8px; }
-        .made-pill { margin: 8px auto 0; display: table; background: #f3f4f6; border-radius: 8px; padding: 5px 12px; font-size: 10px; color: #374151; }
       </style>
     </head><body>
-      ${topSlogan ? `<div class="slogan-top">${esc(topSlogan)}</div>` : ""}
       <div class="sheet">
         <div class="hdr">
           <div class="hdr-name">${esc(bizDisplayName)}</div>
@@ -330,10 +330,9 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
         <div class="party-box">
           <div class="party-name">${esc(custDisplayName === "-" ? "Cash Sale" : custDisplayName)}</div>
           ${custBillAddr !== "-" ? `<div style="font-size:10.5px;color:#374151;margin-bottom:4px">${esc(custBillAddr)}</div>` : ""}
-          <span class="state-pill">State Code : ${esc(custCode || "None")}</span>
+          <span class="state-pill">State Code : ${esc(billCode || "None")}</span>
         </div>
         <div class="items-wrap">
-          <div class="wm-layer"><div class="wm-text">${esc(bizDisplayName)}</div></div>
           <table class="dc-items">
             <thead>
               <tr>
@@ -346,18 +345,14 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
                 <th style="width:86px">Total</th>
               </tr>
             </thead>
-            <tbody>
-              ${dcRows}
-              ${dcBlanks}
-            </tbody>
+            <tbody>${dcRows}${dcBlanks}</tbody>
             <tfoot>
               <tr>
                 <td colspan="2" class="r">Total Quantity</td>
                 <td class="c">${fmtNum(totalQty)}</td>
-                <td></td>
-                <td></td>
-                <td class="r">${dcTaxable.toFixed(2)}</td>
-                <td class="r">${fmtAmt(dcGrand)}</td>
+                <td></td><td></td>
+                <td class="r">${fmtMoneyPlain(dcTaxable)}</td>
+                <td class="r">${fmtMoneyPlain(dcGrand)}</td>
               </tr>
             </tfoot>
           </table>
@@ -366,64 +361,55 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
           <div class="b-left">
             <div class="words-box">
               <div style="font-weight:700;margin-bottom:4px">TOTAL AMOUNT IN WORDS :-</div>
-              <div style="font-weight:700">${esc(numberToWords(dcGrand))} /-</div>
+              <div style="font-weight:700">${esc(numberToIndianWords(dcGrand))}</div>
             </div>
-            ${pdfCfg.show_terms ? `
-              <div class="terms-box">
-                <div style="font-weight:700;margin-bottom:4px">Terms And Conditions</div>
-                ${dcTermsLines}
-              </div>
-            ` : ""}
+            ${pdfCfg.show_terms ? `<div class="terms-box"><div style="font-weight:700;margin-bottom:4px">Terms And Conditions</div>${termsLines}</div>` : ""}
           </div>
           <div class="b-right">
-            <div class="tot-row"><span>Total Amount Before Tax</span><strong>${fmtAmt(dcTaxable)}</strong></div>
-            <div class="tot-row grand"><span>Total Amount</span><strong>${fmtAmt(dcGrand)}</strong></div>
+            <div class="tot-row"><span>Total Amount Before Tax</span><strong>${fmtMoneyPlain(dcTaxable)}</strong></div>
+            <div class="tot-row grand"><span>Total Amount</span><strong>${fmtMoneyPlain(dcGrand)}</strong></div>
             <div class="sig-box">
               <div>
                 <div>Certified that the particular given above are true and correct</div>
                 <div style="font-weight:700;font-size:12px;margin-top:4px">For, ${esc(bizDisplayName)}</div>
               </div>
               ${pdfCfg.show_signature && doc.include_signature !== 0 ? (sigImg ? `<img src="${esc(sigImg)}" alt="Signature" style="max-height:42px;margin:4px auto">` : `<div style="height:36px"></div>`) : `<div style="height:36px"></div>`}
-              <div>
-                <div class="sig-line"></div>
-                <div>Authorised Signatory</div>
-              </div>
+              <div><div class="sig-line"></div><div>Authorised Signatory</div></div>
             </div>
           </div>
         </div>
       </div>
-      ${bottomSlogan ? `<div class="footer-note">${esc(bottomSlogan)}</div>` : ""}
-      <div class="made-pill">Document Made From &nbsp;<strong>Nest Books</strong></div>
     </body></html>`;
   }
-  const accentBg = isTally ? "#f8fafc" : "#dbeafe";
-  const borderCol = isClean || isMinimal ? "#cbd5e1" : "#1e293b";
+
+  const accentBg = isTally ? "#f8fafc" : "#cfe2f3";
+  const borderCol = isClean || isMinimal ? "#cbd5e1" : "#111827";
   const colGroupHtml = interState
     ? `<colgroup>
         <col style="width:4%">
         <col style="width:28%">
-        <col style="width:9%">
+        <col style="width:9.5%">
         <col style="width:5.5%">
-        <col style="width:5.5%">
-        <col style="width:9%">
-        <col style="width:11.5%">
         <col style="width:6%">
+        <col style="width:8.5%">
+        <col style="width:11.5%">
+        <col style="width:6.5%">
+        <col style="width:10%">
         <col style="width:10.5%">
-        <col style="width:11%">
       </colgroup>`
     : `<colgroup>
         <col style="width:4%">
-        <col style="width:23.5%">
-        <col style="width:8.5%">
+        <col style="width:23%">
+        <col style="width:9%">
         <col style="width:5%">
-        <col style="width:5%">
-        <col style="width:8.5%">
+        <col style="width:6%">
+        <col style="width:8%">
         <col style="width:10%">
-        <col style="width:5%">
-        <col style="width:8%">
-        <col style="width:5%">
-        <col style="width:8%">
-        <col style="width:9.5%">
+        <col style="width:5.5%">
+        <col style="width:7.5%">
+        <col style="width:5.5%">
+        <col style="width:7.5%">
+        <col style="width:9%">
       </colgroup>`;
 
   const sharedCss = `
@@ -431,7 +417,7 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
     * { box-sizing: border-box; }
     html, body { background: #fff; margin: 0; padding: 0; width: 100%; }
     body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; padding: 14px; font-size: 10.5px; line-height: 1.38; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .sheet { border: ${isClean || isMinimal ? "1px solid #e2e8f0" : `1.5px solid ${borderCol}`}; width: 100%; min-width: 730px; max-width: 766px; min-height: 1020px; margin: 0 auto; display: flex; flex-direction: column; background: #fff; position: relative; }
+    .sheet { border: ${isClean || isMinimal ? "1px solid #cbd5e1" : `1.2px solid ${borderCol}`}; width: 100%; min-width: 730px; max-width: 766px; min-height: 1020px; margin: 0 auto; display: flex; flex-direction: column; background: #fff; position: relative; }
     @media print {
       body { padding: 0; }
       .sheet { min-width: 0; max-width: none; min-height: auto; }
@@ -439,53 +425,64 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
     }
     .nowrap { white-space: nowrap; }
     .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .top-banner { display: grid; grid-template-columns: ${logo && !isClean ? "74px 1fr 74px" : isClean ? (logo ? "74px 1fr auto" : "1fr auto") : "1fr"}; align-items: center; padding: 11px 14px; border-bottom: ${isClean ? "2px solid #1e3a8a" : `1.5px solid ${borderCol}`}; gap: 12px; }
-    .logo-wrap { width: 70px; height: 70px; display: flex; align-items: center; justify-content: center; }
-    .logo-wrap img { width: 68px; height: 68px; border-radius: 50%; object-fit: cover; border: 1px solid #cbd5e1; }
+    .top-banner { display: grid; grid-template-columns: ${logo && !isClean ? "104px 1fr" : isClean ? (logo ? "84px 1fr auto" : "1fr auto") : "1fr"}; align-items: center; padding: 10px 14px 9px; border-bottom: ${isClean ? "2px solid #1e3a8a" : `1.2px solid ${borderCol}`}; gap: 10px; }
+    .logo-wrap { width: 92px; height: 92px; display: flex; align-items: center; justify-content: center; }
+    .logo-wrap img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; border: 1px solid #cbd5e1; }
     .biz-center { text-align: ${isClean || isDetailed ? "left" : "center"}; min-width: 0; }
-    .biz-name { font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 3px; letter-spacing: 0.2px; }
-    .biz-addr { font-size: 10.5px; color: #334155; max-width: 540px; margin: ${isClean || isDetailed ? "0 0 4px" : "0 auto 4px"}; word-break: break-word; }
-    .biz-contact { display: flex; flex-wrap: wrap; justify-content: ${isClean || isDetailed ? "flex-start" : "center"}; gap: 3px 12px; font-size: 10.2px; color: #1e293b; }
-    .title-strip { display: grid; grid-template-columns: ${pdfCfg.show_copy_box ? "184px 1fr 184px" : "1fr"}; align-items: stretch; border-bottom: 1.5px solid ${borderCol}; background: ${accentBg}; }
-    .title-main { display: flex; align-items: center; justify-content: center; text-align: center; font-size: 15px; font-weight: 800; letter-spacing: 0.7px; padding: 6px 8px; color: #0f172a; }
-    .copy-box { width: 184px; border-left: 1px solid ${borderCol}; background: ${isTally ? "#fff" : "#eff6ff"}; font-size: 9.5px; display: flex; flex-direction: column; justify-content: center; }
-    .copy-row { display: flex; align-items: center; border-bottom: 1px solid #cbd5e1; padding: 3px 7px; gap: 6px; }
+    .biz-name { font-size: 17px; font-weight: 800; color: #000; margin-bottom: 3px; letter-spacing: 0.2px; }
+    .biz-line { font-size: 10.5px; font-weight: 700; color: #111827; line-height: 1.42; word-break: break-word; }
+    .title-strip { position: relative; display: flex; align-items: center; justify-content: center; min-height: 46px; border-bottom: 1.2px solid ${borderCol}; background: ${accentBg}; }
+    .title-main { font-size: 15px; font-weight: 800; letter-spacing: 0.6px; padding: 10px 8px; color: #000; text-align: center; }
+    .copy-box { position: absolute; right: 0; top: 0; bottom: 0; width: 156px; border-left: 1.2px solid ${borderCol}; background: ${isTally ? "#fff" : "#f4f8fc"}; font-size: 9px; display: flex; flex-direction: column; }
+    .copy-row { flex: 1; display: flex; align-items: stretch; border-bottom: 1px solid ${borderCol}; }
     .copy-row:last-child { border-bottom: none; }
-    .copy-chk { width: 12px; height: 12px; border: 1px solid #475569; border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; background: #fff; flex-shrink: 0; line-height: 1; }
-    .copy-chk.on { background: #1e293b; color: #fff; border-color: #1e293b; }
-    .copy-lbl { font-weight: 600; color: #1e293b; white-space: nowrap; }
-    .grid-2 { display: table; width: 100%; table-layout: fixed; border-collapse: collapse; border-bottom: 1.5px solid ${borderCol}; }
-    .col-2 { display: table-cell; width: 50%; vertical-align: top; padding: 7px 10px; }
-    .col-2 + .col-2 { border-left: 1.5px solid ${borderCol}; }
-    .kv-row { display: flex; align-items: flex-start; margin-bottom: 3px; line-height: 1.38; }
+    .copy-chk { width: 18px; border-right: 1px solid ${borderCol}; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; color: #111827; flex-shrink: 0; }
+    .copy-lbl { padding: 1px 6px; display: flex; align-items: center; font-weight: 500; color: #111827; white-space: nowrap; }
+    .grid-2 { display: table; width: 100%; table-layout: fixed; border-collapse: collapse; border-bottom: 1.2px solid ${borderCol}; }
+    .col-2 { display: table-cell; width: 50%; vertical-align: top; padding: 0; position: relative; }
+    .col-2 + .col-2 { border-left: 1.2px solid ${borderCol}; }
+    .col-pad { padding: 6px 8px; }
+    .kv-row { display: flex; align-items: flex-start; margin-bottom: 3px; line-height: 1.38; font-size: 10.2px; }
     .kv-row:last-child { margin-bottom: 0; }
-    .kv-k { width: 96px; flex-shrink: 0; white-space: nowrap; color: #334155; font-weight: 500; }
+    .kv-k { width: 104px; flex-shrink: 0; white-space: nowrap; color: #111827; font-weight: 500; }
     .kv-k.narrow { width: 58px; }
-    .kv-k.bank { width: 124px; }
-    .kv-sep { width: 10px; flex-shrink: 0; text-align: center; font-weight: 600; color: #334155; }
+    .kv-sep { width: 10px; flex-shrink: 0; text-align: center; font-weight: 600; color: #111827; }
     .kv-v { flex: 1; min-width: 0; font-weight: 600; color: #0f172a; word-break: break-word; overflow-wrap: anywhere; }
-    .state-row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
-    .subhead { background: ${accentBg}; font-weight: 800; text-align: ${isClean ? "left" : "center"}; padding: 5px 8px; border-bottom: 1px solid ${borderCol}; font-size: 10.5px; color: #0f172a; }
-    .dispatch-bar { padding: 5px 10px; border-bottom: 1.5px solid ${borderCol}; font-size: 10px; background: #f8fafc; line-height: 1.4; color: #1e293b; word-break: break-word; }
-    table.items { width: 100%; table-layout: fixed; border-collapse: collapse; }
-    table.items th { background: ${isTally ? "#f8fafc" : "#dbeafe"}; border: ${isClean ? "none" : `1px solid ${borderCol}`}; border-bottom: 1.5px solid ${isClean ? "#1e3a8a" : borderCol}; padding: 5px 4px; font-size: 9.5px; font-weight: 800; text-align: center; color: #0f172a; line-height: 1.25; }
-    table.items td { border-left: ${isClean ? "none" : `1px solid ${borderCol}`}; border-right: ${isClean ? "none" : `1px solid ${borderCol}`}; ${isClean ? "border-bottom: 1px solid #e2e8f0;" : ""} padding: 4px 4px; vertical-align: top; font-size: 9.8px; color: #0f172a; }
+    .state-split { display: flex; align-items: stretch; justify-content: space-between; margin: 2px -8px -6px 0; min-height: 28px; }
+    .state-main { flex: 1; display: flex; align-items: flex-start; padding-right: 6px; min-width: 0; font-size: 10.2px; }
+    .state-code-box { width: 88px; flex-shrink: 0; border-top: 1px solid ${borderCol}; border-left: 1px solid ${borderCol}; padding: 2px 6px; font-size: 9.8px; display: flex; align-items: center; justify-content: space-between; gap: 4px; background: #fff; }
+    .state-code-lbl { line-height: 1.1; color: #111827; font-weight: 500; }
+    .state-code-val { font-weight: 700; white-space: nowrap; color: #000; }
+    .subhead { background: ${accentBg}; font-weight: 800; text-align: ${isClean ? "left" : "center"}; padding: 4px 8px; border-bottom: 1.2px solid ${borderCol}; font-size: 10.5px; color: #000; }
+    table.items { width: 100%; table-layout: fixed; border-collapse: collapse; flex: 1; }
+    table.items th { background: ${isTally ? "#f8fafc" : accentBg}; border: ${isClean ? "none" : `1px solid ${borderCol}`}; border-bottom: 1.2px solid ${isClean ? "#1e3a8a" : borderCol}; padding: 4px 3px; font-size: 9.5px; font-weight: 800; text-align: center; color: #000; line-height: 1.25; }
+    table.items td { border-left: ${isClean ? "none" : `1px solid ${borderCol}`}; border-right: ${isClean ? "none" : `1px solid ${borderCol}`}; ${isClean ? "border-bottom: 1px solid #e2e8f0;" : ""} padding: 4px 4px; vertical-align: top; font-size: 10px; color: #0f172a; }
     table.items td.prod-cell { word-break: break-word; overflow-wrap: anywhere; }
-    ${isDetailed || (!isTally && !isClean) ? `table.items td:nth-child(7), table.items th:nth-child(7) { background: #eff6ff; }` : ""}
-    table.items tr.blank-row td { height: 21px; }
-    table.items tfoot td { border-top: 1.5px solid ${borderCol}; border-bottom: 1.5px solid ${borderCol}; background: ${isTally || isClean ? "#f8fafc" : "#dbeafe"}; font-weight: 800; padding: 5px 4px; font-size: 9.8px; }
+    ${isDetailed || (!isTally && !isClean) ? `table.items td:nth-child(7), table.items th:nth-child(7) { background: ${accentBg}; }` : ""}
+    table.items tr.blank-row td { height: 24px; }
+    table.items tfoot td { border-top: 1.2px solid ${borderCol}; border-bottom: 1.2px solid ${borderCol}; background: #f8fafc; font-weight: 800; padding: 5px 4px; font-size: 10px; color: #000; }
     .c { text-align: center; }
     .r { text-align: right; }
-    .muted { color: #475569; font-size: 9.5px; }
-    .bottom-grid { display: table; width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: auto; border-top: 1.5px solid ${borderCol}; }
-    .b-left { display: table-cell; width: 57%; vertical-align: top; border-right: ${isClean ? "none" : `1.5px solid ${borderCol}`}; }
-    .b-right { display: table-cell; width: 43%; vertical-align: top; }
-    .b-block { padding: 7px 10px; border-bottom: 1px solid ${borderCol}; }
-    .b-block:last-child { border-bottom: none; }
-    .tot-line { display: flex; justify-content: space-between; align-items: center; padding: 4px 10px; border-bottom: 1px solid #cbd5e1; gap: 8px; font-size: 10.2px; }
-    .tot-line span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
-    .tot-line.hi { background: ${isTally ? "#f8fafc" : "#dbeafe"}; font-weight: 800; font-size: 11px; border-top: 1px solid ${borderCol}; border-bottom: 1.5px solid ${borderCol}; }
-    .sign-box { padding: 8px 10px; text-align: center; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; }
+    .muted { color: #475569; font-size: 9.3px; }
+    .bottom-wrap { margin-top: auto; border-top: 1.2px solid ${borderCol}; }
+    .mid-split { display: table; width: 100%; table-layout: fixed; border-collapse: collapse; }
+    .b-left { display: table-cell; width: 58%; vertical-align: top; border-right: ${isClean ? "none" : `1.2px solid ${borderCol}`}; }
+    .b-right { display: table-cell; width: 42%; vertical-align: top; }
+    .words-blk { padding: 7px 10px; border-bottom: 1.2px solid ${borderCol}; text-align: center; }
+    .bank-blk { padding: 6px 10px; }
+    .bank-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 10px; line-height: 1.48; gap: 10px; }
+    .bank-k { color: #111827; font-weight: 500; white-space: nowrap; }
+    .bank-v { font-weight: 600; color: #000; text-align: right; word-break: break-word; }
+    .tot-line { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px; border-bottom: 1px solid ${borderCol}; font-size: 10.2px; }
+    .tot-line:last-child { border-bottom: none; }
+    .tot-line.hi { background: ${isTally ? "#f8fafc" : accentBg}; font-weight: 800; font-size: 10.5px; color: #000; }
+    .tot-k { flex: 1; color: #0f172a; }
+    .tot-sep { width: 12px; text-align: center; font-weight: 700; }
+    .tot-v { min-width: 82px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 700; }
+    .footer-split { display: table; width: 100%; table-layout: fixed; border-collapse: collapse; border-top: 1.2px solid ${borderCol}; }
+    .terms-cell { display: table-cell; width: 58%; vertical-align: top; border-right: ${isClean ? "none" : `1.2px solid ${borderCol}`}; padding: 7px 10px; min-height: 108px; }
+    .sign-cell { display: table-cell; width: 42%; vertical-align: top; padding: 7px 10px; text-align: center; }
+    .sign-inner { min-height: 98px; display: flex; flex-direction: column; justify-content: space-between; }
     .meta-tbl { display: table; width: 100%; table-layout: fixed; border-collapse: collapse; }
     .meta-cell { display: table-cell; width: 50%; border: 1px solid ${borderCol}; padding: 4px 6px; font-size: 9.8px; vertical-align: top; word-break: break-word; }
   `;
@@ -495,66 +492,60 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
       ${logo ? `<div class="logo-wrap"><img src="${esc(logo)}" alt="Logo"></div>` : ""}
       <div class="biz-center">
         <div class="biz-name">${esc(bizDisplayName)}</div>
-        ${bizDisplayAddr ? `<div class="biz-addr">${esc(bizDisplayAddr)}</div>` : ""}
-        <div class="biz-contact">
-          ${business.phone ? `<span><strong>Mobile:</strong> ${esc(business.phone)}</span>` : ""}
-          ${business.email ? `<span><strong>Email:</strong> ${esc(business.email)}</span>` : ""}
-          ${business.gstin ? `<span><strong>GSTIN:</strong> ${esc(business.gstin)}</span>` : ""}
-        </div>
+        ${bizDisplayAddr ? `<div class="biz-line">${esc(bizDisplayAddr)},</div>` : ""}
+        ${business.phone ? `<div class="biz-line">${esc(business.phone)},</div>` : ""}
+        ${business.email ? `<div class="biz-line">${esc(business.email)}</div>` : ""}
+        ${business.gstin ? `<div class="biz-line">GSTIN : ${esc(business.gstin)}</div>` : ""}
       </div>
-      ${logo && !isClean ? `<div></div>` : ""}
       ${isClean ? `<div style="text-align:right;white-space:nowrap"><div style="font-size:17px;font-weight:800;color:#1e3a8a">${esc(kind.toUpperCase())}</div><div class="muted">Original For Recipient</div></div>` : ""}
     </div>`;
 
   if (isTally) {
     headerBlock = `
-      <div style="text-align:center;font-size:15px;font-weight:800;padding:6px;border-bottom:1.5px solid #1e293b;letter-spacing:0.6px">${esc(kind.toUpperCase())}</div>
+      <div style="text-align:center;font-size:15px;font-weight:800;padding:6px;border-bottom:1.2px solid ${borderCol};letter-spacing:0.6px">${esc(kind.toUpperCase())}</div>
       <div class="grid-2">
-        <div class="col-2">
+        <div class="col-2 col-pad">
           <div class="biz-name" style="font-size:15px">${esc(bizDisplayName)}</div>
           ${bizDisplayAddr ? `<div style="font-size:10px;color:#334155;margin-bottom:2px">${esc(bizDisplayAddr)}</div>` : ""}
-          <div style="font-size:10px">${business.phone ? `Mobile: ${esc(business.phone)}` : ""}${business.email ? ` · ${esc(business.email)}` : ""}</div>
+          <div style="font-size:10px">${business.phone ? esc(business.phone) : ""}${business.email ? ` · ${esc(business.email)}` : ""}</div>
           ${business.gstin ? `<div style="font-size:10px;margin-top:2px"><strong>GSTIN: ${esc(business.gstin)}</strong> · State Code: ${esc(bizCode)}</div>` : ""}
           <div style="margin-top:8px;padding-top:6px;border-top:1px solid #cbd5e1">
             <div style="font-weight:800;margin-bottom:2px">Buyer (Billed To): ${esc(custDisplayName)}</div>
             <div style="font-size:10px;color:#334155">${esc(custBillAddr)}</div>
-            <div style="font-size:10px;margin-top:2px">GSTIN: ${esc(doc.customer_gstin || "-")} · State: ${esc(custState || "-")} (${esc(custCode)})</div>
+            <div style="font-size:10px;margin-top:2px">GSTIN: ${esc(doc.customer_gstin || "-")} · State: ${esc(billState || "-")} (${esc(billCode)})</div>
           </div>
         </div>
-        <div class="col-2" style="padding:0">
+        <div class="col-2">
           <div class="meta-tbl">
             <div style="display:table-row"><div class="meta-cell"><strong>${kind === "Quotation" ? "Quotation No" : "Invoice No"}</strong><br>${esc(doc.number || "-")}</div><div class="meta-cell"><strong>Date</strong><br><span class="nowrap">${formatDate(doc.invoice_date || doc.quotation_date)}</span></div></div>
-            <div style="display:table-row"><div class="meta-cell"><strong>${kind === "Quotation" ? "Valid Until" : "Due Date"}</strong><br><span class="nowrap">${formatDate(doc.valid_until || doc.due_date || doc.invoice_date)}</span></div><div class="meta-cell"><strong>Place of Supply</strong><br>${esc(custState || "-")}</div></div>
-            <div style="display:table-row"><div class="meta-cell"><strong>Challan No</strong><br>${esc(extra.challan_no || "-")}</div><div class="meta-cell"><strong>Vehicle No</strong><br>${esc(extra.vehicle_no || "-")}</div></div>
-            <div style="display:table-row"><div class="meta-cell"><strong>Reverse Charge</strong><br>${esc(extra.reverse_charge || "No")}</div><div class="meta-cell"><strong>Date of Supply</strong><br><span class="nowrap">${formatDate(extra.supply_date || doc.invoice_date || doc.quotation_date)}</span></div></div>
+            <div style="display:table-row"><div class="meta-cell"><strong>${kind === "Quotation" ? "Valid Until" : "Due Date"}</strong><br><span class="nowrap">${formatDate(doc.valid_until || doc.due_date || doc.invoice_date)}</span></div><div class="meta-cell"><strong>Place of Supply</strong><br>${esc(placeOfSupplyVal || "-")}</div></div>
+            <div style="display:table-row"><div class="meta-cell"><strong>Challan No</strong><br>${esc(challanNoVal || "-")}</div><div class="meta-cell"><strong>Vehicle No</strong><br>${esc(vehicleNoVal || "-")}</div></div>
+            <div style="display:table-row"><div class="meta-cell"><strong>Reverse Charge</strong><br>${esc(reverseChargeVal)}</div><div class="meta-cell"><strong>Date of Supply</strong><br><span class="nowrap">${formatDate(supplyDateVal)}</span></div></div>
           </div>
         </div>
       </div>`;
   } else if (isDetailed) {
     headerBlock = `
-      <div style="text-align:center;font-size:15px;font-weight:800;padding:5px;border-bottom:1.5px solid #1e293b;background:#eff6ff;letter-spacing:0.6px">${esc(kind.toUpperCase())}</div>
+      <div style="text-align:center;font-size:15px;font-weight:800;padding:5px;border-bottom:1.2px solid ${borderCol};background:${accentBg};letter-spacing:0.6px">${esc(kind.toUpperCase())}</div>
       <div class="grid-2">
-        <div class="col-2">
+        <div class="col-2 col-pad">
           <div style="display:flex;gap:10px;align-items:center">
-            ${logo ? `<div class="logo-wrap" style="flex-shrink:0"><img src="${esc(logo)}" alt="Logo"></div>` : ""}
+            ${logo ? `<div class="logo-wrap" style="flex-shrink:0;width:72px;height:72px"><img src="${esc(logo)}" alt="Logo" style="width:68px;height:68px"></div>` : ""}
             <div style="min-width:0;flex:1">
               <div class="biz-name" style="font-size:15px">${esc(bizDisplayName)}</div>
               ${bizDisplayAddr ? `<div style="font-size:10px;color:#334155">${esc(bizDisplayAddr)}</div>` : ""}
-              <div style="font-size:10px">${business.phone ? `Mobile: ${esc(business.phone)}` : ""}${business.email ? ` · ${esc(business.email)}` : ""}</div>
+              <div style="font-size:10px">${business.phone ? esc(business.phone) : ""}${business.email ? ` · ${esc(business.email)}` : ""}</div>
               ${business.gstin ? `<div style="font-size:10px"><strong>GSTIN: ${esc(business.gstin)}</strong> (Code: ${esc(bizCode)})</div>` : ""}
             </div>
           </div>
         </div>
-        <div class="col-2" style="padding:0">
+        <div class="col-2">
           <div class="meta-tbl">
             <div style="display:table-row"><div class="meta-cell" style="width:34%"><strong>${kind === "Quotation" ? "Quotation No" : "Invoice No."}</strong><br>${esc(doc.number || "-")}</div><div class="meta-cell" style="width:33%"><strong>Date</strong><br><span class="nowrap">${formatDate(doc.invoice_date || doc.quotation_date)}</span></div><div class="meta-cell" style="width:33%"><strong>Due / Valid</strong><br><span class="nowrap">${formatDate(doc.valid_until || doc.due_date || doc.invoice_date)}</span></div></div>
-            <div style="display:table-row"><div class="meta-cell" style="width:34%"><strong>Place of Supply</strong><br>${esc(custState || "-")}</div><div class="meta-cell" style="width:33%"><strong>Supply Date</strong><br><span class="nowrap">${formatDate(extra.supply_date || doc.invoice_date)}</span></div><div class="meta-cell" style="width:33%"><strong>Rev. Charge</strong><br>${esc(extra.reverse_charge || "No")}</div></div>
-            <div style="display:table-row"><div class="meta-cell" style="width:34%"><strong>Challan No</strong><br>${esc(extra.challan_no || "-")}</div><div class="meta-cell" style="width:33%"><strong>Vehicle No</strong><br>${esc(extra.vehicle_no || "-")}</div><div class="meta-cell" style="width:33%"><strong>State Code</strong><br>${esc(bizCode)}</div></div>
+            <div style="display:table-row"><div class="meta-cell" style="width:34%"><strong>Place of Supply</strong><br>${esc(placeOfSupplyVal || "-")}</div><div class="meta-cell" style="width:33%"><strong>Supply Date</strong><br><span class="nowrap">${formatDate(supplyDateVal)}</span></div><div class="meta-cell" style="width:33%"><strong>Rev. Charge</strong><br>${esc(reverseChargeVal)}</div></div>
+            <div style="display:table-row"><div class="meta-cell" style="width:34%"><strong>Challan No</strong><br>${esc(challanNoVal || "-")}</div><div class="meta-cell" style="width:33%"><strong>Vehicle No</strong><br>${esc(vehicleNoVal || "-")}</div><div class="meta-cell" style="width:33%"><strong>State Code</strong><br>${esc(bizCode)}</div></div>
           </div>
         </div>
-      </div>
-      <div class="dispatch-bar">
-        <strong>Dispatch From (Consignor):</strong> ${esc(bizDisplayName)} &middot; ${esc(bizDisplayAddr || "-")} &middot; State: ${esc(bizState || "-")} (Code: ${esc(bizCode)})
       </div>`;
   }
 
@@ -564,6 +555,23 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
       <span class="kv-sep">:</span>
       <span class="kv-v">${valueHtml}</span>
     </div>`;
+
+  const stateWithBox = (labelWidthClass, stateName, code) => `
+    <div class="state-split">
+      <div class="state-main">
+        <span class="kv-k ${labelWidthClass}">State</span>
+        <span class="kv-sep">:</span>
+        <span class="kv-v">${esc(stateName || "-")}</span>
+      </div>
+      <div class="state-code-box">
+        <span class="state-code-lbl">State<br>Code</span>
+        <span class="state-code-val">: ${esc(code || "-")}</span>
+      </div>
+    </div>`;
+
+  const cashDiscVal = Number(doc.cash_discount || 0);
+  const addChgVal = Number(doc.additional_charges || 0);
+  const roundOffVal = Number(doc.round_off || 0);
 
   return `<!doctype html>
 <html>
@@ -581,32 +589,28 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
 
     ${!isTally && !isClean && !isDetailed ? `
     <div class="title-strip">
-      ${pdfCfg.show_copy_box ? `<div></div>` : ""}
       <div class="title-main">${esc(kind.toUpperCase())}</div>
       ${pdfCfg.show_copy_box ? `
       <div class="copy-box">
-        <div class="copy-row"><span class="copy-chk on">✓</span><span class="copy-lbl">Original for Recipient</span></div>
+        <div class="copy-row"><span class="copy-chk">✓</span><span class="copy-lbl">Original for Recipient</span></div>
         <div class="copy-row"><span class="copy-chk"></span><span class="copy-lbl">Duplicate for Transporter</span></div>
         <div class="copy-row"><span class="copy-chk"></span><span class="copy-lbl">Triplicate for Supplier</span></div>
       </div>` : ""}
     </div>
 
     <div class="grid-2">
-      <div class="col-2">
-        ${kvRow("Reverse Charge", esc(extra.reverse_charge || "No"))}
+      <div class="col-2 col-pad">
+        ${kvRow("Reverse Charge", esc(reverseChargeVal))}
         ${kvRow(kind === "Quotation" ? "Quotation No." : "Invoice No.", esc(doc.number || "-"))}
         ${kvRow(kind === "Quotation" ? "Quotation Date" : "Invoice Date", `<span class="nowrap">${formatDate(doc.invoice_date || doc.quotation_date)}</span>`)}
-        ${kvRow("State", `<span class="state-row"><span>${esc(bizState || "-")}</span><span class="nowrap" style="font-size:10px;color:#334155"><strong>State Code:</strong> ${esc(bizCode)}</span></span>`)}
+        ${stateWithBox("", bizState, bizCode)}
       </div>
-      <div class="col-2">
-        ${kvRow(kind === "Quotation" ? "Valid Until" : "Challan No.", kind === "Quotation" ? `<span class="nowrap">${formatDate(doc.valid_until)}</span>` : esc(extra.challan_no || "-"))}
-        ${kvRow("Vehicle No.", esc(extra.vehicle_no || "-"))}
-        ${kvRow("Date of Supply", `<span class="nowrap">${formatDate(extra.supply_date || doc.invoice_date || doc.quotation_date)}</span>`)}
-        ${kvRow("Place of Supply", esc(custState || "-"))}
+      <div class="col-2 col-pad">
+        ${kvRow(kind === "Quotation" ? "Valid Until" : "Challan No.", kind === "Quotation" ? `<span class="nowrap">${formatDate(doc.valid_until)}</span>` : esc(challanNoVal))}
+        ${kvRow("Vehicle No.", esc(vehicleNoVal))}
+        ${kvRow("Date of Supply", `<span class="nowrap">${formatDate(supplyDateVal)}</span>`)}
+        ${kvRow("Place of Supply", esc(placeOfSupplyVal))}
       </div>
-    </div>
-    <div class="dispatch-bar">
-      <strong>Dispatch From (Consignor):</strong> ${esc(bizDisplayName)} &middot; ${esc(bizDisplayAddr || "-")} &middot; State: ${esc(bizState || "-")} (Code: ${esc(bizCode)})
     </div>
     ` : ""}
 
@@ -620,36 +624,34 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
       </div>
       <div style="display:table-cell;width:34%;padding:6px 10px;vertical-align:top;border-left:1px solid #e2e8f0">
         <div style="font-weight:800;color:#1e3a8a;margin-bottom:3px">Consignee | Shipped to:</div>
-        <div style="word-break:break-word"><strong>${esc(custDisplayName)}</strong></div>
+        <div style="word-break:break-word"><strong>${esc(shipName)}</strong></div>
         <div style="word-break:break-word;font-size:10px;color:#334155">${esc(custShipAddr)}</div>
-        <div style="font-size:10px;margin-top:2px">State: ${esc(custState || "-")} (${esc(custCode)})</div>
+        <div style="font-size:10px;margin-top:2px">State: ${esc(shipState || "-")} (${esc(shipCode)})</div>
       </div>
       <div style="display:table-cell;width:32%;padding:6px 10px;vertical-align:top;border-left:1px solid #e2e8f0">
         ${kvRow("Number", esc(doc.number || "-"), "narrow")}
         ${kvRow("Date", `<span class="nowrap">${formatDate(doc.invoice_date || doc.quotation_date)}</span>`, "narrow")}
-        ${kvRow("Supply", esc(custState || "-"), "narrow")}
+        ${kvRow("Supply", esc(placeOfSupplyVal || "-"), "narrow")}
       </div>
     </div>
     ` : !isTally ? `
     <div class="grid-2">
-      <div class="col-2" style="padding:0">
+      <div class="col-2">
         <div class="subhead">Details of Receiver | ${kind === "Quotation" ? "Quotation To:" : "Billed to:"}</div>
-        <div style="padding:7px 10px">
+        <div class="col-pad">
           ${kvRow("Name", esc(custDisplayName), "narrow")}
           ${kvRow("Address", esc(custBillAddr), "narrow")}
           ${kvRow("GSTIN", esc(doc.customer_gstin || "-"), "narrow")}
-          ${kvRow("Mobile", esc(doc.customer_phone || "-"), "narrow")}
-          ${kvRow("State", `<span class="state-row"><span>${esc(custState || "-")}</span><span class="nowrap" style="font-size:10px;color:#334155"><strong>State Code:</strong> ${esc(custCode)}</span></span>`, "narrow")}
+          ${stateWithBox("narrow", billState, billCode)}
         </div>
       </div>
-      <div class="col-2" style="padding:0">
+      <div class="col-2">
         <div class="subhead">Details of Consignee | Shipped to:</div>
-        <div style="padding:7px 10px">
-          ${kvRow("Name", esc(custDisplayName), "narrow")}
+        <div class="col-pad">
+          ${kvRow("Name", esc(shipName), "narrow")}
           ${kvRow("Address", esc(custShipAddr), "narrow")}
-          ${kvRow("GSTIN", esc(doc.customer_gstin || "-"), "narrow")}
-          ${kvRow("Mobile", esc(doc.customer_phone || "-"), "narrow")}
-          ${kvRow("State", `<span class="state-row"><span>${esc(custState || "-")}</span><span class="nowrap" style="font-size:10px;color:#334155"><strong>State Code:</strong> ${esc(custCode)}</span></span>`, "narrow")}
+          ${kvRow("GSTIN", esc(shipGstin || "-"), "narrow")}
+          ${stateWithBox("narrow", shipState, shipCode)}
         </div>
       </div>
     </div>
@@ -660,7 +662,7 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
       <thead>
         <tr>
           <th rowspan="2">Sr.<br>No.</th>
-          <th rowspan="2">Name of Product</th>
+          <th rowspan="2">Name of product</th>
           <th rowspan="2">HSN/SAC</th>
           <th rowspan="2">QTY</th>
           <th rowspan="2">Unit</th>
@@ -692,7 +694,7 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
     </table>
 
     ${isTally ? `
-    <table class="items" style="margin-top:4px;border-top:1.5px solid #1e293b">
+    <table class="items" style="margin-top:4px;border-top:1.2px solid ${borderCol};flex:0">
       <thead>
         <tr>
           <th>HSN/SAC</th><th>QTY</th><th>Taxable Value</th><th>CGST + SGST / IGST</th><th>Total Tax</th>
@@ -710,48 +712,57 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
     </table>
     ` : ""}
 
-    <div class="bottom-grid">
-      <div class="b-left">
-        <div class="b-block" style="text-align:center">
-          <div style="font-weight:800;margin-bottom:4px">Total Invoice Amount in words</div>
-          <div style="font-size:11px;font-weight:700">${esc(numberToIndianWords(doc.grand_total))}</div>
+    <div class="bottom-wrap">
+      <div class="mid-split">
+        <div class="b-left">
+          <div class="words-blk">
+            <div style="font-weight:800;margin-bottom:4px">Total Invoice Amount in words</div>
+            <div style="font-size:11px;font-weight:500">${esc(numberToIndianWords(doc.grand_total))}</div>
+          </div>
+          ${pdfCfg.show_bank_upi ? `
+          <div class="bank-blk">
+            <div style="font-weight:800;text-align:center;margin-bottom:4px">Bank Details</div>
+            <div class="bank-row"><span class="bank-k">Account Holder Name :</span><span class="bank-v">${esc(bank.holder)}</span></div>
+            <div class="bank-row"><span class="bank-k">Bank Account Number :</span><span class="bank-v">${esc(bank.acc)}</span></div>
+            <div class="bank-row"><span class="bank-k">Bank IFSC Code :</span><span class="bank-v">${esc(bank.ifsc)}</span></div>
+            <div class="bank-row"><span class="bank-k">Bank Name :</span><span class="bank-v">${esc(bank.bank)}</span></div>
+            <div class="bank-row"><span class="bank-k">Bank Branch Name :</span><span class="bank-v">${esc(bank.branch)}</span></div>
+            ${business.upi_id ? `<div class="bank-row"><span class="bank-k">UPI ID :</span><span class="bank-v">${esc(business.upi_id)}</span></div>` : ""}
+          </div>` : ""}
         </div>
-        ${pdfCfg.show_bank_upi ? `
-        <div class="b-block">
-          <div style="font-weight:800;text-align:center;margin-bottom:5px">Bank &amp; Payment Details</div>
-          ${kvRow("Account Holder Name", esc(bank.holder), "bank")}
-          ${kvRow("Bank Account Number", esc(bank.acc), "bank")}
-          ${kvRow("Bank IFSC Code", esc(bank.ifsc), "bank")}
-          ${kvRow("Bank Name", esc(bank.bank), "bank")}
-          ${business.upi_id ? kvRow("UPI ID", esc(business.upi_id), "bank") : ""}
-        </div>` : ""}
-        ${pdfCfg.show_terms ? `
-        <div class="b-block">
-          <div style="font-weight:800;margin-bottom:4px">Terms And Conditions</div>
-          <div style="font-size:10px;color:#334155;line-height:1.45">${termsLines}</div>
-          ${doc.notes ? `<div style="margin-top:4px;font-size:10px"><strong>Note:</strong> ${esc(doc.notes)}</div>` : ""}
-        </div>` : ""}
+
+        <div class="b-right">
+          <div class="tot-line hi"><span class="tot-k">Total Amount Before Tax</span><span class="tot-sep">:</span><span class="tot-v">${rupee(doc.taxable_total)}</span></div>
+          ${interState ? `
+            <div class="tot-line"><span class="tot-k">Add : IGST</span><span class="tot-sep">:</span><span class="tot-v">${rupee(doc.igst_total)}</span></div>
+          ` : `
+            <div class="tot-line"><span class="tot-k">Add : CGST</span><span class="tot-sep">:</span><span class="tot-v">${rupee(doc.cgst_total)}</span></div>
+            <div class="tot-line"><span class="tot-k">Add : SGST</span><span class="tot-sep">:</span><span class="tot-v">${rupee(doc.sgst_total)}</span></div>
+          `}
+          ${cashDiscVal ? `<div class="tot-line"><span class="tot-k">Less : Cash Discount</span><span class="tot-sep">:</span><span class="tot-v">-${rupee(cashDiscVal)}</span></div>` : ""}
+          ${addChgVal ? `<div class="tot-line"><span class="tot-k">Add : Other Charges</span><span class="tot-sep">:</span><span class="tot-v">${rupee(addChgVal)}</span></div>` : ""}
+          <div class="tot-line hi"><span class="tot-k">Tax Amount : GST</span><span class="tot-sep">:</span><span class="tot-v">${rupee(totalTax)}</span></div>
+          ${roundOffVal ? `<div class="tot-line"><span class="tot-k">Round Off Value</span><span class="tot-sep">:</span><span class="tot-v">${rupee(roundOffVal)}</span></div>` : ""}
+          <div class="tot-line hi"><span class="tot-k">Amount With Tax</span><span class="tot-sep">:</span><span class="tot-v">${rupee(doc.grand_total)}</span></div>
+        </div>
       </div>
 
-      <div class="b-right">
-        <div class="tot-line hi" style="border-top:none"><span>Total Amount Before Tax</span><span>${rupee(doc.taxable_total)}</span></div>
-        ${interState ? `
-          <div class="tot-line"><span>Add : IGST</span><span>${rupee(doc.igst_total)}</span></div>
-        ` : `
-          <div class="tot-line"><span>Add : CGST</span><span>${rupee(doc.cgst_total)}</span></div>
-          <div class="tot-line"><span>Add : SGST</span><span>${rupee(doc.sgst_total)}</span></div>
-        `}
-        ${Number(doc.cash_discount || 0) ? `<div class="tot-line"><span>Less : Cash Discount</span><span>-${rupee(doc.cash_discount)}</span></div>` : ""}
-        ${Number(doc.additional_charges || 0) ? `<div class="tot-line"><span>Add : Other Charges</span><span>${rupee(doc.additional_charges)}</span></div>` : ""}
-        <div class="tot-line hi"><span>Tax Amount : GST</span><span>${rupee(totalTax)}</span></div>
-        <div class="tot-line"><span>Round Off Value</span><span>${rupee(doc.round_off || 0)}</span></div>
-        <div class="tot-line hi"><span>Amount With Tax</span><span>${rupee(doc.grand_total)}</span></div>
-        ${pdfCfg.show_signature ? `
-        <div class="sign-box">
-          <div style="font-size:10px">Certified that the particular given above are true and correct<br><strong>For, ${esc(bizDisplayName)}</strong></div>
-          <div>${sigImg ? `<img src="${esc(sigImg)}" alt="Sign" style="max-height:42px;object-fit:contain">` : `<div style="height:28px"></div>`}</div>
-          <div style="font-size:10px;border-top:1px solid #cbd5e1;padding-top:4px">Authorised Signatory${pdfCfg.receiver_signature ? " &nbsp; | &nbsp; Receiver Signature" : ""}</div>
-        </div>` : ""}
+      <div class="footer-split">
+        <div class="terms-cell">
+          ${pdfCfg.show_terms ? `
+            <div style="font-weight:800;margin-bottom:4px">Terms And Conditions</div>
+            <div style="font-size:10px;color:#111827;line-height:1.45">${termsLines}</div>
+            ${doc.notes ? `<div style="margin-top:4px;font-size:10px"><strong>Note:</strong> ${esc(doc.notes)}</div>` : ""}
+          ` : ""}
+        </div>
+        <div class="sign-cell">
+          ${pdfCfg.show_signature ? `
+          <div class="sign-inner">
+            <div style="font-size:10px;font-weight:700">Certified that the particular given above are true and correct<br><span style="font-size:11.5px;font-weight:800">For, ${esc(bizDisplayName)}</span></div>
+            <div>${sigImg ? `<img src="${esc(sigImg)}" alt="Sign" style="max-height:46px;object-fit:contain">` : `<div style="height:36px"></div>`}</div>
+            <div style="font-size:10px">Authorised Signatory${pdfCfg.receiver_signature ? " &nbsp; | &nbsp; Receiver Signature" : ""}</div>
+          </div>` : ""}
+        </div>
       </div>
     </div>
     ${pdfCfg.show_bottom_slogan && pdfCfg.bottom_slogan ? `<div style="text-align:center;font-size:9.5px;color:#475569;padding:5px 8px;border-top:1px solid #cbd5e1">${esc(pdfCfg.bottom_slogan)} &middot; Document Made From Nest Books</div>` : ""}

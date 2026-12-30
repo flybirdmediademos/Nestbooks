@@ -1,6 +1,7 @@
 import { api, resolveServerAsset } from "../core/api.js";
 import { APP_VERSION, INDIAN_STATES } from "../core/config.js";
 import { esc, openSheet, closeSheet, confirmDialog, pickImageAsDataUrl, toast } from "../core/utils.js";
+import { resolveStateCode, validateBusinessDetails, parseStructuredBank, composeBankDetailsText, isValidIfsc } from "../core/validators.js";
 import { ICON_IMGS, iconImageCircle } from "../core/svgIcons.js";
 import { openServerConfigSheet } from "./auth.js";
 import { openCompanySwitcherSheet } from "./home.js";
@@ -198,32 +199,62 @@ export async function renderSettingsScreen(container, ctx) {
 
 function openBusinessEditSheet(ctx, focusMore = false) {
   const b = ctx.boot?.business || {};
+  const initState = b.state || "Andhra Pradesh (New)";
+  const initCode = b.state_code || resolveStateCode(initState, b.gstin || "") || "37";
   openSheet({
-    title: focusMore ? "Additional Business Details" : "Edit Company Profile",
+    title: focusMore ? "Additional Business Details" : "Company Settings",
     html: `
       <form id="editBizSheetForm">
-        <div class="field"><label>Business Name</label><input class="input" name="name" value="${esc(b.name || "")}" required></div>
+        <div class="field"><label>Company Name *</label><input class="input" name="name" value="${esc(b.name || "")}" required></div>
+        <div class="field"><label>Address</label><textarea class="textarea" name="address" style="min-height:56px">${esc(b.address || "")}</textarea></div>
         <div class="row-2">
-          <div class="field"><label>GSTIN</label><input class="input" name="gstin" value="${esc(b.gstin || "")}" placeholder="27AAB..."></div>
-          <div class="field"><label>PAN</label><input class="input" name="pan" value="${esc(b.pan || "")}"></div>
+          <div class="field"><label>City / District</label><input class="input" name="city" value="${esc(b.city || "")}" placeholder="Anakapalli"></div>
+          <div class="field"><label>Pincode</label><input class="input" name="pincode" value="${esc(b.pincode || "")}" placeholder="531033" maxlength="6"></div>
         </div>
         <div class="row-2">
-          <div class="field"><label>State</label><select class="select" name="state">${INDIAN_STATES.map(s => `<option ${s === b.state ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></div>
-          <div class="field"><label>Phone</label><input class="input" name="phone" value="${esc(b.phone || "")}"></div>
+          <div class="field"><label>State</label><select class="select" name="state" id="setBizState">${INDIAN_STATES.map(s => `<option value="${esc(s)}" ${s === initState ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></div>
+          <div class="field"><label>State Code</label><input class="input" name="state_code" id="setBizStateCode" value="${esc(initCode)}" placeholder="37" maxlength="4"></div>
         </div>
         <div class="row-2">
-          <div class="field"><label>Email</label><input class="input" name="email" value="${esc(b.email || "")}"></div>
-          <div class="field"><label>Website</label><input class="input" name="website" value="${esc(b.website || "")}"></div>
+          <div class="field"><label>Mobile Number</label><input class="input" type="tel" name="phone" value="${esc(b.phone || "")}"></div>
+          <div class="field"><label>Email Address</label><input class="input" type="email" name="email" value="${esc(b.email || "")}"></div>
         </div>
-        <div class="field"><label>Business Address</label><textarea class="textarea" name="address">${esc(b.address || "")}</textarea></div>
+        <div class="row-2">
+          <div class="field"><label>GSTIN</label><input class="input" name="gstin" id="setBizGstin" value="${esc(b.gstin || "")}" placeholder="37EHFPK1342K1Z9" style="text-transform:uppercase"></div>
+          <div class="field"><label>PAN</label><input class="input" name="pan" value="${esc(b.pan || "")}" style="text-transform:uppercase"></div>
+        </div>
+        <div class="field"><label>Website</label><input class="input" name="website" value="${esc(b.website || "")}"></div>
         <div class="field"><label>Default Invoice Terms &amp; Conditions</label><textarea class="textarea" name="terms_conditions">${esc(b.terms_conditions || "")}</textarea></div>
         <button type="submit" class="btn btn-primary" style="width:100%">Save Company Profile</button>
       </form>`,
     onOpen: () => {
       const form = document.getElementById("editBizSheetForm");
+      const stEl = document.getElementById("setBizState");
+      const scEl = document.getElementById("setBizStateCode");
+      const gsEl = document.getElementById("setBizGstin");
+      stEl.onchange = () => {
+        const c = resolveStateCode(stEl.value, gsEl.value);
+        if (c) scEl.value = c;
+      };
+      gsEl.oninput = () => {
+        const c = resolveStateCode("", gsEl.value);
+        if (c) scEl.value = c;
+      };
       form.onsubmit = async (e) => {
         e.preventDefault();
-        const payload = { ...b, ...Object.fromEntries(new FormData(form).entries()) };
+        const fd = Object.fromEntries(new FormData(form).entries());
+        const payload = {
+          ...b,
+          ...fd,
+          gstin: (fd.gstin || "").trim().toUpperCase(),
+          pan: (fd.pan || "").trim().toUpperCase(),
+          state_code: (fd.state_code || "").trim() || resolveStateCode(fd.state, fd.gstin)
+        };
+        const errs = validateBusinessDetails(payload);
+        if (errs.length) {
+          toast(errs[0]);
+          return;
+        }
         await api("/api/business", { method: "PUT", body: JSON.stringify(payload) });
         closeSheet();
         toast("Company profile synced");
@@ -435,19 +466,45 @@ async function openFormatPrintSheet(ctx) {
 
 function openBankPaymentSheet(ctx) {
   const b = ctx.boot?.business || {};
+  const sb = parseStructuredBank(b);
   openSheet({
     title: "Bank Details & UPI Payment Settings",
     html: `
       <form id="bankSetForm">
+        <div class="field"><label>Account Holder Name</label><input class="input" name="bank_account_holder" value="${esc(sb.bank_account_holder)}" placeholder="M/s Simhadri Ice Plant"></div>
+        <div class="row-2">
+          <div class="field"><label>Account Number</label><input class="input" name="bank_account_number" value="${esc(sb.bank_account_number)}" placeholder="922020039990790"></div>
+          <div class="field"><label>IFSC Code</label><input class="input" name="bank_ifsc" value="${esc(sb.bank_ifsc)}" placeholder="UTIB0001888" style="text-transform:uppercase"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>Bank Name</label><input class="input" name="bank_name" value="${esc(sb.bank_name)}" placeholder="Axis Bank"></div>
+          <div class="field"><label>Bank Branch Name</label><input class="input" name="bank_branch" value="${esc(sb.bank_branch)}" placeholder="ATCHUTAPURAM"></div>
+        </div>
         <div class="field"><label>UPI ID (for Invoice QR &amp; Payment Links)</label><input class="input" name="upi_id" value="${esc(b.upi_id || "")}" placeholder="business@okaxis"></div>
-        <div class="field"><label>Bank Account Details</label><textarea class="textarea" name="bank_details" placeholder="Account Name, Bank, A/C No., IFSC">${esc(b.bank_details || "")}</textarea></div>
         <button type="submit" class="btn btn-primary" style="width:100%">Save Bank &amp; Payment Settings</button>
       </form>`,
     onOpen: () => {
       const form = document.getElementById("bankSetForm");
       form.onsubmit = async (e) => {
         e.preventDefault();
-        await api("/api/business", { method: "PUT", body: JSON.stringify({ ...b, ...Object.fromEntries(new FormData(form).entries()) }) });
+        const fd = Object.fromEntries(new FormData(form).entries());
+        const ifsc = (fd.bank_ifsc || "").trim().toUpperCase();
+        if (ifsc && !isValidIfsc(ifsc)) {
+          toast("Invalid IFSC Code (format: e.g. UTIB0001888)");
+          return;
+        }
+        const bankPayload = {
+          bank_account_holder: (fd.bank_account_holder || "").trim(),
+          bank_account_number: (fd.bank_account_number || "").trim(),
+          bank_ifsc: ifsc,
+          bank_name: (fd.bank_name || "").trim(),
+          bank_branch: (fd.bank_branch || "").trim(),
+          upi_id: (fd.upi_id || "").trim()
+        };
+        await api("/api/business", {
+          method: "PUT",
+          body: JSON.stringify({ ...b, ...bankPayload, bank_details: composeBankDetailsText(bankPayload) })
+        });
         closeSheet();
         toast("Bank details synced");
         await ctx.reloadBoot();

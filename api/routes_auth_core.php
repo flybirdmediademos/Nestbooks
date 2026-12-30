@@ -180,7 +180,7 @@ function handle_auth_and_core_routes(PDO $pdo, string $method, string $path, arr
         nb_send(200, [
             'business' => nb_one($pdo, "SELECT * FROM businesses WHERE id=?", [$bid]),
             'businesses' => nb_all($pdo, "SELECT id, name, state, gstin, logo_url FROM businesses ORDER BY id"),
-            'customers' => nb_all($pdo, "SELECT id, name, state, pan, gstin, phone, email, billing_address, shipping_address FROM customers WHERE business_id=? AND active=1 ORDER BY name", [$bid]),
+            'customers' => nb_all($pdo, "SELECT id, name, state, billing_state_code, pan, gstin, phone, email, city, pincode, billing_address, shipping_address, shipping_state, shipping_state_code, same_as_billing FROM customers WHERE business_id=? AND active=1 ORDER BY name", [$bid]),
             'suppliers' => nb_all($pdo, "SELECT id, name, state, gstin, phone, email, address FROM suppliers WHERE business_id=? AND active=1 ORDER BY name", [$bid]),
             'products' => nb_map_rows(nb_all($pdo, "SELECT id, name, sku, hsn_sac, gst_rate, sale_price, purchase_price, primary_unit, current_stock, minimum_stock FROM products WHERE business_id=? AND active=1 ORDER BY name", [$bid]), ['sale_price', 'purchase_price']),
             'categories' => nb_all($pdo, "SELECT * FROM categories WHERE business_id=? ORDER BY sort_order, name", [$bid]),
@@ -344,11 +344,32 @@ function handle_auth_and_core_routes(PDO $pdo, string $method, string $path, arr
     if ($method === 'PUT' && $path === '/api/business') {
         $b = nb_json_body();
         $cur = nb_one($pdo, "SELECT * FROM businesses WHERE id=?", [$bid]);
-        nb_run($pdo, "UPDATE businesses SET name=?, gstin=?, pan=?, business_type=?, address=?, state=?, phone=?, email=?, website=?, bank_details=?, upi_id=?, invoice_prefix=?, financial_year=?, logo_url=?, terms_conditions=? WHERE id=?", [
+        $holder = array_key_exists('bank_account_holder', $b) ? $b['bank_account_holder'] : ($cur['bank_account_holder'] ?? null);
+        $accNo = array_key_exists('bank_account_number', $b) ? $b['bank_account_number'] : ($cur['bank_account_number'] ?? null);
+        $ifsc = array_key_exists('bank_ifsc', $b) ? $b['bank_ifsc'] : ($cur['bank_ifsc'] ?? null);
+        $bName = array_key_exists('bank_name', $b) ? $b['bank_name'] : ($cur['bank_name'] ?? null);
+        $bBranch = array_key_exists('bank_branch', $b) ? $b['bank_branch'] : ($cur['bank_branch'] ?? null);
+        $bankDetails = $b['bank_details'] ?? $cur['bank_details'];
+        if (array_key_exists('bank_account_number', $b) || array_key_exists('bank_account_holder', $b) || array_key_exists('bank_ifsc', $b) || array_key_exists('bank_name', $b) || array_key_exists('bank_branch', $b)) {
+            $parts = array_filter([
+                $holder ? "Holder: {$holder}" : '',
+                $accNo ? "Account: {$accNo}" : '',
+                $ifsc ? "IFSC: " . strtoupper((string) $ifsc) : '',
+                $bName ? "Bank: {$bName}" : '',
+                $bBranch ? "Branch: {$bBranch}" : '',
+            ]);
+            if (!empty($parts)) {
+                $bankDetails = implode("\n", $parts);
+            }
+        }
+        nb_run($pdo, "UPDATE businesses SET name=?, gstin=?, pan=?, business_type=?, address=?, city=?, state=?, state_code=?, pincode=?, phone=?, email=?, website=?, bank_details=?, bank_account_holder=?, bank_account_number=?, bank_ifsc=?, bank_name=?, bank_branch=?, upi_id=?, invoice_prefix=?, financial_year=?, logo_url=?, terms_conditions=? WHERE id=?", [
             $b['name'] ?? $cur['name'], $b['gstin'] ?? $cur['gstin'], $b['pan'] ?? $cur['pan'], $b['business_type'] ?? $cur['business_type'],
-            $b['address'] ?? $cur['address'], $b['state'] ?? $cur['state'], $b['phone'] ?? $cur['phone'], $b['email'] ?? $cur['email'],
-            $b['website'] ?? $cur['website'], $b['bank_details'] ?? $cur['bank_details'], $b['upi_id'] ?? $cur['upi_id'],
-            $b['invoice_prefix'] ?? $cur['invoice_prefix'], $b['financial_year'] ?? $cur['financial_year'],
+            $b['address'] ?? $cur['address'], array_key_exists('city', $b) ? $b['city'] : ($cur['city'] ?? null),
+            $b['state'] ?? $cur['state'], array_key_exists('state_code', $b) ? $b['state_code'] : ($cur['state_code'] ?? null),
+            array_key_exists('pincode', $b) ? $b['pincode'] : ($cur['pincode'] ?? null),
+            $b['phone'] ?? $cur['phone'], $b['email'] ?? $cur['email'],
+            $b['website'] ?? $cur['website'], $bankDetails, $holder, $accNo, $ifsc ? strtoupper((string) $ifsc) : null, $bName, $bBranch,
+            $b['upi_id'] ?? $cur['upi_id'], $b['invoice_prefix'] ?? $cur['invoice_prefix'], $b['financial_year'] ?? $cur['financial_year'],
             $b['logo_url'] ?? $cur['logo_url'], $b['terms_conditions'] ?? $cur['terms_conditions'], $bid
         ]);
         nb_send(200, ['ok' => true, 'business' => nb_one($pdo, "SELECT * FROM businesses WHERE id=?", [$bid])]);
@@ -364,9 +385,16 @@ function handle_auth_and_core_routes(PDO $pdo, string $method, string $path, arr
         if ($method === 'POST') {
             $b = nb_json_body();
             if ($tbl === 'customers') {
-                nb_run($pdo, "INSERT INTO customers (business_id, name, company, phone, email, gstin, pan, billing_address, shipping_address, state, city, pincode, opening_balance, credit_limit, payment_terms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [
+                $sameAs = array_key_exists('same_as_billing', $b) ? ($b['same_as_billing'] ? 1 : 0) : 1;
+                $billAddr = $b['billing_address'] ?? null;
+                $billState = $b['state'] ?? 'Maharashtra';
+                $billCode = $b['billing_state_code'] ?? null;
+                $shipAddr = $sameAs ? $billAddr : ($b['shipping_address'] ?? $billAddr);
+                $shipState = $sameAs ? $billState : ($b['shipping_state'] ?? $billState);
+                $shipCode = $sameAs ? $billCode : ($b['shipping_state_code'] ?? $billCode);
+                nb_run($pdo, "INSERT INTO customers (business_id, name, company, phone, email, gstin, pan, billing_address, shipping_address, state, billing_state_code, shipping_state, shipping_state_code, same_as_billing, city, pincode, opening_balance, credit_limit, payment_terms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [
                     $bid, $b['name'], $b['company'] ?? null, $b['phone'] ?? null, $b['email'] ?? null, $b['gstin'] ?? null, $b['pan'] ?? null,
-                    $b['billing_address'] ?? null, $b['shipping_address'] ?? null, $b['state'] ?? 'Maharashtra', $b['city'] ?? null, $b['pincode'] ?? null,
+                    $billAddr, $shipAddr, $billState, $billCode, $shipState, $shipCode, $sameAs, $b['city'] ?? null, $b['pincode'] ?? null,
                     nb_money($b['opening_balance'] ?? 0), nb_money($b['credit_limit'] ?? 0), (int) ($b['payment_terms'] ?? 0)
                 ]);
             } elseif ($tbl === 'suppliers') {
@@ -396,9 +424,16 @@ function handle_auth_and_core_routes(PDO $pdo, string $method, string $path, arr
         if ($method === 'PUT') {
             $b = nb_json_body();
             if ($tbl === 'customers') {
-                nb_run($pdo, "UPDATE customers SET name=?, company=?, phone=?, email=?, gstin=?, pan=?, billing_address=?, shipping_address=?, state=?, city=?, pincode=?, credit_limit=?, payment_terms=?, active=? WHERE id=? AND business_id=?", [
+                $sameAs = array_key_exists('same_as_billing', $b) ? ($b['same_as_billing'] ? 1 : 0) : 1;
+                $billAddr = $b['billing_address'] ?? null;
+                $billState = $b['state'] ?? null;
+                $billCode = $b['billing_state_code'] ?? null;
+                $shipAddr = $sameAs ? $billAddr : ($b['shipping_address'] ?? $billAddr);
+                $shipState = $sameAs ? $billState : ($b['shipping_state'] ?? $billState);
+                $shipCode = $sameAs ? $billCode : ($b['shipping_state_code'] ?? $billCode);
+                nb_run($pdo, "UPDATE customers SET name=?, company=?, phone=?, email=?, gstin=?, pan=?, billing_address=?, shipping_address=?, state=?, billing_state_code=?, shipping_state=?, shipping_state_code=?, same_as_billing=?, city=?, pincode=?, credit_limit=?, payment_terms=?, active=? WHERE id=? AND business_id=?", [
                     $b['name'], $b['company'] ?? null, $b['phone'] ?? null, $b['email'] ?? null, $b['gstin'] ?? null, $b['pan'] ?? null,
-                    $b['billing_address'] ?? null, $b['shipping_address'] ?? null, $b['state'] ?? null, $b['city'] ?? null, $b['pincode'] ?? null,
+                    $billAddr, $shipAddr, $billState, $billCode, $shipState, $shipCode, $sameAs, $b['city'] ?? null, $b['pincode'] ?? null,
                     nb_money($b['credit_limit'] ?? 0), (int) ($b['payment_terms'] ?? 0), (int) ($b['active'] ?? 1), $id, $bid
                 ]);
             } elseif ($tbl === 'suppliers') {

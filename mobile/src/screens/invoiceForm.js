@@ -1,6 +1,7 @@
 import { api, resolveServerAsset } from "../core/api.js";
 import { INDIAN_STATES, UNITS, GST_RATES } from "../core/config.js";
 import { esc, rupee, formatDate, today, addDays, openSheet, closeSheet, pickImageAsDataUrl, printHtmlDocument, shareDocumentPdf, mountScaledPdfPreview, sanitizePdfFilename, buildWhatsAppCaption, shareTextWhatsApp, toast } from "../core/utils.js";
+import { resolveStateCode, validateBusinessDetails, parseStructuredBank, composeBankDetailsText, isValidIfsc } from "../core/validators.js";
 import { buildDocumentHtml, getInvoicePdfSettings, saveInvoicePdfSettings, resetInvoicePdfSettings } from "./invoicePrint.js";
 import { openInvoiceDraftOverlay, openNoteDraftOverlay } from "./sales.js";
 import { openPortalHelpSheet } from "./einvoiceSetup.js";
@@ -27,6 +28,10 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
   let termsExpanded = false;
   let savedRetailDoc = null;
 
+  const bizBank = parseStructuredBank(biz);
+  const initSellerState = biz.state || "Andhra Pradesh (New)";
+  const initSellerCode = biz.state_code || resolveStateCode(initSellerState, biz.gstin || "") || "37";
+
   const extraInit = {
     reverse_charge: "No",
     challan_no: "",
@@ -50,10 +55,29 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
     number: "",
     invoice_date: today(),
     due_date: initialType === "Retail" ? today() : addDays(today(), 15),
-    place_of_supply: biz.state || "Andhra Pradesh",
+    supply_date: today(),
+    reverse_charge: "No",
+    seller_state: initSellerState,
+    seller_state_code: initSellerCode,
+    place_of_supply: initSellerState,
+    place_of_supply_code: initSellerCode,
+    challan_no: "",
+    vehicle_no: "",
     billing_address: "",
-    shipping_address: "",
+    billing_state: initSellerState,
+    billing_state_code: initSellerCode,
     customer_gstin: "",
+    same_as_billing: true,
+    consignee_name: "",
+    shipping_address: "",
+    consignee_gstin: "",
+    consignee_state: initSellerState,
+    consignee_state_code: initSellerCode,
+    bank_account_holder: bizBank.bank_account_holder,
+    bank_account_number: bizBank.bank_account_number,
+    bank_ifsc: bizBank.bank_ifsc,
+    bank_name: bizBank.bank_name,
+    bank_branch: bizBank.bank_branch,
     tax_inclusive: false,
     cash_discount: 0,
     additional_charges: 0,
@@ -75,15 +99,49 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
     const list = formState.invoice_type === "PurchaseInvoice" ? (ctx.boot?.suppliers || []) : (ctx.boot?.customers || []);
     const c = list.find(x => String(x.id) === String(cid));
     if (!c) return;
+    const curBiz = ctx.boot?.business || biz;
+    const bState = c.state || curBiz.state || "Andhra Pradesh (New)";
+    const bCode = c.billing_state_code || resolveStateCode(bState, c.gstin || "");
+    const bAddr = c.billing_address || c.address || "";
+    const sAddr = c.shipping_address || "";
+    const sameFlag = c.same_as_billing !== undefined && c.same_as_billing !== null
+      ? Boolean(Number(c.same_as_billing))
+      : (!sAddr || sAddr === bAddr);
     formState.customer_gstin = c.gstin || "";
-    formState.billing_address = c.billing_address || c.address || "";
-    formState.shipping_address = c.shipping_address || c.billing_address || c.address || "";
-    formState.place_of_supply = c.state || ctx.boot?.business?.state || "Andhra Pradesh";
+    formState.billing_address = bAddr;
+    formState.billing_state = bState;
+    formState.billing_state_code = bCode;
+    formState.place_of_supply = bState;
+    formState.place_of_supply_code = bCode;
+    formState.same_as_billing = sameFlag;
+    formState.consignee_name = sameFlag ? (c.name || "") : (c.shipping_name || c.name || "");
+    formState.shipping_address = sameFlag ? bAddr : (sAddr || bAddr);
+    formState.consignee_gstin = sameFlag ? (c.gstin || "") : (c.shipping_gstin || c.gstin || "");
+    formState.consignee_state = sameFlag ? bState : (c.shipping_state || bState);
+    formState.consignee_state_code = sameFlag
+      ? bCode
+      : (c.shipping_state_code || resolveStateCode(c.shipping_state || bState, c.shipping_gstin || c.gstin || ""));
   }
 
   if (editId) {
     try {
       const existing = await api(`/api/invoices/${editId}`);
+      const exExtra = existing.extra_details && typeof existing.extra_details === "object" ? existing.extra_details : {};
+      const exBank = parseStructuredBank({
+        bank_account_holder: existing.bank_account_holder || bizBank.bank_account_holder,
+        bank_account_number: existing.bank_account_number || bizBank.bank_account_number,
+        bank_ifsc: existing.bank_ifsc || bizBank.bank_ifsc,
+        bank_name: existing.bank_name || bizBank.bank_name,
+        bank_branch: existing.bank_branch || bizBank.bank_branch,
+        bank_details: existing.bank_details || biz.bank_details || ""
+      });
+      const bState = existing.billing_state || existing.customer_state || existing.place_of_supply || biz.state || "Andhra Pradesh (New)";
+      const bCode = existing.billing_state_code || resolveStateCode(bState, existing.customer_gstin || "");
+      const sState = existing.seller_state || biz.state || "Andhra Pradesh (New)";
+      const sCode = existing.seller_state_code || biz.state_code || resolveStateCode(sState, biz.gstin || "");
+      const sameFlag = existing.same_as_billing !== undefined && existing.same_as_billing !== null
+        ? Boolean(Number(existing.same_as_billing))
+        : (!existing.shipping_address || existing.shipping_address === (existing.billing_address || existing.customer_address || ""));
       formState = {
         ...formState,
         invoice_type: existing.invoice_type || "Tax",
@@ -91,10 +149,25 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         number: existing.number || "",
         invoice_date: existing.invoice_date || today(),
         due_date: existing.due_date || addDays(today(), 15),
-        place_of_supply: existing.place_of_supply || biz.state || "Andhra Pradesh",
+        supply_date: existing.supply_date || existing.invoice_date || today(),
+        reverse_charge: existing.reverse_charge || "No",
+        seller_state: sState,
+        seller_state_code: sCode,
+        place_of_supply: existing.place_of_supply || bState,
+        place_of_supply_code: existing.place_of_supply_code || bCode,
+        challan_no: existing.challan_no || "",
+        vehicle_no: existing.vehicle_no || "",
         billing_address: existing.billing_address || existing.customer_address || "",
-        shipping_address: existing.shipping_address || "",
+        billing_state: bState,
+        billing_state_code: bCode,
         customer_gstin: existing.customer_gstin || "",
+        same_as_billing: sameFlag,
+        consignee_name: existing.consignee_name || existing.customer_name || "",
+        shipping_address: existing.shipping_address || existing.billing_address || "",
+        consignee_gstin: existing.consignee_gstin || existing.customer_gstin || "",
+        consignee_state: existing.consignee_state || bState,
+        consignee_state_code: existing.consignee_state_code || bCode,
+        ...exBank,
         cash_discount: Number(existing.cash_discount || 0),
         additional_charges: Number(existing.additional_charges || 0),
         round_off_auto: Number(existing.round_off || 0) !== 0,
@@ -103,6 +176,14 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         include_signature: existing.include_signature !== 0,
         attachment_url: existing.attachment_url || "",
         payment_status: existing.status || "Unpaid",
+        extra: {
+          ...extraInit,
+          ...exExtra,
+          reverse_charge: existing.reverse_charge || "No",
+          supply_date: existing.supply_date || existing.invoice_date || today(),
+          challan_no: existing.challan_no || "",
+          vehicle_no: existing.vehicle_no || ""
+        },
         items: (existing.items || []).map(i => ({
           product_id: i.product_id,
           name: i.product_name || "",
@@ -314,50 +395,115 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
       `}
 
       <div class="ref-create-scroll">
-        <!-- Block 1: Invoice / Voucher No & Date -->
-        <button type="button" class="ref-block" id="invMetaBlockBtn" style="text-align:left;cursor:pointer">
-          <div class="flex-between" style="width:100%">
-            <div>
-              <div style="font-size:15px;color:#111827">${(isNote || isPurchase) ? `<strong style="color:#31398c">${esc(formState.number || "1")}</strong>` : `Invoice No: <strong style="color:#31398c">${esc(formState.number || "Auto")}</strong>`}</div>
-              <div class="text-sm muted" style="margin-top:4px;display:flex;align-items:center;gap:6px">
-                <span>📅</span><span>${formatDate(formState.invoice_date)}</span>
+        <!-- Block 1: Invoice Details (Two-Column Aligned Layout) -->
+        <div class="ref-block" style="gap:10px">
+          <div class="flex-between">
+            <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:#111827">
+              <span>🧾</span><span>Invoice Details</span>
+            </div>
+            <span class="text-xs muted">A4 GST Layout</span>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Invoice Number</label><input class="input" id="invNoInp" value="${esc(formState.number)}" placeholder="Auto"></div>
+            <div class="field"><label>Invoice Date</label><input class="input" type="date" id="invDateInp" value="${esc(formState.invoice_date)}"></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Date of Supply</label><input class="input" type="date" id="invSupplyDateInp" value="${esc(formState.supply_date || formState.invoice_date)}"></div>
+            <div class="field"><label>Reverse Charge</label>
+              <select class="select" id="invRevChargeSel">
+                <option value="No" ${(formState.reverse_charge || "No") === "No" ? "selected" : ""}>No</option>
+                <option value="Yes" ${formState.reverse_charge === "Yes" ? "selected" : ""}>Yes</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>State</label>
+              <select class="select" id="invSellerStateSel">
+                ${INDIAN_STATES.map(s => `<option value="${esc(s)}" ${s === formState.seller_state ? "selected" : ""}>${esc(s)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field"><label>State Code</label><input class="input" id="invSellerCodeInp" value="${esc(formState.seller_state_code || "")}" placeholder="37" maxlength="4"></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Place of Supply</label>
+              <select class="select" id="invPosSel">
+                ${INDIAN_STATES.map(s => `<option value="${esc(s)}" ${s === formState.place_of_supply ? "selected" : ""}>${esc(s)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field"><label>Challan Number</label><input class="input" id="invChallanInp" value="${esc(formState.challan_no || "")}" placeholder="Optional"></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Vehicle Number</label><input class="input" id="invVehicleInp" value="${esc(formState.vehicle_no || "")}" placeholder="AP31AB1234"></div>
+            <div class="field"><label>Due Date / Status</label>
+              <div style="display:flex;gap:6px">
+                <input class="input" type="date" id="invDueDateInp" value="${esc(formState.due_date)}" style="flex:1;min-width:0;padding:8px 6px">
+                <select class="select" id="invPayStatusSel" style="width:92px;padding:8px 6px">
+                  ${["Unpaid", "Paid", "Partial", "Draft"].map(s => `<option value="${s}" ${formState.payment_status === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
               </div>
             </div>
-            <span style="font-size:20px;color:#475569">›</span>
-          </div>
-        </button>
-
-        <!-- Block 2: Firm / Company Details + Dispatch Address -->
-        <div class="ref-block">
-          <button type="button" id="invEditBizRowBtn" class="flex-between" style="width:100%;text-align:left;padding:2px 0">
-            <div>
-              <div style="font-size:16px;font-weight:600;color:#111827">${esc(curBiz.name || "My Company")}</div>
-              ${curBiz.gstin ? `<div class="text-xs muted">GSTIN: ${esc(curBiz.gstin)} · ${esc(curBiz.state || "")}</div>` : ""}
-            </div>
-            <span style="font-size:20px;color:#475569">›</span>
-          </button>
-          <div style="display:flex;justify-content:flex-end">
-            <button type="button" class="btn-pill-indigo" id="invDispatchBtn">
-              ${formState.shipping_address ? ((isCreditNote || isPurchase) ? "✓ Shipping Address" : "✓ Dispatch Address") : ((isCreditNote || isPurchase) ? "+ Shipping Address" : "+ Dispatch Address")}
-            </button>
           </div>
         </div>
 
-        <!-- Block 3: Buyer / Seller Details -->
+        <!-- Block 2: Company Details Header -->
         <div class="ref-block">
-          <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#111827">
-            <span>👤</span><span>${isPurchase ? "Seller Details" : "Buyer Details"}</span>
+          <button type="button" id="invEditBizRowBtn" class="flex-between" style="width:100%;text-align:left;padding:2px 0;gap:10px">
+            <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0">
+              ${curBiz.logo_url ? `<img src="${esc(resolveServerAsset(curBiz.logo_url))}" alt="Logo" style="width:44px;height:44px;border-radius:8px;object-fit:contain;border:1px solid #e2e8f0;background:#fff">` : ""}
+              <div style="flex:1;min-width:0">
+                <div style="font-size:15px;font-weight:700;color:#111827">${esc(curBiz.name || "My Company")}</div>
+                <div class="text-xs muted" style="white-space:normal">${esc([curBiz.address, curBiz.city, curBiz.state, curBiz.pincode].filter(Boolean).join(", "))}</div>
+                <div class="text-xs muted">${esc([curBiz.phone ? `Mob: ${curBiz.phone}` : "", curBiz.email].filter(Boolean).join(" · "))}</div>
+                ${curBiz.gstin ? `<div class="text-xs" style="color:#31398c;font-weight:600">GSTIN: ${esc(curBiz.gstin)} (Code: ${esc(curBiz.state_code || resolveStateCode(curBiz.state || "", curBiz.gstin || "") || "")})</div>` : ""}
+              </div>
+            </div>
+            <span style="font-size:18px;color:#31398c;font-weight:600;white-space:nowrap">Edit ›</span>
+          </button>
+        </div>
+
+        <!-- Block 3: Customer Details (Receiver | Billed to & Consignee | Shipped to) -->
+        <div class="ref-block" style="gap:10px">
+          <div class="flex-between">
+            <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:#111827">
+              <span>👤</span><span>${isPurchase ? "Seller Details" : "Customer Details"}</span>
+            </div>
+            ${selBuyer ? `<button type="button" class="btn-pill-indigo" id="selectBuyerBtn">Change Buyer</button>` : ""}
           </div>
           ${selBuyer ? `
             <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#fffbeb">
-              <div class="flex-between">
-                <strong style="font-size:15px;color:#111827">${esc(selBuyer.name)}</strong>
-                <button type="button" class="btn-pill-indigo" id="selectBuyerBtn">Change</button>
-              </div>
-              ${selBuyer.gstin ? `<div class="text-xs muted" style="margin-top:2px">GSTIN: ${esc(selBuyer.gstin)}</div>` : ""}
-              ${formState.billing_address ? `<div class="text-xs muted" style="margin-top:2px">${esc(formState.billing_address)}</div>` : ""}
-              <div class="text-xs muted" style="margin-top:2px">Place of Supply: ${esc(formState.place_of_supply)}</div>
+              <div style="font-size:14px;font-weight:700;color:#111827">${esc(selBuyer.name)}</div>
+              <div class="text-xs muted" style="margin-top:2px">Details of Receiver (Billed to)</div>
             </div>
+            <div class="field"><label>Billing Address</label><textarea class="textarea" id="invBillAddrInp" style="min-height:54px">${esc(formState.billing_address)}</textarea></div>
+            <div class="row-2">
+              <div class="field"><label>Receiver GSTIN</label><input class="input" id="invCustGstinInp" value="${esc(formState.customer_gstin)}" placeholder="Optional 15-digit GSTIN"></div>
+              <div class="field"><label>State &amp; Code</label>
+                <div style="display:flex;gap:6px">
+                  <select class="select" id="invBillStateSel" style="flex:1;min-width:0">${INDIAN_STATES.map(s => `<option value="${esc(s)}" ${s === formState.billing_state ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
+                  <input class="input" id="invBillStateCodeInp" value="${esc(formState.billing_state_code || "")}" placeholder="37" maxlength="4" style="width:54px;text-align:center">
+                </div>
+              </div>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#1e293b;padding:4px 0">
+              <input type="checkbox" id="invSameBillChk" ${formState.same_as_billing ? "checked" : ""}>
+              <span>Consignee (Shipped to) same as Receiver (Billed to)</span>
+            </label>
+            ${!formState.same_as_billing ? `
+              <div style="border-top:1px dashed #cbd5e1;padding-top:10px;display:grid;gap:8px">
+                <div class="text-xs fw-700" style="color:#31398c">Details of Consignee (Shipped to)</div>
+                <div class="field"><label>Consignee Name</label><input class="input" id="invConsNameInp" value="${esc(formState.consignee_name)}" placeholder="Consignee / Receiver Name"></div>
+                <div class="field"><label>Shipping Address</label><textarea class="textarea" id="invShipAddrInp" style="min-height:54px">${esc(formState.shipping_address)}</textarea></div>
+                <div class="row-2">
+                  <div class="field"><label>Consignee GSTIN</label><input class="input" id="invConsGstinInp" value="${esc(formState.consignee_gstin)}"></div>
+                  <div class="field"><label>State &amp; Code</label>
+                    <div style="display:flex;gap:6px">
+                      <select class="select" id="invConsStateSel" style="flex:1;min-width:0">${INDIAN_STATES.map(s => `<option value="${esc(s)}" ${s === formState.consignee_state ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
+                      <input class="input" id="invConsStateCodeInp" value="${esc(formState.consignee_state_code || "")}" placeholder="37" maxlength="4" style="width:54px;text-align:center">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ` : ""}
           ` : `
             <button type="button" class="btn-soft-yellow" id="selectBuyerBtn" style="width:100%">${isPurchase ? "+ Add Seller" : "+ Select Buyer"}</button>
           `}
@@ -450,7 +596,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
 
             <div class="ref-opt-row">
               <div style="display:flex;align-items:center;gap:10px"><span>🏦</span><span style="font-size:15px">Bank Details</span></div>
-              <button type="button" class="btn-pill-indigo" id="optBankBtn">${curBiz.bank_details ? "Edit" : "+ Add"}</button>
+              <button type="button" class="btn-pill-indigo" id="optBankBtn">${(formState.bank_account_number || curBiz.bank_account_number || curBiz.bank_details) ? "Edit" : "+ Add"}</button>
             </div>
 
             <div style="padding:8px 0;border-bottom:1px solid #f1f5f9">
@@ -496,12 +642,34 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         number: formState.number || "INV1",
         invoice_date: formState.invoice_date,
         due_date: formState.due_date,
+        supply_date: formState.supply_date || formState.invoice_date,
+        reverse_charge: formState.reverse_charge || "No",
+        seller_state: formState.seller_state,
+        seller_state_code: formState.seller_state_code,
+        place_of_supply: formState.place_of_supply,
+        place_of_supply_code: formState.place_of_supply_code,
+        challan_no: formState.challan_no,
+        vehicle_no: formState.vehicle_no,
         invoice_type: formState.invoice_type,
         customer_name: selCust?.name || "Sample Buyer",
         billing_address: formState.billing_address || selCust?.billing_address || "",
         customer_gstin: formState.customer_gstin || selCust?.gstin || "",
         customer_phone: selCust?.phone || "",
-        customer_state: formState.place_of_supply,
+        customer_state: formState.billing_state || formState.place_of_supply,
+        billing_state: formState.billing_state || formState.place_of_supply,
+        billing_state_code: formState.billing_state_code || formState.place_of_supply_code,
+        same_as_billing: formState.same_as_billing ? 1 : 0,
+        consignee_name: formState.same_as_billing ? (selCust?.name || "Sample Buyer") : formState.consignee_name,
+        shipping_address: formState.same_as_billing ? (formState.billing_address || selCust?.billing_address || "") : formState.shipping_address,
+        consignee_gstin: formState.same_as_billing ? (formState.customer_gstin || selCust?.gstin || "") : formState.consignee_gstin,
+        consignee_state: formState.same_as_billing ? (formState.billing_state || formState.place_of_supply) : formState.consignee_state,
+        consignee_state_code: formState.same_as_billing ? (formState.billing_state_code || formState.place_of_supply_code) : formState.consignee_state_code,
+        bank_account_holder: formState.bank_account_holder,
+        bank_account_number: formState.bank_account_number,
+        bank_ifsc: formState.bank_ifsc,
+        bank_name: formState.bank_name,
+        bank_branch: formState.bank_branch,
+        upi_id: curBiz.upi_id || "",
         taxable_total: t.taxable,
         cgst_total: t.cgst,
         sgst_total: t.sgst,
@@ -597,61 +765,109 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
       });
     };
 
-    document.getElementById("invMetaBlockBtn").onclick = () => {
-      openSheet({
-        title: "Invoice Number & Date",
-        html: `
-          <form id="metaSheetForm">
-            <div class="row-2">
-              <div class="field"><label>Invoice No.</label><input class="input" name="number" value="${esc(formState.number)}" placeholder="Auto-generated"></div>
-              <div class="field"><label>Status</label><select class="select" name="payment_status">${["Unpaid", "Paid", "Partial", "Draft"].map(s => `<option ${formState.payment_status === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
-            </div>
-            <div class="row-2">
-              <div class="field"><label>Invoice Date</label><input class="input" type="date" name="invoice_date" value="${esc(formState.invoice_date)}"></div>
-              <div class="field"><label>Due Date</label><input class="input" type="date" name="due_date" value="${esc(formState.due_date)}"></div>
-            </div>
-            <div class="field"><label>Place of Supply</label><select class="select" name="place_of_supply">${INDIAN_STATES.map(s => `<option ${s === formState.place_of_supply ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></div>
-            <button type="submit" class="btn btn-primary" style="width:100%">Apply</button>
-          </form>`,
-        onOpen: () => {
-          document.getElementById("metaSheetForm").onsubmit = (e) => {
-            e.preventDefault();
-            const f = Object.fromEntries(new FormData(e.target).entries());
-            formState.number = f.number;
-            formState.payment_status = f.payment_status;
-            formState.invoice_date = f.invoice_date;
-            formState.due_date = f.due_date;
-            formState.place_of_supply = f.place_of_supply;
-            closeSheet();
-            render();
-          };
-        }
-      });
+    const bindVal = (id, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.oninput = (e) => fn(e.target.value);
+    };
+    const bindChg = (id, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.onchange = (e) => fn(e.target.value, e.target);
     };
 
-    // Images 4 & 5: Edit Business Details
-    document.getElementById("invEditBizRowBtn").onclick = () => openEditBusinessOverlay(ctx, () => render());
+    bindVal("invNoInp", (v) => { formState.number = v; });
+    bindChg("invDateInp", (v) => { formState.invoice_date = v; });
+    bindChg("invSupplyDateInp", (v) => { formState.supply_date = v; formState.extra.supply_date = v; });
+    bindChg("invRevChargeSel", (v) => { formState.reverse_charge = v; formState.extra.reverse_charge = v; });
+    bindChg("invSellerStateSel", (v) => {
+      formState.seller_state = v;
+      const code = resolveStateCode(v, (ctx.boot?.business || {}).gstin || "");
+      if (code) {
+        formState.seller_state_code = code;
+        const scEl = document.getElementById("invSellerCodeInp");
+        if (scEl) scEl.value = code;
+      }
+    });
+    bindVal("invSellerCodeInp", (v) => { formState.seller_state_code = v.trim(); });
+    bindChg("invPosSel", (v) => {
+      formState.place_of_supply = v;
+      formState.place_of_supply_code = resolveStateCode(v, formState.customer_gstin || "");
+      render();
+    });
+    bindVal("invChallanInp", (v) => { formState.challan_no = v; formState.extra.challan_no = v; });
+    bindVal("invVehicleInp", (v) => { formState.vehicle_no = v.toUpperCase(); formState.extra.vehicle_no = v.toUpperCase(); });
+    bindChg("invDueDateInp", (v) => { formState.due_date = v; });
+    bindChg("invPayStatusSel", (v) => { formState.payment_status = v; });
 
-    document.getElementById("invDispatchBtn").onclick = () => {
-      openSheet({
-        title: "Dispatch / Shipping Address",
-        html: `
-          <form id="dispForm">
-            <div class="field"><label>Billing Address</label><textarea class="textarea" name="billing">${esc(formState.billing_address)}</textarea></div>
-            <div class="field"><label>Dispatch / Shipping Address</label><textarea class="textarea" name="shipping">${esc(formState.shipping_address)}</textarea></div>
-            <button type="submit" class="btn btn-primary" style="width:100%">Save Address</button>
-          </form>`,
-        onOpen: () => {
-          document.getElementById("dispForm").onsubmit = (e) => {
-            e.preventDefault();
-            formState.billing_address = e.target.billing.value;
-            formState.shipping_address = e.target.shipping.value;
-            closeSheet();
-            render();
-          };
-        }
-      });
-    };
+    // Edit Business Details
+    document.getElementById("invEditBizRowBtn").onclick = () => openEditBusinessOverlay(ctx, () => {
+      const nb = ctx.boot?.business || {};
+      const nBank = parseStructuredBank(nb);
+      formState.seller_state = nb.state || formState.seller_state;
+      formState.seller_state_code = nb.state_code || resolveStateCode(formState.seller_state, nb.gstin || "");
+      formState.bank_account_holder = nBank.bank_account_holder || formState.bank_account_holder;
+      formState.bank_account_number = nBank.bank_account_number || formState.bank_account_number;
+      formState.bank_ifsc = nBank.bank_ifsc || formState.bank_ifsc;
+      formState.bank_name = nBank.bank_name || formState.bank_name;
+      formState.bank_branch = nBank.bank_branch || formState.bank_branch;
+      render();
+    });
+
+    // Buyer / Receiver / Consignee inline bindings
+    bindVal("invBillAddrInp", (v) => { formState.billing_address = v; });
+    bindVal("invCustGstinInp", (v) => {
+      formState.customer_gstin = v.toUpperCase().trim();
+      const autoCode = resolveStateCode("", formState.customer_gstin);
+      if (autoCode) {
+        formState.billing_state_code = autoCode;
+        formState.place_of_supply_code = autoCode;
+        const bcEl = document.getElementById("invBillStateCodeInp");
+        if (bcEl) bcEl.value = autoCode;
+      }
+    });
+    bindChg("invBillStateSel", (v) => {
+      formState.billing_state = v;
+      formState.place_of_supply = v;
+      const code = resolveStateCode(v, formState.customer_gstin || "");
+      if (code) {
+        formState.billing_state_code = code;
+        formState.place_of_supply_code = code;
+      }
+      render();
+    });
+    bindVal("invBillStateCodeInp", (v) => { formState.billing_state_code = v.trim(); formState.place_of_supply_code = v.trim(); });
+    bindChg("invSameBillChk", (_v, el) => {
+      formState.same_as_billing = el.checked;
+      if (el.checked) {
+        const selC = (ctx.boot?.customers || []).find(c => String(c.id) === String(formState.customer_id));
+        formState.consignee_name = selC?.name || formState.consignee_name;
+        formState.shipping_address = formState.billing_address;
+        formState.consignee_gstin = formState.customer_gstin;
+        formState.consignee_state = formState.billing_state;
+        formState.consignee_state_code = formState.billing_state_code;
+      }
+      render();
+    });
+    bindVal("invConsNameInp", (v) => { formState.consignee_name = v; });
+    bindVal("invShipAddrInp", (v) => { formState.shipping_address = v; });
+    bindVal("invConsGstinInp", (v) => {
+      formState.consignee_gstin = v.toUpperCase().trim();
+      const autoCode = resolveStateCode("", formState.consignee_gstin);
+      if (autoCode) {
+        formState.consignee_state_code = autoCode;
+        const ccEl = document.getElementById("invConsStateCodeInp");
+        if (ccEl) ccEl.value = autoCode;
+      }
+    });
+    bindChg("invConsStateSel", (v) => {
+      formState.consignee_state = v;
+      const code = resolveStateCode(v, formState.consignee_gstin || "");
+      if (code) {
+        formState.consignee_state_code = code;
+        const ccEl = document.getElementById("invConsStateCodeInp");
+        if (ccEl) ccEl.value = code;
+      }
+    });
+    bindVal("invConsStateCodeInp", (v) => { formState.consignee_state_code = v.trim(); });
 
     // Image 6: Party Lists Buyer / Seller Picker
     document.getElementById("selectBuyerBtn").onclick = () => openPartyListsOverlay(ctx, (customer) => {
@@ -723,6 +939,10 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
               e.preventDefault();
               const f = Object.fromEntries(new FormData(e.target).entries());
               formState.extra = { ...formState.extra, ...f };
+              formState.challan_no = f.challan_no || "";
+              formState.vehicle_no = (f.vehicle_no || "").toUpperCase();
+              formState.supply_date = f.supply_date || formState.supply_date;
+              formState.reverse_charge = f.reverse_charge || "No";
               closeSheet();
               render();
             };
@@ -774,17 +994,42 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
 
       document.getElementById("optBankBtn").onclick = () => {
         const b = ctx.boot?.business || {};
+        const sb = parseStructuredBank({ ...b, ...formState });
         openSheet({
           title: "Bank Details for Invoice",
           html: `<form id="bnkInvForm">
-            <div class="field"><label>Bank Details (Holder, A/c No, IFSC, Bank, Branch)</label><textarea class="textarea" name="bank_details" placeholder="Holder Name: ...&#10;A/C: ...&#10;IFSC: ...&#10;Bank: ...&#10;Branch: ...">${esc(b.bank_details || "")}</textarea></div>
-            <div class="field"><label>UPI ID (for QR / Link)</label><input class="input" name="upi_id" value="${esc(b.upi_id || "")}"></div>
+            <div class="field"><label>Account Holder Name</label><input class="input" name="bank_account_holder" value="${esc(sb.bank_account_holder)}" placeholder="M/s Simhadri Ice Plant"></div>
+            <div class="row-2">
+              <div class="field"><label>Account Number</label><input class="input" name="bank_account_number" value="${esc(sb.bank_account_number)}" placeholder="922020039990790"></div>
+              <div class="field"><label>IFSC Code</label><input class="input" name="bank_ifsc" value="${esc(sb.bank_ifsc)}" placeholder="UTIB0001888" style="text-transform:uppercase"></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Bank Name</label><input class="input" name="bank_name" value="${esc(sb.bank_name)}" placeholder="Axis Bank"></div>
+              <div class="field"><label>Bank Branch Name</label><input class="input" name="bank_branch" value="${esc(sb.bank_branch)}" placeholder="ATCHUTAPURAM"></div>
+            </div>
+            <div class="field"><label>UPI ID (for QR / Link)</label><input class="input" name="upi_id" value="${esc(b.upi_id || "")}" placeholder="business@upi"></div>
             <button type="submit" class="btn btn-primary" style="width:100%">Save Bank Details</button>
           </form>`,
           onOpen: () => {
             document.getElementById("bnkInvForm").onsubmit = async (e) => {
               e.preventDefault();
-              await api("/api/business", { method: "PUT", body: JSON.stringify({ ...b, bank_details: e.target.bank_details.value, upi_id: e.target.upi_id.value }) });
+              const f = Object.fromEntries(new FormData(e.target).entries());
+              const bankIfsc = (f.bank_ifsc || "").trim().toUpperCase();
+              if (bankIfsc && !isValidIfsc(bankIfsc)) {
+                toast("Invalid IFSC Code (format: e.g. UTIB0001888)");
+                return;
+              }
+              const bankPayload = {
+                bank_account_holder: (f.bank_account_holder || "").trim(),
+                bank_account_number: (f.bank_account_number || "").trim(),
+                bank_ifsc: bankIfsc,
+                bank_name: (f.bank_name || "").trim(),
+                bank_branch: (f.bank_branch || "").trim(),
+                upi_id: (f.upi_id || "").trim()
+              };
+              const bankText = composeBankDetailsText(bankPayload);
+              Object.assign(formState, bankPayload);
+              await api("/api/business", { method: "PUT", body: JSON.stringify({ ...b, ...bankPayload, bank_details: bankText }) });
               await ctx.reloadBoot();
               closeSheet();
               toast("Bank details saved");
@@ -898,8 +1143,8 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
 
         <div class="ret-sec-bar">Product Details</div>
         ${formState.items.map((it, idx) => {
-          const lineAmt = Number(it.quantity || 0) * Number(it.rate || 0) * (1 - Number(it.discount_rate || 0) / 100);
-          return `
+      const lineAmt = Number(it.quantity || 0) * Number(it.rate || 0) * (1 - Number(it.discount_rate || 0) / 100);
+      return `
             <div class="ret-line-row">
               <div class="flex-between">
                 <div style="font-size:15px;color:#111827;font-weight:500">${esc(it.name)}</div>
@@ -913,7 +1158,7 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
                 <strong style="color:#4d9e3d;font-size:14px">${fmtQty(lineAmt)}</strong>
               </div>
             </div>`;
-        }).join("")}
+    }).join("")}
 
         <button type="button" class="ret-add-row-btn" id="retAddProdBtn">
           <span style="display:flex;align-items:center;gap:12px">
@@ -1051,8 +1296,6 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
       ].filter(Boolean);
       const notesWithExtra = [
         formState.notes,
-        formState.extra.vehicle_no ? `Vehicle: ${formState.extra.vehicle_no}` : "",
-        formState.extra.challan_no ? `Challan: ${formState.extra.challan_no}` : "",
         ...optPairs,
         ...formState.extra.additional_fields.map(f => `${f.label}: ${f.value}`)
       ].filter(Boolean).join(" | ");
@@ -1062,16 +1305,47 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
         invNo = `${formState.retail_prefix.trim()}${invNo}`;
       }
 
+      const selBuyerObj = (formState.invoice_type === "PurchaseInvoice" ? (ctx.boot?.suppliers || []) : (ctx.boot?.customers || []))
+        .find(c => String(c.id) === String(formState.customer_id));
+
       const payload = {
         customer_id: Number(formState.customer_id),
         number: invNo || undefined,
         invoice_date: formState.invoice_date,
         due_date: formState.due_date,
+        supply_date: formState.supply_date || formState.invoice_date,
+        reverse_charge: formState.reverse_charge || "No",
+        seller_state: formState.seller_state,
+        seller_state_code: formState.seller_state_code,
         place_of_supply: formState.place_of_supply,
+        place_of_supply_code: formState.place_of_supply_code || resolveStateCode(formState.place_of_supply, formState.customer_gstin || ""),
+        challan_no: formState.challan_no || "",
+        vehicle_no: formState.vehicle_no || "",
         invoice_type: formState.invoice_type,
         billing_address: formState.billing_address,
-        shipping_address: formState.shipping_address,
+        billing_state: formState.billing_state || formState.place_of_supply,
+        billing_state_code: formState.billing_state_code || formState.place_of_supply_code,
         customer_gstin: formState.customer_gstin,
+        same_as_billing: formState.same_as_billing ? 1 : 0,
+        consignee_name: formState.same_as_billing ? (selBuyerObj?.name || "") : formState.consignee_name,
+        shipping_address: formState.same_as_billing ? formState.billing_address : formState.shipping_address,
+        consignee_gstin: formState.same_as_billing ? formState.customer_gstin : formState.consignee_gstin,
+        consignee_state: formState.same_as_billing ? (formState.billing_state || formState.place_of_supply) : formState.consignee_state,
+        consignee_state_code: formState.same_as_billing ? (formState.billing_state_code || formState.place_of_supply_code) : formState.consignee_state_code,
+        bank_account_holder: formState.bank_account_holder || "",
+        bank_account_number: formState.bank_account_number || "",
+        bank_ifsc: formState.bank_ifsc || "",
+        bank_name: formState.bank_name || "",
+        bank_branch: formState.bank_branch || "",
+        extra_details: {
+          transporter: formState.extra.transporter || "",
+          po_number: formState.extra.po_number || "",
+          additional_fields: formState.extra.additional_fields || [],
+          opt_f1: formState.extra.opt_f1 || "",
+          opt_v1: formState.extra.opt_v1 || "",
+          opt_f2: formState.extra.opt_f2 || "",
+          opt_v2: formState.extra.opt_v2 || ""
+        },
         cash_discount: Number(formState.cash_discount || 0),
         additional_charges: Number(formState.additional_charges || 0),
         round_off: Number(t.roundOff.toFixed(2)),
@@ -1296,13 +1570,13 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
 
           <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:6px">
             ${((isCreditNote || isPurchase) ? [
-              ["Classic", "#dbeafe", "1px solid #1e293b", isPurchase ? "PURCHASE INVOICE" : "CREDIT NOTE"]
-            ] : [
-              ["Classic", "#dbeafe", "1px solid #1e293b", "TAX INVOICE"],
-              ["Tally", "#fff", "1px solid #111827", "TALLY GRID"],
-              ["Clean", "#fff", "none", "CLEAN"],
-              ["Detailed", "#dbeafe", "1px solid #1e3a8a", "DETAILED"]
-            ]).map(([tpl, hdrBg, boxBdr, lbl]) => `
+        ["Classic", "#dbeafe", "1px solid #1e293b", isPurchase ? "PURCHASE INVOICE" : "CREDIT NOTE"]
+      ] : [
+        ["Classic", "#dbeafe", "1px solid #1e293b", "TAX INVOICE"],
+        ["Tally", "#fff", "1px solid #111827", "TALLY GRID"],
+        ["Clean", "#fff", "none", "CLEAN"],
+        ["Detailed", "#dbeafe", "1px solid #1e3a8a", "DETAILED"]
+      ]).map(([tpl, hdrBg, boxBdr, lbl]) => `
               <button type="button" class="is-tpl-card" data-tpl="${tpl}" style="text-align:center;background:#fff;border:2px solid ${activeTpl === tpl ? "#31398c" : "#e2e8f0"};border-radius:10px;padding:6px;min-width:96px;flex-shrink:0">
                 <div style="height:106px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;padding:6px;font-size:6.5px;color:#334155;text-align:left">
                   <div style="font-weight:800;color:#111827;background:${hdrBg};padding:3px 4px;border-bottom:${boxBdr === "none" ? "1.5px solid #1e3a8a" : boxBdr}">${lbl}</div>
@@ -1321,13 +1595,13 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
         <!-- Quick Toggle Cards -->
         <div style="display:grid;grid-template-columns:repeat(${isCreditNote ? 2 : 3},1fr);gap:10px;margin-bottom:12px">
           ${(isCreditNote ? [
-            ["✍", "Signature", "show_signature"],
-            ["📋", "Terms & Conditions", "show_terms"]
-          ] : [
-            ["🏛", "Bank & UPI", "show_bank_upi"],
-            ["✍", "Signature", "show_signature"],
-            ["📋", "Terms & Conditions", "show_terms"]
-          ]).map(([ico, lbl, key]) => `
+        ["✍", "Signature", "show_signature"],
+        ["📋", "Terms & Conditions", "show_terms"]
+      ] : [
+        ["🏛", "Bank & UPI", "show_bank_upi"],
+        ["✍", "Signature", "show_signature"],
+        ["📋", "Terms & Conditions", "show_terms"]
+      ]).map(([ico, lbl, key]) => `
             <div style="background:#fff;border-radius:10px;padding:10px 8px;display:flex;flex-direction:column;gap:10px">
               <div class="flex-between">
                 <span style="font-size:18px">${ico}</span>
@@ -1346,11 +1620,11 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
           ${openSec.optional ? `
             <div style="margin-top:10px">
               ${[
-                ["📦", "Export Details", "opt_export"],
-                ["🚚", "Transport Details", "opt_transport"],
-                ["📄", "Other Details", "opt_other"],
-                ["⊞", "Additional Fields", "opt_additional"]
-              ].map(([ico, lbl, key]) => `
+          ["📦", "Export Details", "opt_export"],
+          ["🚚", "Transport Details", "opt_transport"],
+          ["📄", "Other Details", "opt_other"],
+          ["⊞", "Additional Fields", "opt_additional"]
+        ].map(([ico, lbl, key]) => `
                 <div class="list-row" style="padding:10px 0">
                   <span class="list-row-left"><span style="font-size:18px">${ico}</span><span>${lbl}</span></span>
                   ${switchHtml(key, cfg[key])}
@@ -1386,16 +1660,16 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
           ${openSec.doc ? `
             <div style="margin-top:8px">
               ${[
-                ["Receive Payment When Creating Invoice", "doc_receive_payment"],
-                ["Enable Cash Discount", "doc_cash_discount"],
-                ["Enable Additional Charges", "doc_additional_charges"],
-                ["Enable Round off", "doc_round_off"],
-                ["Enable Party Balance", "doc_party_balance"],
-                ["Enable Party-wise Limit", "doc_party_limit"],
-                ["Auto Generate E-waybill", "doc_auto_eway"],
-                ["Enable TCS For All Buyers", "doc_tcs"],
-                ["Tax Inclusive Rates", "doc_tax_inclusive"]
-              ].map(([lbl, key]) => `
+          ["Receive Payment When Creating Invoice", "doc_receive_payment"],
+          ["Enable Cash Discount", "doc_cash_discount"],
+          ["Enable Additional Charges", "doc_additional_charges"],
+          ["Enable Round off", "doc_round_off"],
+          ["Enable Party Balance", "doc_party_balance"],
+          ["Enable Party-wise Limit", "doc_party_limit"],
+          ["Auto Generate E-waybill", "doc_auto_eway"],
+          ["Enable TCS For All Buyers", "doc_tcs"],
+          ["Tax Inclusive Rates", "doc_tax_inclusive"]
+        ].map(([lbl, key]) => `
                 <div class="list-row" style="padding:10px 0"><span>${lbl}</span>${switchHtml(key, cfg[key])}</div>
               `).join("")}
               <button type="button" class="list-row is-prim-row" data-act="prefix" style="padding:10px 0"><span>Prefix Management</span><span>›</span></button>
@@ -1413,12 +1687,12 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
           ${openSec.pdf ? `
             <div style="margin-top:8px">
               ${[
-                ["Business Slogan", "show_business_slogan", "business_slogan"],
-                ["Bottom Slogan", "show_bottom_slogan", "bottom_slogan"],
-                ["Document Header", "show_header", ""],
-                ["Original / Duplicate / Triplicate", "show_copy_box", ""],
-                ["Watermark", "show_watermark", "watermark"]
-              ].map(([lbl, key, editKey]) => `
+          ["Business Slogan", "show_business_slogan", "business_slogan"],
+          ["Bottom Slogan", "show_bottom_slogan", "bottom_slogan"],
+          ["Document Header", "show_header", ""],
+          ["Original / Duplicate / Triplicate", "show_copy_box", ""],
+          ["Watermark", "show_watermark", "watermark"]
+        ].map(([lbl, key, editKey]) => `
                 <div class="list-row" style="padding:10px 0">
                   <span style="display:inline-flex;align-items:center;gap:8px">
                     <span>${lbl}</span>
@@ -1525,8 +1799,10 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
 export function openEditBusinessOverlay(ctx, onSaved) {
   const b = { ...(ctx.boot?.business || {}) };
   const parsed = parseCityPincode(b.address || "");
+  const sb = parseStructuredBank(b);
   let draftLogo = b.logo_url || "";
-  let extraFields = [];
+  const initState = b.state || "Andhra Pradesh (New)";
+  const initCode = b.state_code || resolveStateCode(initState, b.gstin || "") || "37";
   const ov = document.createElement("div");
   ov.className = "ref-overlay-page";
 
@@ -1536,37 +1812,53 @@ export function openEditBusinessOverlay(ctx, onSaved) {
       <div class="ref-overlay-header">
         <div class="flex-between" style="gap:12px">
           <button type="button" id="bizOvCloseBtn" style="font-size:22px;color:#111827">✕</button>
-          <h2 style="margin:0;font-size:19px;font-weight:500">Edit Business Details</h2>
+          <h2 style="margin:0;font-size:19px;font-weight:500">Company &amp; Bank Settings</h2>
         </div>
         <button type="button" class="btn btn-primary btn-sm" id="bizOvSaveBtn" style="border-radius:8px;padding:6px 18px">Save</button>
       </div>
       <div class="ref-overlay-body">
-        <div class="ref-outline-field"><label>GST Number</label><input id="bzGstin" value="${esc(b.gstin || "")}" placeholder="27AABCU9603R1ZM"></div>
-        <div class="ref-outline-field"><label>Firm Name</label><input id="bzName" value="${esc(b.name || "")}" required></div>
-        <div class="ref-outline-field"><label>Mobile Number</label><input id="bzPhone" type="tel" value="${esc(b.phone || "")}"></div>
-        <div class="ref-outline-field"><label>Address</label><input id="bzAddr" value="${esc(b.address || "")}" placeholder="Street, Building"></div>
-        <div class="ref-outline-field"><label>City</label><input id="bzCity" value="${esc(parsed.city || "")}" placeholder="Visakhapatnam"></div>
-        <div class="ref-outline-field"><label>State</label>
-          <select id="bzState">${INDIAN_STATES.map(s => `<option ${s === (b.state || "Andhra Pradesh") ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
-        </div>
-        <div class="ref-outline-field"><label>Pincode</label><input id="bzPin" value="${esc(parsed.pincode || "")}" placeholder="531011"></div>
-        <div class="ref-outline-field"><label>PAN Number</label><input id="bzPan" value="${esc(b.pan || "")}"></div>
-        <div class="ref-outline-field"><label>E-mail</label><input id="bzEmail" type="email" value="${esc(b.email || "")}"></div>
-
         <div style="display:flex;align-items:center;gap:14px">
           <button type="button" class="ref-logo-tile" id="bzLogoBtn">
             ${logoSrc ? `<img src="${esc(logoSrc)}" alt="Logo" style="width:100%;height:100%;object-fit:cover">` : `<span style="font-size:20px">🖼</span><span>Add Photo</span>`}
           </button>
-          <span style="font-size:15px;color:#475569">Company logo</span>
+          <div>
+            <div style="font-size:15px;font-weight:600;color:#111827">Company Logo</div>
+            <div class="text-xs muted">Shown on top-left of A4 Tax Invoice</div>
+            ${logoSrc ? `<button type="button" id="bzRemLogoBtn" class="text-xs" style="color:#dc2626;margin-top:4px;font-weight:600">Remove Logo</button>` : ""}
+          </div>
         </div>
 
-        <div style="border-top:1px solid #eef0f3;padding-top:12px">
-          <div style="display:flex;align-items:center;gap:8px;font-size:15px;color:#475569;margin-bottom:8px"><span>📑</span><span>Additional Fields</span></div>
-          ${extraFields.map((f, i) => `<div class="flex-between text-xs" style="background:#f8fafc;padding:6px 10px;border-radius:8px;margin-bottom:6px"><span><strong>${esc(f.label)}:</strong> ${esc(f.value)}</span><button type="button" data-re="${i}">✕</button></div>`).join("")}
-          <button type="button" id="bzAddFieldBtn" style="display:inline-flex;align-items:center;gap:8px;color:#31398c;font-weight:600;font-size:14px">
-            <span style="background:#31398c;color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center">+</span>
-            <span>Add Fields</span>
-          </button>
+        <div class="ref-outline-field"><label>Company Name *</label><input id="bzName" value="${esc(b.name || "")}" required></div>
+        <div class="ref-outline-field"><label>GSTIN</label><input id="bzGstin" value="${esc(b.gstin || "")}" placeholder="37EHFPK1342K1Z9" style="text-transform:uppercase"></div>
+        <div class="ref-outline-field"><label>Address</label><input id="bzAddr" value="${esc(b.address || "")}" placeholder="SY.No:-20, Street, Mandal"></div>
+        <div class="row-2">
+          <div class="ref-outline-field"><label>City / District</label><input id="bzCity" value="${esc(b.city || parsed.city || "")}" placeholder="Anakapalli"></div>
+          <div class="ref-outline-field"><label>Pincode</label><input id="bzPin" value="${esc(b.pincode || parsed.pincode || "")}" placeholder="531033" maxlength="6"></div>
+        </div>
+        <div class="row-2">
+          <div class="ref-outline-field"><label>State</label>
+            <select id="bzState">${INDIAN_STATES.map(s => `<option value="${esc(s)}" ${s === initState ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
+          </div>
+          <div class="ref-outline-field"><label>State Code</label><input id="bzStateCode" value="${esc(initCode)}" placeholder="37" maxlength="4"></div>
+        </div>
+        <div class="row-2">
+          <div class="ref-outline-field"><label>Mobile Number</label><input id="bzPhone" type="tel" value="${esc(b.phone || "")}" placeholder="9876543210"></div>
+          <div class="ref-outline-field"><label>PAN Number</label><input id="bzPan" value="${esc(b.pan || "")}" style="text-transform:uppercase"></div>
+        </div>
+        <div class="ref-outline-field"><label>Email Address</label><input id="bzEmail" type="email" value="${esc(b.email || "")}" placeholder="company@example.com"></div>
+
+        <div style="border-top:1px solid #eef0f3;padding-top:14px;display:grid;gap:12px">
+          <div style="font-size:15px;font-weight:700;color:#111827">Bank Details (For Invoice Footer)</div>
+          <div class="ref-outline-field"><label>Account Holder Name</label><input id="bzBankHolder" value="${esc(sb.bank_account_holder)}" placeholder="M/s Simhadri Ice Plant"></div>
+          <div class="row-2">
+            <div class="ref-outline-field"><label>Account Number</label><input id="bzBankAcc" value="${esc(sb.bank_account_number)}" placeholder="922020039990790"></div>
+            <div class="ref-outline-field"><label>IFSC Code</label><input id="bzBankIfsc" value="${esc(sb.bank_ifsc)}" placeholder="UTIB0001888" style="text-transform:uppercase"></div>
+          </div>
+          <div class="row-2">
+            <div class="ref-outline-field"><label>Bank Name</label><input id="bzBankName" value="${esc(sb.bank_name)}" placeholder="Axis Bank"></div>
+            <div class="ref-outline-field"><label>Bank Branch Name</label><input id="bzBankBranch" value="${esc(sb.bank_branch)}" placeholder="ATCHUTAPURAM"></div>
+          </div>
+          <div class="ref-outline-field"><label>UPI ID</label><input id="bzUpiId" value="${esc(b.upi_id || "")}" placeholder="business@upi"></div>
         </div>
       </div>`;
 
@@ -1579,37 +1871,52 @@ export function openEditBusinessOverlay(ctx, onSaved) {
       toast("Logo uploaded");
       draw();
     };
-    document.getElementById("bzAddFieldBtn").onclick = () => {
-      const label = window.prompt("Field Name (e.g. MSME / Udyam No)");
-      if (!label) return;
-      const val = window.prompt(`Value for ${label}`) || "";
-      extraFields.push({ label, value: val });
-      draw();
+    const remLogoBtn = document.getElementById("bzRemLogoBtn");
+    if (remLogoBtn) remLogoBtn.onclick = () => { draftLogo = ""; draw(); };
+
+    document.getElementById("bzState").onchange = (e) => {
+      const code = resolveStateCode(e.target.value, document.getElementById("bzGstin").value);
+      if (code) document.getElementById("bzStateCode").value = code;
     };
+    document.getElementById("bzGstin").oninput = (e) => {
+      const code = resolveStateCode("", e.target.value);
+      if (code) document.getElementById("bzStateCode").value = code;
+    };
+
     document.getElementById("bizOvSaveBtn").onclick = async () => {
-      const baseAddr = document.getElementById("bzAddr").value.trim();
-      const city = document.getElementById("bzCity").value.trim();
-      const pin = document.getElementById("bzPin").value.trim();
-      let combinedAddr = baseAddr;
-      if (city && !baseAddr.toLowerCase().includes(city.toLowerCase())) combinedAddr = [combinedAddr, city].filter(Boolean).join(", ");
-      if (pin && !combinedAddr.includes(pin)) combinedAddr = [combinedAddr, pin].filter(Boolean).join(" - ");
-      await api("/api/business", {
-        method: "PUT",
-        body: JSON.stringify({
-          ...b,
-          gstin: document.getElementById("bzGstin").value.trim(),
-          name: document.getElementById("bzName").value.trim() || b.name,
-          phone: document.getElementById("bzPhone").value.trim(),
-          address: combinedAddr,
-          state: document.getElementById("bzState").value,
-          pan: document.getElementById("bzPan").value.trim(),
-          email: document.getElementById("bzEmail").value.trim(),
-          logo_url: draftLogo
-        })
-      });
+      const bankObj = {
+        bank_account_holder: document.getElementById("bzBankHolder").value.trim(),
+        bank_account_number: document.getElementById("bzBankAcc").value.trim(),
+        bank_ifsc: document.getElementById("bzBankIfsc").value.trim().toUpperCase(),
+        bank_name: document.getElementById("bzBankName").value.trim(),
+        bank_branch: document.getElementById("bzBankBranch").value.trim()
+      };
+      const payload = {
+        ...b,
+        name: document.getElementById("bzName").value.trim(),
+        gstin: document.getElementById("bzGstin").value.trim().toUpperCase(),
+        phone: document.getElementById("bzPhone").value.trim(),
+        address: document.getElementById("bzAddr").value.trim(),
+        city: document.getElementById("bzCity").value.trim(),
+        state: document.getElementById("bzState").value,
+        state_code: document.getElementById("bzStateCode").value.trim() || resolveStateCode(document.getElementById("bzState").value, document.getElementById("bzGstin").value),
+        pincode: document.getElementById("bzPin").value.trim(),
+        pan: document.getElementById("bzPan").value.trim().toUpperCase(),
+        email: document.getElementById("bzEmail").value.trim(),
+        logo_url: draftLogo,
+        ...bankObj,
+        upi_id: document.getElementById("bzUpiId").value.trim(),
+        bank_details: composeBankDetailsText(bankObj)
+      };
+      const errs = validateBusinessDetails(payload);
+      if (errs.length) {
+        toast(errs[0]);
+        return;
+      }
+      await api("/api/business", { method: "PUT", body: JSON.stringify(payload) });
       await ctx.reloadBoot();
       ov.remove();
-      toast("Business details saved");
+      toast("Company & bank settings saved");
       if (onSaved) onSaved();
     };
   }
@@ -1663,9 +1970,9 @@ export function openPartyListsOverlay(ctx, onSelect, opts = {}) {
         </div>
 
         ${list.length ? list.map(c => {
-          const isFav = favIds.includes(c.id);
-          const addr = [c.billing_address, c.city, c.state, c.pincode].filter(Boolean).join(", ");
-          return `
+      const isFav = favIds.includes(c.id);
+      const addr = [c.billing_address, c.city, c.state, c.pincode].filter(Boolean).join(", ");
+      return `
           <div class="ref-party-card" data-cid="${c.id}">
             <div class="ref-party-card-head">
               <span>${esc(c.name)}</span>
@@ -1676,7 +1983,7 @@ export function openPartyListsOverlay(ctx, onSelect, opts = {}) {
               ${c.gstin ? `<div class="text-xs muted" style="margin-top:4px">GSTIN: ${esc(c.gstin)}</div>` : ""}
             </div>
           </div>`;
-        }).join("") : `<div class="muted" style="text-align:center;padding:30px">No parties match. Tap <strong>+ Create New</strong> above.</div>`}
+    }).join("") : `<div class="muted" style="text-align:center;padding:30px">No parties match. Tap <strong>+ Create New</strong> above.</div>`}
       </div>`;
 
     document.getElementById("plBackBtn").onclick = () => ov.remove();
@@ -1842,8 +2149,8 @@ export function openProductListOverlay(ctx, currentItems, onDone, opts = {}) {
 
         <div>
           ${list.length ? list.map(p => {
-            const added = picked.find(x => String(x.product_id) === String(p.id));
-            return `
+      const added = picked.find(x => String(x.product_id) === String(p.id));
+      return `
             <div class="ref-prod-row">
               <div style="flex:1;min-width:0">
                 <div style="font-size:15px;font-weight:500;color:#111827">${esc(p.name)}</div>
@@ -1860,7 +2167,7 @@ export function openProductListOverlay(ctx, currentItems, onDone, opts = {}) {
                 <button type="button" class="prl-more-btn" data-pid="${p.id}" style="font-size:18px;padding:4px;color:#475569">⋮</button>
               </div>
             </div>`;
-          }).join("") : `<div class="muted" style="text-align:center;padding:30px">No products found. Tap + Create New above.</div>`}
+    }).join("") : `<div class="muted" style="text-align:center;padding:30px">No products found. Tap + Create New above.</div>`}
         </div>
       </div>
       <div class="ref-sticky-footer">
@@ -1875,23 +2182,23 @@ export function openProductListOverlay(ctx, currentItems, onDone, opts = {}) {
     document.getElementById("prlFavBtn").onclick = () => { favOnly = !favOnly; draw(); };
     document.getElementById("prlImportBtn").onclick = () => openQuickProductSheet(ctx, () => draw());
     document.getElementById("prlNewBtn").onclick = () => openQuickProductSheet(ctx, (prod) => {
-        picked.push({
-          product_id: prod.id, name: prod.name, hsn_sac: prod.hsn_sac || "",
-          quantity: 1, unit: prod.primary_unit || "PCS", rate: Number(prod.sale_price || 0),
-          discount_rate: 0, gst_rate: defGst !== null ? defGst : Number(prod.gst_rate ?? 18)
-        });
-        draw();
+      picked.push({
+        product_id: prod.id, name: prod.name, hsn_sac: prod.hsn_sac || "",
+        quantity: 1, unit: prod.primary_unit || "PCS", rate: Number(prod.sale_price || 0),
+        discount_rate: 0, gst_rate: defGst !== null ? defGst : Number(prod.gst_rate ?? 18)
       });
+      draw();
+    });
 
-      ov.querySelectorAll(".prl-add-btn").forEach(btn => {
-        btn.onclick = () => {
-          const p = products.find(x => String(x.id) === btn.dataset.pid);
-          if (!p) return;
-          picked.push({
-            product_id: p.id, name: p.name, hsn_sac: p.hsn_sac || "",
-            quantity: 1, unit: p.primary_unit || "PCS", rate: Number(p.sale_price || 0),
-            discount_rate: 0, gst_rate: defGst !== null ? defGst : Number(p.gst_rate ?? 18)
-          });
+    ov.querySelectorAll(".prl-add-btn").forEach(btn => {
+      btn.onclick = () => {
+        const p = products.find(x => String(x.id) === btn.dataset.pid);
+        if (!p) return;
+        picked.push({
+          product_id: p.id, name: p.name, hsn_sac: p.hsn_sac || "",
+          quantity: 1, unit: p.primary_unit || "PCS", rate: Number(p.sale_price || 0),
+          discount_rate: 0, gst_rate: defGst !== null ? defGst : Number(p.gst_rate ?? 18)
+        });
         draw();
       };
     });

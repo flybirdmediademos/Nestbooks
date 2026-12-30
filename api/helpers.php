@@ -120,10 +120,15 @@ function nb_ensure_schema_and_seed(PDO $pdo): void {
         if ($pdo->query("SHOW TABLES LIKE 'businesses'")->fetchColumn()) {
             $checkBizCol = $pdo->query("SHOW COLUMNS FROM `businesses` LIKE 'invoice_autosync'")->fetchColumn();
         }
+        $checkV3 = false;
+        if ($pdo->query("SHOW TABLES LIKE 'invoices'")->fetchColumn()) {
+            $checkV3 = (bool) $pdo->query("SHOW COLUMNS FROM `invoices` LIKE 'challan_no'")->fetchColumn();
+        }
     } catch (Throwable $e) {
         $checkUsers = false;
         $checkInvCol = false;
         $checkBizCol = false;
+        $checkV3 = false;
     }
 
     if (!$checkUsers || !$checkInvCol || !$checkBizCol) {
@@ -166,6 +171,58 @@ function nb_ensure_schema_and_seed(PDO $pdo): void {
                         continue;
                     }
                     $pdo->exec($stmt);
+                }
+            }
+        }
+    }
+
+    if (!$checkV3) {
+        $v3Add = [
+            'businesses' => [
+                'city' => 'VARCHAR(100) DEFAULT NULL',
+                'state_code' => 'VARCHAR(10) DEFAULT NULL',
+                'pincode' => 'VARCHAR(16) DEFAULT NULL',
+                'bank_account_holder' => 'VARCHAR(255) DEFAULT NULL',
+                'bank_account_number' => 'VARCHAR(64) DEFAULT NULL',
+                'bank_ifsc' => 'VARCHAR(20) DEFAULT NULL',
+                'bank_name' => 'VARCHAR(150) DEFAULT NULL',
+                'bank_branch' => 'VARCHAR(150) DEFAULT NULL',
+            ],
+            'customers' => [
+                'billing_state_code' => 'VARCHAR(10) DEFAULT NULL',
+                'shipping_state' => 'VARCHAR(100) DEFAULT NULL',
+                'shipping_state_code' => 'VARCHAR(10) DEFAULT NULL',
+                'same_as_billing' => 'TINYINT(1) NOT NULL DEFAULT 1',
+            ],
+            'invoices' => [
+                'supply_date' => 'VARCHAR(20) DEFAULT NULL',
+                'reverse_charge' => "VARCHAR(10) NOT NULL DEFAULT 'No'",
+                'seller_state' => 'VARCHAR(100) DEFAULT NULL',
+                'seller_state_code' => 'VARCHAR(10) DEFAULT NULL',
+                'place_of_supply_code' => 'VARCHAR(10) DEFAULT NULL',
+                'challan_no' => 'VARCHAR(100) DEFAULT NULL',
+                'vehicle_no' => 'VARCHAR(64) DEFAULT NULL',
+                'consignee_name' => 'VARCHAR(255) DEFAULT NULL',
+                'consignee_gstin' => 'VARCHAR(32) DEFAULT NULL',
+                'consignee_state' => 'VARCHAR(100) DEFAULT NULL',
+                'consignee_state_code' => 'VARCHAR(10) DEFAULT NULL',
+                'billing_state' => 'VARCHAR(100) DEFAULT NULL',
+                'billing_state_code' => 'VARCHAR(10) DEFAULT NULL',
+                'same_as_billing' => 'TINYINT(1) NOT NULL DEFAULT 1',
+                'bank_account_holder' => 'VARCHAR(255) DEFAULT NULL',
+                'bank_account_number' => 'VARCHAR(64) DEFAULT NULL',
+                'bank_ifsc' => 'VARCHAR(20) DEFAULT NULL',
+                'bank_name' => 'VARCHAR(150) DEFAULT NULL',
+                'bank_branch' => 'VARCHAR(150) DEFAULT NULL',
+                'extra_details' => 'TEXT DEFAULT NULL',
+            ],
+        ];
+        foreach ($v3Add as $tbl => $cols) {
+            if ($pdo->query("SHOW TABLES LIKE '{$tbl}'")->fetchColumn()) {
+                foreach ($cols as $col => $def) {
+                    if (!$pdo->query("SHOW COLUMNS FROM `{$tbl}` LIKE '{$col}'")->fetchColumn()) {
+                        $pdo->exec("ALTER TABLE `{$tbl}` ADD COLUMN `{$col}` {$def}");
+                    }
                 }
             }
         }

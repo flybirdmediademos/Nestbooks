@@ -752,20 +752,27 @@ async function businessManager() {
       </div>
     </section>
     <section class="panel"><form id="bizManagerForm" class="formgrid">
-      <label>Business Name<input name="name" value="${esc(b.name || "")}" required></label>
-      <label>GSTIN<input name="gstin" value="${esc(b.gstin || "")}"></label>
-      <label>PAN<input name="pan" value="${esc(b.pan || "")}"></label>
+      <label>Company Name<input name="name" value="${esc(b.name || "")}" required></label>
+      <label>GSTIN<input name="gstin" value="${esc(b.gstin || "")}" style="text-transform:uppercase"></label>
+      <label>PAN<input name="pan" value="${esc(b.pan || "")}" style="text-transform:uppercase"></label>
       <label>Business Type<input name="business_type" value="${esc(b.business_type || "")}"></label>
+      <label class="full">Address<input name="address" value="${esc(b.address || "")}" placeholder="SY.No:-20, Street, Area"></label>
+      <label>City / District<input name="city" value="${esc(b.city || "")}" placeholder="Anakapalli"></label>
       <label>State<input name="state" value="${esc(b.state || "")}" required></label>
-      <label>Phone<input name="phone" value="${esc(b.phone || "")}"></label>
-      <label>Email<input name="email" value="${esc(b.email || "")}"></label>
+      <label>State Code<input name="state_code" value="${esc(b.state_code || "")}" placeholder="37" maxlength="4"></label>
+      <label>Pincode<input name="pincode" value="${esc(b.pincode || "")}" placeholder="531033" maxlength="6"></label>
+      <label>Mobile Number<input name="phone" value="${esc(b.phone || "")}"></label>
+      <label>Email Address<input name="email" type="email" value="${esc(b.email || "")}"></label>
       <label>Website<input name="website" value="${esc(b.website || "")}"></label>
-      <label>UPI ID<input name="upi_id" value="${esc(b.upi_id || "")}"></label>
       <label>Invoice Prefix<input name="invoice_prefix" value="${esc(b.invoice_prefix || "INV")}"></label>
       <label>Financial Year<input name="financial_year" value="${esc(b.financial_year || "2026-2027")}"></label>
-      <label class="full">Address<textarea name="address">${esc(b.address || "")}</textarea></label>
-      <label class="full">Bank Details<textarea name="bank_details">${esc(b.bank_details || "")}</textarea></label>
-      <label class="full">Default Invoice Terms & Conditions<textarea name="terms_conditions">${esc(b.terms_conditions || "")}</textarea></label>
+      <label>Account Holder Name<input name="bank_account_holder" value="${esc(b.bank_account_holder || "")}"></label>
+      <label>Bank Account Number<input name="bank_account_number" value="${esc(b.bank_account_number || "")}"></label>
+      <label>Bank IFSC Code<input name="bank_ifsc" value="${esc(b.bank_ifsc || "")}" style="text-transform:uppercase"></label>
+      <label>Bank Name<input name="bank_name" value="${esc(b.bank_name || "")}"></label>
+      <label>Bank Branch Name<input name="bank_branch" value="${esc(b.bank_branch || "")}"></label>
+      <label>UPI ID<input name="upi_id" value="${esc(b.upi_id || "")}"></label>
+      <label class="full">Default Invoice Terms &amp; Conditions<textarea name="terms_conditions">${esc(b.terms_conditions || "")}</textarea></label>
       <div class="actions full"><button class="primary">Save Business</button><button type="button" class="secondary" onclick="setRoute('dashboard');render()">Back</button></div>
     </form></section>
     <div id="bizApkDownloadSlot" style="margin-top:14px"></div>`;
@@ -794,7 +801,30 @@ async function businessManager() {
   };
   el("bizManagerForm").onsubmit = async (e) => {
     e.preventDefault();
-    await api("/api/business", { method: "PUT", body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
+    const payload = Object.fromEntries(new FormData(e.target).entries());
+    payload.gstin = (payload.gstin || "").trim().toUpperCase();
+    payload.pan = (payload.pan || "").trim().toUpperCase();
+    payload.bank_ifsc = (payload.bank_ifsc || "").trim().toUpperCase();
+    if (payload.gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(payload.gstin)) {
+      toast("Invalid 15-character GSTIN format");
+      return;
+    }
+    if (payload.bank_ifsc && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(payload.bank_ifsc)) {
+      toast("Invalid 11-character IFSC format");
+      return;
+    }
+    if (payload.pincode && !/^[0-9]{6}$/.test(payload.pincode.trim())) {
+      toast("Pincode must be 6 digits");
+      return;
+    }
+    payload.bank_details = [
+      payload.bank_account_holder ? `Name: ${payload.bank_account_holder}` : "",
+      payload.bank_account_number ? `A/c No.: ${payload.bank_account_number}` : "",
+      payload.bank_ifsc ? `IFSC Code: ${payload.bank_ifsc}` : "",
+      payload.bank_name ? `Bank Name: ${payload.bank_name}` : "",
+      payload.bank_branch ? `Bank Branch Name: ${payload.bank_branch}` : ""
+    ].filter(Boolean).join("\n");
+    await api("/api/business", { method: "PUT", body: JSON.stringify(payload) });
     toast("Business updated");
     await boot();
     await render();
@@ -980,21 +1010,68 @@ async function invoices() {
 }
 
 async function invoiceCreate() {
+  const biz = state.boot.business || {};
+  const initState = biz.state || "Andhra Pradesh (New)";
+  const initCode = biz.state_code || (biz.gstin ? biz.gstin.slice(0, 2) : "37");
   el("view").innerHTML = `<div class="invoice-head"><h1>Create Invoice <span class="version">v2</span></h1></div>
     <section class="panel invoice-create-panel">
       <form id="invoiceForm" class="formgrid">
-      <label>Customer<select name="customer_id" required>${options(state.boot.customers)}</select></label>
+      <label>Customer<select name="customer_id" id="webInvCustSel" required>${options(state.boot.customers)}</select></label>
+      <label>Invoice Number<input name="number" placeholder="Auto (e.g. 3680)"></label>
       <label>Invoice Date<input name="invoice_date" type="date" value="${today()}" required></label>
+      <label>Date of Supply<input name="supply_date" type="date" value="${today()}"></label>
+      <label>Reverse Charge<select name="reverse_charge"><option value="No">No</option><option value="Yes">Yes</option></select></label>
       <label>Due Date<input name="due_date" type="date"></label>
-      <label>Place of Supply<input name="place_of_supply"></label>
-      <label>Reference<input name="reference_number"></label>
-      <label>Salesperson<input name="salesperson"></label>
+      <label>State<input name="seller_state" value="${esc(initState)}"></label>
+      <label>State Code<input name="seller_state_code" value="${esc(initCode)}" maxlength="4"></label>
+      <label>Place of Supply<input name="place_of_supply" id="webInvPos" value="${esc(initState)}"></label>
+      <label>Challan Number<input name="challan_no"></label>
+      <label>Vehicle Number<input name="vehicle_no"></label>
+      <label>Receiver GSTIN<input name="customer_gstin" id="webInvCustGst"></label>
+      <label class="full">Billing Address<input name="billing_address" id="webInvBillAddr"></label>
+      <label style="display:flex;align-items:center;gap:8px;flex-direction:row" class="full"><input type="checkbox" id="webInvSameChk" checked> Consignee (Shipped to) same as Receiver (Billed to)</label>
+      <div id="webConsigneeBox" class="formgrid full" style="display:none;grid-column:1/-1;margin:0;padding:10px;border:1px dashed #cbd5e1;border-radius:8px">
+        <label>Consignee Name<input name="consignee_name"></label>
+        <label>Consignee GSTIN<input name="consignee_gstin"></label>
+        <label>Consignee State<input name="consignee_state"></label>
+        <label>Consignee State Code<input name="consignee_state_code" maxlength="4"></label>
+        <label class="full">Shipping Address<input name="shipping_address"></label>
+      </div>
       <div class="full">${lineItems(state.boot.products)}</div>
       <label class="full">Notes<textarea name="notes"></textarea></label>
       <div class="actions full"><button class="primary">Save Invoice</button><button type="button" class="secondary" onclick="setRoute('invoices');render()">Cancel</button></div>
     </form></section>`;
   addLine();
-  el("invoiceForm").onsubmit = submitDoc("/api/invoices", "Invoice saved");
+  const syncCust = (cid) => {
+    const c = (state.boot.customers || []).find(x => String(x.id) === String(cid));
+    if (!c) return;
+    el("webInvCustGst").value = c.gstin || "";
+    el("webInvBillAddr").value = c.billing_address || c.address || "";
+    el("webInvPos").value = c.state || initState;
+  };
+  syncCust(el("webInvCustSel").value);
+  el("webInvCustSel").onchange = (e) => syncCust(e.target.value);
+  el("webInvSameChk").onchange = (e) => {
+    el("webConsigneeBox").style.display = e.target.checked ? "none" : "grid";
+  };
+  el("invoiceForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const body = Object.fromEntries(new FormData(form).entries());
+    const same = el("webInvSameChk").checked;
+    body.same_as_billing = same ? 1 : 0;
+    if (same) {
+      const c = (state.boot.customers || []).find(x => String(x.id) === String(body.customer_id));
+      body.consignee_name = c?.name || "";
+      body.shipping_address = body.billing_address;
+      body.consignee_gstin = body.customer_gstin;
+      body.consignee_state = body.place_of_supply;
+    }
+    body.items = collectItems(form);
+    await api("/api/invoices", { method: "POST", body: JSON.stringify(body) });
+    toast("Invoice saved");
+    await boot(); await render();
+  };
 }
 
 async function quotations() {

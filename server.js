@@ -397,6 +397,40 @@ function init() {
   try { db.exec("ALTER TABLE invoices ADD COLUMN attachment_url TEXT"); } catch (e) {}
   try { db.exec("ALTER TABLE invoices ADD COLUMN include_signature INTEGER DEFAULT 1"); } catch (e) {}
   try { db.exec("ALTER TABLE invoices ADD COLUMN client_request_id TEXT"); } catch (e) {}
+[
+  "ALTER TABLE businesses ADD COLUMN city TEXT",
+  "ALTER TABLE businesses ADD COLUMN state_code TEXT",
+  "ALTER TABLE businesses ADD COLUMN pincode TEXT",
+  "ALTER TABLE businesses ADD COLUMN bank_account_holder TEXT",
+  "ALTER TABLE businesses ADD COLUMN bank_account_number TEXT",
+  "ALTER TABLE businesses ADD COLUMN bank_ifsc TEXT",
+  "ALTER TABLE businesses ADD COLUMN bank_name TEXT",
+  "ALTER TABLE businesses ADD COLUMN bank_branch TEXT",
+  "ALTER TABLE customers ADD COLUMN billing_state_code TEXT",
+  "ALTER TABLE customers ADD COLUMN shipping_state TEXT",
+  "ALTER TABLE customers ADD COLUMN shipping_state_code TEXT",
+  "ALTER TABLE customers ADD COLUMN same_as_billing INTEGER DEFAULT 1",
+  "ALTER TABLE invoices ADD COLUMN supply_date TEXT",
+  "ALTER TABLE invoices ADD COLUMN reverse_charge TEXT DEFAULT 'No'",
+  "ALTER TABLE invoices ADD COLUMN seller_state TEXT",
+  "ALTER TABLE invoices ADD COLUMN seller_state_code TEXT",
+  "ALTER TABLE invoices ADD COLUMN place_of_supply_code TEXT",
+  "ALTER TABLE invoices ADD COLUMN challan_no TEXT",
+  "ALTER TABLE invoices ADD COLUMN vehicle_no TEXT",
+  "ALTER TABLE invoices ADD COLUMN consignee_name TEXT",
+  "ALTER TABLE invoices ADD COLUMN consignee_gstin TEXT",
+  "ALTER TABLE invoices ADD COLUMN consignee_state TEXT",
+  "ALTER TABLE invoices ADD COLUMN consignee_state_code TEXT",
+  "ALTER TABLE invoices ADD COLUMN billing_state TEXT",
+  "ALTER TABLE invoices ADD COLUMN billing_state_code TEXT",
+  "ALTER TABLE invoices ADD COLUMN same_as_billing INTEGER DEFAULT 1",
+  "ALTER TABLE invoices ADD COLUMN bank_account_holder TEXT",
+  "ALTER TABLE invoices ADD COLUMN bank_account_number TEXT",
+  "ALTER TABLE invoices ADD COLUMN bank_ifsc TEXT",
+  "ALTER TABLE invoices ADD COLUMN bank_name TEXT",
+  "ALTER TABLE invoices ADD COLUMN bank_branch TEXT",
+  "ALTER TABLE invoices ADD COLUMN extra_details TEXT"
+].forEach(sql => { try { db.exec(sql); } catch (e) {} });
 
   if (!one("SELECT id FROM businesses LIMIT 1")) {
     const info = run(`INSERT INTO businesses (name, gstin, pan, address, state, phone, email, bank_details, upi_id)
@@ -1197,13 +1231,23 @@ function mapMoney(row, fields) {
   return output;
 }
 
-function createInvoiceFromItems(bid, { customerId, number, invoiceDate, dueDate, paymentTerms = 0, referenceNumber = null, salesperson = null, placeOfSupply = null, items = [], notes = null, invoiceType = "Tax", billingAddress = null, shippingAddress = null, customerGstin = null, cashDiscount = 0, additionalCharges = 0, roundOff = 0, termsConditions = null, attachmentUrl = null, includeSignature = 1, clientRequestId = null, recordPaymentAmount = 0, paymentMode = "Cash" }) {
+function createInvoiceFromItems(bid, {
+  customerId, number, invoiceDate, dueDate, paymentTerms = 0, referenceNumber = null, salesperson = null,
+  placeOfSupply = null, items = [], notes = null, invoiceType = "Tax", billingAddress = null, shippingAddress = null,
+  customerGstin = null, cashDiscount = 0, additionalCharges = 0, roundOff = 0, termsConditions = null,
+  attachmentUrl = null, includeSignature = 1, clientRequestId = null, recordPaymentAmount = 0, paymentMode = "Cash",
+  extraDetails = null, supplyDate = null, reverseCharge = "No", sellerState = null, sellerStateCode = null,
+  placeOfSupplyCode = null, challanNo = null, vehicleNo = null, consigneeName = null, consigneeGstin = null,
+  consigneeState = null, consigneeStateCode = null, billingState = null, billingStateCode = null,
+  sameAsBilling = 1, bankAccountHolder = null, bankAccountNumber = null, bankIfsc = null, bankName = null, bankBranch = null
+}) {
   if (clientRequestId) {
     const dup = one("SELECT id, number FROM invoices WHERE business_id = ? AND client_request_id = ?", [bid, String(clientRequestId)]);
     if (dup) return { id: Number(dup.id), number: dup.number, deduplicated: true };
   }
   const customer = one("SELECT * FROM customers WHERE id=? AND business_id=?", [customerId, bid]);
   if (!customer) throw new Error("Select a valid customer.");
+  const bizRow = one("SELECT state, state_code, bank_account_holder, bank_account_number, bank_ifsc, bank_name, bank_branch FROM businesses WHERE id=?", [bid]) || {};
   const pos = placeOfSupply || customer.state;
   const { rows, totals } = calcItems(items, pos);
   for (const item of rows) {
@@ -1215,12 +1259,25 @@ function createInvoiceFromItems(bid, { customerId, number, invoiceDate, dueDate,
   const roundPaise = money(roundOff);
   const finalGrand = Math.max(0, totals.grand - cashDiscPaise + addChgPaise + roundPaise);
   const invoiceNumber = number || nextNumber("invoice");
-  const info = run(`INSERT INTO invoices (business_id, customer_id, number, invoice_date, due_date, payment_terms, reference_number, salesperson, place_of_supply, subtotal, discount_total, taxable_total, cgst_total, sgst_total, igst_total, cess_total, grand_total, notes, invoice_type, billing_address, shipping_address, customer_gstin, cash_discount, additional_charges, round_off, terms_conditions, attachment_url, include_signature, client_request_id)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [
-    bid, customerId, invoiceNumber, invoiceDate, dueDate, Number(paymentTerms || 0), referenceNumber, salesperson, pos,
+  const effSame = sameAsBilling ? 1 : 0;
+  const effBillAddr = billingAddress || customer.billing_address || null;
+  const effBillState = billingState || pos || customer.state || null;
+  const effBillCode = billingStateCode || customer.billing_state_code || placeOfSupplyCode || null;
+  const effShipAddr = effSame ? effBillAddr : (shippingAddress || customer.shipping_address || effBillAddr);
+  const effConsName = effSame ? customer.name : (consigneeName || customer.name);
+  const effConsGstin = effSame ? (customerGstin || customer.gstin || null) : (consigneeGstin || customerGstin || customer.gstin || null);
+  const effConsState = effSame ? effBillState : (consigneeState || effBillState);
+  const effConsCode = effSame ? effBillCode : (consigneeStateCode || effBillCode);
+  const extraJson = extraDetails ? (typeof extraDetails === "string" ? extraDetails : JSON.stringify(extraDetails)) : null;
+
+  const info = run(`INSERT INTO invoices (business_id, customer_id, number, invoice_date, due_date, supply_date, reverse_charge, seller_state, seller_state_code, payment_terms, reference_number, salesperson, place_of_supply, place_of_supply_code, challan_no, vehicle_no, subtotal, discount_total, taxable_total, cgst_total, sgst_total, igst_total, cess_total, grand_total, notes, invoice_type, billing_address, billing_state, billing_state_code, shipping_address, consignee_name, consignee_gstin, consignee_state, consignee_state_code, same_as_billing, customer_gstin, cash_discount, additional_charges, round_off, terms_conditions, bank_account_holder, bank_account_number, bank_ifsc, bank_name, bank_branch, extra_details, attachment_url, include_signature, client_request_id)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [
+    bid, customerId, invoiceNumber, invoiceDate, dueDate, supplyDate || invoiceDate, reverseCharge || "No", sellerState || bizRow.state || null, sellerStateCode || bizRow.state_code || null, Number(paymentTerms || 0), referenceNumber, salesperson, pos, placeOfSupplyCode || null, challanNo || null, vehicleNo || null,
     totals.subtotal, totals.discount + cashDiscPaise, totals.taxable, totals.cgst, totals.sgst, totals.igst, totals.cess, finalGrand, notes,
-    invoiceType || "Tax", billingAddress || customer.billing_address || null, shippingAddress || customer.shipping_address || null,
-    customerGstin || customer.gstin || null, cashDiscPaise, addChgPaise, roundPaise, termsConditions || null, attachmentUrl || null,
+    invoiceType || "Tax", effBillAddr, effBillState, effBillCode, effShipAddr, effConsName, effConsGstin, effConsState, effConsCode, effSame,
+    customerGstin || customer.gstin || null, cashDiscPaise, addChgPaise, roundPaise, termsConditions || null,
+    bankAccountHolder || bizRow.bank_account_holder || null, bankAccountNumber || bizRow.bank_account_number || null, bankIfsc || bizRow.bank_ifsc || null, bankName || bizRow.bank_name || null, bankBranch || bizRow.bank_branch || null,
+    extraJson, attachmentUrl || null,
     includeSignature ? 1 : 0, clientRequestId || null
   ]).lastInsertRowid;
   rows.forEach(item => {
@@ -1598,8 +1655,12 @@ function api(req, res, url) {
     return parseJson(req).then((body) => tx(() => {
       let id;
       if (url.pathname === "/api/customers") {
-        id = run(`INSERT INTO customers (business_id, name, company, phone, email, gstin, pan, billing_address, shipping_address, state, city, pincode, opening_balance, credit_limit, payment_terms)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [bid, body.name, body.company, body.phone, body.email, body.gstin, body.pan, body.billing_address, body.shipping_address, body.state, body.city || null, body.pincode || null, money(body.opening_balance), money(body.credit_limit), Number(body.payment_terms || 0)]).lastInsertRowid;
+        const sameAs = body.same_as_billing !== undefined ? (body.same_as_billing ? 1 : 0) : 1;
+        const shipAddr = sameAs ? body.billing_address : (body.shipping_address || body.billing_address);
+        const shipState = sameAs ? body.state : (body.shipping_state || body.state);
+        const shipCode = sameAs ? (body.billing_state_code || null) : (body.shipping_state_code || body.billing_state_code || null);
+        id = run(`INSERT INTO customers (business_id, name, company, phone, email, gstin, pan, billing_address, shipping_address, state, billing_state_code, shipping_state, shipping_state_code, same_as_billing, city, pincode, opening_balance, credit_limit, payment_terms)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [bid, body.name, body.company, body.phone, body.email, body.gstin, body.pan, body.billing_address, shipAddr, body.state, body.billing_state_code || null, shipState, shipCode, sameAs, body.city || null, body.pincode || null, money(body.opening_balance), money(body.credit_limit), Number(body.payment_terms || 0)]).lastInsertRowid;
       } else if (url.pathname === "/api/suppliers") {
         id = run(`INSERT INTO suppliers (business_id, name, company, phone, email, gstin, pan, address, city, state, pincode, opening_balance, payment_terms)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [bid, body.name, body.company, body.phone, body.email, body.gstin, body.pan, body.address, body.city || null, body.state, body.pincode || null, money(body.opening_balance), Number(body.payment_terms || 0)]).lastInsertRowid;
@@ -1634,13 +1695,17 @@ function api(req, res, url) {
   if (method === "PUT" && customerIdMatch) {
     const id = Number(customerIdMatch[1]);
     return parseJson(req).then((body) => tx(() => {
+      const sameAs = body.same_as_billing !== undefined ? (body.same_as_billing ? 1 : 0) : 1;
+      const shipAddr = sameAs ? body.billing_address : (body.shipping_address || body.billing_address);
+      const shipState = sameAs ? body.state : (body.shipping_state || body.state);
+      const shipCode = sameAs ? (body.billing_state_code || null) : (body.shipping_state_code || body.billing_state_code || null);
       run(`UPDATE customers SET
         name = ?, company = ?, phone = ?, email = ?, gstin = ?, pan = ?,
-        billing_address = ?, shipping_address = ?, state = ?, city = ?, pincode = ?,
+        billing_address = ?, shipping_address = ?, state = ?, billing_state_code = ?, shipping_state = ?, shipping_state_code = ?, same_as_billing = ?, city = ?, pincode = ?,
         opening_balance = ?, credit_limit = ?, payment_terms = ?
         WHERE id = ? AND business_id = ?`,
         [body.name, body.company, body.phone, body.email, body.gstin, body.pan,
-         body.billing_address, body.shipping_address, body.state, body.city || null, body.pincode || null,
+         body.billing_address, shipAddr, body.state, body.billing_state_code || null, shipState, shipCode, sameAs, body.city || null, body.pincode || null,
          money(body.opening_balance), money(body.credit_limit), Number(body.payment_terms || 0), id, bid]);
       audit("update", "customers", id, body);
       return send(res, 200, { ok: true, id });
@@ -1795,6 +1860,7 @@ function api(req, res, url) {
       .map(p => mapMoney(p, ["amount"]));
     return send(res, 200, {
       ...mapMoney(inv, ["subtotal","discount_total","taxable_total","cgst_total","sgst_total","igst_total","cess_total","grand_total","paid_amount","cash_discount","additional_charges","round_off"]),
+      extra_details: (() => { try { return typeof inv.extra_details === "string" && inv.extra_details ? JSON.parse(inv.extra_details) : inv.extra_details; } catch { return null; } })(),
       items,
       payments: invPayments
     });
@@ -1807,20 +1873,40 @@ function api(req, res, url) {
         number: body.number,
         invoiceDate: body.invoice_date,
         dueDate: body.due_date,
+        supplyDate: body.supply_date,
+        reverseCharge: body.reverse_charge,
+        sellerState: body.seller_state,
+        sellerStateCode: body.seller_state_code,
         paymentTerms: body.payment_terms,
         referenceNumber: body.reference_number,
         salesperson: body.salesperson,
         placeOfSupply: body.place_of_supply,
+        placeOfSupplyCode: body.place_of_supply_code,
+        challanNo: body.challan_no,
+        vehicleNo: body.vehicle_no,
         items: body.items || [],
         notes: body.notes,
         invoiceType: body.invoice_type,
         billingAddress: body.billing_address,
+        billingState: body.billing_state,
+        billingStateCode: body.billing_state_code,
         shippingAddress: body.shipping_address,
+        consigneeName: body.consignee_name,
+        consigneeGstin: body.consignee_gstin,
+        consigneeState: body.consignee_state,
+        consigneeStateCode: body.consignee_state_code,
+        sameAsBilling: body.same_as_billing !== undefined ? (body.same_as_billing ? 1 : 0) : 1,
         customerGstin: body.customer_gstin,
         cashDiscount: body.cash_discount,
         additionalCharges: body.additional_charges,
         roundOff: body.round_off,
         termsConditions: body.terms_conditions,
+        bankAccountHolder: body.bank_account_holder,
+        bankAccountNumber: body.bank_account_number,
+        bankIfsc: body.bank_ifsc,
+        bankName: body.bank_name,
+        bankBranch: body.bank_branch,
+        extraDetails: body.extra_details,
         attachmentUrl: body.attachment_url,
         includeSignature: body.include_signature !== undefined ? body.include_signature : 1,
         clientRequestId: body.client_request_id,
@@ -1853,13 +1939,29 @@ function api(req, res, url) {
       const roundPaise = money(body.round_off ?? amount(existing.round_off));
       const finalGrand = Math.max(0, totals.grand - cashDiscPaise + addChgPaise + roundPaise);
       const status = Number(existing.paid_amount || 0) >= finalGrand ? "Paid" : Number(existing.paid_amount || 0) > 0 ? "Partial" : (body.status || "Unpaid");
-      run(`UPDATE invoices SET customer_id=?, invoice_date=?, due_date=?, payment_terms=?, reference_number=?, salesperson=?, place_of_supply=?, status=?, subtotal=?, discount_total=?, taxable_total=?, cgst_total=?, sgst_total=?, igst_total=?, cess_total=?, grand_total=?, notes=?, invoice_type=?, billing_address=?, shipping_address=?, customer_gstin=?, cash_discount=?, additional_charges=?, round_off=?, terms_conditions=?, attachment_url=?, include_signature=? WHERE id=? AND business_id=?`, [
-        customerId, body.invoice_date || existing.invoice_date, body.due_date ?? existing.due_date, Number(body.payment_terms ?? existing.payment_terms),
-        body.reference_number ?? existing.reference_number, body.salesperson ?? existing.salesperson, pos, status,
+      const effSame = body.same_as_billing !== undefined ? (body.same_as_billing ? 1 : 0) : (existing.same_as_billing ?? 1);
+      const effBillAddr = body.billing_address ?? existing.billing_address;
+      const effBillState = body.billing_state ?? body.place_of_supply ?? existing.billing_state ?? pos;
+      const effBillCode = body.billing_state_code ?? existing.billing_state_code ?? null;
+      const effShipAddr = effSame ? effBillAddr : (body.shipping_address ?? existing.shipping_address ?? effBillAddr);
+      const effConsName = effSame ? customer.name : (body.consignee_name ?? existing.consignee_name ?? customer.name);
+      const effConsGstin = effSame ? (body.customer_gstin ?? existing.customer_gstin) : (body.consignee_gstin ?? existing.consignee_gstin ?? body.customer_gstin);
+      const effConsState = effSame ? effBillState : (body.consignee_state ?? existing.consignee_state ?? effBillState);
+      const effConsCode = effSame ? effBillCode : (body.consignee_state_code ?? existing.consignee_state_code ?? effBillCode);
+      const extraJson = body.extra_details !== undefined ? (typeof body.extra_details === "string" ? body.extra_details : JSON.stringify(body.extra_details)) : (existing.extra_details ?? null);
+      run(`UPDATE invoices SET customer_id=?, number=?, invoice_date=?, due_date=?, supply_date=?, reverse_charge=?, seller_state=?, seller_state_code=?, payment_terms=?, reference_number=?, salesperson=?, place_of_supply=?, place_of_supply_code=?, challan_no=?, vehicle_no=?, status=?, subtotal=?, discount_total=?, taxable_total=?, cgst_total=?, sgst_total=?, igst_total=?, cess_total=?, grand_total=?, notes=?, invoice_type=?, billing_address=?, billing_state=?, billing_state_code=?, shipping_address=?, consignee_name=?, consignee_gstin=?, consignee_state=?, consignee_state_code=?, same_as_billing=?, customer_gstin=?, cash_discount=?, additional_charges=?, round_off=?, terms_conditions=?, bank_account_holder=?, bank_account_number=?, bank_ifsc=?, bank_name=?, bank_branch=?, extra_details=?, attachment_url=?, include_signature=? WHERE id=? AND business_id=?`, [
+        customerId, body.number || existing.number, body.invoice_date || existing.invoice_date, body.due_date ?? existing.due_date,
+        body.supply_date ?? existing.supply_date ?? body.invoice_date ?? existing.invoice_date, body.reverse_charge ?? existing.reverse_charge ?? "No",
+        body.seller_state ?? existing.seller_state ?? null, body.seller_state_code ?? existing.seller_state_code ?? null,
+        Number(body.payment_terms ?? existing.payment_terms), body.reference_number ?? existing.reference_number, body.salesperson ?? existing.salesperson,
+        pos, body.place_of_supply_code ?? existing.place_of_supply_code ?? null, body.challan_no ?? existing.challan_no ?? null, body.vehicle_no ?? existing.vehicle_no ?? null, status,
         totals.subtotal, totals.discount + cashDiscPaise, totals.taxable, totals.cgst, totals.sgst, totals.igst, totals.cess, finalGrand,
-        body.notes ?? existing.notes, body.invoice_type || existing.invoice_type || "Tax", body.billing_address ?? existing.billing_address,
-        body.shipping_address ?? existing.shipping_address, body.customer_gstin ?? existing.customer_gstin,
-        cashDiscPaise, addChgPaise, roundPaise, body.terms_conditions ?? existing.terms_conditions, body.attachment_url ?? existing.attachment_url,
+        body.notes ?? existing.notes, body.invoice_type || existing.invoice_type || "Tax", effBillAddr, effBillState, effBillCode,
+        effShipAddr, effConsName, effConsGstin, effConsState, effConsCode, effSame, body.customer_gstin ?? existing.customer_gstin,
+        cashDiscPaise, addChgPaise, roundPaise, body.terms_conditions ?? existing.terms_conditions,
+        body.bank_account_holder ?? existing.bank_account_holder ?? null, body.bank_account_number ?? existing.bank_account_number ?? null,
+        body.bank_ifsc ?? existing.bank_ifsc ?? null, body.bank_name ?? existing.bank_name ?? null, body.bank_branch ?? existing.bank_branch ?? null,
+        extraJson, body.attachment_url ?? existing.attachment_url,
         body.include_signature !== undefined ? (body.include_signature ? 1 : 0) : existing.include_signature, id, bid
       ]);
       run("DELETE FROM invoice_items WHERE invoice_id = ?", [id]);
@@ -3621,8 +3723,24 @@ function api(req, res, url) {
   if (method === "PUT" && url.pathname === "/api/business") {
     return parseJson(req).then((body) => tx(() => {
       const cur = one("SELECT * FROM businesses WHERE id = ?", [bid]);
-      run(`UPDATE businesses SET name=?, gstin=?, pan=?, business_type=?, address=?, state=?, phone=?, email=?, website=?, bank_details=?, upi_id=?, invoice_prefix=?, financial_year=?, logo_url=?, terms_conditions=?, invoice_autosync=?, tax_inclusive_default=? WHERE id=?`,
-        [body.name ?? cur.name, body.gstin ?? cur.gstin, body.pan ?? cur.pan, body.business_type ?? cur.business_type, body.address ?? cur.address, body.state ?? cur.state, body.phone ?? cur.phone, body.email ?? cur.email, body.website ?? cur.website, body.bank_details ?? cur.bank_details, body.upi_id ?? cur.upi_id, body.invoice_prefix || cur.invoice_prefix || "INV", body.financial_year || cur.financial_year || "2026-2027", body.logo_url !== undefined ? body.logo_url : cur.logo_url, body.terms_conditions !== undefined ? body.terms_conditions : cur.terms_conditions, body.invoice_autosync !== undefined ? (body.invoice_autosync ? 1 : 0) : cur.invoice_autosync, body.tax_inclusive_default !== undefined ? (body.tax_inclusive_default ? 1 : 0) : cur.tax_inclusive_default, bid]);
+      const holder = body.bank_account_holder !== undefined ? body.bank_account_holder : (cur.bank_account_holder ?? null);
+      const accNo = body.bank_account_number !== undefined ? body.bank_account_number : (cur.bank_account_number ?? null);
+      const ifsc = body.bank_ifsc !== undefined ? body.bank_ifsc : (cur.bank_ifsc ?? null);
+      const bName = body.bank_name !== undefined ? body.bank_name : (cur.bank_name ?? null);
+      const bBranch = body.bank_branch !== undefined ? body.bank_branch : (cur.bank_branch ?? null);
+      let bankDetails = body.bank_details ?? cur.bank_details;
+      if (body.bank_account_holder !== undefined || body.bank_account_number !== undefined || body.bank_ifsc !== undefined || body.bank_name !== undefined || body.bank_branch !== undefined) {
+        const lines = [
+          holder ? `Holder: ${holder}` : "",
+          accNo ? `Account: ${accNo}` : "",
+          ifsc ? `IFSC: ${String(ifsc).toUpperCase()}` : "",
+          bName ? `Bank: ${bName}` : "",
+          bBranch ? `Branch: ${bBranch}` : ""
+        ].filter(Boolean);
+        if (lines.length) bankDetails = lines.join("\n");
+      }
+      run(`UPDATE businesses SET name=?, gstin=?, pan=?, business_type=?, address=?, city=?, state=?, state_code=?, pincode=?, phone=?, email=?, website=?, bank_details=?, bank_account_holder=?, bank_account_number=?, bank_ifsc=?, bank_name=?, bank_branch=?, upi_id=?, invoice_prefix=?, financial_year=?, logo_url=?, terms_conditions=?, invoice_autosync=?, tax_inclusive_default=? WHERE id=?`,
+        [body.name ?? cur.name, body.gstin ?? cur.gstin, body.pan ?? cur.pan, body.business_type ?? cur.business_type, body.address ?? cur.address, body.city !== undefined ? body.city : (cur.city ?? null), body.state ?? cur.state, body.state_code !== undefined ? body.state_code : (cur.state_code ?? null), body.pincode !== undefined ? body.pincode : (cur.pincode ?? null), body.phone ?? cur.phone, body.email ?? cur.email, body.website ?? cur.website, bankDetails, holder, accNo, ifsc ? String(ifsc).toUpperCase() : null, bName, bBranch, body.upi_id ?? cur.upi_id, body.invoice_prefix || cur.invoice_prefix || "INV", body.financial_year || cur.financial_year || "2026-2027", body.logo_url !== undefined ? body.logo_url : cur.logo_url, body.terms_conditions !== undefined ? body.terms_conditions : cur.terms_conditions, body.invoice_autosync !== undefined ? (body.invoice_autosync ? 1 : 0) : cur.invoice_autosync, body.tax_inclusive_default !== undefined ? (body.tax_inclusive_default ? 1 : 0) : cur.tax_inclusive_default, bid]);
       audit("update", "business", bid, body);
       return send(res, 200, { ok: true, business: one("SELECT * FROM businesses WHERE id = ?", [bid]) });
     })).catch(e => send(res, 400, { error: e.message }));
