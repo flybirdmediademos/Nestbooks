@@ -197,8 +197,8 @@ export async function htmlToPdfBase64(html) {
     await new Promise(res => setTimeout(res, 60));
 
     const target = idoc?.querySelector(".sheet") || idoc?.body;
-    const fullH = Math.max(target?.scrollHeight || 1123, idoc?.body?.scrollHeight || 1123);
-    iframe.style.height = `${fullH + 40}px`;
+    const rawH = Math.max(target?.scrollHeight || 1123, idoc?.body?.scrollHeight || 1123);
+    iframe.style.height = `${rawH + 40}px`;
 
     const canvas = await html2canvas(target, {
       scale: 2,
@@ -206,7 +206,7 @@ export async function htmlToPdfBase64(html) {
       allowTaint: true,
       backgroundColor: "#ffffff",
       windowWidth: 794,
-      windowHeight: fullH + 40
+      windowHeight: rawH + 40
     });
 
     const pdf = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
@@ -217,23 +217,35 @@ export async function htmlToPdfBase64(html) {
     const drawH = pageH - margin * 2;
     const pagePxH = Math.floor((canvas.width * drawH) / drawW);
 
-    let y = 0;
-    let pageIdx = 0;
-    while (y < canvas.height) {
-      const sliceH = Math.min(pagePxH, canvas.height - y);
-      const sliceCanvas = document.createElement("canvas");
-      sliceCanvas.width = canvas.width;
-      sliceCanvas.height = sliceH;
-      const sctx = sliceCanvas.getContext("2d");
-      sctx.fillStyle = "#ffffff";
-      sctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
-      sctx.drawImage(canvas, 0, y, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+    // If a single-page invoice overflows A4 by <= 6%, scale proportionally onto 1 crisp A4 page
+    if (canvas.height <= Math.round(pagePxH * 1.06)) {
+      const fitScale = Math.min(1, pagePxH / canvas.height);
+      const outW = drawW * fitScale;
+      const outH = ((canvas.height * drawW) / canvas.width) * fitScale;
+      const xOffset = margin + (drawW - outW) / 2;
+      pdf.addImage(canvas.toDataURL("image/jpeg", 0.94), "JPEG", xOffset, margin, outW, outH, undefined, "FAST");
+    } else {
+      let y = 0;
+      let pageIdx = 0;
+      const minTailPx = Math.round(canvas.width * 0.03);
+      while (y < canvas.height) {
+        const remaining = canvas.height - y;
+        if (pageIdx > 0 && remaining <= minTailPx) break;
+        const sliceH = Math.min(pagePxH, remaining);
+        const sliceCanvas = document.createElement("canvas");
+        sliceCanvas.width = canvas.width;
+        sliceCanvas.height = sliceH;
+        const sctx = sliceCanvas.getContext("2d");
+        sctx.fillStyle = "#ffffff";
+        sctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+        sctx.drawImage(canvas, 0, y, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
 
-      if (pageIdx > 0) pdf.addPage();
-      const renderedH = (sliceH * drawW) / canvas.width;
-      pdf.addImage(sliceCanvas.toDataURL("image/jpeg", 0.94), "JPEG", margin, margin, drawW, renderedH, undefined, "FAST");
-      y += sliceH;
-      pageIdx += 1;
+        if (pageIdx > 0) pdf.addPage();
+        const renderedH = (sliceH * drawW) / canvas.width;
+        pdf.addImage(sliceCanvas.toDataURL("image/jpeg", 0.94), "JPEG", margin, margin, drawW, renderedH, undefined, "FAST");
+        y += sliceH;
+        pageIdx += 1;
+      }
     }
 
     const dataUri = pdf.output("datauristring");
@@ -241,6 +253,88 @@ export async function htmlToPdfBase64(html) {
   } finally {
     iframe.remove();
   }
+}
+
+export function mountScaledPdfPreview(containerEl, html, { showZoomToggle = true, compact = false, onHeightChange = null } = {}) {
+  if (!containerEl) return () => {};
+  const A4_WIDTH = 794;
+  let zoom100 = false;
+  let measuredDocH = 1100;
+
+  containerEl.innerHTML = `
+    ${showZoomToggle ? `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:0 2px">
+        <span style="font-size:11.5px;font-weight:600;color:#475569">A4 Print Preview</span>
+        <div style="display:inline-flex;background:#cbd5e1;border-radius:999px;padding:2px;gap:2px">
+          <button type="button" data-pzoom="fit" style="border:0;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;background:#171022;color:#fff">Fit Page</button>
+          <button type="button" data-pzoom="full" style="border:0;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;background:transparent;color:#334155">100% Zoom</button>
+        </div>
+      </div>
+    ` : ""}
+    <div data-pdf-scroll style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;${compact ? "overflow:hidden;" : "flex:1;min-height:0;overflow:auto;"}">
+      <div data-pdf-paper style="position:relative;width:100%;margin:${zoom100 ? "0" : "0 auto"};background:#fff;border-radius:${compact ? "4px" : "6px"};box-shadow:${compact ? "none" : "0 4px 16px rgba(15,23,42,0.14)"};overflow:hidden;">
+        <iframe data-pdf-frame title="Document PDF Preview" scrolling="no" style="position:absolute;top:0;left:0;width:${A4_WIDTH}px;height:${measuredDocH}px;border:0;background:#fff;transform-origin:top left;pointer-events:none;"></iframe>
+      </div>
+    </div>`;
+
+  const scrollWrap = containerEl.querySelector("[data-pdf-scroll]");
+  const paper = containerEl.querySelector("[data-pdf-paper]");
+  const frame = containerEl.querySelector("[data-pdf-frame]");
+  const fitBtn = containerEl.querySelector('[data-pzoom="fit"]');
+  const fullBtn = containerEl.querySelector('[data-pzoom="full"]');
+
+  function applyScale() {
+    if (!paper || !frame || !containerEl.isConnected) return;
+    const rawW = scrollWrap?.clientWidth || containerEl.clientWidth || ((window.innerWidth || 360) - 24);
+    const maxSafeW = Math.max(240, (window.innerWidth || rawW) - 16);
+    const availW = Math.max(240, compact ? rawW : Math.min(rawW, maxSafeW));
+    const scale = zoom100 ? 1 : (compact ? Math.min(0.48, availW / A4_WIDTH) : Math.min(1.05, availW / A4_WIDTH));
+    const scaledW = Math.round(A4_WIDTH * scale);
+    const scaledH = Math.round(measuredDocH * scale);
+    frame.style.height = `${measuredDocH}px`;
+    frame.style.transform = `scale(${scale})`;
+    paper.style.width = `${scaledW}px`;
+    paper.style.height = `${scaledH}px`;
+    paper.style.margin = scaledW <= availW ? "0 auto" : "0";
+    if (fitBtn && fullBtn) {
+      fitBtn.style.background = zoom100 ? "transparent" : "#171022";
+      fitBtn.style.color = zoom100 ? "#334155" : "#fff";
+      fullBtn.style.background = zoom100 ? "#171022" : "transparent";
+      fullBtn.style.color = zoom100 ? "#fff" : "#334155";
+    }
+    if (onHeightChange) onHeightChange(scaledH);
+  }
+
+  frame.onload = () => {
+    try {
+      const idoc = frame.contentDocument;
+      const sheet = idoc?.querySelector(".sheet");
+      const h = Math.max(
+        980,
+        Number(idoc?.documentElement?.scrollHeight || 0),
+        Number(idoc?.body?.scrollHeight || 0),
+        Number(sheet?.scrollHeight || 0)
+      );
+      measuredDocH = h + 10;
+    } catch { /* ignore */ }
+    applyScale();
+  };
+
+  if (fitBtn && fullBtn) {
+    fitBtn.onclick = () => { zoom100 = false; applyScale(); };
+    fullBtn.onclick = () => { zoom100 = true; applyScale(); };
+  }
+
+  frame.srcdoc = html;
+  applyScale();
+  const rafId = requestAnimationFrame(() => applyScale());
+  const onResize = () => applyScale();
+  window.addEventListener("resize", onResize);
+
+  return () => {
+    cancelAnimationFrame(rafId);
+    window.removeEventListener("resize", onResize);
+  };
 }
 
 export async function shareDocumentPdf({

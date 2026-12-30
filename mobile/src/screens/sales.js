@@ -3,7 +3,7 @@ import { GST_RATES, UNITS } from "../core/config.js";
 import {
   esc, rupee, formatDate, today, addDays, matchesDateFilter, statusChipClass,
   skeletonCards, openSheet, closeSheet, openSearchPicker, confirmDialog,
-  printHtmlDocument, shareDocumentPdf, sanitizePdfFilename, buildWhatsAppCaption, shareTextWhatsApp, shareEmail, toast
+  printHtmlDocument, shareDocumentPdf, mountScaledPdfPreview, sanitizePdfFilename, buildWhatsAppCaption, shareTextWhatsApp, shareEmail, toast
 } from "../core/utils.js";
 import { buildDocumentHtml } from "./invoicePrint.js";
 import { openRecordPaymentSheet } from "./pay.js";
@@ -205,18 +205,17 @@ export async function openInvoiceDraftOverlay(id, ctx, { onDone } = {}) {
   const ov = document.createElement("div");
   ov.id = "nbDraftOverlay";
   ov.className = "ref-overlay-page";
+  ov.style.cssText = "height:100vh;overflow:hidden;padding-bottom:0;";
   ov.innerHTML = `
-    <div class="sub-header yellow-top">
+    <div class="sub-header yellow-top" style="flex-shrink:0">
       <div class="sub-header-left">
         <button type="button" class="icon-btn-circle" id="draftCloseBtn">←</button>
         <h1>${esc(doc.number)} (${esc(doc.status || "Draft")})</h1>
       </div>
       <button type="button" class="btn btn-sm btn-dark" id="draftEditTopBtn">Edit</button>
     </div>
-    <div class="ref-overlay-body" style="background:#e2e8f0;padding:10px">
-      <iframe id="draftPdfFrame" title="Invoice PDF Preview" style="width:100%;height:calc(100vh - 210px);border:1px solid #cbd5e1;border-radius:10px;background:#fff"></iframe>
-    </div>
-    <div class="ref-sticky-footer">
+    <div id="draftPdfViewport" style="flex:1;min-height:0;background:#e2e8f0;padding:10px;display:flex;flex-direction:column;overflow:hidden"></div>
+    <div style="flex-shrink:0;background:#fff;border-top:1px solid #e2e8f0;padding:10px 14px calc(12px + var(--safe-bottom));box-shadow:0 -4px 14px rgba(15,23,42,0.08)">
       <div class="row-2" style="margin-bottom:8px">
         <button type="button" class="btn btn-outline btn-sm" id="draftPrintBtn">Download / Print PDF</button>
         <button type="button" class="btn btn-dark btn-sm" id="draftWaBtn">WhatsApp</button>
@@ -228,16 +227,17 @@ export async function openInvoiceDraftOverlay(id, ctx, { onDone } = {}) {
     </div>`;
   document.body.appendChild(ov);
 
-  const frame = document.getElementById("draftPdfFrame");
-  frame.srcdoc = html;
+  const cleanupPreview = mountScaledPdfPreview(document.getElementById("draftPdfViewport"), html);
 
   const closeOverlay = () => {
+    cleanupPreview();
     ov.remove();
     if (onDone) onDone();
   };
   document.getElementById("draftCloseBtn").onclick = closeOverlay;
   document.getElementById("draftDoneBtn").onclick = closeOverlay;
   document.getElementById("draftEditTopBtn").onclick = () => {
+    cleanupPreview();
     ov.remove();
     ctx.navigate("invoice-create", { editId: doc.id });
   };
@@ -503,18 +503,17 @@ export async function openQuotationDraftOverlay(id, ctx, opts = {}) {
 
   const ov = document.createElement("div");
   ov.className = "ref-overlay-page";
+  ov.style.cssText = "height:100vh;overflow:hidden;padding-bottom:0;";
   ov.innerHTML = `
-    <div class="ref-overlay-header" style="background:#f5c518">
+    <div class="ref-overlay-header" style="background:#f5c518;position:static;flex-shrink:0">
       <div style="display:flex;align-items:center;gap:12px">
         <button type="button" id="qDraftCloseBtn" style="font-size:22px;color:#111827">←</button>
         <h2 style="margin:0;font-size:18px;font-weight:700">Quotation ${esc(q.number)}</h2>
       </div>
       <button type="button" id="qDraftEditTopBtn" style="font-size:14px;font-weight:600;color:#111827">Edit</button>
     </div>
-    <div style="flex:1;overflow:auto;background:#e5e7eb;padding:10px">
-      <iframe id="qDraftPdfFrame" style="width:100%;height:76vh;border:0;background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,0.08)"></iframe>
-    </div>
-    <div class="ref-sticky-footer">
+    <div id="qDraftPdfViewport" style="flex:1;min-height:0;background:#e5e7eb;padding:10px;display:flex;flex-direction:column;overflow:hidden"></div>
+    <div style="flex-shrink:0;background:#fff;border-top:1px solid #e2e8f0;padding:10px 14px calc(12px + var(--safe-bottom));box-shadow:0 -4px 14px rgba(15,23,42,0.08)">
       <div class="row-2" style="margin-bottom:8px">
         <button type="button" class="btn btn-outline btn-sm" id="qDraftPrintBtn">Download / Print PDF</button>
         <button type="button" class="btn btn-dark btn-sm" id="qDraftWaBtn">WhatsApp</button>
@@ -526,16 +525,17 @@ export async function openQuotationDraftOverlay(id, ctx, opts = {}) {
     </div>`;
   document.body.appendChild(ov);
 
-  const frame = document.getElementById("qDraftPdfFrame");
-  frame.srcdoc = html;
+  const cleanupPreview = mountScaledPdfPreview(document.getElementById("qDraftPdfViewport"), html);
 
   const closeOverlay = () => {
+    cleanupPreview();
     ov.remove();
     if (onDone) onDone();
   };
   document.getElementById("qDraftCloseBtn").onclick = closeOverlay;
   document.getElementById("qDraftDoneBtn").onclick = closeOverlay;
   document.getElementById("qDraftEditTopBtn").onclick = () => {
+    cleanupPreview();
     ov.remove();
     ctx.navigate("quotation-create", { editId: q.id });
   };
@@ -1116,18 +1116,17 @@ export function openNoteDraftOverlay(rec, ctx, opts = {}) {
   const html = buildDocumentHtml(doc, biz, kindLabel);
   const ov = document.createElement("div");
   ov.className = "ref-overlay-page";
+  ov.style.cssText = "height:100vh;overflow:hidden;padding-bottom:0;";
   ov.innerHTML = `
-    <div class="ref-overlay-header" style="background:#f5c518">
+    <div class="ref-overlay-header" style="background:#f5c518;position:static;flex-shrink:0">
       <div style="display:flex;align-items:center;gap:12px">
         <button type="button" id="dnDraftCloseBtn" style="font-size:22px;color:#111827">←</button>
         <h2 style="margin:0;font-size:18px;font-weight:700">${esc(kindLabel)} ${esc(doc.number)}</h2>
       </div>
       <button type="button" id="dnDraftEditBtn" style="font-size:14px;font-weight:600;color:#111827">Edit</button>
     </div>
-    <div style="flex:1;overflow:auto;background:#e5e7eb;padding:10px">
-      <iframe id="dnDraftFrame" style="width:100%;height:76vh;border:0;background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,0.08)"></iframe>
-    </div>
-    <div class="ref-sticky-footer">
+    <div id="dnDraftViewport" style="flex:1;min-height:0;background:#e5e7eb;padding:10px;display:flex;flex-direction:column;overflow:hidden"></div>
+    <div style="flex-shrink:0;background:#fff;border-top:1px solid #e2e8f0;padding:10px 14px calc(12px + var(--safe-bottom));box-shadow:0 -4px 14px rgba(15,23,42,0.08)">
       <div class="row-2" style="margin-bottom:8px">
         <button type="button" class="btn btn-outline btn-sm" id="dnDraftPrintBtn">Download / Print PDF</button>
         <button type="button" class="btn btn-dark btn-sm" id="dnDraftWaBtn">WhatsApp</button>
@@ -1138,11 +1137,11 @@ export function openNoteDraftOverlay(rec, ctx, opts = {}) {
       </div>
     </div>`;
   document.body.appendChild(ov);
-  ov.querySelector("#dnDraftFrame").srcdoc = html;
-  const closeOv = () => { ov.remove(); if (onDone) onDone(); };
+  const cleanupPreview = mountScaledPdfPreview(ov.querySelector("#dnDraftViewport"), html);
+  const closeOv = () => { cleanupPreview(); ov.remove(); if (onDone) onDone(); };
   ov.querySelector("#dnDraftCloseBtn").onclick = closeOv;
   ov.querySelector("#dnDraftDoneBtn").onclick = closeOv;
-  ov.querySelector("#dnDraftEditBtn").onclick = () => { ov.remove(); ctx.navigate("invoice-create", { invoiceType: cfg.invoiceType, editModuleId: rec.id }); };
+  ov.querySelector("#dnDraftEditBtn").onclick = () => { cleanupPreview(); ov.remove(); ctx.navigate("invoice-create", { invoiceType: cfg.invoiceType, editModuleId: rec.id }); };
   ov.querySelector("#dnDraftPrintBtn").onclick = () => printHtmlDocument(html, doc.number);
   const pdfFile = sanitizePdfFilename(cfg.pdfPrefix, doc.number, doc.customer_name || biz.name);
   const waCaption = buildWhatsAppCaption(doc.customer_name || biz.name, biz.name);

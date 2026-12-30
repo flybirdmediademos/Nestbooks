@@ -1,6 +1,6 @@
 import { api } from "../core/api.js";
 import { GST_RATES } from "../core/config.js";
-import { esc, rupee, formatDate, today, addDays, openSheet, closeSheet, pickImageAsDataUrl, toast } from "../core/utils.js";
+import { esc, rupee, formatDate, today, addDays, openSheet, closeSheet, pickImageAsDataUrl, mountScaledPdfPreview, toast } from "../core/utils.js";
 import { buildDocumentHtml } from "./invoicePrint.js";
 import { openEditBusinessOverlay, openPartyListsOverlay, openProductListOverlay } from "./invoiceForm.js";
 import { openQuotationDraftOverlay } from "./sales.js";
@@ -580,9 +580,7 @@ export function openQuotationSettingsOverlay(ctx, sampleDoc, onSaved) {
         </div>
 
         <div style="background:#fff;border-radius:10px;padding:8px;box-shadow:0 2px 10px rgba(0,0,0,0.06);margin-bottom:16px">
-          <div id="qsPreviewScaler" style="position:relative;width:100%;height:360px;overflow:hidden;background:#fff">
-            <iframe id="qsPreviewFrame" style="position:absolute;top:0;left:0;width:794px;height:1050px;border:0;background:#fff;transform-origin:top left;pointer-events:none"></iframe>
-          </div>
+          <div id="qsPreviewScaler" style="width:100%;overflow:hidden;background:#fff"></div>
         </div>
 
         <div class="flex-between" style="margin-bottom:12px">
@@ -607,16 +605,13 @@ export function openQuotationSettingsOverlay(ctx, sampleDoc, onSaved) {
       </div>`;
 
     const scaler = ov.querySelector("#qsPreviewScaler");
-    const frame = ov.querySelector("#qsPreviewFrame");
-    if (frame && scaler) {
-      const boxW = scaler.clientWidth || (window.innerWidth - 40);
-      const scale = Math.min(0.48, boxW / 794);
-      frame.style.transform = `scale(${scale})`;
-      scaler.style.height = `${Math.round(920 * scale)}px`;
-      frame.srcdoc = html;
+    if (scaler) {
+      if (ov._cleanupPreview) ov._cleanupPreview();
+      ov._cleanupPreview = mountScaledPdfPreview(scaler, html, { showZoomToggle: false, compact: true });
     }
 
     ov.querySelector("#qsBackBtn").onclick = () => {
+      if (ov._cleanupPreview) ov._cleanupPreview();
       ov.remove();
       if (onSaved) onSaved();
     };

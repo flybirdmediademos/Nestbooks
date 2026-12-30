@@ -1,6 +1,6 @@
 import { api, resolveServerAsset } from "../core/api.js";
 import { INDIAN_STATES, UNITS, GST_RATES } from "../core/config.js";
-import { esc, rupee, formatDate, today, addDays, openSheet, closeSheet, pickImageAsDataUrl, printHtmlDocument, shareDocumentPdf, sanitizePdfFilename, buildWhatsAppCaption, shareTextWhatsApp, toast } from "../core/utils.js";
+import { esc, rupee, formatDate, today, addDays, openSheet, closeSheet, pickImageAsDataUrl, printHtmlDocument, shareDocumentPdf, mountScaledPdfPreview, sanitizePdfFilename, buildWhatsAppCaption, shareTextWhatsApp, toast } from "../core/utils.js";
 import { buildDocumentHtml, getInvoicePdfSettings, saveInvoicePdfSettings, resetInvoicePdfSettings } from "./invoicePrint.js";
 import { openInvoiceDraftOverlay, openNoteDraftOverlay } from "./sales.js";
 import { openPortalHelpSheet } from "./einvoiceSetup.js";
@@ -1285,9 +1285,7 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
         </div>
 
         <div style="background:#fff;border-radius:10px;padding:8px;box-shadow:0 2px 10px rgba(0,0,0,0.06);margin-bottom:16px">
-          <div id="isPreviewScaler" style="position:relative;width:100%;height:360px;overflow:hidden;background:#fff">
-            <iframe id="isPreviewFrame" style="position:absolute;top:0;left:0;width:794px;height:1050px;border:0;background:#fff;transform-origin:top left;pointer-events:none"></iframe>
-          </div>
+          <div id="isPreviewScaler" style="width:100%;overflow:hidden;background:#fff"></div>
         </div>
 
         <div style="background:#fff;border-radius:12px;padding:14px 12px;margin-bottom:12px">
@@ -1443,25 +1441,12 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
       </div>`;
 
     const scaler = ov.querySelector("#isPreviewScaler");
-    const frame = ov.querySelector("#isPreviewFrame");
-    if (frame && scaler) {
-      const boxW = scaler.clientWidth || (window.innerWidth - 40);
-      const scale = Math.min(0.48, boxW / 794);
-      frame.style.transform = `scale(${scale})`;
-      scaler.style.height = `${Math.round(1070 * scale)}px`;
-      frame.onload = () => {
-        try {
-          const docH = frame.contentDocument?.body?.scrollHeight;
-          if (docH) {
-            frame.style.height = `${docH + 20}px`;
-            scaler.style.height = `${Math.round((docH + 16) * scale)}px`;
-          }
-        } catch {}
-      };
-      frame.srcdoc = html;
+    if (scaler) {
+      if (ov._cleanupPreview) ov._cleanupPreview();
+      ov._cleanupPreview = mountScaledPdfPreview(scaler, html, { showZoomToggle: false, compact: true });
     }
 
-    ov.querySelector("#isBackBtn").onclick = () => { ov.remove(); if (onSaved) onSaved(); };
+    ov.querySelector("#isBackBtn").onclick = () => { if (ov._cleanupPreview) ov._cleanupPreview(); ov.remove(); if (onSaved) onSaved(); };
     ov.querySelector("#isHelpBtn").onclick = () => openPortalHelpSheet();
     ov.querySelector("#isGetItBtn").onclick = () => openEditBusinessOverlay(ctx, () => draw());
 
