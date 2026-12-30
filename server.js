@@ -3330,7 +3330,7 @@ function api(req, res, url) {
         return send(res, 400, { error: "Invalid document type." });
       }
       const existing = one("SELECT * FROM template_settings WHERE business_id = ? AND doc_type = ?", [bid, docType]);
-      const templateKey = ["classic", "modern", "latest"].includes(body.template_key) ? body.template_key : (existing?.template_key || "classic");
+      const templateKey = ["classic", "clean", "tally", "detailed", "modern", "latest"].includes(body.template_key) ? body.template_key : (existing?.template_key || "classic");
       const accentColor = String(body.accent_color || existing?.accent_color || "#2563eb");
       const fontFamily = String(body.font_family || existing?.font_family || "Inter");
       const headerLabel = String(body.header_label ?? existing?.header_label ?? docType.toUpperCase());

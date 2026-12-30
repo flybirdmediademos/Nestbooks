@@ -126,6 +126,63 @@ export function saveInvoicePdfSettings(patch = {}) {
   return next;
 }
 
+export const INVOICE_TEMPLATES = [
+  { key: "Classic", label: "Classic (Ref)", hdrBg: "#dbeafe", boxBdr: "1px solid #1e293b", previewLbl: "TAX INVOICE" },
+  { key: "Clean", label: "Clean", hdrBg: "#fff", boxBdr: "none", previewLbl: "CLEAN" },
+  { key: "Tally", label: "Tally", hdrBg: "#fff", boxBdr: "1px solid #111827", previewLbl: "TALLY GRID" },
+  { key: "Detailed", label: "Detailed", hdrBg: "#dbeafe", boxBdr: "1px solid #1e3a8a", previewLbl: "DETAILED" }
+];
+
+export function normalizeTemplateName(tpl = "") {
+  const k = String(tpl || "").trim().toLowerCase();
+  if (k === "clean" || k === "modern") return "Clean";
+  if (k === "tally" || k === "latest") return "Tally";
+  if (k === "detailed") return "Detailed";
+  if (k === "minimal") return "Minimal";
+  return "Classic";
+}
+
+export function getTemplateStorageKey(kind = "Tax Invoice") {
+  const k = String(kind || "").toLowerCase();
+  if (k.includes("credit note") || k.includes("sales return")) return "nb_cn_template";
+  if (k.includes("purchase invoice") || k.includes("bill of supply")) return "nb_pur_template";
+  if (k.includes("quotation")) return "nb_quotation_template";
+  if (k.includes("debit note") || k.includes("purchase return")) return "nb_dn_template";
+  if (k.includes("challan")) return "nb_dc_template";
+  return "nb_invoice_template";
+}
+
+function ensureDefaultReferenceTemplate() {
+  try {
+    if (!localStorage.getItem("nb_v13_tpl_init")) {
+      localStorage.setItem("nb_invoice_template", "Classic");
+      localStorage.setItem("nb_v13_tpl_init", "1");
+    }
+  } catch {}
+}
+
+export function getActiveTemplate(kind = "Tax Invoice") {
+  ensureDefaultReferenceTemplate();
+  try {
+    const storageKey = getTemplateStorageKey(kind);
+    const saved = localStorage.getItem(storageKey) || localStorage.getItem("nb_invoice_template") || "Classic";
+    return normalizeTemplateName(saved);
+  } catch {
+    return "Classic";
+  }
+}
+
+export function setActiveTemplate(kind = "Tax Invoice", tpl = "Classic") {
+  ensureDefaultReferenceTemplate();
+  const norm = normalizeTemplateName(tpl);
+  try {
+    const storageKey = getTemplateStorageKey(kind);
+    localStorage.setItem(storageKey, norm);
+    if (storageKey === "nb_invoice_template") localStorage.setItem("nb_invoice_template", norm);
+  } catch {}
+  return norm;
+}
+
 export function resetInvoicePdfSettings() {
   try { localStorage.removeItem("nb_invoice_settings"); } catch {}
   return { ...DEFAULT_INVOICE_PDF_SETTINGS };
@@ -133,26 +190,8 @@ export function resetInvoicePdfSettings() {
 
 export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", templateOverride = "") {
   const pdfCfg = getInvoicePdfSettings();
-  let tpl = templateOverride;
-  if (!tpl) {
-    try {
-      if (kind === "Credit Note" || kind === "Sales Return") {
-        tpl = localStorage.getItem("nb_cn_template") || "Classic";
-      } else if (kind === "Purchase Invoice" || kind === "Bill Of Supply") {
-        tpl = localStorage.getItem("nb_pur_template") || "Classic";
-      } else {
-        const tplStorageKey = kind === "Quotation"
-          ? "nb_quotation_template"
-          : (kind === "Debit Note" || kind === "Purchase Return")
-            ? "nb_dn_template"
-            : (kind === "Delivery Challan" || kind === "Inward Delivery Challan")
-              ? "nb_dc_template"
-              : "nb_invoice_template";
-        tpl = localStorage.getItem(tplStorageKey) || localStorage.getItem("nb_invoice_template") || "Classic";
-      }
-    } catch { tpl = "Classic"; }
-  }
-  const tplKey = String(tpl || "Classic").toLowerCase();
+  const resolvedTpl = templateOverride ? normalizeTemplateName(templateOverride) : getActiveTemplate(kind);
+  const tplKey = resolvedTpl.toLowerCase();
   const logo = resolveServerAsset(business.logo_url);
   const sigImg = resolveServerAsset(doc.signature_url || "");
   const items = doc.items || [];
@@ -233,7 +272,7 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
 
   const isTally = tplKey === "tally";
   const isClean = tplKey === "clean";
-  const isDetailed = tplKey === "detailed" || tplKey === "modern";
+  const isDetailed = tplKey === "detailed";
   const isMinimal = tplKey === "minimal";
   const isChallanKind = kind === "Delivery Challan" || kind === "Inward Delivery Challan";
 
@@ -621,6 +660,7 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
         <div style="word-break:break-word"><strong>${esc(custDisplayName)}</strong></div>
         <div style="word-break:break-word;font-size:10px;color:#334155">${esc(custBillAddr)}</div>
         <div style="font-size:10px;margin-top:2px">GSTIN: ${esc(doc.customer_gstin || "-")}</div>
+        <div style="font-size:10px;margin-top:2px">State: ${esc(billState || "-")} (${esc(billCode)})</div>
       </div>
       <div style="display:table-cell;width:34%;padding:6px 10px;vertical-align:top;border-left:1px solid #e2e8f0">
         <div style="font-weight:800;color:#1e3a8a;margin-bottom:3px">Consignee | Shipped to:</div>

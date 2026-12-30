@@ -5,8 +5,42 @@ import {
   skeletonCards, openSheet, closeSheet, openSearchPicker, confirmDialog,
   printHtmlDocument, shareDocumentPdf, mountScaledPdfPreview, sanitizePdfFilename, buildWhatsAppCaption, shareTextWhatsApp, shareEmail, toast
 } from "../core/utils.js";
-import { buildDocumentHtml } from "./invoicePrint.js";
+import { buildDocumentHtml, INVOICE_TEMPLATES, getActiveTemplate, setActiveTemplate } from "./invoicePrint.js";
 import { openRecordPaymentSheet } from "./pay.js";
+
+function renderTemplateBarHtml(activeTpl) {
+  return `
+    <div style="flex-shrink:0;background:#fff;border-bottom:1px solid #e2e8f0;padding:7px 12px;display:flex;align-items:center;gap:6px;overflow-x:auto">
+      <span style="font-size:11.5px;font-weight:700;color:#475569;white-space:nowrap">Template:</span>
+      ${INVOICE_TEMPLATES.map(t => {
+        const active = activeTpl === t.key;
+        return `<button type="button" class="draft-tpl-pill" data-tpl="${t.key}" style="border:1.5px solid ${active ? "#31398c" : "#cbd5e1"};background:${active ? "#31398c" : "#fff"};color:${active ? "#fff" : "#334155"};border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:pointer">${t.label}</button>`;
+      }).join("")}
+    </div>`;
+}
+
+function wireDraftTemplateBar(barHost, kind, syncDocType, onChanged) {
+  if (!barHost) return;
+  const drawBar = () => {
+    const activeTpl = getActiveTemplate(kind);
+    barHost.innerHTML = renderTemplateBarHtml(activeTpl);
+    barHost.querySelectorAll(".draft-tpl-pill").forEach(btn => {
+      btn.onclick = () => {
+        const nextTpl = setActiveTemplate(kind, btn.dataset.tpl);
+        if (syncDocType) {
+          api("/api/template-settings", {
+            method: "PUT",
+            body: JSON.stringify({ doc_type: syncDocType, template_key: nextTpl.toLowerCase() })
+          }).catch(() => {});
+        }
+        drawBar();
+        toast(`${nextTpl === "Classic" ? "Classic (Reference)" : nextTpl} template applied`);
+        onChanged(nextTpl);
+      };
+    });
+  };
+  drawBar();
+}
 
 const DATE_RANGES = [
   { id: "all", label: "All Dates" },
@@ -199,7 +233,7 @@ export async function openInvoiceDraftOverlay(id, ctx, { onDone } = {}) {
   const doc = await api(`/api/invoices/${id}`);
   const biz = ctx.boot?.business || {};
   const kind = doc.invoice_type === "Retail" ? "Retail Invoice" : doc.invoice_type === "Proforma" ? "Proforma Invoice" : "Tax Invoice";
-  const html = buildDocumentHtml(doc, biz, kind);
+  let html = buildDocumentHtml(doc, biz, kind);
   const bal = Math.max(0, Number(doc.grand_total) - Number(doc.paid_amount || 0));
 
   const ov = document.createElement("div");
@@ -214,6 +248,7 @@ export async function openInvoiceDraftOverlay(id, ctx, { onDone } = {}) {
       </div>
       <button type="button" class="btn btn-sm btn-dark" id="draftEditTopBtn">Edit</button>
     </div>
+    <div id="draftTplBarHost"></div>
     <div id="draftPdfViewport" style="flex:1;min-height:0;background:#e2e8f0;padding:10px;display:flex;flex-direction:column;overflow:hidden"></div>
     <div style="flex-shrink:0;background:#fff;border-top:1px solid #e2e8f0;padding:10px 14px calc(12px + var(--safe-bottom));box-shadow:0 -4px 14px rgba(15,23,42,0.08)">
       <div class="row-2" style="margin-bottom:8px">
@@ -227,7 +262,14 @@ export async function openInvoiceDraftOverlay(id, ctx, { onDone } = {}) {
     </div>`;
   document.body.appendChild(ov);
 
-  const cleanupPreview = mountScaledPdfPreview(document.getElementById("draftPdfViewport"), html);
+  const viewport = document.getElementById("draftPdfViewport");
+  let cleanupPreview = mountScaledPdfPreview(viewport, html);
+
+  wireDraftTemplateBar(document.getElementById("draftTplBarHost"), kind, "invoice", (tpl) => {
+    html = buildDocumentHtml(doc, biz, kind, tpl);
+    cleanupPreview();
+    cleanupPreview = mountScaledPdfPreview(viewport, html);
+  });
 
   const closeOverlay = () => {
     cleanupPreview();
@@ -316,13 +358,13 @@ async function openInvoiceDetailSheet(id, onChanged, ctx) {
       </div>
       ${doc.status !== "Cancelled" ? `<button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-top:8px" id="actInvCancel">Cancel Invoice</button>` : ""}`,
     onOpen: () => {
-      const html = buildDocumentHtml(doc, biz, kind);
+      const getLatestHtml = () => buildDocumentHtml(doc, biz, kind);
       const pdfPrefix = doc.invoice_type === "Retail" ? "retail_invoice" : doc.invoice_type === "Proforma" ? "proforma_invoice" : "invoice";
       const pdfFile = sanitizePdfFilename(pdfPrefix, doc.number, doc.customer_name || biz.name);
       const waCaption = buildWhatsAppCaption(doc.customer_name || biz.name, biz.name);
-      document.getElementById("actInvPrint").onclick = () => printHtmlDocument(html, doc.number);
+      document.getElementById("actInvPrint").onclick = () => printHtmlDocument(getLatestHtml(), doc.number);
       document.getElementById("actInvShareFile").onclick = () => shareDocumentPdf({
-        html,
+        html: getLatestHtml(),
         filename: pdfFile,
         title: `${kind} ${doc.number}`,
         text: waCaption,
@@ -333,7 +375,7 @@ async function openInvoiceDetailSheet(id, onChanged, ctx) {
         ctx.navigate("invoice-create", { editId: doc.id });
       };
       document.getElementById("actInvWa").onclick = () => shareDocumentPdf({
-        html,
+        html: getLatestHtml(),
         filename: pdfFile,
         title: `${kind} ${doc.number}`,
         text: waCaption,
@@ -512,6 +554,7 @@ export async function openQuotationDraftOverlay(id, ctx, opts = {}) {
       </div>
       <button type="button" id="qDraftEditTopBtn" style="font-size:14px;font-weight:600;color:#111827">Edit</button>
     </div>
+    <div id="qDraftTplBarHost"></div>
     <div id="qDraftPdfViewport" style="flex:1;min-height:0;background:#e5e7eb;padding:10px;display:flex;flex-direction:column;overflow:hidden"></div>
     <div style="flex-shrink:0;background:#fff;border-top:1px solid #e2e8f0;padding:10px 14px calc(12px + var(--safe-bottom));box-shadow:0 -4px 14px rgba(15,23,42,0.08)">
       <div class="row-2" style="margin-bottom:8px">
@@ -525,7 +568,14 @@ export async function openQuotationDraftOverlay(id, ctx, opts = {}) {
     </div>`;
   document.body.appendChild(ov);
 
-  const cleanupPreview = mountScaledPdfPreview(document.getElementById("qDraftPdfViewport"), html);
+  let qHtml = html;
+  const qViewport = document.getElementById("qDraftPdfViewport");
+  let cleanupPreview = mountScaledPdfPreview(qViewport, qHtml);
+  wireDraftTemplateBar(document.getElementById("qDraftTplBarHost"), "Quotation", "quotation", (tpl) => {
+    qHtml = buildDocumentHtml(q, biz, "Quotation", tpl);
+    cleanupPreview();
+    cleanupPreview = mountScaledPdfPreview(qViewport, qHtml);
+  });
 
   const closeOverlay = () => {
     cleanupPreview();
@@ -539,18 +589,18 @@ export async function openQuotationDraftOverlay(id, ctx, opts = {}) {
     ov.remove();
     ctx.navigate("quotation-create", { editId: q.id });
   };
-  document.getElementById("qDraftPrintBtn").onclick = () => printHtmlDocument(html, q.number);
+  document.getElementById("qDraftPrintBtn").onclick = () => printHtmlDocument(qHtml, q.number);
   const pdfFile = sanitizePdfFilename("quotation", q.number, q.customer_name || biz.name);
   const waCaption = buildWhatsAppCaption(q.customer_name || biz.name, biz.name);
   document.getElementById("qDraftSharePdfBtn").onclick = () => shareDocumentPdf({
-    html,
+    html: qHtml,
     filename: pdfFile,
     title: `Quotation ${q.number}`,
     text: waCaption,
     phone: q.customer_phone || ""
   });
   document.getElementById("qDraftWaBtn").onclick = () => shareDocumentPdf({
-    html,
+    html: qHtml,
     filename: pdfFile,
     title: `Quotation ${q.number}`,
     text: waCaption,
@@ -1125,6 +1175,7 @@ export function openNoteDraftOverlay(rec, ctx, opts = {}) {
       </div>
       <button type="button" id="dnDraftEditBtn" style="font-size:14px;font-weight:600;color:#111827">Edit</button>
     </div>
+    <div id="dnDraftTplBarHost"></div>
     <div id="dnDraftViewport" style="flex:1;min-height:0;background:#e5e7eb;padding:10px;display:flex;flex-direction:column;overflow:hidden"></div>
     <div style="flex-shrink:0;background:#fff;border-top:1px solid #e2e8f0;padding:10px 14px calc(12px + var(--safe-bottom));box-shadow:0 -4px 14px rgba(15,23,42,0.08)">
       <div class="row-2" style="margin-bottom:8px">
@@ -1137,16 +1188,23 @@ export function openNoteDraftOverlay(rec, ctx, opts = {}) {
       </div>
     </div>`;
   document.body.appendChild(ov);
-  const cleanupPreview = mountScaledPdfPreview(ov.querySelector("#dnDraftViewport"), html);
+  let dnHtml = html;
+  const dnViewport = ov.querySelector("#dnDraftViewport");
+  let cleanupPreview = mountScaledPdfPreview(dnViewport, dnHtml);
+  wireDraftTemplateBar(ov.querySelector("#dnDraftTplBarHost"), kindLabel, null, (tpl) => {
+    dnHtml = buildDocumentHtml(doc, biz, kindLabel, tpl);
+    cleanupPreview();
+    cleanupPreview = mountScaledPdfPreview(dnViewport, dnHtml);
+  });
   const closeOv = () => { cleanupPreview(); ov.remove(); if (onDone) onDone(); };
   ov.querySelector("#dnDraftCloseBtn").onclick = closeOv;
   ov.querySelector("#dnDraftDoneBtn").onclick = closeOv;
   ov.querySelector("#dnDraftEditBtn").onclick = () => { cleanupPreview(); ov.remove(); ctx.navigate("invoice-create", { invoiceType: cfg.invoiceType, editModuleId: rec.id }); };
-  ov.querySelector("#dnDraftPrintBtn").onclick = () => printHtmlDocument(html, doc.number);
+  ov.querySelector("#dnDraftPrintBtn").onclick = () => printHtmlDocument(dnHtml, doc.number);
   const pdfFile = sanitizePdfFilename(cfg.pdfPrefix, doc.number, doc.customer_name || biz.name);
   const waCaption = buildWhatsAppCaption(doc.customer_name || biz.name, biz.name);
-  ov.querySelector("#dnDraftShareBtn").onclick = () => shareDocumentPdf({ html, filename: pdfFile, title: `${kindLabel} ${doc.number}`, text: waCaption, phone: doc.customer_phone || "" });
-  ov.querySelector("#dnDraftWaBtn").onclick = () => shareDocumentPdf({ html, filename: pdfFile, title: `${kindLabel} ${doc.number}`, text: waCaption, phone: doc.customer_phone || "", preferWhatsApp: true });
+  ov.querySelector("#dnDraftShareBtn").onclick = () => shareDocumentPdf({ html: dnHtml, filename: pdfFile, title: `${kindLabel} ${doc.number}`, text: waCaption, phone: doc.customer_phone || "" });
+  ov.querySelector("#dnDraftWaBtn").onclick = () => shareDocumentPdf({ html: dnHtml, filename: pdfFile, title: `${kindLabel} ${doc.number}`, text: waCaption, phone: doc.customer_phone || "", preferWhatsApp: true });
 }
 
 export function openDebitNoteDraftOverlay(rec, ctx, opts = {}) {

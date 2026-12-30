@@ -2,6 +2,7 @@ import { api, resolveServerAsset } from "../core/api.js";
 import { APP_VERSION, INDIAN_STATES } from "../core/config.js";
 import { esc, openSheet, closeSheet, confirmDialog, pickImageAsDataUrl, toast } from "../core/utils.js";
 import { resolveStateCode, validateBusinessDetails, parseStructuredBank, composeBankDetailsText, isValidIfsc } from "../core/validators.js";
+import { INVOICE_TEMPLATES, getActiveTemplate, setActiveTemplate, getTemplateStorageKey } from "./invoicePrint.js";
 import { ICON_IMGS, iconImageCircle } from "../core/svgIcons.js";
 import { openServerConfigSheet } from "./auth.js";
 import { openCompanySwitcherSheet } from "./home.js";
@@ -293,27 +294,35 @@ function openChangePasswordSheet() {
 async function openTemplateSheet() {
   const allTpl = await api("/api/template-settings");
   let docType = "invoice";
+  const docKinds = [
+    ["invoice", "Invoices (Tax / Retail / Proforma)"],
+    ["quotation", "Quotation"],
+    ["purchase", "Purchase Invoice"],
+    ["debit-note", "Debit Note"],
+    ["credit-note", "Credit Note"],
+    ["delivery-challan", "Delivery Challan"]
+  ];
 
   function drawSheet() {
-    const cur = allTpl[docType] || {};
-    const templates = [
-      ["classic", "Classic Standard"],
-      ["modern", "Modern Clean"],
-      ["latest", "Latest Executive"]
-    ];
+    const apiDocKey = docType === "quotation" ? "quotation" : docType === "purchase" ? "purchase" : "invoice";
+    const cur = allTpl[apiDocKey] || {};
+    const kindName = docType === "quotation" ? "Quotation" : docType === "purchase" ? "Purchase Invoice" : docType === "debit-note" ? "Debit Note" : docType === "credit-note" ? "Credit Note" : docType === "delivery-challan" ? "Delivery Challan" : "Tax Invoice";
+    const activeTpl = getActiveTemplate(kindName);
+    const templates = INVOICE_TEMPLATES.map(t => [t.key, t.key === "Classic" ? "Classic (Reference PDF Layout)" : t.key === "Clean" ? "Clean (Minimal Split Header)" : t.key === "Tally" ? "Tally (Compact Accounting Grid)" : "Detailed (Blue Box Header)"]);
+
     openSheet({
       title: "Invoice & Document Template",
       html: `
         <form id="tplForm">
           <div class="field"><label>Document Type</label>
             <select class="select" id="tplDocSel" name="doc_type">
-              ${[["invoice", "Invoice"], ["quotation", "Quotation"], ["purchase", "Purchase"]].map(([k, l]) => `<option value="${k}" ${docType === k ? "selected" : ""}>${l}</option>`).join("")}
+              ${docKinds.map(([k, l]) => `<option value="${k}" ${docType === k ? "selected" : ""}>${esc(l)}</option>`).join("")}
             </select>
           </div>
           <div class="row-2">
             <div class="field"><label>Template Style</label>
               <select class="select" name="template_key">
-                ${templates.map(([k, l]) => `<option value="${k}" ${(cur.template_key || "classic") === k ? "selected" : ""}>${esc(l)}</option>`).join("")}
+                ${templates.map(([k, l]) => `<option value="${k}" ${activeTpl === k ? "selected" : ""}>${esc(l)}</option>`).join("")}
               </select>
             </div>
             <div class="field"><label>Accent Color</label><input class="input" type="color" name="accent_color" value="${esc(cur.accent_color || "#1d4ed8")}" style="height:42px;padding:4px"></div>
@@ -332,9 +341,14 @@ async function openTemplateSheet() {
         const form = document.getElementById("tplForm");
         form.onsubmit = async (e) => {
           e.preventDefault();
+          const chosen = form.template_key.value;
+          setActiveTemplate(kindName, chosen);
+          if (docType === "invoice") {
+            localStorage.setItem(getTemplateStorageKey("Tax Invoice"), chosen);
+          }
           const payload = {
-            doc_type: docType,
-            template_key: form.template_key.value,
+            doc_type: apiDocKey,
+            template_key: chosen.toLowerCase(),
             accent_color: form.accent_color.value,
             header_label: form.header_label.value,
             footer_note: form.footer_note.value,
@@ -347,7 +361,7 @@ async function openTemplateSheet() {
           };
           await api("/api/template-settings", { method: "PUT", body: JSON.stringify(payload) });
           closeSheet();
-          toast("Template saved & synced");
+          toast(`${chosen} template saved & synced`);
         };
       }
     });

@@ -1,7 +1,7 @@
 import { api } from "../core/api.js";
 import { GST_RATES } from "../core/config.js";
 import { esc, rupee, formatDate, today, addDays, openSheet, closeSheet, pickImageAsDataUrl, mountScaledPdfPreview, toast } from "../core/utils.js";
-import { buildDocumentHtml } from "./invoicePrint.js";
+import { buildDocumentHtml, INVOICE_TEMPLATES, getActiveTemplate, setActiveTemplate } from "./invoicePrint.js";
 import { openEditBusinessOverlay, openPartyListsOverlay, openProductListOverlay } from "./invoiceForm.js";
 import { openQuotationDraftOverlay } from "./sales.js";
 
@@ -555,7 +555,7 @@ export async function renderQuotationFormScreen(container, ctx, params = {}) {
 
 export function openQuotationSettingsOverlay(ctx, sampleDoc, onSaved) {
   const biz = ctx.boot?.business || {};
-  let activeTpl = localStorage.getItem("nb_quotation_template") || "Classic";
+  let activeTpl = getActiveTemplate("Quotation");
   const ov = document.createElement("div");
   ov.className = "ref-overlay-page";
 
@@ -591,14 +591,14 @@ export function openQuotationSettingsOverlay(ctx, sampleDoc, onSaved) {
         </div>
 
         <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:8px">
-          ${["Classic", "Modern", "Minimal"].map(tpl => `
-            <button type="button" class="qs-tpl-card" data-tpl="${tpl}" style="text-align:center;background:#fff;border:2px solid ${activeTpl === tpl ? "#31398c" : "#e2e8f0"};border-radius:10px;padding:6px;min-width:104px">
+          ${INVOICE_TEMPLATES.map(t => `
+            <button type="button" class="qs-tpl-card" data-tpl="${t.key}" style="text-align:center;background:#fff;border:2px solid ${activeTpl === t.key ? "#31398c" : "#e2e8f0"};border-radius:10px;padding:6px;min-width:104px;flex-shrink:0">
               <div style="height:110px;background:#f8fafc;border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;padding:8px;font-size:8px;color:#475569;text-align:left">
                 <div style="font-weight:700;color:#111827;border-bottom:1px solid #cbd5e1;padding-bottom:3px">QUOTATION</div>
                 <div style="height:32px;border:1px solid #cbd5e1"></div>
                 <div style="font-weight:700;text-align:right">Total ₹</div>
               </div>
-              <div style="margin-top:6px;font-size:13px;font-weight:700;color:${activeTpl === tpl ? "#31398c" : "#334155"}">${tpl}</div>
+              <div style="margin-top:6px;font-size:13px;font-weight:700;color:${activeTpl === t.key ? "#31398c" : "#334155"}">${t.label}</div>
             </button>
           `).join("")}
         </div>
@@ -623,8 +623,7 @@ export function openQuotationSettingsOverlay(ctx, sampleDoc, onSaved) {
     ov.querySelector("#qsCustomiseBtn").onclick = () => openEditBusinessOverlay(ctx, () => draw());
     ov.querySelectorAll(".qs-tpl-card").forEach(btn => {
       btn.onclick = () => {
-        activeTpl = btn.dataset.tpl;
-        localStorage.setItem("nb_quotation_template", activeTpl);
+        activeTpl = setActiveTemplate("Quotation", btn.dataset.tpl);
         toast(`${activeTpl} Quotation template selected`);
         draw();
       };

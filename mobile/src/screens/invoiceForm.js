@@ -2,7 +2,7 @@ import { api, resolveServerAsset } from "../core/api.js";
 import { INDIAN_STATES, UNITS, GST_RATES } from "../core/config.js";
 import { esc, rupee, formatDate, today, addDays, openSheet, closeSheet, pickImageAsDataUrl, printHtmlDocument, shareDocumentPdf, mountScaledPdfPreview, sanitizePdfFilename, buildWhatsAppCaption, shareTextWhatsApp, toast } from "../core/utils.js";
 import { resolveStateCode, validateBusinessDetails, parseStructuredBank, composeBankDetailsText, isValidIfsc } from "../core/validators.js";
-import { buildDocumentHtml, getInvoicePdfSettings, saveInvoicePdfSettings, resetInvoicePdfSettings } from "./invoicePrint.js";
+import { buildDocumentHtml, getInvoicePdfSettings, saveInvoicePdfSettings, resetInvoicePdfSettings, INVOICE_TEMPLATES, getActiveTemplate, setActiveTemplate } from "./invoicePrint.js";
 import { openInvoiceDraftOverlay, openNoteDraftOverlay } from "./sales.js";
 import { openPortalHelpSheet } from "./einvoiceSetup.js";
 
@@ -633,6 +633,26 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
 
   function bindEvents() {
     document.getElementById("invFormBackBtn").onclick = () => ctx.back();
+    const retGearBtn = document.getElementById("retGearBtn");
+    if (retGearBtn) {
+      retGearBtn.onclick = () => {
+        const sampleDoc = {
+          number: formState.number || "RET-1",
+          invoice_date: formState.invoice_date,
+          invoice_type: "Retail",
+          customer_name: selBuyer?.name || "Cash Sale",
+          billing_address: formState.billing_address || selBuyer?.billing_address || "",
+          customer_gstin: formState.customer_gstin || selBuyer?.gstin || "",
+          taxable_total: t.taxable,
+          cgst_total: t.cgst,
+          sgst_total: t.sgst,
+          igst_total: t.igst,
+          grand_total: t.grand,
+          items: t.computedItems.map(i => ({ ...i, product_name: i.name }))
+        };
+        openInvoiceSettingsOverlay(ctx, sampleDoc, formState, () => render());
+      };
+    }
 
     const gearBtn = document.getElementById("invGearBtn");
     if (gearBtn) gearBtn.onclick = () => {
@@ -1096,9 +1116,12 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
           <button type="button" class="icon-btn-circle" id="invFormBackBtn">←</button>
           <h1>${savedRetailDoc ? "Retail Invoice" : editId ? "Edit Retail Invoice" : "Create Retail Invoice"}</h1>
         </div>
-        <button type="button" id="saveInvoiceBtn" style="color:#111827;font-size:15px;font-weight:700;padding:6px 4px">
-          ${savedRetailDoc ? "Update" : editId ? "Save" : "Create"}
-        </button>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button type="button" id="retGearBtn" style="font-size:20px;padding:4px 6px;color:#111827" aria-label="Invoice Settings">⚙</button>
+          <button type="button" id="saveInvoiceBtn" style="color:#111827;font-size:15px;font-weight:700;padding:6px 4px">
+            ${savedRetailDoc ? "Update" : editId ? "Save" : "Create"}
+          </button>
+        </div>
       </div>
 
       <div class="ret-meta-strip">
@@ -1211,6 +1234,26 @@ export async function renderInvoiceFormScreen(container, ctx, params = {}) {
     `;
 
     document.getElementById("invFormBackBtn").onclick = () => ctx.back();
+    const retGearBtn = document.getElementById("retGearBtn");
+    if (retGearBtn) {
+      retGearBtn.onclick = () => {
+        const sampleDoc = {
+          number: formState.number || "RET-1",
+          invoice_date: formState.invoice_date,
+          invoice_type: "Retail",
+          customer_name: selBuyer?.name || "Cash Sale",
+          billing_address: formState.billing_address || selBuyer?.billing_address || "",
+          customer_gstin: formState.customer_gstin || selBuyer?.gstin || "",
+          taxable_total: t.taxable,
+          cgst_total: t.cgst,
+          sgst_total: t.sgst,
+          igst_total: t.igst,
+          grand_total: t.grand,
+          items: t.computedItems.map(i => ({ ...i, product_name: i.name }))
+        };
+        openInvoiceSettingsOverlay(ctx, sampleDoc, formState, () => render());
+      };
+    }
     document.getElementById("retDateInp").onchange = (e) => { formState.invoice_date = e.target.value; };
     document.getElementById("retPrefixInp").oninput = (e) => { formState.retail_prefix = e.target.value; };
     document.getElementById("retNoInp").oninput = (e) => { formState.number = e.target.value; };
@@ -1494,9 +1537,20 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
   const isChallan = sampleDoc.invoice_type === "DeliveryChallan";
   const isPurchase = sampleDoc.invoice_type === "PurchaseInvoice";
   const tplStorageKey = isPurchase ? "nb_pur_template" : isChallan ? "nb_dc_template" : isCreditNote ? "nb_cn_template" : isDebitNote ? "nb_dn_template" : "nb_invoice_template";
-  let activeTpl = (isCreditNote || isPurchase)
-    ? "Classic"
-    : (localStorage.getItem(tplStorageKey) || localStorage.getItem("nb_invoice_template") || "Classic");
+  const initialKind = isPurchase
+    ? (formState?.sub_type || "Purchase Invoice")
+    : isChallan
+      ? (formState?.sub_type || "Delivery Challan")
+      : isCreditNote
+        ? (formState?.sub_type || "Credit Note")
+        : isDebitNote
+          ? "Debit Note"
+          : sampleDoc.invoice_type === "Proforma"
+            ? "Proforma Invoice"
+            : sampleDoc.invoice_type === "Retail"
+              ? "Retail Invoice"
+              : "Tax Invoice";
+  let activeTpl = getActiveTemplate(initialKind);
   const openSec = { optional: true, primary: true, doc: true, pdf: true };
   const ov = document.createElement("div");
   ov.className = "ref-overlay-page";
@@ -1569,24 +1623,17 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
           </div>
 
           <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:6px">
-            ${((isCreditNote || isPurchase) ? [
-        ["Classic", "#dbeafe", "1px solid #1e293b", isPurchase ? "PURCHASE INVOICE" : "CREDIT NOTE"]
-      ] : [
-        ["Classic", "#dbeafe", "1px solid #1e293b", "TAX INVOICE"],
-        ["Tally", "#fff", "1px solid #111827", "TALLY GRID"],
-        ["Clean", "#fff", "none", "CLEAN"],
-        ["Detailed", "#dbeafe", "1px solid #1e3a8a", "DETAILED"]
-      ]).map(([tpl, hdrBg, boxBdr, lbl]) => `
-              <button type="button" class="is-tpl-card" data-tpl="${tpl}" style="text-align:center;background:#fff;border:2px solid ${activeTpl === tpl ? "#31398c" : "#e2e8f0"};border-radius:10px;padding:6px;min-width:96px;flex-shrink:0">
+            ${INVOICE_TEMPLATES.map(t => `
+              <button type="button" class="is-tpl-card" data-tpl="${t.key}" style="text-align:center;background:#fff;border:2px solid ${activeTpl === t.key ? "#31398c" : "#e2e8f0"};border-radius:10px;padding:6px;min-width:96px;flex-shrink:0">
                 <div style="height:106px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;padding:6px;font-size:6.5px;color:#334155;text-align:left">
-                  <div style="font-weight:800;color:#111827;background:${hdrBg};padding:3px 4px;border-bottom:${boxBdr === "none" ? "1.5px solid #1e3a8a" : boxBdr}">${lbl}</div>
+                  <div style="font-weight:800;color:#111827;background:${t.hdrBg};padding:3px 4px;border-bottom:${t.boxBdr === "none" ? "1.5px solid #1e3a8a" : t.boxBdr}">${t.previewLbl}</div>
                   <div style="display:flex;gap:3px;height:40px">
-                    <div style="flex:1;border:${boxBdr === "none" ? "none" : "1px solid #cbd5e1"};border-bottom:1px solid #cbd5e1"></div>
-                    ${tpl === "Tally" || tpl === "Detailed" ? `<div style="flex:1;border:1px solid #cbd5e1;background:${tpl === "Detailed" ? "#dbeafe" : "#fff"}"></div>` : ""}
+                    <div style="flex:1;border:${t.boxBdr === "none" ? "none" : "1px solid #cbd5e1"};border-bottom:1px solid #cbd5e1"></div>
+                    ${t.key === "Tally" || t.key === "Detailed" ? `<div style="flex:1;border:1px solid #cbd5e1;background:${t.key === "Detailed" ? "#dbeafe" : "#fff"}"></div>` : ""}
                   </div>
                   <div style="font-weight:700;text-align:right;border-top:1px solid #cbd5e1;padding-top:2px">Total ₹</div>
                 </div>
-                <div style="margin-top:6px;font-size:13px;font-weight:700;color:${activeTpl === tpl ? "#31398c" : "#334155"}">${tpl}</div>
+                <div style="margin-top:6px;font-size:13px;font-weight:700;color:${activeTpl === t.key ? "#31398c" : "#334155"}">${t.label}</div>
               </button>
             `).join("")}
           </div>
@@ -1726,9 +1773,8 @@ function openInvoiceSettingsOverlay(ctx, sampleDoc, formState, onSaved) {
 
     ov.querySelectorAll(".is-tpl-card").forEach(btn => {
       btn.onclick = () => {
-        activeTpl = btn.dataset.tpl;
-        localStorage.setItem(tplStorageKey, activeTpl);
-        toast(`${activeTpl} template selected`);
+        activeTpl = setActiveTemplate(initialKind, btn.dataset.tpl);
+        toast(`${activeTpl === "Classic" ? "Classic (Reference)" : activeTpl} template selected`);
         draw();
       };
     });

@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.0.12";
+export const APP_VERSION = "1.0.13";
 
 export const SUPPORT_CONTACT = {
   phoneDisplay: "+91-9876543210",
@@ -24,6 +24,6 @@ export const INDIAN_STATES = [
   "Lakshadweep", "Puducherry"
 ];
 
-export const UNITS = ["PCS", "NOS", "KG", "GMS", "LTR", "MTR", "BOX", "SET", "HRS", "DOZ"];
+export const UNITS = ["PCS", "NOS", "BLOCKS", "KG", "GMS", "LTR", "MTR", "BOX", "SET", "HRS", "DOZ"];
 
 export const GST_RATES = [0, 5, 12, 18, 28];
