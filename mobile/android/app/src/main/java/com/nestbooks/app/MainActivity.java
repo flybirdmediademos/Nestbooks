@@ -272,10 +272,17 @@ public class MainActivity extends BridgeActivity {
             runOnUiThread(() -> {
                 try {
                     Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(intent);
-                } catch (Exception ignored) {
+                } catch (Exception e) {
+                    android.widget.Toast.makeText(MainActivity.this, "No app found to open link", android.widget.Toast.LENGTH_SHORT).show();
                 }
             });
+        }
+
+        @JavascriptInterface
+        public int getBridgeVersion() {
+            return 2;
         }
 
         @JavascriptInterface
@@ -307,6 +314,10 @@ public class MainActivity extends BridgeActivity {
                         cleanB64 = cleanB64.substring(commaIdx + 1);
                     }
                     byte[] pdfBytes = android.util.Base64.decode(cleanB64, android.util.Base64.DEFAULT);
+                    if (pdfBytes == null || pdfBytes.length == 0) {
+                        android.widget.Toast.makeText(MainActivity.this, "Could not prepare PDF file", android.widget.Toast.LENGTH_SHORT).show();
+                        return;
+                    }
                     String safeName = (filename == null || filename.trim().isEmpty())
                         ? "invoice.pdf"
                         : filename.replaceAll("[^A-Za-z0-9._-]", "_");
@@ -328,45 +339,59 @@ public class MainActivity extends BridgeActivity {
                     Intent shareIntent = new Intent(Intent.ACTION_SEND);
                     shareIntent.setType("application/pdf");
                     shareIntent.putExtra(Intent.EXTRA_STREAM, pdfUri);
+                    shareIntent.setClipData(android.content.ClipData.newRawUri(safeName, pdfUri));
                     if (caption != null && !caption.isEmpty()) {
                         shareIntent.putExtra(Intent.EXTRA_TEXT, caption);
                     }
-                    shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
 
+                    android.content.pm.PackageManager pm = getPackageManager();
                     if (preferWhatsApp) {
-                        android.content.pm.PackageManager pm = getPackageManager();
-                        String waPkg = null;
+                        java.util.List<Intent> waTargets = new java.util.ArrayList<>();
                         for (String candidate : new String[] { "com.whatsapp", "com.whatsapp.w4b" }) {
-                            try {
-                                pm.getPackageInfo(candidate, 0);
-                                waPkg = candidate;
-                                break;
-                            } catch (Exception ignored) {
+                            Intent probe = new Intent(Intent.ACTION_SEND);
+                            probe.setType("application/pdf");
+                            probe.setPackage(candidate);
+                            java.util.List<android.content.pm.ResolveInfo> resolved = pm.queryIntentActivities(probe, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+                            if (resolved != null && !resolved.isEmpty()) {
+                                grantUriPermission(candidate, pdfUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                Intent waIntent = new Intent(shareIntent);
+                                waIntent.setPackage(candidate);
+                                waTargets.add(waIntent);
                             }
                         }
-                        if (waPkg != null) {
-                            shareIntent.setPackage(waPkg);
-                            String digits = phone == null ? "" : phone.replaceAll("[^0-9]", "");
-                            if (digits.length() == 10) {
-                                digits = "91" + digits;
-                            }
-                            if (digits.length() >= 10) {
-                                shareIntent.putExtra("jid", digits + "@s.whatsapp.net");
-                            }
-                            try {
-                                startActivity(shareIntent);
-                                return;
-                            } catch (Exception ignored) {
-                                shareIntent.setPackage(null);
-                                shareIntent.removeExtra("jid");
+
+                        if (waTargets.size() == 1) {
+                            startActivity(waTargets.get(0));
+                            return;
+                        } else if (waTargets.size() > 1) {
+                            Intent primary = waTargets.remove(0);
+                            Intent chooser = Intent.createChooser(primary, "Send PDF via WhatsApp");
+                            chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, waTargets.toArray(new android.os.Parcelable[0]));
+                            chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(chooser);
+                            return;
+                        }
+                    }
+
+                    java.util.List<android.content.pm.ResolveInfo> allTargets = pm.queryIntentActivities(shareIntent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+                    if (allTargets != null) {
+                        for (android.content.pm.ResolveInfo ri : allTargets) {
+                            if (ri.activityInfo != null && ri.activityInfo.packageName != null) {
+                                grantUriPermission(ri.activityInfo.packageName, pdfUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
                             }
                         }
                     }
 
                     Intent chooser = Intent.createChooser(shareIntent, preferWhatsApp ? "Send PDF via WhatsApp" : "Share Invoice PDF");
-                    chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(chooser);
-                } catch (Exception ignored) {
+                } catch (Exception e) {
+                    android.widget.Toast.makeText(
+                        MainActivity.this,
+                        "Share failed: " + (e.getMessage() != null ? e.getMessage() : "No app available"),
+                        android.widget.Toast.LENGTH_LONG
+                    ).show();
                 }
             });
         }

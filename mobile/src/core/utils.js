@@ -114,13 +114,15 @@ export function confirmDialog({ title, message, confirmLabel = "Confirm", danger
 export async function openExternalUrl(url) {
   if (!url) return;
   try {
-    if (/^(tel:|mailto:|upi:)/i.test(url)) {
+    if (/^(tel:|mailto:|upi:|whatsapp:)/i.test(url) || /^https?:\/\/wa\.me\//i.test(url)) {
       if (window.NestBooksNative?.openExternal) {
         window.NestBooksNative.openExternal(url);
         return;
       }
-      window.location.href = url;
-      return;
+      if (!/^https?:/i.test(url)) {
+        window.location.href = url;
+        return;
+      }
     }
     await Browser.open({ url });
   } catch {
@@ -351,7 +353,8 @@ export async function shareDocumentPdf({
     const base64 = await htmlToPdfBase64(html);
     if (!base64) throw new Error("Empty PDF output");
 
-    if (window.NestBooksNative?.sharePdfBase64) {
+    const bridgeVer = Number(window.NestBooksNative?.getBridgeVersion?.() || 0);
+    if (bridgeVer >= 2 && window.NestBooksNative?.sharePdfBase64) {
       window.NestBooksNative.sharePdfBase64(base64, safeName, text || "", phone || "", Boolean(preferWhatsApp));
       return;
     }
@@ -369,7 +372,12 @@ export async function shareDocumentPdf({
         dialogTitle: preferWhatsApp ? "Send PDF via WhatsApp" : title
       });
       return;
-    } catch {
+    } catch (shareErr) {
+      if (/cancel/i.test(String(shareErr?.message || ""))) return;
+      if (window.NestBooksNative?.sharePdfBase64) {
+        window.NestBooksNative.sharePdfBase64(base64, safeName, text || "", "", false);
+        return;
+      }
       const bin = atob(base64);
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
