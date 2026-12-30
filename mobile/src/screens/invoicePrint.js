@@ -1,6 +1,7 @@
 import { resolveServerAsset } from "../core/api.js";
 import { esc, rupee, formatDate } from "../core/utils.js";
 import { resolveStateCode, parseStructuredBank } from "../core/validators.js";
+import { DEJAVU_FONT_FACE_CSS } from "../core/dejavuFont.js";
 
 function numberToIndianWords(num) {
   const n = Math.round(Math.abs(Number(num || 0)));
@@ -304,10 +305,11 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
     return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
       <title>${esc(kind)} - ${esc(doc.number || "")}</title>
       <style>
+        ${DEJAVU_FONT_FACE_CSS}
         @page { size: A4 portrait; margin: 8mm; }
-        * { box-sizing: border-box; }
-        html, body { background: #fff; margin: 0; padding: 0; width: 100%; }
-        body { font-family: Arial, Helvetica, sans-serif; color: #111827; padding: 14px 16px; font-size: 11px; line-height: 1.38; }
+        * { box-sizing: border-box; font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; }
+        html, body { background: #fff; margin: 0; padding: 0; width: 100%; font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; }
+        body { color: #111827; padding: 14px 16px; font-size: 11px; line-height: 1.38; -webkit-font-smoothing: antialiased; }
         .sheet { border: 1.3px solid #111827; width: 100%; max-width: 762px; min-width: 720px; min-height: 980px; margin: 0 auto; display: flex; flex-direction: column; background: #fff; }
         @media print {
           body { padding: 0; }
@@ -452,10 +454,11 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
       </colgroup>`;
 
   const sharedCss = `
+    ${DEJAVU_FONT_FACE_CSS}
     @page { size: A4 portrait; margin: 8mm; }
-    * { box-sizing: border-box; }
-    html, body { background: #fff; margin: 0; padding: 0; width: 100%; }
-    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; padding: 14px; font-size: 10.5px; line-height: 1.38; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    * { box-sizing: border-box; font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; }
+    html, body { background: #fff; margin: 0; padding: 0; width: 100%; font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; }
+    body { color: #0f172a; padding: 14px; font-size: 10.5px; line-height: 1.38; -webkit-print-color-adjust: exact; print-color-adjust: exact; -webkit-font-smoothing: antialiased; }
     .sheet { border: ${isClean || isMinimal ? "1px solid #cbd5e1" : `1.2px solid ${borderCol}`}; width: 100%; min-width: 730px; max-width: 766px; min-height: 1020px; margin: 0 auto; display: flex; flex-direction: column; background: #fff; position: relative; }
     @media print {
       body { padding: 0; }
@@ -483,23 +486,23 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
     .col-pad { padding: 6px 8px; }
     .kv-row { display: flex; align-items: flex-start; margin-bottom: 3px; line-height: 1.38; font-size: 10.2px; }
     .kv-row:last-child { margin-bottom: 0; }
-    .kv-k { width: 104px; flex-shrink: 0; white-space: nowrap; color: #111827; font-weight: 500; }
+    .kv-k { width: 104px; flex-shrink: 0; white-space: nowrap; color: #111827; font-weight: 400; }
     .kv-k.narrow { width: 58px; }
-    .kv-sep { width: 10px; flex-shrink: 0; text-align: center; font-weight: 600; color: #111827; }
-    .kv-v { flex: 1; min-width: 0; font-weight: 600; color: #0f172a; word-break: break-word; overflow-wrap: anywhere; }
+    .kv-sep { width: 10px; flex-shrink: 0; text-align: center; font-weight: 400; color: #111827; }
+    .kv-v { flex: 1; min-width: 0; font-weight: 400; color: #0f172a; word-break: break-word; overflow-wrap: anywhere; }
     .state-split { display: flex; align-items: stretch; justify-content: space-between; margin: 2px -8px -6px 0; min-height: 28px; }
     .state-main { flex: 1; display: flex; align-items: flex-start; padding-right: 6px; min-width: 0; font-size: 10.2px; }
     .state-code-box { width: 88px; flex-shrink: 0; border-top: 1px solid ${borderCol}; border-left: 1px solid ${borderCol}; padding: 2px 6px; font-size: 9.8px; display: flex; align-items: center; justify-content: space-between; gap: 4px; background: #fff; }
-    .state-code-lbl { line-height: 1.1; color: #111827; font-weight: 500; }
-    .state-code-val { font-weight: 700; white-space: nowrap; color: #000; }
+    .state-code-lbl { line-height: 1.1; color: #111827; font-weight: 400; }
+    .state-code-val { font-weight: 400; white-space: nowrap; color: #000; }
     .subhead { background: ${accentBg}; font-weight: 800; text-align: ${isClean ? "left" : "center"}; padding: 4px 8px; border-bottom: 1.2px solid ${borderCol}; font-size: 10.5px; color: #000; }
     table.items { width: 100%; table-layout: fixed; border-collapse: collapse; flex: 1; }
     table.items th { background: ${isTally ? "#f8fafc" : accentBg}; border: ${isClean ? "none" : `1px solid ${borderCol}`}; border-bottom: 1.2px solid ${isClean ? "#1e3a8a" : borderCol}; padding: 4px 3px; font-size: 9.5px; font-weight: 800; text-align: center; color: #000; line-height: 1.25; }
     table.items td { border-left: ${isClean ? "none" : `1px solid ${borderCol}`}; border-right: ${isClean ? "none" : `1px solid ${borderCol}`}; ${isClean ? "border-bottom: 1px solid #e2e8f0;" : ""} padding: 4px 4px; vertical-align: top; font-size: 10px; color: #0f172a; }
     table.items td.prod-cell { word-break: break-word; overflow-wrap: anywhere; }
-    ${isDetailed || (!isTally && !isClean) ? `table.items td:nth-child(7), table.items th:nth-child(7) { background: ${accentBg}; }` : ""}
+    ${isDetailed || (!isTally && !isClean) ? `table.items tbody td:nth-child(7) { background: ${accentBg}; }` : ""}
     table.items tr.blank-row td { height: 24px; }
-    table.items tfoot td { border-top: 1.2px solid ${borderCol}; border-bottom: 1.2px solid ${borderCol}; background: #f8fafc; font-weight: 800; padding: 5px 4px; font-size: 10px; color: #000; }
+    table.items tfoot td { border-top: 1.2px solid ${borderCol}; border-bottom: 1.2px solid ${borderCol}; background: ${isTally ? "#f8fafc" : "#fff"}; font-weight: 700; padding: 5px 4px; font-size: 10px; color: #000; }
     .c { text-align: center; }
     .r { text-align: right; }
     .muted { color: #475569; font-size: 9.3px; }
@@ -510,14 +513,15 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
     .words-blk { padding: 7px 10px; border-bottom: 1.2px solid ${borderCol}; text-align: center; }
     .bank-blk { padding: 6px 10px; }
     .bank-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 10px; line-height: 1.48; gap: 10px; }
-    .bank-k { color: #111827; font-weight: 500; white-space: nowrap; }
-    .bank-v { font-weight: 600; color: #000; text-align: right; word-break: break-word; }
+    .bank-k { color: #111827; font-weight: 400; white-space: nowrap; }
+    .bank-v { font-weight: 400; color: #000; text-align: right; word-break: break-word; }
     .tot-line { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px; border-bottom: 1px solid ${borderCol}; font-size: 10.2px; }
     .tot-line:last-child { border-bottom: none; }
-    .tot-line.hi { background: ${isTally ? "#f8fafc" : accentBg}; font-weight: 800; font-size: 10.5px; color: #000; }
-    .tot-k { flex: 1; color: #0f172a; }
-    .tot-sep { width: 12px; text-align: center; font-weight: 700; }
-    .tot-v { min-width: 82px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 700; }
+    .tot-line.hi { background: ${isTally ? "#f8fafc" : accentBg}; font-weight: 700; font-size: 10.3px; color: #000; }
+    .tot-line.hi .tot-v { font-weight: 700; }
+    .tot-k { flex: 1; color: #0f172a; font-weight: 400; }
+    .tot-sep { width: 12px; text-align: center; font-weight: 400; }
+    .tot-v { min-width: 82px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 400; }
     .footer-split { display: table; width: 100%; table-layout: fixed; border-collapse: collapse; border-top: 1.2px solid ${borderCol}; }
     .terms-cell { display: table-cell; width: 58%; vertical-align: top; border-right: ${isClean ? "none" : `1.2px solid ${borderCol}`}; padding: 7px 10px; min-height: 108px; }
     .sign-cell { display: table-cell; width: 42%; vertical-align: top; padding: 7px 10px; text-align: center; }

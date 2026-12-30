@@ -196,6 +196,9 @@ export async function htmlToPdfBase64(html) {
         new Promise(res => setTimeout(res, 1500))
       ]);
     }
+    if (idoc?.fonts?.ready) {
+      await Promise.race([idoc.fonts.ready, new Promise(res => setTimeout(res, 800))]);
+    }
     await new Promise(res => setTimeout(res, 60));
 
     const target = idoc?.querySelector(".sheet") || idoc?.body;
@@ -258,7 +261,7 @@ export async function htmlToPdfBase64(html) {
 }
 
 export function mountScaledPdfPreview(containerEl, html, { showZoomToggle = true, compact = false, onHeightChange = null } = {}) {
-  if (!containerEl) return () => {};
+  if (!containerEl) return () => { };
   const A4_WIDTH = 794;
   let zoom100 = false;
   let measuredDocH = 1100;
@@ -307,7 +310,7 @@ export function mountScaledPdfPreview(containerEl, html, { showZoomToggle = true
     if (onHeightChange) onHeightChange(scaledH);
   }
 
-  frame.onload = () => {
+  const measureFrame = () => {
     try {
       const idoc = frame.contentDocument;
       const sheet = idoc?.querySelector(".sheet");
@@ -320,6 +323,13 @@ export function mountScaledPdfPreview(containerEl, html, { showZoomToggle = true
       measuredDocH = h + 10;
     } catch { /* ignore */ }
     applyScale();
+  };
+
+  frame.onload = () => {
+    measureFrame();
+    try {
+      frame.contentDocument?.fonts?.ready?.then(() => measureFrame());
+    } catch { /* ignore */ }
   };
 
   if (fitBtn && fullBtn) {
