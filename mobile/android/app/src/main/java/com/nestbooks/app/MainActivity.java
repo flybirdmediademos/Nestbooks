@@ -25,6 +25,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (this.bridge != null && this.bridge.getWebView() != null) {
+            this.bridge.getWebView().getSettings().setTextZoom(100);
             this.bridge.getWebView().addJavascriptInterface(new NativeBridge(), "NestBooksNative");
         }
         runOtaCheck(false);
@@ -250,6 +251,8 @@ public class MainActivity extends BridgeActivity {
         public void printHtml(final String htmlContent, final String jobTitle) {
             runOnUiThread(() -> {
                 WebView webView = new WebView(MainActivity.this);
+                webView.getSettings().setJavaScriptEnabled(true);
+                webView.getSettings().setTextZoom(100);
                 webView.setWebViewClient(new WebViewClient() {
                     @Override
                     public void onPageFinished(WebView view, String url) {

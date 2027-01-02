@@ -307,8 +307,8 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
       <style>
         ${DEJAVU_FONT_FACE_CSS}
         @page { size: A4 portrait; margin: 8mm; }
-        * { box-sizing: border-box; font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; }
-        html, body { background: #fff; margin: 0; padding: 0; width: 100%; font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; }
+        * { box-sizing: border-box; font-family: "NBDejaVuSans", "DejaVu Sans", Arial, sans-serif !important; }
+        html, body { background: #fff; margin: 0; padding: 0; width: 100%; font-family: "NBDejaVuSans", "DejaVu Sans", Arial, sans-serif !important; }
         body { color: #111827; padding: 14px 16px; font-size: 11px; line-height: 1.38; -webkit-font-smoothing: antialiased; }
         .sheet { border: 1.3px solid #111827; width: 100%; max-width: 762px; min-width: 720px; min-height: 980px; margin: 0 auto; display: flex; flex-direction: column; background: #fff; }
         @media print {
@@ -456,8 +456,8 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
   const sharedCss = `
     ${DEJAVU_FONT_FACE_CSS}
     @page { size: A4 portrait; margin: 8mm; }
-    * { box-sizing: border-box; font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; }
-    html, body { background: #fff; margin: 0; padding: 0; width: 100%; font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; }
+    * { box-sizing: border-box; font-family: "NBDejaVuSans", "DejaVu Sans", Arial, sans-serif !important; }
+    html, body { background: #fff; margin: 0; padding: 0; width: 100%; font-family: "NBDejaVuSans", "DejaVu Sans", Arial, sans-serif !important; }
     body { color: #0f172a; padding: 14px; font-size: 10.5px; line-height: 1.38; -webkit-print-color-adjust: exact; print-color-adjust: exact; -webkit-font-smoothing: antialiased; }
     .sheet { border: ${isClean || isMinimal ? "1px solid #cbd5e1" : `1.2px solid ${borderCol}`}; width: 100%; min-width: 730px; max-width: 766px; min-height: 1020px; margin: 0 auto; display: flex; flex-direction: column; background: #fff; position: relative; }
     @media print {
@@ -471,15 +471,15 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
     .logo-wrap { width: 92px; height: 92px; display: flex; align-items: center; justify-content: center; }
     .logo-wrap img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; border: 1px solid #cbd5e1; }
     .biz-center { text-align: ${isClean || isDetailed ? "left" : "center"}; min-width: 0; }
-    .biz-name { font-size: 17px; font-weight: 800; color: #000; margin-bottom: 3px; letter-spacing: 0.2px; }
+    .biz-name { font-size: 17px; font-weight: 700; color: #000; margin-bottom: 3px; letter-spacing: 0.2px; }
     .biz-line { font-size: 10.5px; font-weight: 700; color: #111827; line-height: 1.42; word-break: break-word; }
     .title-strip { position: relative; display: flex; align-items: center; justify-content: center; min-height: 46px; border-bottom: 1.2px solid ${borderCol}; background: ${accentBg}; }
-    .title-main { font-size: 15px; font-weight: 800; letter-spacing: 0.6px; padding: 10px 8px; color: #000; text-align: center; }
+    .title-main { font-size: 15px; font-weight: 700; letter-spacing: 0.6px; padding: 10px 8px; color: #000; text-align: center; }
     .copy-box { position: absolute; right: 0; top: 0; bottom: 0; width: 156px; border-left: 1.2px solid ${borderCol}; background: ${isTally ? "#fff" : "#f4f8fc"}; font-size: 9px; display: flex; flex-direction: column; }
     .copy-row { flex: 1; display: flex; align-items: stretch; border-bottom: 1px solid ${borderCol}; }
     .copy-row:last-child { border-bottom: none; }
-    .copy-chk { width: 18px; border-right: 1px solid ${borderCol}; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; color: #111827; flex-shrink: 0; }
-    .copy-lbl { padding: 1px 6px; display: flex; align-items: center; font-weight: 500; color: #111827; white-space: nowrap; }
+    .copy-chk { width: 18px; border-right: 1px solid ${borderCol}; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #111827; flex-shrink: 0; }
+    .copy-lbl { padding: 1px 6px; display: flex; align-items: center; font-weight: 400; color: #111827; white-space: nowrap; }
     .grid-2 { display: table; width: 100%; table-layout: fixed; border-collapse: collapse; border-bottom: 1.2px solid ${borderCol}; }
     .col-2 { display: table-cell; width: 50%; vertical-align: top; padding: 0; position: relative; }
     .col-2 + .col-2 { border-left: 1.2px solid ${borderCol}; }
@@ -495,9 +495,9 @@ export function buildDocumentHtml(doc, business = {}, kind = "Tax Invoice", temp
     .state-code-box { width: 88px; flex-shrink: 0; border-top: 1px solid ${borderCol}; border-left: 1px solid ${borderCol}; padding: 2px 6px; font-size: 9.8px; display: flex; align-items: center; justify-content: space-between; gap: 4px; background: #fff; }
     .state-code-lbl { line-height: 1.1; color: #111827; font-weight: 400; }
     .state-code-val { font-weight: 400; white-space: nowrap; color: #000; }
-    .subhead { background: ${accentBg}; font-weight: 800; text-align: ${isClean ? "left" : "center"}; padding: 4px 8px; border-bottom: 1.2px solid ${borderCol}; font-size: 10.5px; color: #000; }
+    .subhead { background: ${accentBg}; font-weight: 700; text-align: ${isClean ? "left" : "center"}; padding: 4px 8px; border-bottom: 1.2px solid ${borderCol}; font-size: 10.5px; color: #000; }
     table.items { width: 100%; table-layout: fixed; border-collapse: collapse; flex: 1; }
-    table.items th { background: ${isTally ? "#f8fafc" : accentBg}; border: ${isClean ? "none" : `1px solid ${borderCol}`}; border-bottom: 1.2px solid ${isClean ? "#1e3a8a" : borderCol}; padding: 4px 3px; font-size: 9.5px; font-weight: 800; text-align: center; color: #000; line-height: 1.25; }
+    table.items th { background: ${isTally ? "#f8fafc" : accentBg}; border: ${isClean ? "none" : `1px solid ${borderCol}`}; border-bottom: 1.2px solid ${isClean ? "#1e3a8a" : borderCol}; padding: 4px 3px; font-size: 9.5px; font-weight: 700; text-align: center; color: #000; line-height: 1.25; }
     table.items td { border-left: ${isClean ? "none" : `1px solid ${borderCol}`}; border-right: ${isClean ? "none" : `1px solid ${borderCol}`}; ${isClean ? "border-bottom: 1px solid #e2e8f0;" : ""} padding: 4px 4px; vertical-align: top; font-size: 10px; color: #0f172a; }
     table.items td.prod-cell { word-break: break-word; overflow-wrap: anywhere; }
     ${isDetailed || (!isTally && !isClean) ? `table.items tbody td:nth-child(7) { background: ${accentBg}; }` : ""}

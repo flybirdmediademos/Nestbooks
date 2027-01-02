@@ -2,6 +2,7 @@ import { Browser } from "@capacitor/browser";
 import { Share } from "@capacitor/share";
 import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
 import { Camera, CameraResultType, CameraSource } from "@capacitor/camera";
+import { registerDejaVuFontsInDoc } from "./dejavuFont.js";
 
 export const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (m) => ({
@@ -185,6 +186,9 @@ export async function htmlToPdfBase64(html) {
     });
 
     const idoc = iframe.contentDocument;
+    if (idoc) {
+      await Promise.race([registerDejaVuFontsInDoc(idoc), new Promise(res => setTimeout(res, 1200))]);
+    }
     const imgs = Array.from(idoc?.images || []);
     if (imgs.length) {
       await Promise.race([
@@ -325,19 +329,37 @@ export function mountScaledPdfPreview(containerEl, html, { showZoomToggle = true
     applyScale();
   };
 
-  frame.onload = () => {
-    measureFrame();
-    try {
-      frame.contentDocument?.fonts?.ready?.then(() => measureFrame());
-    } catch { /* ignore */ }
-  };
-
   if (fitBtn && fullBtn) {
     fitBtn.onclick = () => { zoom100 = false; applyScale(); };
     fullBtn.onclick = () => { zoom100 = true; applyScale(); };
   }
 
-  frame.srcdoc = html;
+  let wroteDirect = false;
+  try {
+    const idoc = frame.contentDocument;
+    if (idoc) {
+      idoc.open();
+      idoc.write(html);
+      idoc.close();
+      wroteDirect = true;
+      measureFrame();
+      registerDejaVuFontsInDoc(idoc).then(() => {
+        measureFrame();
+        setTimeout(measureFrame, 80);
+      });
+    }
+  } catch { /* fallback to srcdoc */ }
+
+  if (!wroteDirect) {
+    frame.onload = () => {
+      measureFrame();
+      try {
+        registerDejaVuFontsInDoc(frame.contentDocument).then(() => measureFrame());
+      } catch { /* ignore */ }
+    };
+    frame.srcdoc = html;
+  }
+
   applyScale();
   const rafId = requestAnimationFrame(() => applyScale());
   const onResize = () => applyScale();
